@@ -213,6 +213,7 @@ export const BLACKHOLE_WORKS = [{
   }
 }, {
   id: "GPT6.2Astra(Ultra·Max)(Codex)V1", model: "GPT-6.2 Astra (Ultra·Max)",
+  variantGroup: "GPT-6.2 Astra",
   file: "blackhole/GPT6.2Astra(Ultra·Max)(Codex)V1.html",
   shot: "assets/shots/blackhole/GPT6.2Astra(Ultra·Max)(Codex)V1.jpg",
   date: "261118", tier: 1, environment: "Codex", logo: "openai",
@@ -403,6 +404,7 @@ export const BLACKHOLE_WORKS = [{
   }
 }, {
   id: "GPT6.2Astra(Max)(Codex)V2", model: "GPT-6.2 Astra (Max) #2",
+  variantGroup: "GPT-6.2 Astra",
   file: "blackhole/GPT6.2Astra(Max)(Codex)V2.html",
   shot: "assets/shots/blackhole/GPT6.2Astra(Max)(Codex)V2.jpg",
   date: "261129", tier: 1, environment: "Codex", logo: "openai",
@@ -467,4 +469,25 @@ export function blackholeRows(works, key='score', direction=-1) {
     key==='recommendation'?Array.from(w.recommendation||'').reduce((n,c)=>n+(c==='△'?1:c==='▽'?-1:0),0):w[key]??'';
   ranked.sort((a,b)=>{const x=get(a),y=get(b),v=typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y));return v*direction||a.id.localeCompare(b.id);});
   return [...examples,...ranked];
+}
+
+export function blackholeTableRows(works, key, direction) {
+  const groups = new Map();
+  const rows = [];
+  for (const work of blackholeRows(works)) {
+    if (work.example) {
+      rows.push(work);
+      continue;
+    }
+    const name = work.variantGroup ?? work.model.replace(/ #\d+$/, '');
+    const primary = groups.get(name);
+    if (primary) {
+      primary.alternates.push(work);
+    } else {
+      const row = {...work, variantName: name, alternates: []};
+      groups.set(name, row);
+      rows.push(row);
+    }
+  }
+  return blackholeRows(rows, key, direction);
 }

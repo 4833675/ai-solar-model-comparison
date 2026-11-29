@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {BLACKHOLE_WORKS,BLACKHOLE_GROUPS,blackholeScore,blackholeRows} from '../assets/blackhole-data.js';
+import {BLACKHOLE_WORKS,BLACKHOLE_GROUPS,blackholeScore,blackholeRows,blackholeTableRows} from '../assets/blackhole-data.js';
 
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
@@ -224,10 +224,31 @@ assert.equal((await readFile(astraV2.file, 'utf8')).split('\n').length - 1, astr
 
 assert.deepEqual(blackholeRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,sonnet.id,neon.id,haiku.id,carbon.id,astraV2.id,hydrogen.id,astraId,argon.id,sol.id,sol62Id,hy.id,d.id,kimiId,m.id]);
 assert.deepEqual(blackholeRows(BLACKHOLE_WORKS,'score',1).map(w=>w.id),[w.id,m.id,kimiId,d.id,hy.id,sol.id,sol62Id,argon.id,astraId,hydrogen.id,astraV2.id,carbon.id,neon.id,haiku.id,sonnet.id,o.id]);
+assert.deepEqual(blackholeTableRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,sonnet.id,neon.id,haiku.id,carbon.id,astraV2.id,hydrogen.id,argon.id,sol.id,sol62Id,hy.id,d.id,kimiId,m.id]);
 for(const key of ['score','tier','model','date','recommendation','lines','environment','tech'])for(const direction of [-1,1]){
  const other=structuredClone(d);other.id='sort-fixture';other.model='A';other.date='250101';other.tier=3;
  assert.equal(blackholeRows([other,d,w],key,direction)[0].id,w.id,'Example stays pinned outside every sort');
+ const table=blackholeTableRows(BLACKHOLE_WORKS,key,direction);
+ assert.equal(table[0],w,'Example stays pinned when repeated runs are folded');
+ const astra=table.find(work=>work.id===astraV2.id);
+ assert.equal(astra.variantName,'GPT-6.2 Astra');
+ assert.deepEqual(astra.alternates,[astraV1],'Changing sort must keep the same highest-scoring run visible');
 }
+
+const reruns=[1.2,1.3,1.4].map((J5,i)=>{
+  const run=structuredClone(d);
+  run.id=`rerun-${i+1}`;
+  if(i>0)run.model+=` #${i+1}`;
+  run.score.advanced.J5=J5;
+  return run;
+});
+assert.equal(blackholeScore(reruns[0]).total,blackholeScore(reruns[2]).total);
+const sameModelExample={...w,model:reruns[0].model};
+const repeated=blackholeTableRows([sameModelExample,...reruns]);
+assert.equal(repeated.length,2);
+assert.equal(repeated[0],sameModelExample,'An example cannot be folded into a model group');
+assert.equal(repeated[1].id,reruns[2].id,'Use the exact score to rank runs that display the same score');
+assert.deepEqual(repeated[1].alternates,[reruns[1],reruns[0]]);
 
 const published=await readdir('.sites-static/blackhole');
 assert.deepEqual(published.sort(),BLACKHOLE_WORKS.map(w=>w.file.split('/').pop()).sort(),'Only listed submissions enter the deployment');
