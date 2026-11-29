@@ -5,7 +5,7 @@ import {BLACKHOLE_WORKS,BLACKHOLE_GROUPS,blackholeScore,blackholeRows} from '../
 
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
-assert.equal(BLACKHOLE_WORKS.length,15,'One pinned example and fourteen published submissions');
+assert.equal(BLACKHOLE_WORKS.length,16,'One pinned example and fifteen published submissions');
 const w=BLACKHOLE_WORKS[0];
 assert.equal(w.id,'Fable5.2(Max)(Claude Code)');assert.equal(w.example,true);assert.ok(!w.reference);
 assert.equal(w.tier,1);assert.equal(w.recommendation,'△△△△△');assert.equal(w.reason,'示例、未按任务文档执行、任务发布者');assert.equal(w.environment,'Claude Code');
@@ -201,9 +201,29 @@ assert.equal(hash(await readFile(carbon.file)), '9e6d4bc16f4b639513cd92efa5c6c55
 assert.equal(hash(await readFile(carbon.shot)), '8beb0fb1caa091bbabcce208a873014ff164b6773b3e569e1f0700b80b14a2ba');
 assert.equal((await readFile(carbon.file)).length, carbon.bytes);
 assert.equal((await readFile(carbon.file, 'utf8')).split('\n').length - 1, carbon.lines);
+const astraV2 = BLACKHOLE_WORKS.find(work => work.id === 'GPT6.2Astra(Max)(Codex)V2');
+assert.ok(astraV2);
+assert.deepEqual(
+  [astraV2.model, astraV2.date, astraV2.logo, astraV2.tech, astraV2.score.reviewedAt],
+  ['GPT-6.2 Astra (Max) #2', '261129', 'openai', 'WebGL2', '2026-11-29'],
+);
+const astraV1 = BLACKHOLE_WORKS.find(work => work.id === astraId);
+for (const field of ['tier', 'environment', 'recommendation', 'reason', 'reasonEn', 'priceModel']) {
+  assert.equal(astraV2[field], astraV1[field]);
+}
+const astraV2Score = blackholeScore(astraV2);
+assert.equal(astraV2.score.fatal, null);
+assert.deepEqual(
+  [astraV2Score.base, astraV2Score.advanced, astraV2Score.free, astraV2Score.adjustment, astraV2Score.performanceDeduction, astraV2Score.exact, astraV2Score.total],
+  [60, 39.5, 16, 0, 0, 115.5, 116],
+);
+assert.equal(hash(await readFile(astraV2.file)), '037c07ac4154e5a92534a59bc2e8be9f5f907bbca96857ff140ea4f3554d808f');
+assert.equal(hash(await readFile(astraV2.shot)), '68e1582fc1a81b57849370270f6b50a3352fe73729a9d066aa09130408ebcb3a');
+assert.equal((await readFile(astraV2.file)).length, astraV2.bytes);
+assert.equal((await readFile(astraV2.file, 'utf8')).split('\n').length - 1, astraV2.lines);
 
-assert.deepEqual(blackholeRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,sonnet.id,neon.id,haiku.id,carbon.id,hydrogen.id,astraId,argon.id,sol.id,sol62Id,hy.id,d.id,kimiId,m.id]);
-assert.deepEqual(blackholeRows(BLACKHOLE_WORKS,'score',1).map(w=>w.id),[w.id,m.id,kimiId,d.id,hy.id,sol.id,sol62Id,argon.id,astraId,hydrogen.id,carbon.id,neon.id,haiku.id,sonnet.id,o.id]);
+assert.deepEqual(blackholeRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,sonnet.id,neon.id,haiku.id,carbon.id,astraV2.id,hydrogen.id,astraId,argon.id,sol.id,sol62Id,hy.id,d.id,kimiId,m.id]);
+assert.deepEqual(blackholeRows(BLACKHOLE_WORKS,'score',1).map(w=>w.id),[w.id,m.id,kimiId,d.id,hy.id,sol.id,sol62Id,argon.id,astraId,hydrogen.id,astraV2.id,carbon.id,neon.id,haiku.id,sonnet.id,o.id]);
 for(const key of ['score','tier','model','date','recommendation','lines','environment','tech'])for(const direction of [-1,1]){
  const other=structuredClone(d);other.id='sort-fixture';other.model='A';other.date='250101';other.tier=3;
  assert.equal(blackholeRows([other,d,w],key,direction)[0].id,w.id,'Example stays pinned outside every sort');

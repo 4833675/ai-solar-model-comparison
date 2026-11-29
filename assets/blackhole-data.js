@@ -401,6 +401,33 @@ export const BLACKHOLE_WORKS = [{
     note: "自动项 68.5/68.5、六项画布一致性和 20 项自检全部通过。五项自由发挥各得 4 分。第一人称镜头能穿过视界，面板的一项 RK4 实测误报 0.00 M。默认场景通过 616 秒离线运行、窗口尺寸变化和约 63 秒的标签页隐藏检查。",
     noteEn: "All 68.5 automated points, six canvas consistency checks and 20 self-checks pass. Five extensions earn four points each. The first-person camera crosses the horizon and one separate RK4 measurement incorrectly reports 0.00 M. The default scene passed 616 seconds of offline operation, window resizing and about 63 seconds in a hidden tab."
   }
+}, {
+  id: "GPT6.2Astra(Max)(Codex)V2", model: "GPT-6.2 Astra (Max) #2",
+  file: "blackhole/GPT6.2Astra(Max)(Codex)V2.html",
+  shot: "assets/shots/blackhole/GPT6.2Astra(Max)(Codex)V2.jpg",
+  date: "261129", tier: 1, environment: "Codex", logo: "openai",
+  recommendation: "▽▽▽▽▽", reason: "不要跟他讨论问题，因为他不会替你多想",
+  reasonEn: "Don't bounce ideas off it. It won't think things through for you",
+  tech: "WebGL2", lines: 1183, bytes: 117639, priceModel: "GPT-6.2 Astra",
+  score: {
+    task: "blackhole-v1", reviewedAt: "2026-11-29",
+    base: { A1:4,A2:4,A3:4,B1:6,B2:6,C1:4,C2:5,C3a:1,C3b:1,C3c:1,C4:2,
+      F1:{hdr:1,bloom:1,aces:1},F2a:1.5,F2b:1.5,F3:{fps:60.1,renderScale:.75,adaptive:true,score:4},F4:2,
+      G1:2,G2:{working:9,score:2},G3:3,G4a:2,G4b:1 },
+    advanced: { H1:6,H2:3,H3a:1,H3b:1,H3c:1,I1:2,I2:4,I3:2,
+      J1:3,J2:3,J3:2,J4:2,J5:1.5,R1a:1,R1b:1,R2a:2,R2b:1,R3:1,V1:1,V2:1 },
+    free: [
+      {name:"圆轨道双钟",usable:1,number:1,computed:1,integrated:1},
+      {name:"热斑光变",usable:1,number:1,computed:1,integrated:1},
+      {name:"潮汐半径与碎片回落",usable:1,number:1,computed:1,integrated:1},
+      {name:"银心 S 星团与红移",usable:1,number:1,computed:1,integrated:1}
+    ], rootCauses: [], fatal: null,
+    deductions: [
+      {points:.5,zh:"a = 0.998、r₀ = 3 M 时，牛顿对照的画面起点是 3.000 M，相对论粒子为 3.162 M。两条轨道使用不同的坐标转换，初始切向速度也不同。",en:"At a = 0.998 and r₀ = 3 M, the Newtonian path starts at 3.000 M on the plot and the relativistic particle at 3.162 M. The two paths use different coordinate conversions and initial tangential speeds."}
+    ],
+    note: "自动项 68.5/68.5、六项画布一致性和 30 项自检通过。双钟、热斑、潮汐瓦解和 S 星团各加 4 分。默认场景通过十分钟离线运行、调整窗口尺寸和约 63 秒的标签页隐藏检查。",
+    noteEn: "All 68.5 automated points, six canvas consistency checks and 30 self-checks pass. The two clocks, hotspot, tidal disruption and S-star cluster each earn four points. The default scene passed ten minutes offline, window resizing and about 63 seconds in a hidden tab."
+  }
 }];
 
 export const BLACKHOLE_GROUPS = [
