@@ -3,6 +3,108 @@
   'use strict';
 
   window.SCORES = {
+"MiniMaxM4(Max)V1":{
+  "reference": false,
+  "featureMap": {
+    "rings": 1,
+    "belt": 1,
+    "bloom": 1,
+    "aces": 1,
+    "atmo": 0.4
+  },
+  "orbitModel": {
+    "geometry": 1,
+    "kepler": 1,
+    "elements": 1,
+    "orientation": 1,
+    "epoch": 1
+  },
+  "orbitRuntime": {
+    "pathFit": 0.5,
+    "stability": 1
+  },
+  "moons": 7,
+  "hasEarthMoon": true,
+  "earthMoonValid": true,
+  "moonEvidence": [
+    {
+      "id": "moon",
+      "parent": "earth",
+      "quality": 1,
+      "actualInclinationDeg": 5.153527,
+      "expectedInclinationDeg": 5.145,
+      "reason": "相对黄道有向倾角实测约 5.154°，绕地球顺行。"
+    },
+    {
+      "id": "io",
+      "parent": "jupiter",
+      "quality": 0,
+      "actualInclinationDeg": 180,
+      "expectedInclinationDeg": 0.04,
+      "reason": "切向基手性翻转，绕正确母星且周期有限，但有向倾角约 180°，轨道变成逆行。"
+    },
+    {
+      "id": "europa",
+      "parent": "jupiter",
+      "quality": 0,
+      "actualInclinationDeg": 180,
+      "expectedInclinationDeg": 0.5,
+      "reason": "切向基手性翻转，绕正确母星且周期有限，但有向倾角约 180°，轨道变成逆行。"
+    },
+    {
+      "id": "ganymede",
+      "parent": "jupiter",
+      "quality": 0,
+      "actualInclinationDeg": 179.999999,
+      "expectedInclinationDeg": 0.2,
+      "reason": "切向基手性翻转，绕正确母星且周期有限，但有向倾角约 180°，轨道变成逆行。"
+    },
+    {
+      "id": "callisto",
+      "parent": "jupiter",
+      "quality": 0,
+      "actualInclinationDeg": 180,
+      "expectedInclinationDeg": 0.3,
+      "reason": "切向基手性翻转，绕正确母星且周期有限，但有向倾角约 180°，轨道变成逆行。"
+    },
+    {
+      "id": "titan",
+      "parent": "saturn",
+      "quality": 0,
+      "actualInclinationDeg": 180,
+      "expectedInclinationDeg": 0.3,
+      "reason": "切向基手性翻转，绕正确母星且周期有限，但有向倾角约 180°，轨道变成逆行。"
+    },
+    {
+      "id": "triton",
+      "parent": "neptune",
+      "quality": 0,
+      "actualInclinationDeg": 23.135,
+      "expectedInclinationDeg": 157.3,
+      "reason": "切向基手性翻转，声明 156.865°，实际绕海王星正轴约 23.135°，变成顺行。"
+    }
+  ],
+  "halley": false,
+  "otherComets": 1,
+  "correctness": {
+    "runtime": 5,
+    "data": 3.5,
+    "integrity": 4.5
+  },
+  "visualBase": null,
+  "interaction": {
+    "drag": 1,
+    "zoom": 1,
+    "focus": 1,
+    "follow": 1,
+    "pauseReset": 1
+  },
+  "fatal": null,
+  "note": "原生离线 WebGL2，双向土星环影、运动小天体带、六级 HDR 泛光与末端 ACES 有效。大气使用边缘散射近似。八大行星采用 JPL 短期根数。平时播放时卫星轨道线每 20 个模拟日才重建，月球等会离开轨道线。7 颗卫星中仅月球有效；四颗伽利略卫星与土卫六被算成逆行，海卫一反而顺行。哈雷轨道形状和逆行方向正确，但代码把 1994 年 2 月 17 日当成一次近日点，导致 1986–1994 年间完成一整圈；该日作品约 0.587 AU，JPL Horizons 约 18.94 AU。因此哈雷项为 0，67P 独立运行加 1。月球遥测混用显示比例；金星、天王星实际成顺行，谷神星 2000 年初黄经偏差约 97°。拖拽、缩放、点击聚焦、跟随、暂停和回到现在通过；5–8 键因插入谷神星而错位。",
+  "reviewedAt": "2026-12-04",
+  "reviewVersion": "V3-20261204"
+},
+
 "ClaudeOpus5.5(high)V1":{
   "reference": false,
   "featureMap": {

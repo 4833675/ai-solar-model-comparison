@@ -37,6 +37,12 @@
     return !key || modelSearchKey(work && work.model).includes(key);
   };
   const PERSONAL_RECOMMENDATIONS = {
+"MiniMaxM4(Max)V1":{
+  "direction": "down",
+  "count": 10,
+  "zh": "这是我见过消耗最多的任务，用掉了一整个周额度。其他家最多也就是2个5小时。甚至才用了6000万token，这价格毫无性价比可言，与能力完全不成正比",
+  "en": "This is the most quota I’ve ever seen a single task use. It burned through an entire week’s allowance. Other providers have cost me at most two five-hour windows. This one used only 60 million tokens. At this price, the model’s capabilities don’t come close to justifying the cost."
+},
 "ClaudeOpus5.5(high)V1":{
   "direction": "up",
   "count": 5,
