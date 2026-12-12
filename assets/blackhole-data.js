@@ -109,7 +109,7 @@ export const BLACKHOLE_WORKS = [{
     noteEn: 'The vertical-axis cause produces 18.79 cascading points of loss, capped at six with a 12.79 refund. This includes manual H3c measurements; the 64-ray limit is retained separately. Extensions: EHT 4, radial fall 4, microlensing 1, chirp 2. EHT angular response is uncalibrated, and fall tidal/post-singularity readouts have errors. The default scene ran for over 12 minutes without non-finite pixels or GL errors. Recovery used an equivalent 276.1-second rAF suspension; literal tab hiding was not verified.'
   }
 }, {
-  id: 'GPT6.1Sol(Max)(Codex)V1', model: 'GPT-6.1 Sol (Max)',
+  id: 'GPT6.1Sol(Max)(Codex)V1', model: 'GPT-6.1 Sol (Max)', archived: true,
   file: 'blackhole/GPT6.1Sol(Max)(Codex)V1.html',
   shot: 'assets/shots/blackhole/GPT6.1Sol(Max)(Codex)V1.jpg',
   date: '261111', tier: 1, environment: 'Codex', logo: 'openai',
@@ -502,6 +502,7 @@ export function blackholeTableRows(works, key, direction) {
   const groups = new Map();
   const rows = [];
   for (const work of blackholeRows(works)) {
+    if (work.archived) continue;
     if (work.example) {
       rows.push(work);
       continue;
