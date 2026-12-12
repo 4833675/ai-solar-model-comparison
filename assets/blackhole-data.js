@@ -306,7 +306,7 @@ export const BLACKHOLE_WORKS = [{
     noteEn: "All 68.5 automated points, six canvas consistency checks, and 19 self-checks pass. Five extensions earn four points each. The S2 framing preset crops the orbit. Scrolling out to 120000 M brings it fully into view. The default scene ran offline for 10 minutes and passed resize testing. Background recovery was checked with an equivalent 90-second animation-frame pause."
   }
 }, {
-  id: "Gemini4Argon(high)(Antigravity)V1", model: "Gemini 4 Argon (high)",
+  id: "Gemini4Argon(high)(Antigravity)V1", model: "Gemini 4 Argon (high)", archived: true,
   file: "blackhole/Gemini4Argon(high)(Antigravity)V1.html",
   shot: "assets/shots/blackhole/Gemini4Argon(high)(Antigravity)V1.jpg",
   date: "261122", tier: 2, environment: "Antigravity", logo: "gemini",

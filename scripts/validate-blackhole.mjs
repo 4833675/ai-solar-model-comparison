@@ -240,13 +240,13 @@ assert.equal((await readFile(astra63.file, 'utf8')).split('\n').length - 1, astr
 
 assert.deepEqual(blackholeRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,astra63.id,sonnet.id,neon.id,haiku.id,carbon.id,astraV2.id,hydrogen.id,astraId,argon.id,sol.id,sol62Id,hy.id,d.id,kimiId,m.id]);
 assert.deepEqual(blackholeRows(BLACKHOLE_WORKS,'score',1).map(w=>w.id),[w.id,m.id,kimiId,d.id,hy.id,sol.id,sol62Id,argon.id,astraId,hydrogen.id,astraV2.id,carbon.id,neon.id,haiku.id,astra63.id,sonnet.id,o.id]);
-assert.deepEqual(BLACKHOLE_WORKS.filter(work=>work.archived),[sol],'Keep Sol available by direct URL and out of the table');
-assert.deepEqual(blackholeTableRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,astra63.id,sonnet.id,neon.id,haiku.id,carbon.id,astraV2.id,hydrogen.id,argon.id,sol62Id,hy.id,d.id,kimiId,m.id]);
+assert.deepEqual(BLACKHOLE_WORKS.filter(work=>work.archived),[sol,argon],'Keep Sol and Argon available by direct URL and out of the table');
+assert.deepEqual(blackholeTableRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,astra63.id,sonnet.id,neon.id,haiku.id,carbon.id,astraV2.id,hydrogen.id,sol62Id,hy.id,d.id,kimiId,m.id]);
 for(const key of ['score','tier','model','date','recommendation','lines','environment','tech'])for(const direction of [-1,1]){
  const other=structuredClone(d);other.id='sort-fixture';other.model='A';other.date='250101';other.tier=3;
  assert.equal(blackholeRows([other,d,w],key,direction)[0].id,w.id,'Example stays pinned outside every sort');
  const table=blackholeTableRows(BLACKHOLE_WORKS,key,direction);
- assert.ok(table.every(row=>row.id!==sol.id && !row.alternates?.some(alt=>alt.id===sol.id)),'Sorting must not restore Sol');
+ assert.ok(table.every(row=>!row.archived && !row.alternates?.some(alt=>alt.archived)),'Sorting must not restore archived submissions');
  assert.equal(table[0],w,'Example stays pinned when repeated runs are folded');
  const astra=table.find(work=>work.id===astraV2.id);
  assert.equal(astra.variantName,'GPT-6.2 Astra');
