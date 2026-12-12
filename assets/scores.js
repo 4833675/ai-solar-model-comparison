@@ -3,6 +3,115 @@
   'use strict';
 
   window.SCORES = {
+"GPT6.3Astra(Light)V1-TasksAssignedByOpus5":{
+  "reference": false,
+  "featureMap": {
+    "rings": 1,
+    "belt": 1,
+    "bloom": 1,
+    "aces": 1,
+    "atmo": 1
+  },
+  "orbitModel": {
+    "geometry": 1,
+    "kepler": 1,
+    "elements": 1,
+    "orientation": 1,
+    "epoch": 1
+  },
+  "orbitRuntime": {
+    "pathFit": 1,
+    "stability": 1
+  },
+  "moons": 8,
+  "hasEarthMoon": true,
+  "earthMoonValid": true,
+  "moonEvidence": [
+    {
+      "id": "moon",
+      "parent": "earth",
+      "quality": 1,
+      "actualInclinationDeg": 5.145,
+      "expectedInclinationDeg": 5.145,
+      "reason": "相对地球的位置在 27.32166 天后闭合，以黄道面为参考。"
+    },
+    {
+      "id": "io",
+      "parent": "jupiter",
+      "quality": 1,
+      "actualInclinationDeg": 0.05,
+      "expectedInclinationDeg": 0.05,
+      "reason": "相对木星的位置在 1.769138 天后闭合，以母行星赤道面为参考。"
+    },
+    {
+      "id": "europa",
+      "parent": "jupiter",
+      "quality": 1,
+      "actualInclinationDeg": 0.47,
+      "expectedInclinationDeg": 0.47,
+      "reason": "相对木星的位置在 3.551181 天后闭合，以母行星赤道面为参考。"
+    },
+    {
+      "id": "ganymede",
+      "parent": "jupiter",
+      "quality": 1,
+      "actualInclinationDeg": 0.2,
+      "expectedInclinationDeg": 0.2,
+      "reason": "相对木星的位置在 7.154553 天后闭合，以母行星赤道面为参考。"
+    },
+    {
+      "id": "callisto",
+      "parent": "jupiter",
+      "quality": 1,
+      "actualInclinationDeg": 0.19,
+      "expectedInclinationDeg": 0.19,
+      "reason": "相对木星的位置在 16.689 天后闭合，以母行星赤道面为参考。"
+    },
+    {
+      "id": "titan",
+      "parent": "saturn",
+      "quality": 1,
+      "actualInclinationDeg": 0.35,
+      "expectedInclinationDeg": 0.35,
+      "reason": "相对土星的位置在 15.945 天后闭合，以母行星赤道面为参考。"
+    },
+    {
+      "id": "triton",
+      "parent": "neptune",
+      "quality": 1,
+      "actualInclinationDeg": 156.9,
+      "expectedInclinationDeg": 156.9,
+      "reason": "相对海王星的位置在 5.876854 天后闭合，以海王星赤道面为参考，逆行方向正确。"
+    },
+    {
+      "id": "charon",
+      "parent": "pluto",
+      "quality": 1,
+      "actualInclinationDeg": 0.08,
+      "expectedInclinationDeg": 0.08,
+      "reason": "相对冥王星的位置在 6.3872 天后闭合，以母行星赤道面为参考。"
+    }
+  ],
+  "halley": true,
+  "otherComets": 0,
+  "correctness": {
+    "runtime": 5,
+    "data": 5,
+    "integrity": 5
+  },
+  "visualBase": null,
+  "interaction": {
+    "drag": 1,
+    "zoom": 0.5,
+    "focus": 1,
+    "follow": 1,
+    "pauseReset": 1
+  },
+  "fatal": null,
+  "note": "原生离线 WebGL2。行星使用任务给定的 J2000 根数及世纪变化率。压缩和真实距离下抽测六个时刻，轨道线与天体中心的最大偏差小于该天体显示半径的 6%。八颗卫星的周期、参考面和方向均通过核验，海卫一以 156.9° 逆行。哈雷彗星以 162.26° 逆行，按任务给定周期推算，2061 年 6 月 8 日距太阳约 0.586 AU。双向环影、运动小天体带、六级泛光、全画面 ACES 和大气散射均有效。19 个天体都能聚焦，快进、倒放跟随和暂停可用。全景下镜头可拉近至距日心 1.21，进入半径 4.6 的太阳内部，缩放得 1.25/2.5。单独聚焦太阳时最近距离为 5.566。",
+  "reviewedAt": "2026-12-12",
+  "reviewVersion": "V3-20261212"
+},
 "GPT6.3Astra(Max)V1":{
   "reference": false,
   "featureMap": {
