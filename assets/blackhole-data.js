@@ -432,6 +432,7 @@ export const BLACKHOLE_WORKS = [{
   }
 }, {
   id: "GPT6.3Astra(Max)(Codex)V1", model: "GPT-6.3 Astra (Max)",
+  variantGroup: "GPT-6.3 Astra",
   file: "blackhole/GPT6.3Astra(Max)(Codex)V1.html",
   shot: "assets/shots/blackhole/GPT6.3Astra(Max)(Codex)V1.jpg",
   date: "261212", tier: 0, environment: "Codex", logo: "openai",
@@ -456,6 +457,34 @@ export const BLACKHOLE_WORKS = [{
     ],
     note: "自动项 68.5/68.5，六项画布一致性和 58 项自检全部通过。银心星团、热斑光变、轨道双钟、光线探针和潮汐瓦解各得 4 分。默认画面通过十分钟离线运行、窗口缩放和约 63 秒的标签页隐藏测试。",
     noteEn: "All 68.5 automated points, six canvas consistency checks and 58 self-checks pass. The S-star cluster, hotspot light curve, orbital clocks, ray probe and tidal disruption each earn four points. The scene passed ten minutes offline, resizing and about 63 seconds in a hidden tab."
+  }
+}, {
+  id: "GPT6.3Astra(high)(Codex)V1", model: "GPT-6.3 Astra (high)",
+  variantGroup: "GPT-6.3 Astra",
+  file: "blackhole/GPT6.3Astra(high)(Codex)V1.html",
+  shot: "assets/shots/blackhole/GPT6.3Astra(high)(Codex)V1.jpg",
+  date: "261212", tier: 0, environment: "Codex", logo: "openai",
+  recommendation: "△△△△△", reason: "差点儿意思", reasonEn: "It’s missing that little something.",
+  tech: "WebGL2", lines: 1064, bytes: 76271, priceModel: "GPT-6.3 Astra",
+  score: {
+    task: "blackhole-v1", reviewedAt: "2026-12-12",
+    base: { A1:4,A2:4,A3:4,B1:6,B2:6,C1:4,C2:5,C3a:1,C3b:1,C3c:1,C4:2,
+      F1:{hdr:1,bloom:1,aces:1},F2a:1.5,F2b:1.5,F3:{fps:60.1,renderScale:1,adaptive:true,score:4},F4:2,
+      G1:2,G2:{working:9,score:2},G3:3,G4a:2,G4b:1 },
+    advanced: { H1:6,H2:3,H3a:1,H3b:1,H3c:1,I1:2,I2:4,I3:2,
+      J1:3,J2:3,J3:2,J4:2,J5:1.5,R1a:1,R1b:1,R2a:2,R2b:1,R3:1,V1:1,V2:1 },
+    free: [
+      {name:"银心 S 星团与相对论红移",usable:1,number:1,computed:1,integrated:1},
+      {name:"圆轨道双钟与时间膨胀",usable:1,number:1,computed:1,integrated:1},
+      {name:"热斑与光变曲线",usable:1,number:1,computed:1,integrated:1},
+      {name:"薄盘温度对照与辐射效率",usable:1,number:1,computed:1,integrated:1},
+      {name:"GW150914 旋近啁啾",usable:1,number:1,computed:1,integrated:1}
+    ], rootCauses: [], fatal: null,
+    deductions: [
+      {points:.5,zh:"自转 0.998、初始半径 3 M 时，牛顿对照与相对论轨道使用不同的坐标转换，绘制半径分别为 3.000 M 和 3.162 M。",en:"At spin 0.998 and initial radius 3 M, the Newtonian and relativistic plots use different coordinate transforms and start at 3.000 M and 3.162 M."}
+    ],
+    note: "自动项 68.5/68.5，六项画面一致性和 33 项自检通过。五项扩展各得 4 分。S 星团补测发现 S14 在部分日期的距离错误，1998.637 年显示 4,712.11 AU，按给定根数计算约 1,084.58 AU。该项其余实测值已达到多参数核验要求。S2 的位置与进动通过。",
+    noteEn: "All 68.5 automated points, six canvas consistency checks and 33 self-checks passed. Each of the five extensions earned four points. A separate S14 test found 4,712.11 AU at year 1998.637 versus 1,084.58 AU from the specified elements. Other independent measurements satisfy the numerical criteria. S2 positions and precession passed."
   }
 }, {
   id: "MiniMaxM4(Max)(MiniMaxCode)V1", model: "MiniMax M4 (Max)",
@@ -530,7 +559,9 @@ export function blackholeRows(works, key='score', direction=-1) {
 export function blackholeTableRows(works, key, direction) {
   const groups = new Map();
   const rows = [];
-  for (const work of blackholeRows(works)) {
+  // Stable sort keeps the first published run as primary on an exact tie.
+  const byScore = [...works].sort((a,b) => blackholeScore(b).exact - blackholeScore(a).exact);
+  for (const work of byScore) {
     if (work.archived) continue;
     if (work.example) {
       rows.push(work);
