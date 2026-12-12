@@ -3,6 +3,62 @@
   'use strict';
 
   window.SCORES = {
+"GPT6.3Astra(Max)V1":{
+  "reference": false,
+  "featureMap": {
+    "rings": 1,
+    "belt": 1,
+    "bloom": 0,
+    "aces": 0,
+    "atmo": 0.4
+  },
+  "orbitModel": {
+    "geometry": 1,
+    "kepler": 1,
+    "elements": 1,
+    "orientation": 1,
+    "epoch": 1
+  },
+  "orbitRuntime": {
+    "pathFit": 1,
+    "stability": 1
+  },
+  "moons": 1,
+  "hasEarthMoon": true,
+  "earthMoonValid": true,
+  "moonEvidence": [
+    {
+      "id": "Moon",
+      "parent": "Earth",
+      "quality": 1,
+      "periodDays": 27.32166,
+      "actualInclinationDeg": 5.06894,
+      "reference": "J2000 ecliptic",
+      "sourceLines": "L455–501, L1056–1109",
+      "reason": "地心星历与独立计算吻合，月球顺行。2026-12-12 00:00 UTC 实测相对黄道倾角约 5.069°。"
+    }
+  ],
+  "halley": false,
+  "otherComets": 0,
+  "correctness": {
+    "runtime": 5,
+    "data": 5,
+    "integrity": 5
+  },
+  "visualBase": null,
+  "interaction": {
+    "drag": 1,
+    "zoom": 1,
+    "focus": 1,
+    "follow": 1,
+    "pauseReset": 1
+  },
+  "fatal": null,
+  "reviewedAt": "2026-12-12",
+  "reviewVersion": "V3-20261212",
+  "note": "原生离线 WebGL2。八大行星与月球使用内嵌 JPL DE440s 星历，1900–2100 年间抽测 14 个时刻，共 126 组位置，和原始星历在相同星历时刻的最大差约 8.8 米。轨道线贴合，月球是唯一卫星。土星与光环相互投影，15,800 颗主带粒子随时间运动，日月食回放可用。太阳光晕由着色器直接绘制，缺少 Bloom 和 ACES，大气为简化边缘辉光。未实现哈雷或其他彗星。拖拽、缩放、聚焦、正倒放跟随、暂停及初始日期复位通过。"
+},
+
 "MiniMaxM4(Max)V1":{
   "reference": false,
   "featureMap": {

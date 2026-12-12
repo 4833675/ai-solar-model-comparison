@@ -34,7 +34,18 @@ const RETIRED_KIMIK3_IDS = new Set(["KimiK3Max-TasksAssignedByOpus5","KimiK3Max"
 const GEMINI4_IDS = new Set(["Gemini4Carbon(high)V1","Gemini4Neon(xhigh)V1","Gemini4Hydrogen(xhigh)V1","Gemini4Argon(high)V1","Gemini4Argon(high)V2"]);
 const CLAUDE55_HIGH_IDS = new Set(["ClaudeOpus5.5(high)V1","ClaudeSonnet5.5(high)V1"]);
 const MINIMAX_M4_ID = "MiniMaxM4(Max)V1";
-const RECENT_ONE_LINE_IDS = new Set([...GEMINI4_IDS, ...CLAUDE55_HIGH_IDS, MINIMAX_M4_ID]);
+const ASTRA63_ID = "GPT6.3Astra(Max)V1";
+const RETIRED_ASTRA_IDS = new Set([
+  "GPT6.2Astra(light)V1-TasksAssignedByOpus5",
+  "GPT6.2Astra(Max)V1",
+  "GPT6Astra(Light)V1-TasksAssignedByOpus5",
+  "GPT6Astra(Ultra)V1",
+  "GPT6Astra(Max)V1",
+  "GPT6Astra(xhigh)V1",
+  "GPT6Astra(Light)V1",
+  "GPT6Astra(Medium)V1-TasksAssignedByOpus5"
+]);
+const RECENT_ONE_LINE_IDS = new Set([...GEMINI4_IDS, ...CLAUDE55_HIGH_IDS, MINIMAX_M4_ID, ASTRA63_ID]);
 const RECENT_PRICE_FAMILIES = new Set(["GPT-6.3 Astra", "MiniMax M4", "Gemini 4 Carbon","Gemini 4 Neon","Gemini 4 Hydrogen","Gemini 4 Argon"]);
 const GPT62_PRICE_FAMILIES = new Set(["GPT-6.2 Astra","GPT-6.2 Sol"]);
 const GPT62_SPEC_IDS = new Set(["GPT6.2Astra(light)V1-TasksAssignedByOpus5","GPT6.2Sol(Max)V1-TasksAssignedByOpus5"]);
@@ -67,6 +78,7 @@ const canonical = value => Array.isArray(value) ? value.map(canonical)
 const digest = value => createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
 
 const CANONICAL_NAMES = {
+  [ASTRA63_ID]: "GPT-6.3 Astra (Max)",
   [MINIMAX_M4_ID]: "MiniMax M4 (Max)",
   "ClaudeOpus5.5(high)V1": "Claude Opus 5.5 (high)",
   "ClaudeSonnet5.5(high)V1": "Claude Sonnet 5.5 (high)",
@@ -245,6 +257,7 @@ const CANONICAL_NAMES = {
 };
 
 const EXPECTED_EXACT = {
+  [ASTRA63_ID]: 80.26,
   [MINIMAX_M4_ID]: 11699 / 150,
   "ClaudeOpus5.5(high)V1": 29033 / 300,
   "ClaudeSonnet5.5(high)V1": 27083 / 300,
@@ -427,6 +440,7 @@ const EXPECTED_EXACT = {
 // correctness(3) | legacy visualBase (not scored) | interaction(5) | fatal | fatalReason.
 // This is deliberately independent of the score formula: compensated field drift must still fail.
 const EXPECTED_AUDIT_FINGERPRINT = {
+  [ASTRA63_ID]: "0|1|1|0|0|0.4|1|1|1|1|1|1|1|1|1|0|0|5|5|5|-|1|1|1|1|1|-|-|moonEvidence:b49049f128a17dd6a10e9c7694496b5d5cd315ec04f1cd61ca10fd3a4efc17f0",
   [MINIMAX_M4_ID]: "0|1|1|1|1|0.4|1|1|1|1|1|0.5|1|7|1|0|1|5|3.5|4.5|-|1|1|1|1|1|-|-|moonEvidence:a6673b91e358e38e2bbd6dabba8e00661d5808f19ddddc3a535371cff1a0f6d6",
   "ClaudeOpus5.5(high)V1": "0|1|1|1|1|0.4|1|1|1|1|1|0.5|1|21|1|1|2|5|4|5|-|1|0.5|1|1|1|-|-|moonEvidence:383f3e707e72357e1bcc1a8af558f226c328bcffe98ad09b2f844a65cb01816a",
   "ClaudeSonnet5.5(high)V1": "0|1|1|1|1|0.4|1|1|1|1|1|0.5|1|8|1|1|0|5|4|5|-|1|0.5|1|1|1|-|-|moonEvidence:f25734f2c92c8bb79057030150ad813c10c6919d115f0784380ec952565cc82d",
@@ -616,10 +630,10 @@ const auditFingerprint = score => [
   score.fatal ?? '-', score.fatalReason ?? '-',
 ].join('|') + (Array.isArray(score.moonEvidence) ? '|moonEvidence:' + digest(score.moonEvidence) : '');
 
-check(Array.isArray(WORKS) && WORKS.length === 168, `WORKS count must be 168, got ${WORKS?.length}`);
-check(Object.keys(SCORES).length === 168, `SCORES count must be 168, got ${Object.keys(SCORES).length}`);
-check(new Set(WORKS.map(w => w.id)).size === 168, 'WORKS IDs must be unique');
-check(new Set(Object.keys(SCORES)).size === 168, 'SCORES IDs must be unique');
+check(Array.isArray(WORKS) && WORKS.length === 169, `WORKS count must be 169, got ${WORKS?.length}`);
+check(Object.keys(SCORES).length === 169, `SCORES count must be 169, got ${Object.keys(SCORES).length}`);
+check(new Set(WORKS.map(w => w.id)).size === 169, 'WORKS IDs must be unique');
+check(new Set(Object.keys(SCORES)).size === 169, 'SCORES IDs must be unique');
 const workIds = [...WORKS.map(w => w.id)].sort();
 const scoreIds = Object.keys(SCORES).sort();
 check(JSON.stringify(workIds) === JSON.stringify(scoreIds), 'WORKS/SCORES IDs have missing or extra entries');
@@ -650,7 +664,7 @@ for (const [family, ids] of Object.entries(renamedUltraIds)) {
 }
 check(JSON.stringify(WORKS.filter(work => /^Claude Haiku 5\.5 \(Ultracode·xhigh\)/.test(work.model)).map(work => work.id).sort()) === JSON.stringify([...renamedHaikuIds].sort()), 'The two existing Haiku records must use Ultracode·xhigh while preserving their original IDs');
 check(WORK_CREATION_DATES['DeepSeekV4Pro0813(Max)V2'] === '260814' && WORK_CREATION_DATES['DeepSeekV4Pro0813(Max)V2-TasksAssignedByOpus5'] === '260814', 'DeepSeek V4 Pro 0813 #2 must use its actual 260814 filesystem creation date');
-check(WORKS.filter(w => w.group === 'A').length === 97, 'Group A must contain all 97 one-line entries');
+check(WORKS.filter(w => w.group === 'A').length === 98, 'Group A must contain all 98 one-line entries');
 check(WORKS.filter(w => w.group === 'B').length === 71, 'Group B count must include both GPT-6.2 detailed-spec runs');
 const newlyArchivedIds = ['Opus5(Max)V1', 'MiniMax_M3_thinking-1', 'MiniMaxM3-TasksAssignedByOpus5', 'MiniMaxM3(high)V2-TasksAssignedByOpus5'];
 const newlyArchivedDocIds = ['Opus5Ultra-TasksAssignedByOpus5', 'Opus5(Low)V1-TasksAssignedByOpus5', 'Gemini3.1Pro-TasksAssignedByOpus5'];
@@ -723,7 +737,7 @@ const archiveBaselineIds = [
   'Gemini3.5Flash-TasksAssignedByOpus5',
 ].sort();
 const retiredDeepSeek0910Ids = new Set(["DeepSeekV4.1Flash0910(Max)V1","DeepSeekV4.1Flash0910(Max)V1-TasksAssignedByOpus5"]);
-const expectedHiddenIds = [...archiveBaselineIds.filter(id => !restoredIds.has(id)), ...retiredDeepSeek0910Ids, ...RETIRED_MINIMAX_PREVIEW_IDS, ...RETIRED_HY4_PREVIEW_IDS, ...RETIRED_KIMIK3_IDS, ...RETIRED_SOLAR_261118_IDS, ...MINIMAX_FLASH_IDS].sort();
+const expectedHiddenIds = [...archiveBaselineIds.filter(id => !restoredIds.has(id)), ...retiredDeepSeek0910Ids, ...RETIRED_MINIMAX_PREVIEW_IDS, ...RETIRED_HY4_PREVIEW_IDS, ...RETIRED_KIMIK3_IDS, ...RETIRED_SOLAR_261118_IDS, ...MINIMAX_FLASH_IDS, ...RETIRED_ASTRA_IDS].sort();
 check(JSON.stringify([...HIDDEN_WORK_IDS].sort()) === JSON.stringify(expectedHiddenIds), 'The offline-work set must include all explicitly retired records');
 const visibleWorks = SITE.visibleWorks();
 const archivedWorks = SITE.archivedWorks();
@@ -741,7 +755,8 @@ for (const id of restoredIds) check(archiveBaselineIds.includes(id), id + ': ret
 // Completed source, task-attribution and runtime reviews; each record retains its own review date.
 const currentReviewIds = new Set([
   ...RECENT_ONE_LINE_IDS,
-  ...GPT62_SOLAR_IDS,
+  "GPT6.2Sol(Max)V1",
+  "GPT6.2Sol(Max)V1-TasksAssignedByOpus5",
 "Hy4flash(high)V1",
 "Hy4flash(high)V1-TasksAssignedByOpus5",
 "Qwen4Max(xhigh)V1",
@@ -772,10 +787,6 @@ const currentReviewIds = new Set([
   "MuseSpark1.3Contributor(xhigh)V1-TasksAssignedByOpus5",
   "MuseSpark1.3Contributor(xhigh)V2",
   "MuseSpark1.3Contributor(xhigh)V2-TasksAssignedByOpus5",
-  "GPT6Astra(Light)V1-TasksAssignedByOpus5",
-  "GPT6Astra(Ultra)V1",
-  "GPT6Astra(Max)V1",
-  "GPT6Astra(xhigh)V1",
   "MiMoXProPreview(Unknown)V1",
   "MiMoXProPreview(Unknown)V1-TasksAssignedByOpus5",
   "MiMo2.6Flash(Unknown)V1",
@@ -786,8 +797,6 @@ const currentReviewIds = new Set([
   "Grok4.7(xhigh)V1-TasksAssignedByOpus5",
   "GPT6.1Sol(Ultra)V1",
   "Sonnet5.5(Max)V1",
-  "GPT6Astra(Light)V1",
-  "GPT6Astra(Medium)V1-TasksAssignedByOpus5",
   "GPT6Luna(Max)V1",
   "GPT6Luna(Max)V1-TasksAssignedByOpus5",
   "Haiku5.5(Ultracode)V1",
@@ -800,7 +809,7 @@ const currentReviewIds = new Set([
   "DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5"
 ]);
 const currentSpecReviewIds = new Set([
-  ...GPT62_SPEC_IDS,
+  "GPT6.2Sol(Max)V1-TasksAssignedByOpus5",
 "Hy4flash(high)V1-TasksAssignedByOpus5",
   "Fable5.2(Low)V1-TasksAssignedByOpus5",
   "Hy4(high)V1-TasksAssignedByOpus5",
@@ -815,12 +824,10 @@ const currentSpecReviewIds = new Set([
   "GLM5.3(Max)V2-TasksAssignedByOpus5",
   "MuseSpark1.3Contributor(xhigh)V1-TasksAssignedByOpus5",
   "MuseSpark1.3Contributor(xhigh)V2-TasksAssignedByOpus5",
-  "GPT6Astra(Light)V1-TasksAssignedByOpus5",
   "MiMoXProPreview(Unknown)V1-TasksAssignedByOpus5",
   "MiMo2.6Flash(Unknown)V1-TasksAssignedByOpus5",
   "MiMo2.6Pro(Unknown)V1-TasksAssignedByOpus5",
   "Grok4.7(xhigh)V1-TasksAssignedByOpus5",
-  "GPT6Astra(Medium)V1-TasksAssignedByOpus5",
   "GPT6Luna(Max)V1-TasksAssignedByOpus5",
   "Haiku5.5(Ultracode)V1-TasksAssignedByOpus5",
   "Haiku5.5(Ultracode·Max)V1-TasksAssignedByOpus5",
@@ -832,7 +839,7 @@ const originalWorks = WORKS.filter(work => !UNRATED_IDS.has(work.id) && !RECENT_
 const originalAssets = originalWorks.flatMap(work => [work.file, work.shot]).sort()
   .map(path => ({path, sha256: createHash('sha256').update(fs.readFileSync(asset(path))).digest('hex')}));
 check(originalAssets.length === 278 && digest(originalAssets) === '65c0d06a691930614fb636b9737294a20a13a6ff8cd2eb9a6c3fc7f481fb1e8a', 'All 278 existing model originals and saved screenshots must remain unchanged');
-check(currentReviewIds.size === 68 && currentSpecReviewIds.size === 28 && originalWorks.length === 139, 'Completed review provenance must cover every non-protected current record');
+check(currentReviewIds.size === 61 && currentSpecReviewIds.size === 25 && originalWorks.length === 139, 'Completed review provenance must cover every non-protected current record');
 check(JSON.stringify([...currentReviewIds].sort()) === JSON.stringify(visibleWorks.filter(w=>!UNRATED_IDS.has(w.id)&&!Object.hasOwn(protectedScoreDigests,w.id)).map(w=>w.id).sort()), 'Current source review must cover exactly all eligible current records, including folded runs');
 for (const id of currentSpecReviewIds) check(SITE.isVisibleWork(SITE.byId(id)) && SITE.byId(id).group === 'B', id + ': task-attribution scope must contain only current detailed-spec works');
 // The 2026-10-15 independent archive review covers 65 records; the manually scored Opus 5 Max remains protected.
@@ -841,16 +848,16 @@ const archivedEvidence = archiveEvidenceIds.map(id => [id,
   Object.fromEntries(Object.entries(SCORES[id]).filter(([key]) => key !== 'note'))])
   .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
 check(digest(archivedEvidence) === '0811239886d314b3584157563fa827441d9cabe1fc6a28e17af361347492de0b', 'The archive ledger must match the independent 2026-10-15 review and retain the protected manual score');
-check(archiveBaselineIds.length === 67 && archiveEvidenceIds.length === 66 && archivedWorks.length === 97 && archivedWorks.filter(w => w.group === 'A').length === 54 && archivedWorks.filter(w => w.group === 'B').length === 43, 'All 97 archived entries must remain available across their prompt formats');
+check(archiveBaselineIds.length === 67 && archiveEvidenceIds.length === 66 && archivedWorks.length === 105 && archivedWorks.filter(w => w.group === 'A').length === 59 && archivedWorks.filter(w => w.group === 'B').length === 46, 'All 105 archived entries must remain available across their prompt formats');
 check(archivedWorks.every(work => SITE.personalRecommendationFor(work)?.symbols === '-' && SITE.isArchivedWork(work)), 'Every offline model must use a dash recommendation');
-check(SITE.tableDisplayRowCount(archivedWorks.filter(w => w.group === 'A')) === 34 && SITE.tableDisplayRowCount(archivedWorks.filter(w => w.group === 'B')) === 31, 'Both offline tabs preserve numbered reruns and folded counts');
+check(SITE.tableDisplayRowCount(archivedWorks.filter(w => w.group === 'A')) === 36 && SITE.tableDisplayRowCount(archivedWorks.filter(w => w.group === 'B')) === 33, 'Both offline tabs preserve numbered reruns and folded counts');
 for (const group of ['A','B']) {
   const sol=SITE.tableDisplayRows(archivedWorks.filter(w=>w.group===group),'tier',1,'zh').find(w=>w.tableVariantBase==='GPT-5.6 Sol');
   check(sol?.id === (group==='A'?'GPT5.6SolUltra-WebGL2':'GPT5.6SolUltra-TasksAssignedByOpus5') && sol.tableAlternates.length === (group==='A'?6:5) && stripCreationDate(sol.model) === 'GPT-5.6 Sol (Ultra·Max)', `${group}: archived Sol must retain Ultra·Max as primary and all other efforts/runs`);
 }
-check(visibleWorks.length === 71, 'Active WORKS count must be 71');
-check(visibleWorks.filter(w => w.group === 'A').length === 43, 'Active Group A count must be 43');
-check(visibleWorks.filter(w => w.group === 'B').length === 28, 'Active Group B count must be 28');
+check(visibleWorks.length === 64, 'Active WORKS count must be 64');
+check(visibleWorks.filter(w => w.group === 'A').length === 39, 'Active Group A count must be 39');
+check(visibleWorks.filter(w => w.group === 'B').length === 25, 'Active Group B count must be 25');
 check(JSON.stringify(WORKS.filter(work => /^(?:Claude Opus 5 \(Max\)|MiniMax M3 \(high\))/.test(stripCreationDate(work.model))).map(work => work.id).sort()) === JSON.stringify([...newlyArchivedIds].sort()), 'Archiving must cover exactly the requested Opus 5 Max and MiniMax M3 high families');
 for (const id of [...newlyArchivedIds, ...newlyArchivedDocIds]) {
   const work = SITE.byId(id), recommendation = SITE.personalRecommendationFor(work);
@@ -864,13 +871,13 @@ for (const id of expectedHiddenIds) { const work=SITE.byId(id); check(SITE.isArc
 check(PAIR_ORDER.length === 52 && new Set(PAIR_ORDER).size === 52, 'PAIR_ORDER must contain 52 configured keys, including GPT-6.2 Sol');
 check(!PAIR_ORDER.includes('qwen38') && !Object.hasOwn(context.window.PAIR_TITLES, 'qwen38'), 'The Preview comparison must be absent from visible pair metadata');
 check(!PAIR_ORDER.includes('deepseek') && !Object.hasOwn(context.window.PAIR_TITLES, 'deepseek'), 'The retired DeepSeek V4 Pro comparison must be absent from visible pair metadata');
-check(SITE.pairs().length === 23, 'Expected 23 complete active pairs including GPT-6.2 Sol');
+check(SITE.pairs().length === 22, 'Expected 22 complete active pairs including GPT-6.2 Sol');
 check(!SITE.pairs().some(pair => pair.a.pair === 'minimax'), 'The retired MiniMax M3 pair must not appear in current comparisons');
 check(!SITE.pairs().some(pair => pair.a.pair === 'opus5'), 'The Opus 5 pair must leave current comparisons when only its detailed-spec side is archived');
 const historicalOpusPair = SITE.pairs(WORKS).find(pair => pair.a.pair === 'opus5');
 check(historicalOpusPair?.a?.id === 'Opus5Ultra-WebGL2' && historicalOpusPair?.b?.id === 'Opus5Ultra-TasksAssignedByOpus5', 'The complete retained work set must preserve the historical Opus 5 pair across current and offline tabs');
 check(typeof SITE.displayPairs === 'function', 'SITE must expose the six largest positive detailed-spec gains');
-check(JSON.stringify(SITE.displayPairs().map(pair => pair.a.pair)) === JSON.stringify(["gpt61terra","gpt62sol","gpt6luna","gpt6astralight","kimik31pro","mimo26pro"]), 'Featured comparisons must be the six largest positive detailed-spec score gains');
+check(JSON.stringify(SITE.displayPairs().map(pair => pair.a.pair)) === JSON.stringify(["gpt61terra","gpt62sol","gpt6luna","kimik31pro","mimo26pro","hy4"]), 'Featured comparisons must be the six largest positive detailed-spec score gains');
 check(PAIR_ORDER[4] === 'kimik3' && PAIR_ORDER[5] === 'kimik3v2', 'Kimi K3 #1 and #2 must occupy comparison positions 05 and 06');
 check(PAIR_ORDER[8] === 'deepseekv4pro0813' && PAIR_ORDER[9] === 'deepseekv4pro0813v2', 'DeepSeek V4 Pro 0813 #1 and #2 must occupy comparison positions 09 and 10');
 check(PAIR_ORDER[10] === 'glm53v1' && PAIR_ORDER[11] === 'glm53v2', 'GLM 5.3 #1 and #2 must occupy comparison positions 11 and 12');
@@ -882,7 +889,7 @@ check(PAIR_ORDER[22] === 'doubao' && PAIR_ORDER[23] === 'hy4v1' && PAIR_ORDER[24
 check(PAIR_ORDER[28] === 'musespark13' && PAIR_ORDER[29] === 'gemini38flashv1' && PAIR_ORDER[30] === 'gemini38flashv2' && PAIR_ORDER[31] === 'musespark13v2' && PAIR_ORDER[32] === 'omenalpha', 'MuseSpark, Gemini 3.8 Flash, and Omen Alpha must be appended in their declared pair order');
 check(PAIR_ORDER[33] === 'deepseekv41flash0910' && context.window.PAIR_TITLES.deepseekv41flash0910 === 'DeepSeek V4.1 Flash 0910 (Max)', 'DeepSeek V4.1 Flash 0910 must retain its historical configured pair');
 
-check(digest(WORKS.filter(w=>HIDDEN_WORK_IDS.includes(w.id)&&!retiredDeepSeek0910Ids.has(w.id)&&!RETIRED_MINIMAX_PREVIEW_IDS.has(w.id)&&!MINIMAX_FLASH_IDS.has(w.id)&&!RETIRED_HY4_PREVIEW_IDS.has(w.id)&&!RETIRED_KIMIK3_IDS.has(w.id)&&!RETIRED_SOLAR_261118_IDS.has(w.id)).map(w=>[w,SCORES[w.id]])) === '99863775f12c8befb9f6044c9f374b1f2dbc2354bffefe15ee1e22d1dc94ea28', 'All66 archived scores, notes and work metadata must remain unchanged');
+check(digest(WORKS.filter(w=>HIDDEN_WORK_IDS.includes(w.id)&&!RETIRED_ASTRA_IDS.has(w.id)&&!retiredDeepSeek0910Ids.has(w.id)&&!RETIRED_MINIMAX_PREVIEW_IDS.has(w.id)&&!MINIMAX_FLASH_IDS.has(w.id)&&!RETIRED_HY4_PREVIEW_IDS.has(w.id)&&!RETIRED_KIMIK3_IDS.has(w.id)&&!RETIRED_SOLAR_261118_IDS.has(w.id)).map(w=>[w,SCORES[w.id]])) === '99863775f12c8befb9f6044c9f374b1f2dbc2354bffefe15ee1e22d1dc94ea28', 'All66 archived scores, notes and work metadata must remain unchanged');
 for(const original of [{"path":"models/DeepSeekV4.1Flash1017(Max)V1.html","sha256":"e473b55e79a0b88690194d5f415496054f986f94bbdacb50822f2ffd7bea67df"},{"path":"assets/shots/DeepSeekV4.1Flash1017(Max)V1.jpg","sha256":"67be1fc09da73f450aa8455613356b662c90676a89a13e1508b1bf9021ce28f4"},{"path":"models/DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5.html","sha256":"33e684b9d7913f89a173fca336e9f1697fdcaaaf139cd07b637536420837700e"},{"path":"assets/shots/DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5.jpg","sha256":"fe0917d5bbb98fb75325b4e1abf95ddb631d5499e4a6893574293af9006398b4"}])check(createHash('sha256').update(fs.readFileSync(asset(original.path))).digest('hex')===original.sha256, original.path+': preserve supplied1017 originals and their saved screenshots');
 {
  const work=SITE.byId("DeepSeekV4.1Flash1017(Max)V1"),score=SITE.scoreFor(work),recommendation=SITE.personalRecommendationFor(work);
@@ -910,7 +917,7 @@ check(preV2Ids.length===139 && digest(preV2Ids.map(id=>[id,SCORES[id]]))==='9996
 check(digest(preV2Ids.map(id=>SITE.byId(id)))==='a4f7be77d7f4b9d63afe3944eec550b430b390d1156e336b3bb834647fe9585f', 'V2 addition may only add#1 to the two V1 display names among old work metadata');
 check(digest(preV2Ids.map(id=>[id,WORK_CREATION_DATES[id]]))==='8a2bad264090fde23437ac9fba946e31ddbdcbf2d0ad0ecdad8699e109c57ee6', 'V2 addition must preserve old139 filesystem dates');
 const unchangedPreV2RecommendationIds = preV2Ids.filter(id=>!retiredDeepSeek0910Ids.has(id)&&!RETIRED_MINIMAX_PREVIEW_IDS.has(id)&&!RETIRED_HY4_PREVIEW_IDS.has(id)&&!RETIRED_KIMIK3_IDS.has(id));
-check(unchangedPreV2RecommendationIds.length===126 && digest(unchangedPreV2RecommendationIds.map(id=>[id,SITE.personalRecommendationFor(SITE.byId(id))]))==="043d5efcfa94266d9149a95dc16839e9a95bd608fd9d32ddde76c598dce1c532", 'MiniMax publication must preserve the other126 preV2 recommendations outside authorized archives');
+check(unchangedPreV2RecommendationIds.length===126 && digest(unchangedPreV2RecommendationIds.map(id=>[id,SITE.personalRecommendationFor(SITE.byId(id))]))==="05fead6931fa70b249f6b09857f8e9644d53b39df50c62eb6f031919c1a23b86", 'MiniMax publication must preserve the other126 preV2 recommendations outside authorized archives');
 check(PAIR_ORDER[34]==='deepseekv41flash1017' && PAIR_ORDER[35]==='deepseekv41flash1017v2' && context.window.PAIR_TITLES.deepseekv41flash1017==="DeepSeek V4.1 Flash 1017 (Max) #1" && context.window.PAIR_TITLES.deepseekv41flash1017v2==="DeepSeek V4.1 Flash 1017 (Max) #2", 'DeepSeek1017 #1/#2 comparisons must retain declared adjacent pair order and titles');
 for(const expected of [
   {
@@ -966,7 +973,7 @@ for(const id of retiredDeepSeek0910Ids){
  check(rec?.symbols==='-'&&rec.direction==='legacy'&&rec.count===0&&rec.sortValue===0&&rec.reason==='梁子继续加油啊'&&rec.tooltip==='老模型都不推荐使用',id+': retired recommendation must use the standard gray dash and retain the measurement-day reason');
 }
 const unchangedRecommendationIds = WORKS.filter(work=>!UNRATED_IDS.has(work.id) && !RECENT_ONE_LINE_IDS.has(work.id) && !GPT62_SOLAR_IDS.has(work.id) && !SOLAR261116_IDS.has(work.id) && !FABLE52_IDS.has(work.id) && !HY4_IDS.has(work.id) && !TERRA61_IDS.has(work.id) && !KIMI31_PRO_IDS.has(work.id) && !MINIMAX_FLASH_IDS.has(work.id)&&!retiredDeepSeek0910Ids.has(work.id)&&!RETIRED_MINIMAX_PREVIEW_IDS.has(work.id)&&!RETIRED_HY4_PREVIEW_IDS.has(work.id)&&!RETIRED_KIMIK3_IDS.has(work.id)).map(work=>work.id).sort();
-check(unchangedRecommendationIds.length===128 && digest(unchangedRecommendationIds.map(id=>[id,SITE.personalRecommendationFor(SITE.byId(id))]))==="b2c92f24abcbbd2ca9161cc291f79677dcb43a072b7a0f43d0d0e6dfc4bff128", 'MiniMax publication must preserve all other128 prior recommendations including both1017V2 overrides');
+check(unchangedRecommendationIds.length===128 && digest(unchangedRecommendationIds.map(id=>[id,SITE.personalRecommendationFor(SITE.byId(id))]))==="714463e422af5040a287c1bb029e75c1523d7a68e83394c1be11f9e005f14e98", 'MiniMax publication must preserve all other128 prior recommendations including both1017V2 overrides');
 check(digest(WORKS.filter(work=>!UNRATED_IDS.has(work.id) && !RECENT_ONE_LINE_IDS.has(work.id) && !GPT62_SOLAR_IDS.has(work.id) && !SOLAR261116_IDS.has(work.id) && !FABLE52_IDS.has(work.id) && !HY4_IDS.has(work.id) && !TERRA61_IDS.has(work.id) && !KIMI31_PRO_IDS.has(work.id) && !MINIMAX_FLASH_IDS.has(work.id)))==='603d4ed9ecd4b271f3b9e4af7f119842f6c802f87c095c2984be2696a1ca54d2'&&digest(Object.fromEntries(Object.entries(SCORES).filter(([id])=>!UNRATED_IDS.has(id) && !RECENT_ONE_LINE_IDS.has(id) && !GPT62_SOLAR_IDS.has(id) && !SOLAR261116_IDS.has(id) && !FABLE52_IDS.has(id) && !HY4_IDS.has(id) && !TERRA61_IDS.has(id) && !KIMI31_PRO_IDS.has(id) && !MINIMAX_FLASH_IDS.has(id))))==='47bded5aca8a89f22078b4c8e2a3b24d0ee906a8836bbfdf5e8dfa6ff8c19e4c'&&digest(Object.fromEntries(Object.entries(WORK_CREATION_DATES).filter(([id])=>!UNRATED_IDS.has(id) && !RECENT_ONE_LINE_IDS.has(id) && !GPT62_SOLAR_IDS.has(id) && !SOLAR261116_IDS.has(id) && !FABLE52_IDS.has(id) && !HY4_IDS.has(id) && !TERRA61_IDS.has(id) && !KIMI31_PRO_IDS.has(id) && !MINIMAX_FLASH_IDS.has(id))))==='64d27945be98fe25ebfb7fb3eecbb80dee872f7f2d6e03a270aa624a1b74f304', 'MiniMax publication must preserve all141 prior metadata, scores and creation dates');
 check(digest(Object.fromEntries(Object.entries(context.window.MODEL_PRICES).filter(([key])=>!RECENT_PRICE_FAMILIES.has(key) && !GPT62_PRICE_FAMILIES.has(key)&&key!=='Hy 4 Flash'&&key!=='Qwen 4 Max'&&key!=='Claude Fable 5.2'&&key!=='Hy 4'&&key!=='GPT-6.1 Terra'&&key!=='Kimi K3.1 Pro'&&key!=='MiniMax M3.1 Flash')))==='8bd609af2699446fdde5b1ab106d871804fd3345c21eb198a45db77750d8fefb'&&digest(context.window.MODEL_CONTEXT_PRICES)==='0265511afa5ff143446f074803e0b96c25048a92e108af8a1ab004341e23bad8', 'MiniMax publication must preserve every prior saved price');
 const allOriginalAssets = WORKS.filter(work=>!UNRATED_IDS.has(work.id) && !RECENT_ONE_LINE_IDS.has(work.id) && !GPT62_SOLAR_IDS.has(work.id) && !SOLAR261116_IDS.has(work.id) && !FABLE52_IDS.has(work.id) && !HY4_IDS.has(work.id) && !TERRA61_IDS.has(work.id) && !KIMI31_PRO_IDS.has(work.id) && !MINIMAX_FLASH_IDS.has(work.id)).flatMap(work=>[work.file,work.shot]).sort().map(path=>({path,sha256:createHash('sha256').update(fs.readFileSync(asset(path))).digest('hex')}));
@@ -1085,7 +1092,7 @@ for(const expected of [
 const kimi31PreviousWorks = WORKS.filter(work=>!UNRATED_IDS.has(work.id) && !RECENT_ONE_LINE_IDS.has(work.id) && !GPT62_SOLAR_IDS.has(work.id) && !SOLAR261116_IDS.has(work.id) && !FABLE52_IDS.has(work.id) && !HY4_IDS.has(work.id) && !TERRA61_IDS.has(work.id) && !KIMI31_PRO_IDS.has(work.id));
 const kimi31PreviousIds = kimi31PreviousWorks.filter(work=>!RETIRED_HY4_PREVIEW_IDS.has(work.id)&&!RETIRED_KIMIK3_IDS.has(work.id)).map(work=>work.id).sort();
 check(kimi31PreviousWorks.length===144&&digest(kimi31PreviousWorks)==="e9eea112015acb53b422fb17210095269cd1dd46730fbf738374c2f1fd26c871"&&digest(Object.fromEntries(Object.entries(SCORES).filter(([id])=>!UNRATED_IDS.has(id) && !RECENT_ONE_LINE_IDS.has(id) && !GPT62_SOLAR_IDS.has(id) && !SOLAR261116_IDS.has(id) && !FABLE52_IDS.has(id) && !HY4_IDS.has(id) && !TERRA61_IDS.has(id) && !KIMI31_PRO_IDS.has(id))))==="15d1a64efa556204bcdc9b41b0c16b90a15a69ac1426149264cf4704a6841e47"&&digest(Object.fromEntries(Object.entries(WORK_CREATION_DATES).filter(([id])=>!UNRATED_IDS.has(id) && !RECENT_ONE_LINE_IDS.has(id) && !GPT62_SOLAR_IDS.has(id) && !SOLAR261116_IDS.has(id) && !FABLE52_IDS.has(id) && !HY4_IDS.has(id) && !TERRA61_IDS.has(id) && !KIMI31_PRO_IDS.has(id))))==="4c85ae581ce7e9fbe99b7d0b72de8b5a97325b504fd86ec823db33a6eb8bdcdd", 'Kimi K3.1 publication must preserve all144 prior metadata, full scores and dates');
-check(digest(kimi31PreviousIds.filter(id=>!MINIMAX_FLASH_IDS.has(id)).map(id=>[id,SITE.personalRecommendationFor(SITE.byId(id))]))==="79c63ed81db054d7741c5baf743082460841e9f94027022d7910dfa13b7da0f3", 'Preserve132 pre-Kimi recommendations outside authorized archives');
+check(digest(kimi31PreviousIds.filter(id=>!MINIMAX_FLASH_IDS.has(id)).map(id=>[id,SITE.personalRecommendationFor(SITE.byId(id))]))==="18198069fa519038b1eecda6f7b476a7622e7b8393d996770a5be6bf936ae30c", 'Preserve132 pre-Kimi recommendations outside authorized archives');
 const kimi31PreviousAssets=kimi31PreviousWorks.flatMap(work=>[work.file,work.shot]).sort().map(path=>({path,sha256:createHash('sha256').update(fs.readFileSync(asset(path))).digest('hex')}));
 check(kimi31PreviousAssets.length===288&&digest(kimi31PreviousAssets)==="0d1e2a88463a7dcb279f09386ded9462e08ef065aea668024a631f9914eafea4", 'Kimi K3.1 publication must preserve all288 previous originals and screenshots');
 check(digest(Object.fromEntries(Object.entries(context.window.MODEL_PRICES).filter(([family])=>!RECENT_PRICE_FAMILIES.has(family) && !GPT62_PRICE_FAMILIES.has(family)&&family!=='Hy 4 Flash'&&family!=='Qwen 4 Max'&&family!=='Claude Fable 5.2'&&family!=='Hy 4'&&family!=='GPT-6.1 Terra'&&family!=='Kimi K3.1 Pro')))==="a71a1e3e629144c47664f22e6971b6e6b24e0b2f51a058f11df3995dac5ed414"&&digest(context.window.MODEL_CONTEXT_PRICES)==="0265511afa5ff143446f074803e0b96c25048a92e108af8a1ab004341e23bad8", 'Kimi K3.1 publication must preserve every previously saved price');
@@ -1156,7 +1163,7 @@ for(const expected of [
 // GPT6.1Terra: immutable reviewed inputs, user metadata and previous publication.
 const terra61PreviousWorks=WORKS.filter(w=>!UNRATED_IDS.has(w.id) && !RECENT_ONE_LINE_IDS.has(w.id) && !GPT62_SOLAR_IDS.has(w.id) && !SOLAR261116_IDS.has(w.id) && !FABLE52_IDS.has(w.id) && !HY4_IDS.has(w.id) && !TERRA61_IDS.has(w.id));
 check(terra61PreviousWorks.length===146&&digest(terra61PreviousWorks)==="5e49dcdd9ce8f16125afac2cd9379822a52763c68d3ae4898cd11da5cd0fb3df"&&digest(Object.fromEntries(Object.entries(SCORES).filter(([id])=>!UNRATED_IDS.has(id) && !RECENT_ONE_LINE_IDS.has(id) && !GPT62_SOLAR_IDS.has(id) && !SOLAR261116_IDS.has(id) && !FABLE52_IDS.has(id) && !HY4_IDS.has(id) && !TERRA61_IDS.has(id))))==="dbe953d6eead65276710a9058a94257958bf541ef0a04e39f04f89bc169ab5bf"&&digest(Object.fromEntries(Object.entries(WORK_CREATION_DATES).filter(([id])=>!UNRATED_IDS.has(id) && !RECENT_ONE_LINE_IDS.has(id) && !GPT62_SOLAR_IDS.has(id) && !SOLAR261116_IDS.has(id) && !FABLE52_IDS.has(id) && !HY4_IDS.has(id) && !TERRA61_IDS.has(id))))==="dc55ab1ed9f09ad8649294c1f9dbf26e29d9b448a0d93132d602680f24d2ab60",'Terra publication must preserve146 prior metadata, scores and dates');
-check(digest(terra61PreviousWorks.filter(w=>!RETIRED_HY4_PREVIEW_IDS.has(w.id)&&!RETIRED_KIMIK3_IDS.has(w.id)).map(w=>w.id).sort().filter(id=>!MINIMAX_FLASH_IDS.has(id)).map(id=>[id,SITE.personalRecommendationFor(SITE.byId(id))]))==="aff1a1cc381af7e772254f9f9fd3325b2e6de4095f9a8797d07bd0ac9d8a46ec",'Preserve134 pre-Terra recommendations outside authorized archives');
+check(digest(terra61PreviousWorks.filter(w=>!RETIRED_HY4_PREVIEW_IDS.has(w.id)&&!RETIRED_KIMIK3_IDS.has(w.id)).map(w=>w.id).sort().filter(id=>!MINIMAX_FLASH_IDS.has(id)).map(id=>[id,SITE.personalRecommendationFor(SITE.byId(id))]))==="f72726bc9938b67db05e5fcf6f5d6471ce95ddd7c5894818fb827f763f518ecb",'Preserve134 pre-Terra recommendations outside authorized archives');
 const terra61PreviousAssets=terra61PreviousWorks.flatMap(w=>[w.file,w.shot]).sort().map(path=>({path,sha256:createHash('sha256').update(fs.readFileSync(asset(path))).digest('hex')}));
 check(terra61PreviousAssets.length===292&&digest(terra61PreviousAssets)==="69566cfb290a649c8e3b9614d1aeeffeb34fba95da4d57c46713529871e2a9a8",'Terra publication must preserve292 previous original files/screenshots');
 check(digest(Object.fromEntries(Object.entries(context.window.MODEL_PRICES).filter(([k])=>!RECENT_PRICE_FAMILIES.has(k) && !GPT62_PRICE_FAMILIES.has(k)&&k!=='Hy 4 Flash'&&k!=='Qwen 4 Max'&&k!=='Claude Fable 5.2'&&k!=='Hy 4'&&k!=='GPT-6.1 Terra')))==="5fda08e4222ca6eda065ea103ddff539412538d68d18367d6926ff04929f20a8"&&digest(context.window.MODEL_CONTEXT_PRICES)==="0265511afa5ff143446f074803e0b96c25048a92e108af8a1ab004341e23bad8",'Terra publication must preserve all previously saved prices');
@@ -1252,7 +1259,7 @@ const hy4PreviousWorks=WORKS.filter(w=>!UNRATED_IDS.has(w.id) && !RECENT_ONE_LIN
 check(hy4PreviousWorks.length===149&&digest(hy4PreviousWorks)==="e6e6ab1350535495ee6197920e56a623db4a349d064c82c86a0337529be8c8ff"&&digest(Object.fromEntries(Object.entries(SCORES).filter(([id])=>!UNRATED_IDS.has(id) && !RECENT_ONE_LINE_IDS.has(id) && !GPT62_SOLAR_IDS.has(id) && !SOLAR261116_IDS.has(id) && !FABLE52_IDS.has(id) && !HY4_IDS.has(id))))==="a2a2a4005ef22e036a546aafa53678ef42687ab7f3097a2bc518b15b95453d42"&&digest(Object.fromEntries(Object.entries(WORK_CREATION_DATES).filter(([id])=>!UNRATED_IDS.has(id) && !RECENT_ONE_LINE_IDS.has(id) && !GPT62_SOLAR_IDS.has(id) && !SOLAR261116_IDS.has(id) && !FABLE52_IDS.has(id) && !HY4_IDS.has(id))))==="7e0daea2f7525957f4cc206170a6443bcdf1e1504ac7f6399c1ee29fb93ea637",'Hy4 publication preserves149 previous work records, scientific scores, notes and dates');
 const hy4PreviousAssets=hy4PreviousWorks.flatMap(w=>[w.file,w.shot]).sort().map(path=>({path,sha256:createHash('sha256').update(fs.readFileSync(asset(path))).digest('hex')}));
 check(hy4PreviousAssets.length===298&&digest(hy4PreviousAssets)==="44e2699eb7cb5677eb319d982554b44e8d75a4359b4b0d4ce91860e427cd9fae",'Hy4 publication preserves all298 previous source files and saved screenshots');
-check(digest(["DeepSeek-V4-Flash-0731","DeepSeek-V4-Flash-0731-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V2-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V3-TasksAssignedByOpus5","DeepSeek-V4-Pro-0813-V1","DeepSeekProMax-TasksAssignedByOpus5","DeepSeekV4.1Flash0910(Max)V1","DeepSeekV4.1Flash0910(Max)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V1","DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V2","DeepSeekV4.1Flash1017(Max)V2-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V1-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V2","DeepSeekV4Pro0813(Max)V2-TasksAssignedByOpus5","DeepSeek_V4_Pro_high-1","DeepSeek_V4_Pro_high-2","DeepSeek_V4_Pro_high-3","DoubaoSeedEvolving0827(Max)V1","DoubaoSeedEvolving0827(Max)V1-TasksAssignedByOpus5","Fable5.1(Max)V1","GLM5.2Max","GLM5.2Max-TasksAssignedByOpus5","GLM5.3(Max)V1","GLM5.3(Max)V1-TasksAssignedByOpus5","GLM5.3(Max)V2","GLM5.3(Max)V2-TasksAssignedByOpus5","GLM5.3(Max)V3","GLM5.3Flash(Max)V1","GLM5.3Flash(Max)V1-TasksAssignedByOpus5","GLM5.3Flash(Max)V2","GLM5.3Flash(Max)V2-TasksAssignedByOpus5","GLM_5_1_high-1","GPT5.5xHigh-TasksAssignedByOpus5","GPT5.6Luna(Max)V1","GPT5.6Luna(Max)V2","GPT5.6LunaMax-TasksAssignedByOpus5","GPT5.6Sol(Light)V1","GPT5.6Sol(Light)V1-TasksAssignedByOpus5","GPT5.6Sol(Max)V1","GPT5.6Sol(Max)V1-TasksAssignedByOpus5","GPT5.6Sol(Medium)V1","GPT5.6Sol(Medium)V1-TasksAssignedByOpus5","GPT5.6Sol(high)V1","GPT5.6Sol(high)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V1","GPT5.6Sol(xhigh)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V2","GPT5.6Sol(xhigh)V3","GPT5.6SolUltra","GPT5.6SolUltra-TasksAssignedByOpus5","GPT5.6SolUltra-WebGL2","GPT5.6TerraUltra-TasksAssignedByOpus5","GPT5.6TerraUltra-Three","GPT6.1Sol(Ultra)V1","GPT6.1Sol(Ultra·Max)V1-TasksAssignedByOpus5","GPT6.1Sol(xhigh)V1-TasksAssignedByOpus5","GPT6.1Terra(Ultra)V1","GPT6.1Terra(Ultra)V1-TasksAssignedByOpus5","GPT6.1Terra(Ultra)V2","GPT6Astra(Light)V1","GPT6Astra(Light)V1-TasksAssignedByOpus5","GPT6Astra(Max)V1","GPT6Astra(Medium)V1-TasksAssignedByOpus5","GPT6Astra(Ultra)V1","GPT6Astra(xhigh)V1","GPT6Luna(Max)V1","GPT6Luna(Max)V1-TasksAssignedByOpus5","GPT_5_5_xhigh","Gemini3.1Pro-TasksAssignedByOpus5","Gemini3.5Flash-TasksAssignedByOpus5","Gemini3.6Flash(high)V0","Gemini3.6Flash-TasksAssignedByOpus5","Gemini3.7Flash(high)V1","Gemini3.7Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V1","Gemini3.8Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V2","Gemini3.8Flash(high)V2-TasksAssignedByOpus5","Gemini_3_5_flash_high","Grok4.5","Grok4.6(xhigh)V1","Grok4.6(xhigh)V1-TasksAssignedByOpus5","Grok4.7(xhigh)V1","Grok4.7(xhigh)V1-TasksAssignedByOpus5","Haiku5.5(Ultracode)V1","Haiku5.5(Ultracode)V1-TasksAssignedByOpus5","Haiku5.5(Ultracode·Max)V1","Haiku5.5(Ultracode·Max)V1-TasksAssignedByOpus5","Hy3","Hy3-TasksAssignedByOpus5","KimiK3(Max)V2","KimiK3(Max)V2-TasksAssignedByOpus5","KimiK3(Max)V3","KimiK3.1Pro(Max)V1","KimiK3.1Pro(Max)V1-TasksAssignedByOpus5","KimiK3Max","KimiK3Max-TasksAssignedByOpus5","LongCat2.0","LongCat2.0-TasksAssignedByOpus5","MiMo2.6Flash(Unknown)V1","MiMo2.6Flash(Unknown)V1-TasksAssignedByOpus5","MiMo2.6Pro(Unknown)V1","MiMo2.6Pro(Unknown)V1-TasksAssignedByOpus5","MiMoXProPreview(Unknown)V1","MiMoXProPreview(Unknown)V1-TasksAssignedByOpus5","Mimo_2_5_Pro_high-1","MiniMaxM3(high)V2-TasksAssignedByOpus5","MiniMaxM3-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V1","MiniMaxM3.1Flash(Max)V1-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V2","MiniMaxM3.1FlashPreview(Max)V1","MiniMaxM3.1FlashPreview(Max)V1-TasksAssignedByOpus5","MiniMax_M3_thinking-1","MuseSpark1.3Contributor(xhigh)V1","MuseSpark1.3Contributor(xhigh)V1-TasksAssignedByOpus5","MuseSpark1.3Contributor(xhigh)V2","MuseSpark1.3Contributor(xhigh)V2-TasksAssignedByOpus5","OmenAlpha(Max)V1","OmenAlpha(Max)V1-TasksAssignedByOpus5","Opus4.8Ultra-TasksAssignedByOpus5","Opus5(Low)V1-TasksAssignedByOpus5","Opus5(Max)V1","Opus5.5(Max)V1","Opus5Ultra-TasksAssignedByOpus5","Opus5Ultra-WebGL2","Opus_4_8_Max","Qwen3.7Max","Qwen3.8Flash(xhigh)V1","Qwen3.8Flash(xhigh)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V1","Qwen3.8Max(Max)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V2","Qwen3.8Max(Max)V3","Qwen3.8Max-TasksAssignedByOpus5","Qwen3.8Max-inQoder","Qwen3.8MaxV1-inQoder","Qwen3.8MaxV2","Qwen3.8MaxV2-TasksAssignedByOpus5","Sonnet5.5(Max)V1","Sonnet5Ultra","Sonnet5Ultra-TasksAssignedByOpus5","Step5Preview(high)V1","Step5Preview(high)V1-TasksAssignedByOpus5"].filter(id=>!RETIRED_KIMIK3_IDS.has(id)).filter(id=>!MINIMAX_FLASH_IDS.has(id)).map(id=>[id,SITE.personalRecommendationFor(SITE.byId(id))]))==="6522dd4ea18fab362ddcd358dbed9793f5ec2993e019d6c59fe84a14f058c515",'Preserve137 pre-Hy4 recommendations outside authorized archives');
+check(digest(["DeepSeek-V4-Flash-0731","DeepSeek-V4-Flash-0731-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V2-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V3-TasksAssignedByOpus5","DeepSeek-V4-Pro-0813-V1","DeepSeekProMax-TasksAssignedByOpus5","DeepSeekV4.1Flash0910(Max)V1","DeepSeekV4.1Flash0910(Max)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V1","DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V2","DeepSeekV4.1Flash1017(Max)V2-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V1-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V2","DeepSeekV4Pro0813(Max)V2-TasksAssignedByOpus5","DeepSeek_V4_Pro_high-1","DeepSeek_V4_Pro_high-2","DeepSeek_V4_Pro_high-3","DoubaoSeedEvolving0827(Max)V1","DoubaoSeedEvolving0827(Max)V1-TasksAssignedByOpus5","Fable5.1(Max)V1","GLM5.2Max","GLM5.2Max-TasksAssignedByOpus5","GLM5.3(Max)V1","GLM5.3(Max)V1-TasksAssignedByOpus5","GLM5.3(Max)V2","GLM5.3(Max)V2-TasksAssignedByOpus5","GLM5.3(Max)V3","GLM5.3Flash(Max)V1","GLM5.3Flash(Max)V1-TasksAssignedByOpus5","GLM5.3Flash(Max)V2","GLM5.3Flash(Max)V2-TasksAssignedByOpus5","GLM_5_1_high-1","GPT5.5xHigh-TasksAssignedByOpus5","GPT5.6Luna(Max)V1","GPT5.6Luna(Max)V2","GPT5.6LunaMax-TasksAssignedByOpus5","GPT5.6Sol(Light)V1","GPT5.6Sol(Light)V1-TasksAssignedByOpus5","GPT5.6Sol(Max)V1","GPT5.6Sol(Max)V1-TasksAssignedByOpus5","GPT5.6Sol(Medium)V1","GPT5.6Sol(Medium)V1-TasksAssignedByOpus5","GPT5.6Sol(high)V1","GPT5.6Sol(high)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V1","GPT5.6Sol(xhigh)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V2","GPT5.6Sol(xhigh)V3","GPT5.6SolUltra","GPT5.6SolUltra-TasksAssignedByOpus5","GPT5.6SolUltra-WebGL2","GPT5.6TerraUltra-TasksAssignedByOpus5","GPT5.6TerraUltra-Three","GPT6.1Sol(Ultra)V1","GPT6.1Sol(Ultra·Max)V1-TasksAssignedByOpus5","GPT6.1Sol(xhigh)V1-TasksAssignedByOpus5","GPT6.1Terra(Ultra)V1","GPT6.1Terra(Ultra)V1-TasksAssignedByOpus5","GPT6.1Terra(Ultra)V2","GPT6Astra(Light)V1","GPT6Astra(Light)V1-TasksAssignedByOpus5","GPT6Astra(Max)V1","GPT6Astra(Medium)V1-TasksAssignedByOpus5","GPT6Astra(Ultra)V1","GPT6Astra(xhigh)V1","GPT6Luna(Max)V1","GPT6Luna(Max)V1-TasksAssignedByOpus5","GPT_5_5_xhigh","Gemini3.1Pro-TasksAssignedByOpus5","Gemini3.5Flash-TasksAssignedByOpus5","Gemini3.6Flash(high)V0","Gemini3.6Flash-TasksAssignedByOpus5","Gemini3.7Flash(high)V1","Gemini3.7Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V1","Gemini3.8Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V2","Gemini3.8Flash(high)V2-TasksAssignedByOpus5","Gemini_3_5_flash_high","Grok4.5","Grok4.6(xhigh)V1","Grok4.6(xhigh)V1-TasksAssignedByOpus5","Grok4.7(xhigh)V1","Grok4.7(xhigh)V1-TasksAssignedByOpus5","Haiku5.5(Ultracode)V1","Haiku5.5(Ultracode)V1-TasksAssignedByOpus5","Haiku5.5(Ultracode·Max)V1","Haiku5.5(Ultracode·Max)V1-TasksAssignedByOpus5","Hy3","Hy3-TasksAssignedByOpus5","KimiK3(Max)V2","KimiK3(Max)V2-TasksAssignedByOpus5","KimiK3(Max)V3","KimiK3.1Pro(Max)V1","KimiK3.1Pro(Max)V1-TasksAssignedByOpus5","KimiK3Max","KimiK3Max-TasksAssignedByOpus5","LongCat2.0","LongCat2.0-TasksAssignedByOpus5","MiMo2.6Flash(Unknown)V1","MiMo2.6Flash(Unknown)V1-TasksAssignedByOpus5","MiMo2.6Pro(Unknown)V1","MiMo2.6Pro(Unknown)V1-TasksAssignedByOpus5","MiMoXProPreview(Unknown)V1","MiMoXProPreview(Unknown)V1-TasksAssignedByOpus5","Mimo_2_5_Pro_high-1","MiniMaxM3(high)V2-TasksAssignedByOpus5","MiniMaxM3-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V1","MiniMaxM3.1Flash(Max)V1-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V2","MiniMaxM3.1FlashPreview(Max)V1","MiniMaxM3.1FlashPreview(Max)V1-TasksAssignedByOpus5","MiniMax_M3_thinking-1","MuseSpark1.3Contributor(xhigh)V1","MuseSpark1.3Contributor(xhigh)V1-TasksAssignedByOpus5","MuseSpark1.3Contributor(xhigh)V2","MuseSpark1.3Contributor(xhigh)V2-TasksAssignedByOpus5","OmenAlpha(Max)V1","OmenAlpha(Max)V1-TasksAssignedByOpus5","Opus4.8Ultra-TasksAssignedByOpus5","Opus5(Low)V1-TasksAssignedByOpus5","Opus5(Max)V1","Opus5.5(Max)V1","Opus5Ultra-TasksAssignedByOpus5","Opus5Ultra-WebGL2","Opus_4_8_Max","Qwen3.7Max","Qwen3.8Flash(xhigh)V1","Qwen3.8Flash(xhigh)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V1","Qwen3.8Max(Max)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V2","Qwen3.8Max(Max)V3","Qwen3.8Max-TasksAssignedByOpus5","Qwen3.8Max-inQoder","Qwen3.8MaxV1-inQoder","Qwen3.8MaxV2","Qwen3.8MaxV2-TasksAssignedByOpus5","Sonnet5.5(Max)V1","Sonnet5Ultra","Sonnet5Ultra-TasksAssignedByOpus5","Step5Preview(high)V1","Step5Preview(high)V1-TasksAssignedByOpus5"].filter(id=>!RETIRED_KIMIK3_IDS.has(id)).filter(id=>!MINIMAX_FLASH_IDS.has(id)).map(id=>[id,SITE.personalRecommendationFor(SITE.byId(id))]))==="46d8a23b7f2b6bb1c7002ada86e0725e77e425b749bf6eff8fe44d7b92d40a89",'Preserve137 pre-Hy4 recommendations outside authorized archives');
 check(digest(Object.fromEntries(Object.entries(context.window.MODEL_PRICES).filter(([family])=>!RECENT_PRICE_FAMILIES.has(family) && !GPT62_PRICE_FAMILIES.has(family)&&family!=='Hy 4 Flash'&&family!=='Qwen 4 Max'&&family!=='Claude Fable 5.2'&&family!=='Hy 4')))==="fb76642592e89b4482ab0b9aecbf531f5aaca5ea5c52f54af08dfba0e20ab773"&&digest(context.window.MODEL_CONTEXT_PRICES)==="0265511afa5ff143446f074803e0b96c25048a92e108af8a1ab004341e23bad8",'All previously saved prices remain unchanged');
 for(const expected of [{"id":"Hy4Preview(high)V1","reason":"绝版测试。已经降智。"},{"id":"Hy4Preview(high)V2","reason":"绝版测试。已经降智。"},{"id":"Hy4Preview(high)V1-TasksAssignedByOpus5","reason":"绝版测试。已经降智。"},{"id":"Hy4Preview(high)V2-TasksAssignedByOpus5","reason":"绝版测试。已经降智。"}]){const w=SITE.byId(expected.id),r=SITE.personalRecommendationFor(w);check(SITE.isArchivedWork(w)&&!SITE.isVisibleWork(w)&&r.direction==='legacy'&&r.symbols==='-'&&r.count===0&&r.sortValue===0&&r.reason===expected.reason&&r.tooltip==='老模型都不推荐使用',expected.id+': archive Preview, retain author reason and use dash recommendation');}
 check(!SITE.pairs().some(p=>['hy4v1','hy4v2'].includes(p.a.pair))&&SITE.pairs(archivedWorks).filter(p=>['hy4v1','hy4v2'].includes(p.a.pair)).length===2,'Only historical Hy4 Preview pairs move to archived comparisons');
@@ -1324,7 +1331,7 @@ const kimik3AllAssets=WORKS.filter(w=>!UNRATED_IDS.has(w.id) && !RECENT_ONE_LINE
 check(digest(WORKS.filter(w=>!UNRATED_IDS.has(w.id) && !RECENT_ONE_LINE_IDS.has(w.id) && !GPT62_SOLAR_IDS.has(w.id) && !SOLAR261116_IDS.has(w.id) && !FABLE52_IDS.has(w.id)))==="98346ea46eb490a7c0dc667013c11d7ac614c8d3017fc0a9df9dccdab4a904e4"&&digest(Object.fromEntries(Object.entries(SCORES).filter(([id])=>!UNRATED_IDS.has(id) && !RECENT_ONE_LINE_IDS.has(id) && !GPT62_SOLAR_IDS.has(id) && !SOLAR261116_IDS.has(id) && !FABLE52_IDS.has(id))))==="5a22b4b4b38d0322a164d4092dde5ee7e2eddadce1bbd2712ad7bfc612186eb7"&&digest(Object.fromEntries(Object.entries(WORK_CREATION_DATES).filter(([id])=>!UNRATED_IDS.has(id) && !RECENT_ONE_LINE_IDS.has(id) && !GPT62_SOLAR_IDS.has(id) && !SOLAR261116_IDS.has(id) && !FABLE52_IDS.has(id))))==="bcddc338dcaa22cb65be25d9195bc62854d84f6795c7d8524a928e8cc80d3868",'Kimi K3 retirement preserves all151 work records, complete scientific scores, notes and filesystem dates');
 check(kimik3AllAssets.length===302&&digest(kimik3AllAssets)==="709439b731bce10d4c4d238b9ff6552c553f73a2fba45c26cd8e7d741e516795",'Kimi K3 retirement preserves every302 original model/screenshot file');
 check(digest(Object.fromEntries(Object.entries(context.window.MODEL_PRICES).filter(([family])=>!RECENT_PRICE_FAMILIES.has(family) && !GPT62_PRICE_FAMILIES.has(family)&&family!=='Hy 4 Flash'&&family!=='Qwen 4 Max'&&family!=='Claude Fable 5.2')))==="315cf9c5fc060758a38fe4835258899b4efd9df95cfa669be8d71b47ef6a21c4"&&digest(context.window.MODEL_CONTEXT_PRICES)==="0265511afa5ff143446f074803e0b96c25048a92e108af8a1ab004341e23bad8"&&digest(PAIR_ORDER.filter(key=>key!=='hy4flash'&&key!=='gpt62sol'))==="d5f2b1ad51a878eef95845f407890ca2a8b4f7bf4dd071ab4c6a978db1c0f540"&&digest(Object.fromEntries(Object.entries(context.window.PAIR_TITLES).filter(([key])=>key!=='hy4flash'&&key!=='gpt62sol')))==="7e2216715a18a9eec2fd02d5a4a3a8236ba0f6ff37440b89643ecfa6b2869faf",'Kimi K3 retirement preserves all saved prices and historical pair definitions');
-check(digest(["DeepSeek-V4-Flash-0731","DeepSeek-V4-Flash-0731-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V2-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V3-TasksAssignedByOpus5","DeepSeek-V4-Pro-0813-V1","DeepSeekProMax-TasksAssignedByOpus5","DeepSeekV4.1Flash0910(Max)V1","DeepSeekV4.1Flash0910(Max)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V1","DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V2","DeepSeekV4.1Flash1017(Max)V2-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V1-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V2","DeepSeekV4Pro0813(Max)V2-TasksAssignedByOpus5","DeepSeek_V4_Pro_high-1","DeepSeek_V4_Pro_high-2","DeepSeek_V4_Pro_high-3","DoubaoSeedEvolving0827(Max)V1","DoubaoSeedEvolving0827(Max)V1-TasksAssignedByOpus5","Fable5.1(Max)V1","GLM5.2Max","GLM5.2Max-TasksAssignedByOpus5","GLM5.3(Max)V1","GLM5.3(Max)V1-TasksAssignedByOpus5","GLM5.3(Max)V2","GLM5.3(Max)V2-TasksAssignedByOpus5","GLM5.3(Max)V3","GLM5.3Flash(Max)V1","GLM5.3Flash(Max)V1-TasksAssignedByOpus5","GLM5.3Flash(Max)V2","GLM5.3Flash(Max)V2-TasksAssignedByOpus5","GLM_5_1_high-1","GPT5.5xHigh-TasksAssignedByOpus5","GPT5.6Luna(Max)V1","GPT5.6Luna(Max)V2","GPT5.6LunaMax-TasksAssignedByOpus5","GPT5.6Sol(Light)V1","GPT5.6Sol(Light)V1-TasksAssignedByOpus5","GPT5.6Sol(Max)V1","GPT5.6Sol(Max)V1-TasksAssignedByOpus5","GPT5.6Sol(Medium)V1","GPT5.6Sol(Medium)V1-TasksAssignedByOpus5","GPT5.6Sol(high)V1","GPT5.6Sol(high)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V1","GPT5.6Sol(xhigh)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V2","GPT5.6Sol(xhigh)V3","GPT5.6SolUltra","GPT5.6SolUltra-TasksAssignedByOpus5","GPT5.6SolUltra-WebGL2","GPT5.6TerraUltra-TasksAssignedByOpus5","GPT5.6TerraUltra-Three","GPT6.1Sol(Ultra)V1","GPT6.1Sol(Ultra·Max)V1-TasksAssignedByOpus5","GPT6.1Sol(xhigh)V1-TasksAssignedByOpus5","GPT6.1Terra(Ultra)V1","GPT6.1Terra(Ultra)V1-TasksAssignedByOpus5","GPT6.1Terra(Ultra)V2","GPT6Astra(Light)V1","GPT6Astra(Light)V1-TasksAssignedByOpus5","GPT6Astra(Max)V1","GPT6Astra(Medium)V1-TasksAssignedByOpus5","GPT6Astra(Ultra)V1","GPT6Astra(xhigh)V1","GPT6Luna(Max)V1","GPT6Luna(Max)V1-TasksAssignedByOpus5","GPT_5_5_xhigh","Gemini3.1Pro-TasksAssignedByOpus5","Gemini3.5Flash-TasksAssignedByOpus5","Gemini3.6Flash(high)V0","Gemini3.6Flash-TasksAssignedByOpus5","Gemini3.7Flash(high)V1","Gemini3.7Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V1","Gemini3.8Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V2","Gemini3.8Flash(high)V2-TasksAssignedByOpus5","Gemini_3_5_flash_high","Grok4.5","Grok4.6(xhigh)V1","Grok4.6(xhigh)V1-TasksAssignedByOpus5","Grok4.7(xhigh)V1","Grok4.7(xhigh)V1-TasksAssignedByOpus5","Haiku5.5(Ultracode)V1","Haiku5.5(Ultracode)V1-TasksAssignedByOpus5","Haiku5.5(Ultracode·Max)V1","Haiku5.5(Ultracode·Max)V1-TasksAssignedByOpus5","Hy3","Hy3-TasksAssignedByOpus5","Hy4(high)V1","Hy4(high)V1-TasksAssignedByOpus5","Hy4Preview(high)V1","Hy4Preview(high)V1-TasksAssignedByOpus5","Hy4Preview(high)V2","Hy4Preview(high)V2-TasksAssignedByOpus5","KimiK3.1Pro(Max)V1","KimiK3.1Pro(Max)V1-TasksAssignedByOpus5","LongCat2.0","LongCat2.0-TasksAssignedByOpus5","MiMo2.6Flash(Unknown)V1","MiMo2.6Flash(Unknown)V1-TasksAssignedByOpus5","MiMo2.6Pro(Unknown)V1","MiMo2.6Pro(Unknown)V1-TasksAssignedByOpus5","MiMoXProPreview(Unknown)V1","MiMoXProPreview(Unknown)V1-TasksAssignedByOpus5","Mimo_2_5_Pro_high-1","MiniMaxM3(high)V2-TasksAssignedByOpus5","MiniMaxM3-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V1","MiniMaxM3.1Flash(Max)V1-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V2","MiniMaxM3.1FlashPreview(Max)V1","MiniMaxM3.1FlashPreview(Max)V1-TasksAssignedByOpus5","MiniMax_M3_thinking-1","MuseSpark1.3Contributor(xhigh)V1","MuseSpark1.3Contributor(xhigh)V1-TasksAssignedByOpus5","MuseSpark1.3Contributor(xhigh)V2","MuseSpark1.3Contributor(xhigh)V2-TasksAssignedByOpus5","OmenAlpha(Max)V1","OmenAlpha(Max)V1-TasksAssignedByOpus5","Opus4.8Ultra-TasksAssignedByOpus5","Opus5(Low)V1-TasksAssignedByOpus5","Opus5(Max)V1","Opus5.5(Max)V1","Opus5Ultra-TasksAssignedByOpus5","Opus5Ultra-WebGL2","Opus_4_8_Max","Qwen3.7Max","Qwen3.8Flash(xhigh)V1","Qwen3.8Flash(xhigh)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V1","Qwen3.8Max(Max)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V2","Qwen3.8Max(Max)V3","Qwen3.8Max-TasksAssignedByOpus5","Qwen3.8Max-inQoder","Qwen3.8MaxV1-inQoder","Qwen3.8MaxV2","Qwen3.8MaxV2-TasksAssignedByOpus5","Sonnet5.5(Max)V1","Sonnet5Ultra","Sonnet5Ultra-TasksAssignedByOpus5","Step5Preview(high)V1","Step5Preview(high)V1-TasksAssignedByOpus5"].filter(id=>!MINIMAX_FLASH_IDS.has(id)).map(id=>[id,SITE.personalRecommendationFor(SITE.byId(id))]))==="596cff137665b9b1b0e9ab44daa8466fc0d8abb6b9a6e2b2471f4f0e444a6f62",'Preserve the 143 recommendation records outside old K3 with the authorized archive dashes');
+check(digest(["DeepSeek-V4-Flash-0731","DeepSeek-V4-Flash-0731-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V2-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V3-TasksAssignedByOpus5","DeepSeek-V4-Pro-0813-V1","DeepSeekProMax-TasksAssignedByOpus5","DeepSeekV4.1Flash0910(Max)V1","DeepSeekV4.1Flash0910(Max)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V1","DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V2","DeepSeekV4.1Flash1017(Max)V2-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V1-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V2","DeepSeekV4Pro0813(Max)V2-TasksAssignedByOpus5","DeepSeek_V4_Pro_high-1","DeepSeek_V4_Pro_high-2","DeepSeek_V4_Pro_high-3","DoubaoSeedEvolving0827(Max)V1","DoubaoSeedEvolving0827(Max)V1-TasksAssignedByOpus5","Fable5.1(Max)V1","GLM5.2Max","GLM5.2Max-TasksAssignedByOpus5","GLM5.3(Max)V1","GLM5.3(Max)V1-TasksAssignedByOpus5","GLM5.3(Max)V2","GLM5.3(Max)V2-TasksAssignedByOpus5","GLM5.3(Max)V3","GLM5.3Flash(Max)V1","GLM5.3Flash(Max)V1-TasksAssignedByOpus5","GLM5.3Flash(Max)V2","GLM5.3Flash(Max)V2-TasksAssignedByOpus5","GLM_5_1_high-1","GPT5.5xHigh-TasksAssignedByOpus5","GPT5.6Luna(Max)V1","GPT5.6Luna(Max)V2","GPT5.6LunaMax-TasksAssignedByOpus5","GPT5.6Sol(Light)V1","GPT5.6Sol(Light)V1-TasksAssignedByOpus5","GPT5.6Sol(Max)V1","GPT5.6Sol(Max)V1-TasksAssignedByOpus5","GPT5.6Sol(Medium)V1","GPT5.6Sol(Medium)V1-TasksAssignedByOpus5","GPT5.6Sol(high)V1","GPT5.6Sol(high)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V1","GPT5.6Sol(xhigh)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V2","GPT5.6Sol(xhigh)V3","GPT5.6SolUltra","GPT5.6SolUltra-TasksAssignedByOpus5","GPT5.6SolUltra-WebGL2","GPT5.6TerraUltra-TasksAssignedByOpus5","GPT5.6TerraUltra-Three","GPT6.1Sol(Ultra)V1","GPT6.1Sol(Ultra·Max)V1-TasksAssignedByOpus5","GPT6.1Sol(xhigh)V1-TasksAssignedByOpus5","GPT6.1Terra(Ultra)V1","GPT6.1Terra(Ultra)V1-TasksAssignedByOpus5","GPT6.1Terra(Ultra)V2","GPT6Astra(Light)V1","GPT6Astra(Light)V1-TasksAssignedByOpus5","GPT6Astra(Max)V1","GPT6Astra(Medium)V1-TasksAssignedByOpus5","GPT6Astra(Ultra)V1","GPT6Astra(xhigh)V1","GPT6Luna(Max)V1","GPT6Luna(Max)V1-TasksAssignedByOpus5","GPT_5_5_xhigh","Gemini3.1Pro-TasksAssignedByOpus5","Gemini3.5Flash-TasksAssignedByOpus5","Gemini3.6Flash(high)V0","Gemini3.6Flash-TasksAssignedByOpus5","Gemini3.7Flash(high)V1","Gemini3.7Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V1","Gemini3.8Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V2","Gemini3.8Flash(high)V2-TasksAssignedByOpus5","Gemini_3_5_flash_high","Grok4.5","Grok4.6(xhigh)V1","Grok4.6(xhigh)V1-TasksAssignedByOpus5","Grok4.7(xhigh)V1","Grok4.7(xhigh)V1-TasksAssignedByOpus5","Haiku5.5(Ultracode)V1","Haiku5.5(Ultracode)V1-TasksAssignedByOpus5","Haiku5.5(Ultracode·Max)V1","Haiku5.5(Ultracode·Max)V1-TasksAssignedByOpus5","Hy3","Hy3-TasksAssignedByOpus5","Hy4(high)V1","Hy4(high)V1-TasksAssignedByOpus5","Hy4Preview(high)V1","Hy4Preview(high)V1-TasksAssignedByOpus5","Hy4Preview(high)V2","Hy4Preview(high)V2-TasksAssignedByOpus5","KimiK3.1Pro(Max)V1","KimiK3.1Pro(Max)V1-TasksAssignedByOpus5","LongCat2.0","LongCat2.0-TasksAssignedByOpus5","MiMo2.6Flash(Unknown)V1","MiMo2.6Flash(Unknown)V1-TasksAssignedByOpus5","MiMo2.6Pro(Unknown)V1","MiMo2.6Pro(Unknown)V1-TasksAssignedByOpus5","MiMoXProPreview(Unknown)V1","MiMoXProPreview(Unknown)V1-TasksAssignedByOpus5","Mimo_2_5_Pro_high-1","MiniMaxM3(high)V2-TasksAssignedByOpus5","MiniMaxM3-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V1","MiniMaxM3.1Flash(Max)V1-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V2","MiniMaxM3.1FlashPreview(Max)V1","MiniMaxM3.1FlashPreview(Max)V1-TasksAssignedByOpus5","MiniMax_M3_thinking-1","MuseSpark1.3Contributor(xhigh)V1","MuseSpark1.3Contributor(xhigh)V1-TasksAssignedByOpus5","MuseSpark1.3Contributor(xhigh)V2","MuseSpark1.3Contributor(xhigh)V2-TasksAssignedByOpus5","OmenAlpha(Max)V1","OmenAlpha(Max)V1-TasksAssignedByOpus5","Opus4.8Ultra-TasksAssignedByOpus5","Opus5(Low)V1-TasksAssignedByOpus5","Opus5(Max)V1","Opus5.5(Max)V1","Opus5Ultra-TasksAssignedByOpus5","Opus5Ultra-WebGL2","Opus_4_8_Max","Qwen3.7Max","Qwen3.8Flash(xhigh)V1","Qwen3.8Flash(xhigh)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V1","Qwen3.8Max(Max)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V2","Qwen3.8Max(Max)V3","Qwen3.8Max-TasksAssignedByOpus5","Qwen3.8Max-inQoder","Qwen3.8MaxV1-inQoder","Qwen3.8MaxV2","Qwen3.8MaxV2-TasksAssignedByOpus5","Sonnet5.5(Max)V1","Sonnet5Ultra","Sonnet5Ultra-TasksAssignedByOpus5","Step5Preview(high)V1","Step5Preview(high)V1-TasksAssignedByOpus5"].filter(id=>!MINIMAX_FLASH_IDS.has(id)).map(id=>[id,SITE.personalRecommendationFor(SITE.byId(id))]))==="755cf57a29a3e7998ebf4830dc30a3720ad1a314f939a21e1f92d078d91c4343",'Preserve the 143 recommendation records outside old K3 with the authorized archive dashes');
 for(const id of RETIRED_KIMIK3_IDS){const w=SITE.byId(id),r=SITE.personalRecommendationFor(w);check(SITE.isArchivedWork(w)&&!SITE.isVisibleWork(w)&&r.symbols==='-'&&r.direction==='legacy'&&r.count===0&&r.sortValue===0&&r.reason==='性价比不够'&&r.tooltip==='老模型都不推荐使用',id+': archive all old K3 runs with dash recommendation and original reason');check(SCORES[id].reviewedAt==='2026-10-17'&&SCORES[id].reviewVersion==='V3-20261017',id+': completed review provenance stays unchanged');}
 check(!SITE.pairs().some(p=>['kimik3','kimik3v2'].includes(p.a.pair))&&SITE.pairs(archivedWorks).filter(p=>['kimik3','kimik3v2'].includes(p.a.pair)).length===2,'Both old K3 comparison pairs move to the archive');
 for(const id of ["KimiK3.1Pro(Max)V1","KimiK3.1Pro(Max)V1-TasksAssignedByOpus5"])check(SITE.isVisibleWork(SITE.byId(id))&&!SITE.isArchivedWork(SITE.byId(id)),id+': exact K3 scope must retain K3.1 Pro as current');
@@ -1346,7 +1353,7 @@ for(const id of ["KimiK3.1Pro(Max)V1","KimiK3.1Pro(Max)V1-TasksAssignedByOpus5"]
 // Screenshot-only Fable5.2 Max: preserve every prior scientific record and statistic.
 const ratedPreviousWorks=WORKS.filter(w=>!RECENT_ONE_LINE_IDS.has(w.id) && !GPT62_SOLAR_IDS.has(w.id) && !SOLAR261116_IDS.has(w.id)&&!UNRATED_IDS.has(w.id));
 check(ratedPreviousWorks.length===152&&digest(ratedPreviousWorks)==="ca2ae0ba4504bc427edaf4af7ec56f3ec65c3543292b2b6124ac97631b4dc06e"&&digest(Object.fromEntries(Object.entries(SCORES).filter(([id])=>!RECENT_ONE_LINE_IDS.has(id) && !GPT62_SOLAR_IDS.has(id) && !SOLAR261116_IDS.has(id)&&!UNRATED_IDS.has(id))))==="9b6c236a9027ff0cdb21aa3f103ac5058e7a1ea6e9cd00ff813d9327faab85f9"&&digest(Object.fromEntries(Object.entries(WORK_CREATION_DATES).filter(([id])=>!RECENT_ONE_LINE_IDS.has(id) && !GPT62_SOLAR_IDS.has(id) && !SOLAR261116_IDS.has(id)&&!UNRATED_IDS.has(id))))==="4e318f1b4fb66812d066825a0fa5897f5d4191ad7505473a1a214dcf70d571d4",'Unrated addition preserves all152 prior metadata, scores and dates');
-check(digest(JSON.parse(JSON.stringify(SITE.scoreStats(),(_,v)=>typeof v==='number'?Math.round(v*1e9)/1e9:v)))==="be2ac05bf5dec7f4ec70c9a67ab20504829d33919397e683de2dd69c9bd0f9a8",'Unrated works must be excluded from every score mean, outcome and sensitivity group');
+check(digest(JSON.parse(JSON.stringify(SITE.scoreStats(),(_,v)=>typeof v==='number'?Math.round(v*1e9)/1e9:v)))==="698d65d556d9ae1752ed4e0436a03fc45b3cfcda24fec4101a99320ed889d88a",'Unrated works must be excluded from every score mean, outcome and sensitivity group');
 {const w=SITE.byId("Fable5.2(Max)V1"),rec=SITE.personalRecommendationFor(w);
  check(w&&w.group==='A'&&w.tier===0&&w.rank===-2&&w.pair===null&&SITE.isVisibleWork(w)&&WORK_CREATION_DATES[w.id]==='261110'&&stripCreationDate(w.model)==='Claude Fable 5.2 (Max)','Fable5.2 Max canonical current unpaired T0 metadata');
  check(w.bytes===5644721&&w.lines===5044&&w.tech==='WebGL2'&&w.net.length===0&&w.note===null&&SITE.environmentName(w)==='Claude Code','Fable5.2 Max supplied file and screenshot-only metadata');
@@ -1360,10 +1367,10 @@ check(digest(JSON.parse(JSON.stringify(SITE.scoreStats(),(_,v)=>typeof v==='numb
 // 2026-11-16 solar additions: frozen originals, reused screenshots and literal author metadata.
 const solar261116PreviousWorks=WORKS.filter(w=>!RECENT_ONE_LINE_IDS.has(w.id) && !GPT62_SOLAR_IDS.has(w.id) && !SOLAR261116_IDS.has(w.id));
 check(solar261116PreviousWorks.length===153&&digest(solar261116PreviousWorks)==="ae1cc8e6c628044eaa994bba2448e34e1454c9d02054e6e103e0c84a2bbf398d"&&digest(Object.fromEntries(Object.entries(SCORES).filter(([id])=>!RECENT_ONE_LINE_IDS.has(id) && !GPT62_SOLAR_IDS.has(id) && !SOLAR261116_IDS.has(id))))==="0a55ca43808c18b31bd43b24a926de8da276caca49cfbf6681eb5e923bf7eeed"&&digest(Object.fromEntries(Object.entries(WORK_CREATION_DATES).filter(([id])=>!RECENT_ONE_LINE_IDS.has(id) && !GPT62_SOLAR_IDS.has(id) && !SOLAR261116_IDS.has(id))))==="54639e0c5033feff0af363276df3c15a4d11a20272e2ab4698ca648dc0bc0f8f",'Preserve all153 prior metadata, score evidence and filesystem dates');
-check(digest(["DeepSeek-V4-Flash-0731","DeepSeek-V4-Flash-0731-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V2-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V3-TasksAssignedByOpus5","DeepSeek-V4-Pro-0813-V1","DeepSeekProMax-TasksAssignedByOpus5","DeepSeekV4.1Flash0910(Max)V1","DeepSeekV4.1Flash0910(Max)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V1","DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V2","DeepSeekV4.1Flash1017(Max)V2-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V1-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V2","DeepSeekV4Pro0813(Max)V2-TasksAssignedByOpus5","DeepSeek_V4_Pro_high-1","DeepSeek_V4_Pro_high-2","DeepSeek_V4_Pro_high-3","DoubaoSeedEvolving0827(Max)V1","DoubaoSeedEvolving0827(Max)V1-TasksAssignedByOpus5","Fable5.1(Max)V1","Fable5.2(Low)V1-TasksAssignedByOpus5","Fable5.2(Max)V1","GLM5.2Max","GLM5.2Max-TasksAssignedByOpus5","GLM5.3(Max)V1","GLM5.3(Max)V1-TasksAssignedByOpus5","GLM5.3(Max)V2","GLM5.3(Max)V2-TasksAssignedByOpus5","GLM5.3(Max)V3","GLM5.3Flash(Max)V1","GLM5.3Flash(Max)V1-TasksAssignedByOpus5","GLM5.3Flash(Max)V2","GLM5.3Flash(Max)V2-TasksAssignedByOpus5","GLM_5_1_high-1","GPT5.5xHigh-TasksAssignedByOpus5","GPT5.6Luna(Max)V1","GPT5.6Luna(Max)V2","GPT5.6LunaMax-TasksAssignedByOpus5","GPT5.6Sol(Light)V1","GPT5.6Sol(Light)V1-TasksAssignedByOpus5","GPT5.6Sol(Max)V1","GPT5.6Sol(Max)V1-TasksAssignedByOpus5","GPT5.6Sol(Medium)V1","GPT5.6Sol(Medium)V1-TasksAssignedByOpus5","GPT5.6Sol(high)V1","GPT5.6Sol(high)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V1","GPT5.6Sol(xhigh)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V2","GPT5.6Sol(xhigh)V3","GPT5.6SolUltra","GPT5.6SolUltra-TasksAssignedByOpus5","GPT5.6SolUltra-WebGL2","GPT5.6TerraUltra-TasksAssignedByOpus5","GPT5.6TerraUltra-Three","GPT6.1Sol(Ultra)V1","GPT6.1Sol(Ultra·Max)V1-TasksAssignedByOpus5","GPT6.1Sol(xhigh)V1-TasksAssignedByOpus5","GPT6.1Terra(Ultra)V1","GPT6.1Terra(Ultra)V1-TasksAssignedByOpus5","GPT6.1Terra(Ultra)V2","GPT6Astra(Light)V1","GPT6Astra(Light)V1-TasksAssignedByOpus5","GPT6Astra(Max)V1","GPT6Astra(Medium)V1-TasksAssignedByOpus5","GPT6Astra(Ultra)V1","GPT6Astra(xhigh)V1","GPT6Luna(Max)V1","GPT6Luna(Max)V1-TasksAssignedByOpus5","GPT_5_5_xhigh","Gemini3.1Pro-TasksAssignedByOpus5","Gemini3.5Flash-TasksAssignedByOpus5","Gemini3.6Flash(high)V0","Gemini3.6Flash-TasksAssignedByOpus5","Gemini3.7Flash(high)V1","Gemini3.7Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V1","Gemini3.8Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V2","Gemini3.8Flash(high)V2-TasksAssignedByOpus5","Gemini_3_5_flash_high","Grok4.5","Grok4.6(xhigh)V1","Grok4.6(xhigh)V1-TasksAssignedByOpus5","Grok4.7(xhigh)V1","Grok4.7(xhigh)V1-TasksAssignedByOpus5","Haiku5.5(Ultracode)V1","Haiku5.5(Ultracode)V1-TasksAssignedByOpus5","Haiku5.5(Ultracode·Max)V1","Haiku5.5(Ultracode·Max)V1-TasksAssignedByOpus5","Hy3","Hy3-TasksAssignedByOpus5","Hy4(high)V1","Hy4(high)V1-TasksAssignedByOpus5","Hy4Preview(high)V1","Hy4Preview(high)V1-TasksAssignedByOpus5","Hy4Preview(high)V2","Hy4Preview(high)V2-TasksAssignedByOpus5","KimiK3(Max)V2","KimiK3(Max)V2-TasksAssignedByOpus5","KimiK3(Max)V3","KimiK3.1Pro(Max)V1","KimiK3.1Pro(Max)V1-TasksAssignedByOpus5","KimiK3Max","KimiK3Max-TasksAssignedByOpus5","LongCat2.0","LongCat2.0-TasksAssignedByOpus5","MiMo2.6Flash(Unknown)V1","MiMo2.6Flash(Unknown)V1-TasksAssignedByOpus5","MiMo2.6Pro(Unknown)V1","MiMo2.6Pro(Unknown)V1-TasksAssignedByOpus5","MiMoXProPreview(Unknown)V1","MiMoXProPreview(Unknown)V1-TasksAssignedByOpus5","Mimo_2_5_Pro_high-1","MiniMaxM3(high)V2-TasksAssignedByOpus5","MiniMaxM3-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V1","MiniMaxM3.1Flash(Max)V1-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V2","MiniMaxM3.1FlashPreview(Max)V1","MiniMaxM3.1FlashPreview(Max)V1-TasksAssignedByOpus5","MiniMax_M3_thinking-1","MuseSpark1.3Contributor(xhigh)V1","MuseSpark1.3Contributor(xhigh)V1-TasksAssignedByOpus5","MuseSpark1.3Contributor(xhigh)V2","MuseSpark1.3Contributor(xhigh)V2-TasksAssignedByOpus5","OmenAlpha(Max)V1","OmenAlpha(Max)V1-TasksAssignedByOpus5","Opus4.8Ultra-TasksAssignedByOpus5","Opus5(Low)V1-TasksAssignedByOpus5","Opus5(Max)V1","Opus5.5(Max)V1","Opus5Ultra-TasksAssignedByOpus5","Opus5Ultra-WebGL2","Opus_4_8_Max","Qwen3.7Max","Qwen3.8Flash(xhigh)V1","Qwen3.8Flash(xhigh)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V1","Qwen3.8Max(Max)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V2","Qwen3.8Max(Max)V3","Qwen3.8Max-TasksAssignedByOpus5","Qwen3.8Max-inQoder","Qwen3.8MaxV1-inQoder","Qwen3.8MaxV2","Qwen3.8MaxV2-TasksAssignedByOpus5","Sonnet5.5(Max)V1","Sonnet5Ultra","Sonnet5Ultra-TasksAssignedByOpus5","Step5Preview(high)V1","Step5Preview(high)V1-TasksAssignedByOpus5"].filter(id=>!MINIMAX_FLASH_IDS.has(id)).map(id=>[id,SITE.personalRecommendationFor(SITE.byId(id))]))==="95b08c741f6bed3793887ca8b2e098f92edd1f43a36856271ac4c0dae4bb3887",'Preserve the 150 prior author reasons and current archive dashes');
+check(digest(["DeepSeek-V4-Flash-0731","DeepSeek-V4-Flash-0731-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V2-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V3-TasksAssignedByOpus5","DeepSeek-V4-Pro-0813-V1","DeepSeekProMax-TasksAssignedByOpus5","DeepSeekV4.1Flash0910(Max)V1","DeepSeekV4.1Flash0910(Max)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V1","DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V2","DeepSeekV4.1Flash1017(Max)V2-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V1-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V2","DeepSeekV4Pro0813(Max)V2-TasksAssignedByOpus5","DeepSeek_V4_Pro_high-1","DeepSeek_V4_Pro_high-2","DeepSeek_V4_Pro_high-3","DoubaoSeedEvolving0827(Max)V1","DoubaoSeedEvolving0827(Max)V1-TasksAssignedByOpus5","Fable5.1(Max)V1","Fable5.2(Low)V1-TasksAssignedByOpus5","Fable5.2(Max)V1","GLM5.2Max","GLM5.2Max-TasksAssignedByOpus5","GLM5.3(Max)V1","GLM5.3(Max)V1-TasksAssignedByOpus5","GLM5.3(Max)V2","GLM5.3(Max)V2-TasksAssignedByOpus5","GLM5.3(Max)V3","GLM5.3Flash(Max)V1","GLM5.3Flash(Max)V1-TasksAssignedByOpus5","GLM5.3Flash(Max)V2","GLM5.3Flash(Max)V2-TasksAssignedByOpus5","GLM_5_1_high-1","GPT5.5xHigh-TasksAssignedByOpus5","GPT5.6Luna(Max)V1","GPT5.6Luna(Max)V2","GPT5.6LunaMax-TasksAssignedByOpus5","GPT5.6Sol(Light)V1","GPT5.6Sol(Light)V1-TasksAssignedByOpus5","GPT5.6Sol(Max)V1","GPT5.6Sol(Max)V1-TasksAssignedByOpus5","GPT5.6Sol(Medium)V1","GPT5.6Sol(Medium)V1-TasksAssignedByOpus5","GPT5.6Sol(high)V1","GPT5.6Sol(high)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V1","GPT5.6Sol(xhigh)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V2","GPT5.6Sol(xhigh)V3","GPT5.6SolUltra","GPT5.6SolUltra-TasksAssignedByOpus5","GPT5.6SolUltra-WebGL2","GPT5.6TerraUltra-TasksAssignedByOpus5","GPT5.6TerraUltra-Three","GPT6.1Sol(Ultra)V1","GPT6.1Sol(Ultra·Max)V1-TasksAssignedByOpus5","GPT6.1Sol(xhigh)V1-TasksAssignedByOpus5","GPT6.1Terra(Ultra)V1","GPT6.1Terra(Ultra)V1-TasksAssignedByOpus5","GPT6.1Terra(Ultra)V2","GPT6Astra(Light)V1","GPT6Astra(Light)V1-TasksAssignedByOpus5","GPT6Astra(Max)V1","GPT6Astra(Medium)V1-TasksAssignedByOpus5","GPT6Astra(Ultra)V1","GPT6Astra(xhigh)V1","GPT6Luna(Max)V1","GPT6Luna(Max)V1-TasksAssignedByOpus5","GPT_5_5_xhigh","Gemini3.1Pro-TasksAssignedByOpus5","Gemini3.5Flash-TasksAssignedByOpus5","Gemini3.6Flash(high)V0","Gemini3.6Flash-TasksAssignedByOpus5","Gemini3.7Flash(high)V1","Gemini3.7Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V1","Gemini3.8Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V2","Gemini3.8Flash(high)V2-TasksAssignedByOpus5","Gemini_3_5_flash_high","Grok4.5","Grok4.6(xhigh)V1","Grok4.6(xhigh)V1-TasksAssignedByOpus5","Grok4.7(xhigh)V1","Grok4.7(xhigh)V1-TasksAssignedByOpus5","Haiku5.5(Ultracode)V1","Haiku5.5(Ultracode)V1-TasksAssignedByOpus5","Haiku5.5(Ultracode·Max)V1","Haiku5.5(Ultracode·Max)V1-TasksAssignedByOpus5","Hy3","Hy3-TasksAssignedByOpus5","Hy4(high)V1","Hy4(high)V1-TasksAssignedByOpus5","Hy4Preview(high)V1","Hy4Preview(high)V1-TasksAssignedByOpus5","Hy4Preview(high)V2","Hy4Preview(high)V2-TasksAssignedByOpus5","KimiK3(Max)V2","KimiK3(Max)V2-TasksAssignedByOpus5","KimiK3(Max)V3","KimiK3.1Pro(Max)V1","KimiK3.1Pro(Max)V1-TasksAssignedByOpus5","KimiK3Max","KimiK3Max-TasksAssignedByOpus5","LongCat2.0","LongCat2.0-TasksAssignedByOpus5","MiMo2.6Flash(Unknown)V1","MiMo2.6Flash(Unknown)V1-TasksAssignedByOpus5","MiMo2.6Pro(Unknown)V1","MiMo2.6Pro(Unknown)V1-TasksAssignedByOpus5","MiMoXProPreview(Unknown)V1","MiMoXProPreview(Unknown)V1-TasksAssignedByOpus5","Mimo_2_5_Pro_high-1","MiniMaxM3(high)V2-TasksAssignedByOpus5","MiniMaxM3-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V1","MiniMaxM3.1Flash(Max)V1-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V2","MiniMaxM3.1FlashPreview(Max)V1","MiniMaxM3.1FlashPreview(Max)V1-TasksAssignedByOpus5","MiniMax_M3_thinking-1","MuseSpark1.3Contributor(xhigh)V1","MuseSpark1.3Contributor(xhigh)V1-TasksAssignedByOpus5","MuseSpark1.3Contributor(xhigh)V2","MuseSpark1.3Contributor(xhigh)V2-TasksAssignedByOpus5","OmenAlpha(Max)V1","OmenAlpha(Max)V1-TasksAssignedByOpus5","Opus4.8Ultra-TasksAssignedByOpus5","Opus5(Low)V1-TasksAssignedByOpus5","Opus5(Max)V1","Opus5.5(Max)V1","Opus5Ultra-TasksAssignedByOpus5","Opus5Ultra-WebGL2","Opus_4_8_Max","Qwen3.7Max","Qwen3.8Flash(xhigh)V1","Qwen3.8Flash(xhigh)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V1","Qwen3.8Max(Max)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V2","Qwen3.8Max(Max)V3","Qwen3.8Max-TasksAssignedByOpus5","Qwen3.8Max-inQoder","Qwen3.8MaxV1-inQoder","Qwen3.8MaxV2","Qwen3.8MaxV2-TasksAssignedByOpus5","Sonnet5.5(Max)V1","Sonnet5Ultra","Sonnet5Ultra-TasksAssignedByOpus5","Step5Preview(high)V1","Step5Preview(high)V1-TasksAssignedByOpus5"].filter(id=>!MINIMAX_FLASH_IDS.has(id)).map(id=>[id,SITE.personalRecommendationFor(SITE.byId(id))]))==="da65d0cb273ee132a9949e690d30e99f5f4226c85b8f9b21e1f4e15efc47bbc3",'Preserve the 150 prior author reasons and current archive dashes');
 const solar261116PreviousAssets=solar261116PreviousWorks.flatMap(w=>[w.file,w.shot]).sort().map(path=>({path,sha256:createHash('sha256').update(fs.readFileSync(asset(path))).digest('hex')}));
 check(solar261116PreviousAssets.length===306&&digest(solar261116PreviousAssets)==="4f7c871a04a85f848f370549392cb7a9ed70700c0d93ceddfdc112db2ef7e084",'Preserve all306 prior source files and reused screenshots');
-check(digest(HIDDEN_WORK_IDS.filter(id=>!RETIRED_SOLAR_261118_IDS.has(id)&&!MINIMAX_FLASH_IDS.has(id)))==="5a6df8d3d422ac699a684fd3ead2a647057029e3645c3c912ef856a361136ca9"&&digest(PAIR_ORDER.slice(0,50))==="d5f2b1ad51a878eef95845f407890ca2a8b4f7bf4dd071ab4c6a978db1c0f540"&&PAIR_ORDER[50]==='hy4flash'&&context.window.PAIR_TITLES.hy4flash==='Hy 4 Flash (high)','Retain prior offline membership and the Hy4 Flash pair position');
+check(digest(HIDDEN_WORK_IDS.filter(id=>!RETIRED_ASTRA_IDS.has(id)&&!RETIRED_SOLAR_261118_IDS.has(id)&&!MINIMAX_FLASH_IDS.has(id)))==="5a6df8d3d422ac699a684fd3ead2a647057029e3645c3c912ef856a361136ca9"&&digest(PAIR_ORDER.slice(0,50))==="d5f2b1ad51a878eef95845f407890ca2a8b4f7bf4dd071ab4c6a978db1c0f540"&&PAIR_ORDER[50]==='hy4flash'&&context.window.PAIR_TITLES.hy4flash==='Hy 4 Flash (high)','Retain prior offline membership and the Hy4 Flash pair position');
 check(digest(Object.fromEntries(Object.entries(context.window.MODEL_PRICES).filter(([family])=>!RECENT_PRICE_FAMILIES.has(family) && !GPT62_PRICE_FAMILIES.has(family)&&!['Hy 4 Flash','Qwen 4 Max'].includes(family))))==="d35e8b36be37981b93be8354293eddb9d6ae29fade5565f7c870a2a761ab7d3d"&&digest(context.window.MODEL_CONTEXT_PRICES)==="0265511afa5ff143446f074803e0b96c25048a92e108af8a1ab004341e23bad8",'Preserve every saved historical price and context band');
 for(const expected of [
   {
@@ -1502,6 +1509,8 @@ check(!SCORES["Qwen4Max(xhigh)V1"].halley&&SCORES["Qwen4Max(xhigh)V1"].otherCome
 // Retired entries keep their scores and historical pair definitions.
 const retiredSolarFoldRows = {
   A: [
+    ['GPT6Astra(Ultra)V1', ['GPT6Astra(Max)V1', 'GPT6Astra(xhigh)V1', 'GPT6Astra(Light)V1']],
+    ['GPT6.2Astra(Max)V1', []],
     ['Fable5.1(Max)V1', []],
     ['Qwen3.8Flash(xhigh)V1', []],
     ['DoubaoSeedEvolving0827(Max)V1', []],
@@ -1511,6 +1520,8 @@ const retiredSolarFoldRows = {
   ],
   B: [
     ['Qwen3.8Flash(xhigh)V1-TasksAssignedByOpus5', []],
+    ['GPT6Astra(Medium)V1-TasksAssignedByOpus5', ['GPT6Astra(Light)V1-TasksAssignedByOpus5']],
+    ['GPT6.2Astra(light)V1-TasksAssignedByOpus5', []],
     ['DoubaoSeedEvolving0827(Max)V1-TasksAssignedByOpus5', []],
     ['Qwen3.8Max(Max)V1-TasksAssignedByOpus5', []],
     ['Gemini3.8Flash(high)V2-TasksAssignedByOpus5', ['Gemini3.8Flash(high)V1-TasksAssignedByOpus5']],
@@ -1525,11 +1536,11 @@ for (const [group, entries] of Object.entries(retiredSolarFoldRows)) {
       id + ': offline table retains the highest exact score and all numbered alternatives');
   }
 }
-const retiredSolarPairs = ["qwen38max","doubao","qwen38flash","gemini38flashv1","gemini38flashv2","step5preview"];
+const retiredSolarPairs = ["gpt6astralight","qwen38max","doubao","qwen38flash","gemini38flashv1","gemini38flashv2","step5preview"];
 const archivedSolarPairKeys = new Set(SITE.pairs(archivedWorks).map(pair => pair.a.pair));
 check(retiredSolarPairs.every(key => archivedSolarPairKeys.has(key)) &&
   SITE.pairs().every(pair => !retiredSolarPairs.includes(pair.a.pair)),
-  'Six retired pairs remain in historical pair data and leave the current statistics');
+  'Retired pairs remain in historical pair data and leave the current statistics');
 
 const referenceIds = ['Opus5Ultra-WebGL2'];
 check(JSON.stringify(Object.entries(SCORES).filter(([, score]) => score.reference).map(([id]) => id).sort()) === JSON.stringify(referenceIds), 'Only Claude Opus 5 (Ultracode·xhigh) may be flagged as the benchmark');
@@ -1639,13 +1650,14 @@ const gpt62SolarFixtures = [
 ];
 for (const expected of gpt62SolarFixtures) {
   const w = SITE.byId(expected.id), score = SITE.scoreFor(w), rec = SITE.personalRecommendationFor(w);
-  check(SITE.isVisibleWork(w) && w.group === expected.group && w.pair === expected.pair && w.tier === expected.tier, w.id + ': current GPT-6.2 group and tier');
+  const archived = RETIRED_ASTRA_IDS.has(w.id);
+  check(SITE.isArchivedWork(w) === archived && w.group === expected.group && w.pair === expected.pair && w.tier === expected.tier, w.id + ': GPT-6.2 group, status and tier');
   check(WORK_CREATION_DATES[w.id] === expected.date && SITE.environmentName(w) === 'Codex', w.id + ': creation date and environment');
   for (const key of ['bytes','lines','tech','msaa']) check(w[key] === expected[key], w.id + ': reviewed ' + key);
   for (const [path,sha] of [[w.file,expected.sourceSHA],[w.shot,expected.shotSHA]]) {
     check(createHash('sha256').update(fs.readFileSync(asset(path))).digest('hex') === sha, path + ': preserve the reviewed bytes');
   }
-  check(rec.reason === expected.zh && rec.symbols === '▽▽▽▽▽' && SITE.modelLogoFor(w) === 'assets/logos/openai.png', w.id + ': recommendation and logo');
+  check(rec.reason === expected.zh && rec.symbols === (archived ? '-' : '▽▽▽▽▽') && SITE.modelLogoFor(w) === 'assets/logos/openai.png', w.id + ': recommendation and logo');
   check(score.manualAdjustment === (expected.tier === 2 ? -3 : 0) && score.total === expected.total && score.fatal === null, w.id + ': published score for its assigned tier');
   const price = SITE.priceFor(w);
   check(price.source === 'https://developers.openai.com/api/docs/pricing' && price.date === '2026-11-18', w.id + ': official Standard pricing source');
@@ -1654,6 +1666,29 @@ for (const expected of gpt62SolarFixtures) {
 const gpt62SolPair = SITE.pairs().find(pair => pair.a.pair === "gpt62sol");
 check(gpt62SolPair?.a.id === "GPT6.2Sol(Max)V1" && gpt62SolPair?.b.id === "GPT6.2Sol(Max)V1-TasksAssignedByOpus5"
   && PAIR_ORDER.at(-1) === "gpt62sol" && context.window.PAIR_TITLES.gpt62sol === "GPT-6.2 Sol (Max)", 'GPT-6.2 Sol Max pairs only the matching reasoning level');
+
+const astra63 = SITE.byId(ASTRA63_ID);
+check(SITE.isVisibleWork(astra63) && astra63.group === 'A' && astra63.pair === null && astra63.tier === 1,
+  'GPT-6.3 Astra belongs to the active one-line group at Tier 1');
+check(WORK_CREATION_DATES[ASTRA63_ID] === '261212' && SITE.environmentName(astra63) === 'Codex'
+  && astra63.tech === 'WebGL2' && !astra63.net.length && !astra63.needsFloat && !astra63.msaa,
+  'GPT-6.3 Astra retains its date, environment and renderer');
+const astra63Score = SITE.scoreFor(astra63);
+check(astra63Score.total === 80 && astra63Score.manualAdjustment === 0 && astra63Score.effectiveMoons === 1,
+  'GPT-6.3 Astra retains its reviewed score');
+check(SITE.priceFor(astra63).source === 'https://developers.openai.com/api/docs/models/gpt-6.3-astra'
+  && SITE.priceFor(astra63).date === '2026-12-12', 'Use the GPT-6.3 Astra long-context price');
+for (const [path, sha] of [
+  [astra63.file, '900aba378ca8a133fcf875ff09eae61614421b12ddeef8f23db1b1048615cbc7'],
+  [astra63.shot, '9221c45dc1449f1e0d6162faffce93faceb034a6c798cd414bda1fec891bc51a'],
+]) check(createHash('sha256').update(fs.readFileSync(asset(path))).digest('hex') === sha, path + ': preserve reviewed bytes');
+const previousAstra = [...RETIRED_ASTRA_IDS].map(id => {
+  const work = SITE.byId(id), rec = SITE.personalRecommendationFor(work);
+  check(SITE.isArchivedWork(work) && rec.symbols === '-' && rec.sortValue === 0, id + ': archived with a dash');
+  return [work, SCORES[id], rec.reason];
+});
+check(digest(previousAstra) === '0ae7ca66e30c6dd763dbb291df1897149bfa3f379995c7ca52a5b5df4c8bdfc2',
+  'Keep all previous Astra records, scores and author reasons');
 
 const minimaxM4Reason = {
   zh: '这是我见过消耗最多的任务，用掉了一整个周额度。其他家最多也就是2个5小时。甚至才用了6000万token，这价格毫无性价比可言，与能力完全不成正比',
@@ -2080,7 +2115,7 @@ for (const key of ['priceInput','priceOutput','priceCache']) for (const directio
 check(SITE.priceCell(opusMax).includes('5 / 25 / 0.5'), 'Price cells must use input/output/cache order');
 check(SITE.priceCell(SITE.byId('DoubaoSeedEvolving0827(Max)V1')).includes('≈0.9 / ≈4.47 / ≈0.18'), 'Doubao 0827 prices must remain explicitly approximate');
 check(SITE.priceCell(SITE.byId('GPT5.6Sol(Max)V1')).includes('10 / 45 / 1*'), 'Sol must retain its pre-promotion reference marker');
-for (const [group, expectedCount] of [['A', 32], ['B', 21]]) {
+for (const [group, expectedCount] of [['A', 31], ['B', 19]]) {
   const groupWorks = visibleWorks.filter(work => work.group === group);
   const displayRows = SITE.tableDisplayRows(groupWorks, 'tier', 1, 'zh');
   for (const row of displayRows) {
@@ -2250,17 +2285,6 @@ for (const [group, expectedCount] of [['A', 32], ['B', 21]]) {
       "alternates": []
     },
     {
-      "family": "GPT-6 Astra",
-      "type": "effort",
-      "id": "GPT6Astra(Ultra)V1",
-      "exact": 99.06,
-      "alternates": [
-        "GPT6Astra(Max)V1",
-        "GPT6Astra(xhigh)V1",
-        "GPT6Astra(Light)V1"
-      ]
-    },
-    {
       "family": "GPT-6.1 Sol",
       "type": "effort",
       "id": "GPT6.1Sol(Ultra)V1",
@@ -2392,15 +2416,6 @@ for (const [group, expectedCount] of [['A', 32], ['B', 21]]) {
       "id": "Haiku5.5(Ultracode·Max)V1-TasksAssignedByOpus5",
       "exact": 96.75,
       "alternates": []
-    },
-    {
-      "family": "GPT-6 Astra",
-      "type": "effort",
-      "id": "GPT6Astra(Medium)V1-TasksAssignedByOpus5",
-      "exact": 98.75,
-      "alternates": [
-        "GPT6Astra(Light)V1-TasksAssignedByOpus5"
-      ]
     },
     {
       "family": "GPT-6.1 Sol",
@@ -2893,8 +2908,8 @@ for (const work of WORKS) {
   const inArchiveReview = SITE.isArchivedWork(work) && !isProtected;
   const inCurrentReview = SITE.isVisibleWork(work) && !isProtected;
   if (inCurrentReview || inArchiveReview) {
-    const reviewDate = id === MINIMAX_M4_ID ? '2026-12-04' : CLAUDE55_HIGH_IDS.has(id) ? '2026-11-27' : id === 'Gemini4Carbon(high)V1' ? '2026-11-24' :
-      id === 'Gemini4Argon(high)V2' ? '2026-11-23' : GEMINI4_IDS.has(id) ? '2026-11-22' : GPT62_SPEC_IDS.has(id) ? '2026-11-19' : GPT62_SOLAR_IDS.has(id) ? '2026-11-18' : SOLAR261116_IDS.has(id) ? '2026-11-16' : FABLE52_IDS.has(id) ? '2026-11-10' : HY4_IDS.has(id) ? '2026-11-04' : TERRA61_IDS.has(id) ? '2026-10-27' : KIMI31_PRO_IDS.has(id) ? '2026-10-24' : MINIMAX_FLASH_IDS.has(id) ? '2026-10-20' : retiredDeepSeek0910Ids.has(id) || RETIRED_MINIMAX_PREVIEW_IDS.has(id) || RETIRED_HY4_PREVIEW_IDS.has(id) || RETIRED_KIMIK3_IDS.has(id) || RETIRED_SOLAR_261118_IDS.has(id) ? '2026-10-17' : inCurrentReview ? (["DeepSeekV4.1Flash1017(Max)V2","DeepSeekV4.1Flash1017(Max)V2-TasksAssignedByOpus5"].includes(id) ? '2026-10-18' : '2026-10-17') : '2026-10-15';
+    const reviewDate = id === ASTRA63_ID ? '2026-12-12' : id === MINIMAX_M4_ID ? '2026-12-04' : CLAUDE55_HIGH_IDS.has(id) ? '2026-11-27' : id === 'Gemini4Carbon(high)V1' ? '2026-11-24' :
+      id === 'Gemini4Argon(high)V2' ? '2026-11-23' : GEMINI4_IDS.has(id) ? '2026-11-22' : GPT62_SPEC_IDS.has(id) ? '2026-11-19' : GPT62_SOLAR_IDS.has(id) ? '2026-11-18' : SOLAR261116_IDS.has(id) ? '2026-11-16' : FABLE52_IDS.has(id) ? '2026-11-10' : HY4_IDS.has(id) ? '2026-11-04' : TERRA61_IDS.has(id) ? '2026-10-27' : KIMI31_PRO_IDS.has(id) ? '2026-10-24' : MINIMAX_FLASH_IDS.has(id) ? '2026-10-20' : retiredDeepSeek0910Ids.has(id) || RETIRED_MINIMAX_PREVIEW_IDS.has(id) || RETIRED_HY4_PREVIEW_IDS.has(id) || RETIRED_KIMIK3_IDS.has(id) || RETIRED_SOLAR_261118_IDS.has(id) || RETIRED_ASTRA_IDS.has(id) ? '2026-10-17' : inCurrentReview ? (["DeepSeekV4.1Flash1017(Max)V2","DeepSeekV4.1Flash1017(Max)V2-TasksAssignedByOpus5"].includes(id) ? '2026-10-18' : '2026-10-17') : '2026-10-15';
     check(score.reviewedAt === reviewDate && score.reviewVersion === 'V3-' + reviewDate.replaceAll('-', ''), `${id}: every reviewed work must retain its own completed V3 provenance`);
     check(score.visualBase === null, `${id}: reviewed works must not retain legacy visual scoring inputs`);
     if (inArchiveReview) check(Array.isArray(score.moonEvidence), `${id}: the archive review requires individual moon evidence`);
@@ -3501,7 +3516,7 @@ for (const lang of ['zh', 'en']) {
     else check(html === '' && pricing === '', lang + ': unrelated searches must clear both hidden comparison containers');
   };
   checkLunaHaikuHome(true);
-  check(countRows() === 32 && !body().includes('Claude Opus 5 (Max)') && body().includes('GPT-6 Astra (Ultra·Max)') && !body().includes('DeepSeek V4.1 Flash 0910 (Max)') && body().includes('DeepSeek V4.1 Flash 1017 (Max)') && body().includes('Claude Haiku 5.5 (Ultracode·Max)') && body().includes('Claude cli') && !body().includes('Claude Fable 5 (Max)'), lang + ': table must default to 32 active one-line model rows including DeepSeek 1017 and Haiku Ultracode·Max without Claude Fable 5');
+  check(countRows() === 31 && !body().includes('Claude Opus 5 (Max)') && body().includes('GPT-6.3 Astra (Max)') && !body().includes('DeepSeek V4.1 Flash 0910 (Max)') && body().includes('DeepSeek V4.1 Flash 1017 (Max)') && body().includes('Claude Haiku 5.5 (Ultracode·Max)') && body().includes('Claude cli') && !body().includes('Claude Fable 5 (Max)'), lang + ': table must default to 31 active one-line model rows including DeepSeek 1017 and Haiku Ultracode·Max without Claude Fable 5');
   const defaultRows = body().match(/<tr\b[\s\S]*?<\/tr>/g) || [];
   const firstDefaultRow = defaultRows[0] || '', opusDefaultRow = defaultRows.find(row => row.includes('Opus5.5(Max)V1')) || '';
   check(firstDefaultRow.includes("Fable5.2(Max)V1") && (defaultRows[1] || '').includes('Opus5.5(Max)V1') && !body().includes('Fable5.1(Max)V1'), lang + ': the default one-line table must place unrated Fable5.2 Max first, with Opus5.5 second and Fable5.1 in the offline tab');
@@ -3509,7 +3524,7 @@ for (const lang of ['zh', 'en']) {
   check(firstDefaultRow.includes(lang==='zh'?'未评级':'Unrated') && firstDefaultRow.includes('3h21m·$162.90') && firstDefaultRow.includes('data-tier="0"') && (firstDefaultRow.match(/recommend-symbol-up/g)||[]).length===5 && !firstDefaultRow.includes('score-trigger'),lang+': pinned unrated T0 row preserves author reason and recommendation without score tooltip');
   check(['KimiK3Max','KimiK3(Max)V2','KimiK3(Max)V3'].every(id=>!body().includes(id))&&body().includes('KimiK3.1Pro(Max)V1'),lang+': default current table excludes old K3 and retains K3.1 Pro');
   check(body().includes('table-variants-trigger') && body().includes('table-variants-popover'), lang + ': numbered reruns must collapse behind an accessible model-row popover');
-  check(body().includes('GPT6Astra(Max)V1') && body().includes('GPT6Astra(xhigh)V1') && body().includes(lang === 'zh' ? '查看 GPT-6 Astra 的另外 3 个推理强度' : 'Show 3 other effort levels for GPT-6 Astra'), lang + ': GPT-6 Astra must expose Max and xHigh behind the Ultra row');
+  check([...RETIRED_ASTRA_IDS].every(id => !body().includes(id)), lang + ': previous Astra models leave the default table');
   if (lang === 'zh') check(body().includes('<td class="tier-cell-1">T1'), 'Chinese rendered table must abbreviate Tier 1');
   for (const [index,tab] of tabs.entries()) {
     const group=tab.dataset.tableGroup, offline=tab.dataset.tableStatus==='offline';
@@ -3547,7 +3562,7 @@ for (const lang of ['zh', 'en']) {
   one('#modelSearchInput').listeners.input();
   checkLunaHaikuHome(false);
   check(countRows() === 3 && body().includes('ClaudeOpus5.5(high)V1') && !body().includes('Opus5(Max)V1'), lang + ': active Opus search includes the 5.5 high result and excludes archived Opus 5 Max');
-  check(one('#tableCountA').textContent === '3 / 32' && one('#tableCountB').textContent === '0 / 21', lang + ': both tabs must show filtered and collapsed model-row counts');
+  check(one('#tableCountA').textContent === '3 / 31' && one('#tableCountB').textContent === '0 / 19', lang + ': both tabs must show filtered and collapsed model-row counts');
   check(buttons[2].attributes['aria-pressed'] === 'true', lang + ': search must retain selected price field');
   tabs[2].listeners.click();
   check(countRows() === 1 && body().includes('Opus5(Max)V1') && !body().includes('recommend-symbol-up') && !body().includes('recommend-symbol-down'), lang + ': Opus 5 Max search must open its retained source only in the offline tab with a dash recommendation');
@@ -3563,7 +3578,7 @@ for (const lang of ['zh', 'en']) {
   tabs[2].listeners.click();
   check(countRows() === 1 && body().includes('view'+(lang==='en'?'.en':'')+'.html?w=OmenAlpha(Max)V1'), lang + ': offline one-line tab must open the retained Omen original');
   tabs[3].listeners.click();
-  check(countRows() === 1 && body().includes('OmenAlpha(Max)V1-TasksAssignedByOpus5') && one('#tableCountOfflineA').textContent === '1 / 34' && one('#tableCountOfflineB').textContent === '1 / 31', lang + ': offline detailed-spec tab must preserve search and update both archive counts');
+  check(countRows() === 1 && body().includes('OmenAlpha(Max)V1-TasksAssignedByOpus5') && one('#tableCountOfflineA').textContent === '1 / 36' && one('#tableCountOfflineB').textContent === '1 / 33', lang + ': offline detailed-spec tab must preserve search and update both archive counts');
   check(!one('#gridA').innerHTML.includes('OmenAlpha') && !one('#gridB').innerHTML.includes('OmenAlpha'), lang + ': archived search matches must stay out of active galleries');
   tabs[1].listeners.click();
   one('#modelSearchInput').value = 'no-such-model';
@@ -3572,9 +3587,9 @@ for (const lang of ['zh', 'en']) {
   check(body().includes('colspan="10"'), lang + ': empty state must span all ten columns');
   one('#modelSearchClear').listeners.click();
   checkLunaHaikuHome(true);
-  check(countRows() === 21, lang + ': clearing search must preserve the selected detailed-spec tab');
+  check(countRows() === 19, lang + ': clearing search must preserve the selected detailed-spec tab');
   tabs[0].listeners.click();
-  check(countRows() === 32, lang + ': one-line tab must restore its 32 primary model rows');
+  check(countRows() === 31, lang + ': one-line tab must restore its 31 primary model rows');
   for (const query of ['Luna', 'Haiku']) {
     one('#modelSearchInput').value = query;
     one('#modelSearchInput').listeners.input();
@@ -3712,17 +3727,37 @@ for (const lang of ['zh', 'en']) {
    check(html.includes(price)&&html.includes('assets/logos/'+logo+'.png')&&!html.includes('score-pill is-high'),lang+': official price/logo and ordinary numeric badge '+id);
    for(const index of[2,3]){tabs[index].listeners.click();check(countRows()===0,lang+': new solar model stays out of archive '+id);}
   }
+  one('#modelSearchInput').value = 'Astra';
+  one('#modelSearchInput').listeners.input();
+  tabs[0].listeners.click();
+  check(countRows() === 1 && body().includes(ASTRA63_ID) && body().includes('>80<') && body().includes('Codex')
+    && body().includes('261212') && body().includes('16 / 60 / 0.8') && (body().match(/recommend-symbol-up/g) || []).length === 5
+    && body().includes(lang === 'zh' ? '差点儿意思' : 'It’s missing that little something.'), lang + ': only GPT-6.3 Astra is current');
+  tabs[1].listeners.click();
+  check(countRows() === 0, lang + ': historical Astra tasks leave the current detailed-spec table');
+  for (const [index, group] of [[2, 'A'], [3, 'B']]) {
+    tabs[index].listeners.click();
+    const ids = [...RETIRED_ASTRA_IDS].filter(id => SITE.byId(id).group === group);
+    check(countRows() === 2 && ids.every(id => body().includes('data-score-id="' + id + '"'))
+      && (body().match(/recommend-symbol-legacy/g) || []).length === 2 && !body().includes(ASTRA63_ID),
+      lang + ': both older Astra generations and their efforts are available offline in group ' + group);
+  }
   for (const expected of gpt62SolarFixtures) {
     one('#modelSearchInput').value = stripCreationDate(SITE.byId(expected.id).model);
     one('#modelSearchInput').listeners.input();
-    tabs[expected.group === 'A' ? 0 : 1].listeners.click();
+    const archived = RETIRED_ASTRA_IDS.has(expected.id);
+    const tabIndex = (archived ? 2 : 0) + (expected.group === 'A' ? 0 : 1);
+    tabs[tabIndex].listeners.click();
     const html = body();
     check(countRows() === 1 && html.includes('data-tier="' + expected.tier + '"') && html.includes('>' + expected.total + '<')
       && html.includes(expected.date) && html.includes('Codex') && html.includes(lang === 'zh' ? expected.zh : expected.en), lang + ': GPT-6.2 visible metadata ' + expected.id);
-    check((html.match(/recommend-symbol-down/g)||[]).length === 5
-      && html.includes('view' + (lang === 'en' ? '.en' : '') + '.html?w=' + encodeURIComponent(expected.id) + '"'), lang + ': GPT-6.2 five negative symbols and model link');
+    check((html.match(/recommend-symbol-down/g)||[]).length === (archived ? 0 : 5) && html.includes('recommend-symbol-legacy') === archived
+      && html.includes('view' + (lang === 'en' ? '.en' : '') + '.html?w=' + encodeURIComponent(expected.id) + '"'), lang + ': GPT-6.2 status-specific recommendation and model link');
     if (expected.group === 'B') check(html.includes('score-pill is-high'), lang + ': both GPT-6.2 detailed-spec scores display in green');
-    for (const tab of tabs.slice(2)) { tab.listeners.click(); check(countRows() === 0, lang + ': GPT-6.2 stays out of the archived tabs'); }
+    for (const tab of tabs.filter((_, i) => i !== tabIndex)) {
+      tab.listeners.click();
+      check(!body().includes('data-score-id="' + expected.id + '"'), lang + ': GPT-6.2 entry belongs to its matching tab');
+    }
   }
   for (const expected of claude55HighFixtures) {
     const work = SITE.byId(expected.id);
@@ -3791,14 +3826,14 @@ for (const lang of ['zh', 'en']) {
     one('#tableOriginFilter').listeners.change();
   };
   selectDomestic(true);
-  check(one('#tAll').textContent === '83 / 168', lang + ': filtered count includes the one-line benchmark');
+  check(one('#tAll').textContent === '83 / 169', lang + ': filtered count includes the one-line benchmark');
   check(body().includes('class="score-trigger score-benchmark" data-score-id="Opus5Ultra-WebGL2"'),
     lang + ': the one-line benchmark remains visible with its gold badge when filtering by origin');
   const domesticTabs = [
-    ['A', 13, 32, MINIMAX_M4_ID, 'ClaudeOpus5.5(high)V1'],
-    ['B', 10, 21, 'Hy4(high)V1-TasksAssignedByOpus5', 'GPT6.2Astra(light)V1-TasksAssignedByOpus5'],
-    ['OfflineA', 19, 34, 'MiniMaxM3.1Flash(Max)V2', 'OmenAlpha(Max)V1'],
-    ['OfflineB', 16, 31, 'MiniMaxM3.1Flash(Max)V1-TasksAssignedByOpus5', 'Opus5Ultra-TasksAssignedByOpus5'],
+    ['A', 13, 31, MINIMAX_M4_ID, 'ClaudeOpus5.5(high)V1'],
+    ['B', 10, 19, 'Hy4(high)V1-TasksAssignedByOpus5', 'GPT6.2Sol(Max)V1-TasksAssignedByOpus5'],
+    ['OfflineA', 19, 36, 'MiniMaxM3.1Flash(Max)V2', 'OmenAlpha(Max)V1'],
+    ['OfflineB', 16, 33, 'MiniMaxM3.1Flash(Max)V1-TasksAssignedByOpus5', 'Opus5Ultra-TasksAssignedByOpus5'],
   ];
   for (const [i, [key, shown, total, domestic, excluded]] of domesticTabs.entries()) {
     tabs[i].listeners.click();
@@ -3806,7 +3841,7 @@ for (const lang of ['zh', 'en']) {
       && body().includes(domestic) && !body().includes(excluded), lang + ': correct domestic rows in ' + key);
   }
   selectDomestic(false);
-  check(countRows() === 31 && tabs[3].attributes['aria-selected'] === 'true', lang + ': restoring all models keeps the selected tab');
+  check(countRows() === 33 && tabs[3].attributes['aria-selected'] === 'true', lang + ': restoring all models keeps the selected tab');
   tabs[0].listeners.click();
   buttons[0].onclick();
   const priceDirection = buttons[0].dataset.direction;
@@ -3814,11 +3849,11 @@ for (const lang of ['zh', 'en']) {
   search.value = 'Claude';
   search.listeners.input();
   selectDomestic(true);
-  check(countRows() === 1 && body().includes('Opus5Ultra-WebGL2') && one('#tAll').textContent === '1 / 168',
+  check(countRows() === 1 && body().includes('Opus5Ultra-WebGL2') && one('#tAll').textContent === '1 / 169',
     lang + ': the benchmark is the only Claude match in the domestic filter');
   search.value = 'Gemini';
   search.listeners.input();
-  check(countRows() === 0 && one('#tAll').textContent === '0 / 168', lang + ': the benchmark still follows the name query');
+  check(countRows() === 0 && one('#tAll').textContent === '0 / 169', lang + ': the benchmark still follows the name query');
   search.value = 'Claude';
   search.listeners.input();
   selectDomestic(false);
@@ -3921,6 +3956,7 @@ for (const [model, logo] of Object.entries(expectedModelLogos)) {
 }
 check(SITE.modelLogoFor({ model: 'MiMo 2.5 Pro (high)' }) === 'assets/logos/mi.png', 'MiMo must use the supplied Xiaomi logo');
 const expectedRecommendations = {
+  [ASTRA63_ID]: ['up', 5, '差点儿意思'],
   [MINIMAX_M4_ID]: ['down', 10, minimaxM4Reason.zh],
   ...Object.fromEntries(claude55HighFixtures.map(work => [work.id, ['up', 5, claude55HighRecommendation.zh]])),
   ...Object.fromEntries(gemini4Fixtures.map(work => [work.id, ['up', work.count, gemini4Recommendation.zh]])),
@@ -4244,7 +4280,7 @@ for (const id of [...Object.values(renamedUltraIds).flat(), ...renamedHaikuIds])
   if (SITE.isArchivedWork(work)) check(recommendation.symbols === '-' && recommendation.count === 0 && recommendation.sortValue === 0, id + ': renamed archived works must keep dash recommendations');
 }
 const astraRecommendationHtml = SITE.recommendationSymbols(SITE.personalRecommendationFor(gpt6Astra));
-check((astraRecommendationHtml.match(/recommend-symbol-up/g) || []).length === 3 && (astraRecommendationHtml.match(/recommend-symbol-down/g) || []).length === 2 && astraRecommendationHtml.replace(/<[^>]+>/g, '') === '△△△▽▽', 'GPT-6 Astra must render three green outline up-triangles and two red down-triangles');
+check(astraRecommendationHtml.includes('recommend-symbol-legacy') && astraRecommendationHtml.replace(/<[^>]+>/g, '') === '-', 'Archived GPT-6 Astra renders the legacy dash');
 const searchKimi3 = WORKS.find(w => w.id === 'KimiK3(Max)V3');
 check(SITE.modelMatches(searchKimi3, 'kimi k3 max #3'), 'Model search must ignore case, spaces, and display punctuation');
 check(SITE.modelMatches(searchKimi3, 'KIMI'), 'Model search must support model-family queries');
@@ -4335,9 +4371,9 @@ check(zhHome.includes('第二梯队扣 3 分，第三梯队扣 6 分') && enHome
 check(zhHome.includes('基础 100 分 + 超额卫星 3 分 + 其他彗星 3 分') && zhHome.includes('理论最高分为 106') && zhHome.includes('哈雷彗星仍单独计 3 分'), 'Chinese scoring rules must explain the 100+3+3 structure and separate Halley score');
 check(enHome.includes('100 Base + 3 Extra Moons + 3 Other Comets') && enHome.includes('the theoretical maximum is 106') && enHome.includes('Halley’s Comet remains a separate 3-point item'), 'English scoring rules must explain the 100+3+3 structure and separate Halley score');
 for(const [page,label]of[[zhHome,'回到首页 cognitiveboundary.cc'],[enHome,'Back to homepage: cognitiveboundary.cc']])check(page.includes('<a href="https://cognitiveboundary.cc/">'+label+'</a>')&&page.includes('mailto:4833675@gmail.com')&&(page.match(/class="footer-egg"/g)||[]).length===2,'Footer adds the parent homepage while retaining email and both pendulum links');
-check(zhHome.includes('id="aAll">43') && enHome.includes('id="aAll">43') && zhHome.includes('id="bAll">28') && enHome.includes('id="bAll">28') && zhHome.includes('id="tAll">168') && enHome.includes('id="tAll">168'), 'Both home pages must publish 43/28 active counts and 168 retained entries before JavaScript runs');
-check(zhHome.includes('一句话组 42 件和文档组 28 件') && enHome.includes('prefer the 23 paired results over treating the 42 rated one-line and 28 rated detailed-spec works'), 'Both full summaries must use the current paired and group counts');
-check(zhHome.includes('23 组同模型') && enHome.includes('23 same-model') && ["48.65 / 70","61.54 / 70","31.91 / 36","32.39 / 36"].every(value => zhHome.includes(value) && enHome.includes(value)), 'Both home pages must publish all four independently calculated V3 23-pair statistics');
+check(zhHome.includes('id="aAll">39') && enHome.includes('id="aAll">39') && zhHome.includes('id="bAll">25') && enHome.includes('id="bAll">25') && zhHome.includes('id="tAll">169') && enHome.includes('id="tAll">169'), 'Both home pages must publish 39/25 active counts and 169 retained entries before JavaScript runs');
+check(zhHome.includes('一句话组 38 件和文档组 25 件') && enHome.includes('prefer the 22 paired results over treating the 38 rated one-line and 25 rated detailed-spec works'), 'Both full summaries must use the current paired and group counts');
+check(zhHome.includes('22 组同模型') && enHome.includes('22 same-model') && ["49.05 / 70","61.50 / 70","31.77 / 36","32.28 / 36"].every(value => zhHome.includes(value) && enHome.includes(value)), 'Both home pages must publish all four independently calculated V3 22-pair statistics');
 check(zhHome.includes('详细文档版以实际任务原文为验收依据') && zhHome.includes('任务依从与物理正确性的区别') && enHome.includes('Detailed-spec entries are assessed against the actual task.') && enHome.includes('distinguishes task compliance from physical correctness'), 'Both home pages must preserve the task-attribution rule and distinguish credited task compliance from physical correctness');
 check(!zhHome.includes('没有显示稳定提升') && !zhHome.includes('没有显示出稳定提升') && !enHome.includes('no stable lift'), 'The revised sample summaries must not retain a stale claim that execution failed to improve after the corrected task-attribution review');
 check(zhHome.includes('第一梯队只代表主观分组，不会自动成为标杆') && enHome.includes('Tier 1 is only a subjective grouping and does not automatically confer benchmark status'), 'Both home pages must separate subjective Tier 1 placement from benchmark status');
@@ -4405,72 +4441,72 @@ const stats = SITE.scoreStats();
 close(stats.maxima.coverage + stats.maxima.execution, 106, 'Score maxima');
 check(stats.maxima.coverage === 70 && stats.maxima.execution === 36 && stats.maxima.total === 106, 'Max definition must be 70 coverage + 36 execution = 106, including both three-point bonuses');
 check(stats.maxima.final === 109, 'Tier 0 final ceiling must be separately defined as 109');
-check(stats.pairedSummary.n === 23, 'Paired statistics must use 23 active pairs');
-close(stats.pairedSummary.coverage.a, 48.64652173913043, 'Paired a coverage mean');
-close(stats.pairedSummary.coverage.b, 61.54217391304347, 'Paired b coverage mean');
-check(JSON.stringify(stats.pairedSummary.coverage.outcomes) === JSON.stringify({"improve":20,"tie":0,"decline":3}), 'coverage paired outcomes must match the independent evidence');
-close(stats.pairedSummary.execution.a, 31.912318840579722, 'Paired a execution mean');
-close(stats.pairedSummary.execution.b, 32.38550724637681, 'Paired b execution mean');
-check(JSON.stringify(stats.pairedSummary.execution.outcomes) === JSON.stringify({"improve":13,"tie":1,"decline":9}), 'execution paired outcomes must match the independent evidence');
-close(stats.pairedSummary.exact.a, 77.55884057971014, 'Paired a exact mean');
-close(stats.pairedSummary.exact.b, 91.57985507246379, 'Paired b exact mean');
-check(JSON.stringify(stats.pairedSummary.exact.outcomes) === JSON.stringify({"improve":19,"tie":0,"decline":4}), 'exact paired outcomes must match the independent evidence');
+check(stats.pairedSummary.n === 22, 'Paired statistics must use 22 active pairs');
+close(stats.pairedSummary.coverage.a, 49.04499999999999, 'Paired a coverage mean');
+close(stats.pairedSummary.coverage.b, 61.49863636363636, 'Paired b coverage mean');
+check(JSON.stringify(stats.pairedSummary.coverage.outcomes) === JSON.stringify({"improve":19,"tie":0,"decline":3}), 'coverage paired outcomes must match the independent evidence');
+close(stats.pairedSummary.execution.a, 31.771969696969702, 'Paired a execution mean');
+close(stats.pairedSummary.execution.b, 32.278030303030306, 'Paired b execution mean');
+check(JSON.stringify(stats.pairedSummary.execution.outcomes) === JSON.stringify({"improve":13,"tie":1,"decline":8}), 'execution paired outcomes must match the independent evidence');
+close(stats.pairedSummary.exact.a, 77.81696969696968, 'Paired a exact mean');
+close(stats.pairedSummary.exact.b, 91.32212121212122, 'Paired b exact mean');
+check(JSON.stringify(stats.pairedSummary.exact.outcomes) === JSON.stringify({"improve":18,"tie":0,"decline":4}), 'exact paired outcomes must match the independent evidence');
 
 const EXPECTED_WHOLE_GROUP = {
   "all": {
     "a": [
-      42,
-      51.60119047619045,
-      32.433730158730164,
-      81.67777777777776
+      38,
+      51.66289473684208,
+      32.255701754385974,
+      81.47122807017543
     ],
     "b": [
-      28,
-      61.501071428571414,
-      32.849404761904765,
-      92.20761904761903
+      25,
+      61.26119999999998,
+      32.602000000000004,
+      91.4632
     ]
   },
   "withoutReferences": {
     "a": [
-      41,
-      51.298780487804855,
-      32.34674796747967,
-      81.23089430894308
+      37,
+      51.32945945945943,
+      32.15450450450451,
+      80.97045045045044
     ],
     "b": [
-      28,
-      61.501071428571414,
-      32.849404761904765,
-      92.20761904761903
+      25,
+      61.26119999999998,
+      32.602000000000004,
+      91.4632
     ]
   },
   "withoutTier4": {
     "a": [
-      42,
-      51.60119047619045,
-      32.433730158730164,
-      81.67777777777776
+      38,
+      51.66289473684208,
+      32.255701754385974,
+      81.47122807017543
     ],
     "b": [
-      27,
-      61.91333333333332,
-      33.24074074074075,
-      92.93185185185185
+      24,
+      61.71499999999998,
+      33.03194444444445,
+      92.24694444444442
     ]
   },
   "withoutReferencesOrTier4": {
     "a": [
-      41,
-      51.298780487804855,
-      32.34674796747967,
-      81.23089430894308
+      37,
+      51.32945945945943,
+      32.15450450450451,
+      80.97045045045044
     ],
     "b": [
-      27,
-      61.91333333333332,
-      33.24074074074075,
-      92.93185185185185
+      24,
+      61.71499999999998,
+      33.03194444444445,
+      92.24694444444442
     ]
   }
 };

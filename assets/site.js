@@ -37,6 +37,12 @@
     return !key || modelSearchKey(work && work.model).includes(key);
   };
   const PERSONAL_RECOMMENDATIONS = {
+"GPT6.3Astra(Max)V1":{
+  "direction": "up",
+  "count": 5,
+  "zh": "差点儿意思",
+  "en": "It’s missing that little something."
+},
 "MiniMaxM4(Max)V1":{
   "direction": "down",
   "count": 10,
