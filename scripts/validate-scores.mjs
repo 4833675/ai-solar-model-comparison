@@ -35,7 +35,7 @@ const GEMINI4_IDS = new Set(["Gemini4Carbon(high)V1","Gemini4Neon(xhigh)V1","Gem
 const CLAUDE55_HIGH_IDS = new Set(["ClaudeOpus5.5(high)V1","ClaudeSonnet5.5(high)V1"]);
 const MINIMAX_M4_ID = "MiniMaxM4(Max)V1";
 const RECENT_ONE_LINE_IDS = new Set([...GEMINI4_IDS, ...CLAUDE55_HIGH_IDS, MINIMAX_M4_ID]);
-const RECENT_PRICE_FAMILIES = new Set(["MiniMax M4", "Gemini 4 Carbon","Gemini 4 Neon","Gemini 4 Hydrogen","Gemini 4 Argon"]);
+const RECENT_PRICE_FAMILIES = new Set(["GPT-6.3 Astra", "MiniMax M4", "Gemini 4 Carbon","Gemini 4 Neon","Gemini 4 Hydrogen","Gemini 4 Argon"]);
 const GPT62_PRICE_FAMILIES = new Set(["GPT-6.2 Astra","GPT-6.2 Sol"]);
 const GPT62_SPEC_IDS = new Set(["GPT6.2Astra(light)V1-TasksAssignedByOpus5","GPT6.2Sol(Max)V1-TasksAssignedByOpus5"]);
 const GPT62_SOLAR_IDS = new Set(["GPT6.2Astra(Max)V1","GPT6.2Sol(Max)V1",...GPT62_SPEC_IDS]);
@@ -1725,6 +1725,7 @@ for (const expected of gemini4Fixtures) {
 }
 
 const expectedPrices = {
+  "GPT-6.3 Astra": [16, 60, 0.8],
   "MiniMax M4": [0.8, 3.1, 0.05],
   "Gemini 4 Carbon": [4,20,0.2],
   "Gemini 4 Neon": [3,15,0.15],

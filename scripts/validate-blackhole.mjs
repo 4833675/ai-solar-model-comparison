@@ -5,7 +5,7 @@ import {BLACKHOLE_WORKS,BLACKHOLE_GROUPS,blackholeScore,blackholeRows,blackholeT
 
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
-assert.equal(BLACKHOLE_WORKS.length,16,'One pinned example and fifteen published submissions');
+assert.equal(BLACKHOLE_WORKS.length,17,'One pinned example and sixteen published submissions');
 const w=BLACKHOLE_WORKS[0];
 assert.equal(w.id,'Fable5.2(Max)(Claude Code)');assert.equal(w.example,true);assert.ok(!w.reference);
 assert.equal(w.tier,1);assert.equal(w.recommendation,'△△△△△');assert.equal(w.reason,'示例、未按任务文档执行、任务发布者');assert.equal(w.environment,'Claude Code');
@@ -222,9 +222,25 @@ assert.equal(hash(await readFile(astraV2.shot)), '68e1582fc1a81b57849370270f6b50
 assert.equal((await readFile(astraV2.file)).length, astraV2.bytes);
 assert.equal((await readFile(astraV2.file, 'utf8')).split('\n').length - 1, astraV2.lines);
 
-assert.deepEqual(blackholeRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,sonnet.id,neon.id,haiku.id,carbon.id,astraV2.id,hydrogen.id,astraId,argon.id,sol.id,sol62Id,hy.id,d.id,kimiId,m.id]);
-assert.deepEqual(blackholeRows(BLACKHOLE_WORKS,'score',1).map(w=>w.id),[w.id,m.id,kimiId,d.id,hy.id,sol.id,sol62Id,argon.id,astraId,hydrogen.id,astraV2.id,carbon.id,neon.id,haiku.id,sonnet.id,o.id]);
-assert.deepEqual(blackholeTableRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,sonnet.id,neon.id,haiku.id,carbon.id,astraV2.id,hydrogen.id,argon.id,sol.id,sol62Id,hy.id,d.id,kimiId,m.id]);
+const astra63 = BLACKHOLE_WORKS.find(work => work.id === 'GPT6.3Astra(Max)(Codex)V1');
+assert.ok(astra63);
+assert.deepEqual(
+  [astra63.model, astra63.date, astra63.environment, astra63.tier, astra63.recommendation, astra63.reason, astra63.priceModel],
+  ['GPT-6.3 Astra (Max)', '261212', 'Codex', 0, '△△△△△', '差点儿意思', 'GPT-6.3 Astra'],
+);
+const astra63Score = blackholeScore(astra63);
+assert.deepEqual(
+  [astra63Score.base, astra63Score.advanced, astra63Score.free, astra63Score.adjustment, astra63Score.performanceDeduction, astra63Score.exact, astra63Score.total],
+  [60, 39.5, 20, 3, 0, 122.5, 123],
+);
+assert.equal(hash(await readFile(astra63.file)), '42f49adfe8ae8ea4e5e9fb661a396dca334795aea464c96268ac9cc7285f827c');
+assert.equal(hash(await readFile(astra63.shot)), 'c75d4139c9fd6e98a7f32558d259ed471edbebb9be234e030b387cec25c8baf7');
+assert.equal((await readFile(astra63.file)).length, astra63.bytes);
+assert.equal((await readFile(astra63.file, 'utf8')).split('\n').length - 1, astra63.lines);
+
+assert.deepEqual(blackholeRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,astra63.id,sonnet.id,neon.id,haiku.id,carbon.id,astraV2.id,hydrogen.id,astraId,argon.id,sol.id,sol62Id,hy.id,d.id,kimiId,m.id]);
+assert.deepEqual(blackholeRows(BLACKHOLE_WORKS,'score',1).map(w=>w.id),[w.id,m.id,kimiId,d.id,hy.id,sol.id,sol62Id,argon.id,astraId,hydrogen.id,astraV2.id,carbon.id,neon.id,haiku.id,astra63.id,sonnet.id,o.id]);
+assert.deepEqual(blackholeTableRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,astra63.id,sonnet.id,neon.id,haiku.id,carbon.id,astraV2.id,hydrogen.id,argon.id,sol.id,sol62Id,hy.id,d.id,kimiId,m.id]);
 for(const key of ['score','tier','model','date','recommendation','lines','environment','tech'])for(const direction of [-1,1]){
  const other=structuredClone(d);other.id='sort-fixture';other.model='A';other.date='250101';other.tier=3;
  assert.equal(blackholeRows([other,d,w],key,direction)[0].id,w.id,'Example stays pinned outside every sort');

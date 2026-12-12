@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   const sources = {
+    astra63: "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
     minimax4: "https://code.minimax.io/tools/minimax-m4",
     gemini4carbon: "https://aistudio.google.com/docs/pricing#gemini-4-carbon",
     gemini4neon: "https://aistudio.google.com/docs/pricing#gemini-4-neon",
@@ -31,6 +32,7 @@
     openrouter: 'https://openrouter.ai/meta/muse-spark-1.3-contributor',
   };
   const entries = [
+    ["GPT-6.3 Astra",16,60,0.8,"astra63",null,"2026-12-12"],
     ["MiniMax M4",0.8,3.1,0.05,"minimax4",null,"2026-12-04"],
     ["Gemini 4 Carbon",4,20,0.2,"gemini4carbon","gemini4ArgonList","2026-11-25"],
     ["Gemini 4 Neon",3,15,0.15,"gemini4neon",null,"2026-11-22"],

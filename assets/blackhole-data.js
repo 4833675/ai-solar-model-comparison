@@ -430,6 +430,33 @@ export const BLACKHOLE_WORKS = [{
     note: "自动项 68.5/68.5、六项画布一致性和 30 项自检通过。双钟、热斑、潮汐瓦解和 S 星团各加 4 分。默认场景通过十分钟离线运行、调整窗口尺寸和约 63 秒的标签页隐藏检查。",
     noteEn: "All 68.5 automated points, six canvas consistency checks and 30 self-checks pass. The two clocks, hotspot, tidal disruption and S-star cluster each earn four points. The default scene passed ten minutes offline, window resizing and about 63 seconds in a hidden tab."
   }
+}, {
+  id: "GPT6.3Astra(Max)(Codex)V1", model: "GPT-6.3 Astra (Max)",
+  file: "blackhole/GPT6.3Astra(Max)(Codex)V1.html",
+  shot: "assets/shots/blackhole/GPT6.3Astra(Max)(Codex)V1.jpg",
+  date: "261212", tier: 0, environment: "Codex", logo: "openai",
+  recommendation: "△△△△△", reason: "差点儿意思", reasonEn: "It’s missing that little something.",
+  tech: "WebGL2", lines: 1866, bytes: 107691, priceModel: "GPT-6.3 Astra",
+  score: {
+    task: "blackhole-v1", reviewedAt: "2026-12-12",
+    base: { A1:4,A2:4,A3:4,B1:6,B2:6,C1:4,C2:5,C3a:1,C3b:1,C3c:1,C4:2,
+      F1:{hdr:1,bloom:1,aces:1},F2a:1.5,F2b:1.5,F3:{fps:60,renderScale:1,adaptive:true,score:4},F4:2,
+      G1:2,G2:{working:9,score:2},G3:3,G4a:2,G4b:1 },
+    advanced: { H1:6,H2:3,H3a:1,H3b:1,H3c:1,I1:2,I2:4,I3:2,
+      J1:3,J2:3,J3:2,J4:2,J5:1.5,R1a:1,R1b:1,R2a:2,R2b:1,R3:1,V1:1,V2:1 },
+    free: [
+      {name:"银心 S 星团与相对论红移",usable:1,number:1,computed:1,integrated:1},
+      {name:"吸积盘热斑与光变曲线",usable:1,number:1,computed:1,integrated:1},
+      {name:"圆轨道双钟与时间膨胀",usable:1,number:1,computed:1,integrated:1},
+      {name:"光线探针与捕获轨迹",usable:1,number:1,computed:1,integrated:1},
+      {name:"恒星潮汐瓦解与碎片回落",usable:1,number:1,computed:1,integrated:1}
+    ], rootCauses: [], fatal: null,
+    deductions: [
+      {points:.5,zh:"牛顿对照和相对论粒子的初始条件不同。a = 0.998、r₀ = 3 M 时，画面起点分别为 3.000 M 和 3.162 M。默认偏心轨道的初始径向速度也不同。",en:"The Newtonian and relativistic paths use different initial conditions. At a = 0.998 and r₀ = 3 M, the plotted starting radii are 3.000 M and 3.162 M. Their initial radial speeds also differ in the default eccentric case."}
+    ],
+    note: "自动项 68.5/68.5，六项画布一致性和 58 项自检全部通过。银心星团、热斑光变、轨道双钟、光线探针和潮汐瓦解各得 4 分。默认画面通过十分钟离线运行、窗口缩放和约 63 秒的标签页隐藏测试。",
+    noteEn: "All 68.5 automated points, six canvas consistency checks and 58 self-checks pass. The S-star cluster, hotspot light curve, orbital clocks, ray probe and tidal disruption each earn four points. The scene passed ten minutes offline, resizing and about 63 seconds in a hidden tab."
+  }
 }];
 
 export const BLACKHOLE_GROUPS = [
