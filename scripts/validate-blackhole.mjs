@@ -5,7 +5,7 @@ import {BLACKHOLE_WORKS,BLACKHOLE_GROUPS,blackholeScore,blackholeRows,blackholeT
 
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
-assert.equal(BLACKHOLE_WORKS.length,17,'One pinned example and sixteen published submissions');
+assert.equal(BLACKHOLE_WORKS.length,18,'One pinned example and seventeen published submissions');
 const w=BLACKHOLE_WORKS[0];
 assert.equal(w.id,'Fable5.2(Max)(Claude Code)');assert.equal(w.example,true);assert.ok(!w.reference);
 assert.equal(w.tier,1);assert.equal(w.recommendation,'△△△△△');assert.equal(w.reason,'示例、未按任务文档执行、任务发布者');assert.equal(w.environment,'Claude Code');
@@ -238,10 +238,28 @@ assert.equal(hash(await readFile(astra63.shot)), 'c75d4139c9fd6e98a7f32558d259ed
 assert.equal((await readFile(astra63.file)).length, astra63.bytes);
 assert.equal((await readFile(astra63.file, 'utf8')).split('\n').length - 1, astra63.lines);
 
-assert.deepEqual(blackholeRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,astra63.id,sonnet.id,neon.id,haiku.id,carbon.id,astraV2.id,hydrogen.id,astraId,argon.id,sol.id,sol62Id,hy.id,d.id,kimiId,m.id]);
-assert.deepEqual(blackholeRows(BLACKHOLE_WORKS,'score',1).map(w=>w.id),[w.id,m.id,kimiId,d.id,hy.id,sol.id,sol62Id,argon.id,astraId,hydrogen.id,astraV2.id,carbon.id,neon.id,haiku.id,astra63.id,sonnet.id,o.id]);
-assert.deepEqual(BLACKHOLE_WORKS.filter(work=>work.archived),[sol,argon],'Keep Sol and Argon available by direct URL and out of the table');
-assert.deepEqual(blackholeTableRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,astra63.id,sonnet.id,neon.id,haiku.id,carbon.id,astraV2.id,hydrogen.id,sol62Id,hy.id,d.id,kimiId,m.id]);
+const m4 = BLACKHOLE_WORKS.find(work => work.id === 'MiniMaxM4(Max)(MiniMaxCode)V1');
+assert.deepEqual(
+  [m4.model, m4.date, m4.environment, m4.tier, m4.recommendation, m4.reason, m4.priceModel],
+  ['MiniMax M4 (Max)', '261212', 'MiniMax Code', 2, '▽▽▽▽▽', '', 'MiniMax M4'],
+);
+assert.deepEqual(m4.score.performanceDeduction, {source:'author', points:1, reason:'按作者要求，性能扣 1 分。'});
+const m4Score = blackholeScore(m4);
+close(m4Score.base, 1049/18);
+close(m4Score.exact, 1841/18);
+assert.deepEqual(
+  [m4Score.advanced, m4Score.free, m4Score.adjustment, m4Score.performanceDeduction, m4Score.total],
+  [39, 8, -3, 1, 102],
+);
+assert.equal(hash(await readFile(m4.file)), 'ac1d62aaf00049c1e5bcca3ee63679b579c2cbb5ecf49675ddda2e6352abdd29');
+assert.equal(hash(await readFile(m4.shot)), 'b8f466907d94c17f919cdc247ad8b2e289edeccdb8dde3eb94a84776c9093b5e');
+assert.equal((await readFile(m4.file)).length, m4.bytes);
+assert.equal((await readFile(m4.file, 'utf8')).split('\n').length - 1, m4.lines);
+
+assert.deepEqual(blackholeRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,astra63.id,sonnet.id,neon.id,haiku.id,carbon.id,astraV2.id,hydrogen.id,astraId,argon.id,sol.id,sol62Id,hy.id,d.id,m4.id,kimiId,m.id]);
+assert.deepEqual(blackholeRows(BLACKHOLE_WORKS,'score',1).map(w=>w.id),[w.id,m.id,kimiId,m4.id,d.id,hy.id,sol.id,sol62Id,argon.id,astraId,hydrogen.id,astraV2.id,carbon.id,neon.id,haiku.id,astra63.id,sonnet.id,o.id]);
+assert.deepEqual(BLACKHOLE_WORKS.filter(work=>work.archived),[m,sol,argon],'Keep archived submissions accessible by direct URL and out of the table');
+assert.deepEqual(blackholeTableRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,astra63.id,sonnet.id,neon.id,haiku.id,carbon.id,astraV2.id,hydrogen.id,sol62Id,hy.id,d.id,m4.id,kimiId]);
 for(const key of ['score','tier','model','date','recommendation','lines','environment','tech'])for(const direction of [-1,1]){
  const other=structuredClone(d);other.id='sort-fixture';other.model='A';other.date='250101';other.tier=3;
  assert.equal(blackholeRows([other,d,w],key,direction)[0].id,w.id,'Example stays pinned outside every sort');

@@ -71,7 +71,7 @@ export const BLACKHOLE_WORKS = [{
     noteEn: 'Automated checks: 68.5/68.5; all six image-consistency checks and 61 self-checks pass. Five extensions earn four points each. Microlensing magnification errors are about 71% at Rc=50000, u=2 and 4% at u=1; the extension still meets the criterion of at least two key values within 3%, and these issues remain recorded. Recovery used an equivalent 145.7-second rAF suspension; literal tab hiding was not verified.'
   }
 }, {
-  id: 'MiniMaxM3.1Flash(Max)(MiniMax Code)V1', model: 'MiniMax M3.1 Flash (Max)',
+  id: 'MiniMaxM3.1Flash(Max)(MiniMax Code)V1', model: 'MiniMax M3.1 Flash (Max)', archived: true,
   file: 'blackhole/MiniMaxM3.1Flash(Max)(MiniMax Code)V1.html',
   shot: 'assets/shots/blackhole/MiniMaxM3.1Flash(Max)(MiniMax Code)V1.jpg',
   date: '261110', tier: 2, environment: 'MiniMax Code', logo: 'minimax',
@@ -456,6 +456,35 @@ export const BLACKHOLE_WORKS = [{
     ],
     note: "自动项 68.5/68.5，六项画布一致性和 58 项自检全部通过。银心星团、热斑光变、轨道双钟、光线探针和潮汐瓦解各得 4 分。默认画面通过十分钟离线运行、窗口缩放和约 63 秒的标签页隐藏测试。",
     noteEn: "All 68.5 automated points, six canvas consistency checks and 58 self-checks pass. The S-star cluster, hotspot light curve, orbital clocks, ray probe and tidal disruption each earn four points. The scene passed ten minutes offline, resizing and about 63 seconds in a hidden tab."
+  }
+}, {
+  id: "MiniMaxM4(Max)(MiniMaxCode)V1", model: "MiniMax M4 (Max)",
+  file: "blackhole/MiniMaxM4(Max)(MiniMaxCode)V1.html",
+  shot: "assets/shots/blackhole/MiniMaxM4(Max)(MiniMaxCode)V1.jpg",
+  date: "261212", tier: 2, environment: "MiniMax Code", logo: "minimax",
+  recommendation: "▽▽▽▽▽", reason: "", reasonEn: "",
+  tech: "WebGL2", lines: 3452, bytes: 197120, priceModel: "MiniMax M4",
+  score: {
+    task: "blackhole-v1", reviewedAt: "2026-12-12",
+    base: { A1:4,A2:4,A3:4,B1:6,B2:6,C1:4,C2:5,C3a:1,C3b:1,C3c:1,C4:2,
+      F1:{hdr:1,bloom:1,aces:1},F2a:1.5,F2b:1.5,F3:{fps:45.9,renderScale:1133/1920,adaptive:true,score:4},F4:2,
+      G1:2,G2:{working:8,score:16/9},G3:3,G4a:2,G4b:.5 },
+    advanced: { H1:6,H2:3,H3a:1,H3b:1,H3c:1,I1:2,I2:4,I3:2,
+      J1:3,J2:3,J3:2,J4:2,J5:1,R1a:1,R1b:1,R2a:2,R2b:1,R3:1,V1:1,V2:1 },
+    free: [
+      {name:"吸积盘热斑与光变曲线",usable:1,number:1,computed:1,integrated:1},
+      {name:"银心 S 星团与相对论红移",usable:1,number:1,computed:1,integrated:1}
+    ], rootCauses: [], fatal: null,
+    performanceDeduction: {source:"author",points:1,reason:"按作者要求，性能扣 1 分。"},
+    deductions: [
+      {points:2/9,zh:"倒放时主时钟从 208.34 M 回退到 135.01 M，测试粒子的坐标时停在 230.31 M，位置和轨迹冻结。九项控件中八项有效。",en:"During reverse playback the main clock fell from 208.34 M to 135.01 M while the particle clock stayed at 230.31 M. The particle and trail froze. Eight of nine controls passed."},
+      {points:0.5,zh:"信息卡列出了顺行和逆行光子轨道半径，只有顺行半径换算成物理单位。",en:"Both photon orbit radii are listed in M. Only the prograde radius has a physical-unit conversion."},
+      {points:0.5,zh:"实验室列出径向周期数，缺少已完成的公转圈数。自转为 0、半径 10 M 的圆轨道运行约 3.5 圈后，面板显示径向周期数 1、累计进动 309.41°。",en:"The particle panel shows radial cycles instead of completed revolutions. After 3.5 circular orbits at radius 10 M and zero spin it reported one radial cycle and a spurious 309.41° of precession."},
+      {points:0.5,zh:"牛顿对照未保持相同起点。自转 0.998、初始半径 3 M 时，牛顿和相对论粒子的绘制半径分别为 3.000 M 和 3.162 M，画面相差约 7 像素。牛顿模式的有效势曲线及位置标记也未画出。",en:"At spin 0.998 and initial radius 3 M, Newtonian and relativistic paths start at plotted radii of 3.000 M and 3.162 M, about seven pixels apart. The Newtonian potential curve and marker also disappear."},
+      {points:1,zh:"按作者要求，性能扣 1 分。",en:"The author requested a one-point performance deduction."}
+    ],
+    note: "自动项 68.5/68.5，六项画面一致性及 148 项自检通过。热斑光变、S 星团与红移各得 4 分，独立核对 31 个数值全部通过。离线连续运行 622 秒，46 次 HDR 采样正常。关盘后默认曝光下星空很暗，调高曝光可见透镜弧。",
+    noteEn: "All 68.5 automated points, six canvas consistency checks and 148 self-checks passed. The hotspot light curve and S-star cluster earned four points each. All 31 independent numerical checks passed. The offline run lasted 622 seconds with 46 valid HDR samples. With the disk off, the sky is very dim at default exposure. Raising exposure reveals the lensed arcs."
   }
 }];
 
