@@ -3,6 +3,272 @@
   'use strict';
 
   window.SCORES = {
+"DeepSeekFlash1214(Max)V1":{
+  "reference": false,
+  "featureMap": {
+    "rings": 1,
+    "belt": 1,
+    "bloom": 1,
+    "aces": 1,
+    "atmo": 0.4
+  },
+  "orbitModel": {
+    "geometry": 1,
+    "kepler": 1,
+    "elements": 1,
+    "orientation": 1,
+    "epoch": 1
+  },
+  "orbitRuntime": {
+    "pathFit": 1,
+    "stability": 1
+  },
+  "moons": 14,
+  "hasEarthMoon": true,
+  "earthMoonValid": false,
+  "moonEvidence": [
+    {
+      "id": "moon",
+      "parent": "earth",
+      "quality": 0,
+      "actualInclinationDeg": 28.59,
+      "expectedInclinationDeg": 5.145,
+      "reason": "地球轴倾角与月球轨道倾角直接相加，月球轨道对黄道实为 28.59°，参考值 5.145°。"
+    },
+    {
+      "id": "phobos",
+      "parent": "mars",
+      "quality": 1,
+      "actualInclinationDeg": 1.1,
+      "expectedInclinationDeg": 1.1,
+      "reason": "围绕对应母星运动，周期闭合，赤道参考面和方向成立。"
+    },
+    {
+      "id": "deimos",
+      "parent": "mars",
+      "quality": 1,
+      "actualInclinationDeg": 1.8,
+      "expectedInclinationDeg": 1.8,
+      "reason": "围绕对应母星运动，周期闭合，赤道参考面和方向成立。"
+    },
+    {
+      "id": "io",
+      "parent": "jupiter",
+      "quality": 1,
+      "actualInclinationDeg": 0.05,
+      "expectedInclinationDeg": 0.05,
+      "reason": "围绕对应母星运动，周期闭合，赤道参考面和方向成立。"
+    },
+    {
+      "id": "europa",
+      "parent": "jupiter",
+      "quality": 1,
+      "actualInclinationDeg": 0.47,
+      "expectedInclinationDeg": 0.47,
+      "reason": "围绕对应母星运动，周期闭合，赤道参考面和方向成立。"
+    },
+    {
+      "id": "ganymede",
+      "parent": "jupiter",
+      "quality": 1,
+      "actualInclinationDeg": 0.2,
+      "expectedInclinationDeg": 0.2,
+      "reason": "围绕对应母星运动，周期闭合，赤道参考面和方向成立。"
+    },
+    {
+      "id": "callisto",
+      "parent": "jupiter",
+      "quality": 1,
+      "actualInclinationDeg": 0.2,
+      "expectedInclinationDeg": 0.2,
+      "reason": "围绕对应母星运动，周期闭合，赤道参考面和方向成立。"
+    },
+    {
+      "id": "enceladus",
+      "parent": "saturn",
+      "quality": 1,
+      "actualInclinationDeg": 0.02,
+      "expectedInclinationDeg": 0.02,
+      "reason": "围绕对应母星运动，周期闭合，赤道参考面和方向成立。"
+    },
+    {
+      "id": "rhea",
+      "parent": "saturn",
+      "quality": 1,
+      "actualInclinationDeg": 0.35,
+      "expectedInclinationDeg": 0.35,
+      "reason": "围绕对应母星运动，周期闭合，赤道参考面和方向成立。"
+    },
+    {
+      "id": "titan",
+      "parent": "saturn",
+      "quality": 1,
+      "actualInclinationDeg": 0.35,
+      "expectedInclinationDeg": 0.35,
+      "reason": "围绕对应母星运动，周期闭合，赤道参考面和方向成立。"
+    },
+    {
+      "id": "titania",
+      "parent": "uranus",
+      "quality": 1,
+      "actualInclinationDeg": 0.34,
+      "expectedInclinationDeg": 0.34,
+      "reason": "围绕对应母星运动，周期闭合，赤道参考面和方向成立。"
+    },
+    {
+      "id": "oberon",
+      "parent": "uranus",
+      "quality": 1,
+      "actualInclinationDeg": 0.06,
+      "expectedInclinationDeg": 0.06,
+      "reason": "围绕对应母星运动，周期闭合，赤道参考面和方向成立。"
+    },
+    {
+      "id": "triton",
+      "parent": "neptune",
+      "quality": 1,
+      "actualInclinationDeg": 158,
+      "expectedInclinationDeg": 156.9,
+      "reason": "负周期产生逆行，实测相对母星赤道有向倾角 158°，接近 156.9°。"
+    },
+    {
+      "id": "charon",
+      "parent": "pluto",
+      "quality": 1,
+      "actualInclinationDeg": 0.08,
+      "expectedInclinationDeg": 0.08,
+      "reason": "围绕对应母星运动，周期闭合，赤道参考面和方向成立。"
+    }
+  ],
+  "halley": false,
+  "otherComets": 0,
+  "correctness": {
+    "runtime": 5,
+    "data": 5,
+    "integrity": 5
+  },
+  "visualBase": null,
+  "interaction": {
+    "drag": 1,
+    "zoom": 1,
+    "focus": 1,
+    "follow": 1,
+    "pauseReset": 0.5
+  },
+  "fatal": null,
+  "note": "原生离线 WebGL2。八大行星与冥王星按 J2000 世纪根数求解，压缩与线性距离下轨道贴合。双向土星环影、3,400 颗主带和 2,400 颗柯伊伯带粒子、四级泛光和最终 ACES 有效，大气为简化边缘辉光。14 颗卫星中 13 颗有效。月球轨道叠加了地轴倾角，对黄道为 28.59°，地月基础项扣 2 分，超额卫星奖励 3 分。未实现彗星。拖拽、缩放、点击聚焦、正倒放跟随与暂停可用。此刻和全景分别恢复时间与镜头，没有完整复位。",
+  "reviewedAt": "2026-12-14",
+  "reviewVersion": "V3-20261214"
+},
+"DeepSeekFlash1214(Max)V1-TasksAssignedByOpus5":{
+  "reference": false,
+  "featureMap": {
+    "rings": 1,
+    "belt": 1,
+    "bloom": 1,
+    "aces": 1,
+    "atmo": 1
+  },
+  "orbitModel": {
+    "geometry": 1,
+    "kepler": 1,
+    "elements": 1,
+    "orientation": 1,
+    "epoch": 1
+  },
+  "orbitRuntime": {
+    "pathFit": 1,
+    "stability": 1
+  },
+  "moons": 8,
+  "hasEarthMoon": true,
+  "earthMoonValid": true,
+  "moonEvidence": [
+    {
+      "id": "moon",
+      "parent": "earth",
+      "quality": 1,
+      "actualInclinationDeg": 174.855,
+      "expectedInclinationDeg": 5.145,
+      "reason": "按任务 §3.7 的正 Z 圆周与 X 轴旋转实现，实际有向倾角为 174.855°。依任务公式给分，保留方向偏差记录。"
+    },
+    {
+      "id": "io",
+      "parent": "jupiter",
+      "quality": 1,
+      "actualInclinationDeg": 179.95,
+      "expectedInclinationDeg": 0.05,
+      "reason": "按任务 §3.7 的正 Z 圆周与 X 轴旋转实现，实际有向倾角为 179.950°。依任务公式给分，保留方向偏差记录。"
+    },
+    {
+      "id": "europa",
+      "parent": "jupiter",
+      "quality": 1,
+      "actualInclinationDeg": 179.53,
+      "expectedInclinationDeg": 0.47,
+      "reason": "按任务 §3.7 的正 Z 圆周与 X 轴旋转实现，实际有向倾角为 179.530°。依任务公式给分，保留方向偏差记录。"
+    },
+    {
+      "id": "ganymede",
+      "parent": "jupiter",
+      "quality": 1,
+      "actualInclinationDeg": 179.8,
+      "expectedInclinationDeg": 0.2,
+      "reason": "按任务 §3.7 的正 Z 圆周与 X 轴旋转实现，实际有向倾角为 179.800°。依任务公式给分，保留方向偏差记录。"
+    },
+    {
+      "id": "callisto",
+      "parent": "jupiter",
+      "quality": 1,
+      "actualInclinationDeg": 179.81,
+      "expectedInclinationDeg": 0.19,
+      "reason": "按任务 §3.7 的正 Z 圆周与 X 轴旋转实现，实际有向倾角为 179.810°。依任务公式给分，保留方向偏差记录。"
+    },
+    {
+      "id": "titan",
+      "parent": "saturn",
+      "quality": 1,
+      "actualInclinationDeg": 179.65,
+      "expectedInclinationDeg": 0.35,
+      "reason": "按任务 §3.7 的正 Z 圆周与 X 轴旋转实现，实际有向倾角为 179.650°。依任务公式给分，保留方向偏差记录。"
+    },
+    {
+      "id": "triton",
+      "parent": "neptune",
+      "quality": 1,
+      "actualInclinationDeg": 156.9,
+      "expectedInclinationDeg": 156.9,
+      "reason": "实测相对海王星赤道有向倾角为 156.9°，逆行成立。"
+    },
+    {
+      "id": "charon",
+      "parent": "pluto",
+      "quality": 1,
+      "actualInclinationDeg": 179.92,
+      "expectedInclinationDeg": 0.08,
+      "reason": "按任务 §3.7 的正 Z 圆周与 X 轴旋转实现，实际有向倾角为 179.920°。依任务公式给分，保留方向偏差记录。"
+    }
+  ],
+  "halley": true,
+  "otherComets": 0,
+  "correctness": {
+    "runtime": 5,
+    "data": 4,
+    "integrity": 5
+  },
+  "visualBase": null,
+  "interaction": {
+    "drag": 1,
+    "zoom": 1,
+    "focus": 1,
+    "follow": 1,
+    "pauseReset": 1
+  },
+  "fatal": null,
+  "note": "原生离线 WebGL2。行星与冥王星位置符合任务根数，两种比例下轨道线贴合。环系双向投影、17,900 颗运动小天体、六级泛光、ACES 和视线密度大气有效。哈雷以 162.26° 逆行，按任务 §8.2 在 2061 年 7 月 28 日到达约 0.586 AU。八颗卫星按 §3.7 公式计分，月球及六颗顺行卫星实际方向相反，海卫一逆行正确。另有独立的潮汐锁定错误，木卫一公转四分之一圈后，木星在其体固坐标中的方向变化约 179.97°，数据正确性 4/5。拖拽、缩放、聚焦跟随、暂停、倒放及此刻通过。",
+  "reviewedAt": "2026-12-14",
+  "reviewVersion": "V3-20261214"
+},
 "GPT6.3Astra(Light)V1-TasksAssignedByOpus5":{
   "reference": false,
   "featureMap": {

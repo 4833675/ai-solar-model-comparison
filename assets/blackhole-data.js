@@ -25,7 +25,7 @@ export const BLACKHOLE_WORKS = [{
     noteEn: 'Automated checks: 68.5/68.5; all six interface-to-image consistency checks pass. Recovery used an equivalent 62-second rAF suspension; literal tab hiding was not verified.'
   }
 }, {
-  id: 'DeepSeekFlash(Max)(ZCode)V1', model: 'DeepSeek Flash (Max)',
+  id: 'DeepSeekFlash(Max)(ZCode)V1', model: 'DeepSeek Flash (Max)', archived: true,
   file: 'blackhole/DeepSeekFlash(Max)(ZCode)V1.html',
   shot: 'assets/shots/blackhole/DeepSeekFlash(Max)(ZCode)V1.jpg',
   date: '261110', tier: 1, environment: 'Zcode', logo: 'deepseek',
@@ -514,6 +514,29 @@ export const BLACKHOLE_WORKS = [{
     ],
     note: "自动项 68.5/68.5，六项画面一致性及 148 项自检通过。热斑光变、S 星团与红移各得 4 分，独立核对 31 个数值全部通过。离线连续运行 622 秒，46 次 HDR 采样正常。关盘后默认曝光下星空很暗，调高曝光可见透镜弧。",
     noteEn: "All 68.5 automated points, six canvas consistency checks and 148 self-checks passed. The hotspot light curve and S-star cluster earned four points each. All 31 independent numerical checks passed. The offline run lasted 622 seconds with 46 valid HDR samples. With the disk off, the sky is very dim at default exposure. Raising exposure reveals the lensed arcs."
+  }
+}, {
+  id: "DeepSeekFlash1214(Max)(ZCode)V1", model: "DeepSeek V4.1 Flash 1214 (Max)",
+  file: "blackhole/DeepSeekFlash1214(Max)(ZCode)V1.html",
+  shot: "assets/shots/blackhole/DeepSeekFlash1214(Max)(ZCode)V1.jpg",
+  date: "261214", tier: 1, environment: "ZCode", logo: "deepseek",
+  recommendation: "△△△△", reason: "速度快缓存高；干活慢消耗多", reasonEn: "Fast responses and frequent cache hits; slow work with heavy usage",
+  tech: "WebGL2", lines: 4013, bytes: 162392, priceModel: "DeepSeek V4.1 Flash 1214",
+  score: {
+    task: "blackhole-v1", reviewedAt: "2026-12-14",
+    base: { A1:4,A2:4,A3:4,B1:6,B2:6,C1:4,C2:5,C3a:1,C3b:1,C3c:1,C4:2,
+      F1:{hdr:1,bloom:1,aces:1},F2a:1.5,F2b:1.5,F3:{fps:41.5,renderScale:.5,adaptive:true,score:4},F4:2,
+      G1:2,G2:{working:9,score:2},G3:3,G4a:2,G4b:.5 },
+    advanced: { H1:6,H2:3,H3a:1,H3b:1,H3c:1,I1:2,I2:4,I3:2,
+      J1:3,J2:3,J3:2,J4:2,J5:1,R1a:1,R1b:1,R2a:2,R2b:1,R3:1,V1:1,V2:1 },
+    free: [{"name":"银心 S 星团与相对论红移","usable":1,"number":1,"computed":1,"integrated":1}], rootCauses: [], fatal: null,
+    deductions: [
+      {"points":0.5,"zh":"信息卡把 S2 距离从 AU 换算成 M 时重复乘了 8.2467。2026 年的 1,940.49 AU 应约为 46,138 M，面板显示约 380,480 M。","en":"The S2 readout applies the factor 8.2467 twice. At epoch 2026 the distance of 1,940.49 AU corresponds to about 46,138 M, but the card shows 380,480 M."},
+      {"points":0.5,"zh":"粒子累计进动混入了当前轨道相位。p = 10、e = 0.5 经过一个径向周期，单圈进动 216.12° 正确，累计值却显示 443.72°。圆轨道还会每圈重置时钟和圈数。","en":"The cumulative precession includes orbital phase. After one radial period at p = 10 and e = 0.5, the panel gives the correct 216.12° per period but 443.72° cumulatively. Circular orbit clocks and revolution counts also reset each orbit."},
+      {"points":0.5,"zh":"牛顿对照与相对论轨道起点一致，但初始切向速度没有按相同坐标换算。自转 0.998、半径 3 M 时，两者分别约为 0.4843 和 0.5104，相差 5.11%。","en":"The Newtonian overlay starts at the same position but scales the initial tangential velocity differently. At spin 0.998 and radius 3 M the two speeds are about 0.4843 and 0.5104, a 5.11% difference."}
+    ],
+    note: "自动项 68.5/68.5，六项画面一致性和 30 项自检通过。S2 位置和每圈 12.17′ 的进动通过。S 星团扩展的 36 个常规数值检查通过，另扫 5,001 个日期发现 S14 有 7 个距离误差超过 3%，1998.56 年显示 4,070 AU，复算约 1,121 AU。其余实测值符合扩展评分要求。",
+    noteEn: "All 68.5 automated points, six canvas consistency checks and 30 self-checks passed. S2 positions and 12.17 arcminutes of precession per orbit passed. All 36 standard S-star checks passed. A separate scan found S14 distance errors above 3% at 7 of 5,001 dates, including 4,070 AU at epoch 1998.56 versus about 1,121 AU. Other measurements satisfy the extension criteria."
   }
 }];
 

@@ -33,6 +33,7 @@
   };
   const entries = [
     ["GPT-6.3 Astra",16,60,0.8,"astra63",null,"2026-12-12"],
+    ["DeepSeek V4.1 Flash 1214",0.3,1.2,0.006,"deepseek",null,"2026-12-14"],
     ["MiniMax M4",0.8,3.1,0.05,"minimax4",null,"2026-12-04"],
     ["Gemini 4 Carbon",4,20,0.2,"gemini4carbon","gemini4ArgonList","2026-11-25"],
     ["Gemini 4 Neon",3,15,0.15,"gemini4neon",null,"2026-11-22"],

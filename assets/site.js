@@ -37,6 +37,12 @@
     return !key || modelSearchKey(work && work.model).includes(key);
   };
   const PERSONAL_RECOMMENDATIONS = {
+"DeepSeek V4.1 Flash 1214 (Max)":{
+  "direction": "up",
+  "count": 4,
+  "zh": "速度快缓存高；干活慢消耗多",
+  "en": "Fast responses and frequent cache hits; slow work with heavy usage"
+},
 "GPT6.3Astra(Light)V1-TasksAssignedByOpus5":{
   "direction": "up",
   "count": 5,
