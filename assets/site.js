@@ -36,6 +36,9 @@
     const key = modelSearchKey(query);
     return !key || modelSearchKey(work && work.model).includes(key);
   };
+  const astra63Recommendation = {
+    direction: 'up', count: 5, zh: '差点儿意思', en: 'It’s missing that little something.'
+  };
   const PERSONAL_RECOMMENDATIONS = {
 "DeepSeek V4.1 Flash 1214 (Max)":{
   "direction": "up",
@@ -43,18 +46,9 @@
   "zh": "速度快缓存高；干活慢消耗多",
   "en": "Fast responses and frequent cache hits; slow work with heavy usage"
 },
-"GPT6.3Astra(Light)V1-TasksAssignedByOpus5":{
-  "direction": "up",
-  "count": 5,
-  "zh": "差点儿意思",
-  "en": "It’s missing that little something."
-},
-"GPT6.3Astra(Max)V1":{
-  "direction": "up",
-  "count": 5,
-  "zh": "差点儿意思",
-  "en": "It’s missing that little something."
-},
+"GPT-6.3 Astra (Light)": astra63Recommendation,
+"GPT-6.3 Astra (high)": astra63Recommendation,
+"GPT-6.3 Astra (Max)": astra63Recommendation,
 "MiniMaxM4(Max)V1":{
   "direction": "down",
   "count": 10,
@@ -444,7 +438,7 @@
     });
   }
   const EFFORT_ORDER = { 'Ultra·Max': 0, Max: 1, xHigh: 2, high: 3, Medium: 4, Light: 5 };
-  const EFFORT_FAMILIES = ['GPT-5.6 Sol', 'GPT-6 Astra', 'GPT-6.1 Sol'];
+  const EFFORT_FAMILIES = ['GPT-5.6 Sol', 'GPT-6 Astra', 'GPT-6.1 Sol', 'GPT-6.3 Astra'];
   const effortInfo = work => {
     const model = String(work && work.model || '').replace(/ \(\d{6}\)$/, '');
     for (const family of EFFORT_FAMILIES) {
@@ -465,7 +459,7 @@
     });
     efforts.forEach(items => {
       if (items.length < 2) return regular.push(...items.map(item => item.row));
-      const rankedByScore = items[0].family === 'GPT-6.1 Sol';
+      const rankedByScore = !['GPT-5.6 Sol', 'GPT-6 Astra'].includes(items[0].family);
       const ordered = items.slice().sort((a, b) => rankedByScore
         ? scoreOrder(a.row, b.row) : EFFORT_ORDER[a.level] - EFFORT_ORDER[b.level]);
       const primary = rankedByScore ? ordered[0] : ordered.find(item => item.level === 'Ultra·Max') || ordered[0];

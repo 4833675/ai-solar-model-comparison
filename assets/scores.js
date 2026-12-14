@@ -3,6 +3,103 @@
   'use strict';
 
   window.SCORES = {
+"GPT6.3Astra(high)V1":{
+  "reference": false,
+  "featureMap": {
+    "rings": 1,
+    "belt": 1,
+    "bloom": 0,
+    "aces": 0,
+    "atmo": 0.4
+  },
+  "orbitModel": {
+    "geometry": 1,
+    "kepler": 1,
+    "elements": 1,
+    "orientation": 1,
+    "epoch": 1
+  },
+  "orbitRuntime": {
+    "pathFit": 0.5,
+    "stability": 1
+  },
+  "moons": 1,
+  "hasEarthMoon": true,
+  "earthMoonValid": true,
+  "moonEvidence": [
+    {
+      "id": "Moon",
+      "parent": "Earth",
+      "quality": 1,
+      "actualInclinationDeg": 5.260314,
+      "reference": "J2000 ecliptic",
+      "reason": "月球地心位置与本地 DE440s 抽样一致，顺行。2026-08-07 00:00 UTC 相对黄道的有向倾角约 5.26°。"
+    }
+  ],
+  "halley": false,
+  "otherComets": 0,
+  "correctness": {
+    "runtime": 5,
+    "data": 5,
+    "integrity": 5
+  },
+  "visualBase": null,
+  "interaction": {
+    "drag": 1,
+    "zoom": 1,
+    "focus": 1,
+    "follow": 1,
+    "pauseReset": 0.5
+  },
+  "fatal": null,
+  "note": "离线单文件内嵌 Three.js 和 Astronomy Engine。八大行星与月球使用近似星历，月球绕地顺行。土星与环相互投影，13,732 颗主带粒子随时间运动。未实现哈雷、其他彗星、Bloom 或 ACES，大气仅做边缘增亮。示意比例下轨道贴合。真实比例下，720 段折线在近看时偏离外行星。2006 年 5 月 21 日海王星球心到轨道线的距离约为自身半径的 1.72 倍。拖拽、缩放、聚焦、正倒放跟随和暂停通过。恢复视角和回到当前日期需分别操作，未完整恢复初始状态。",
+  "reviewedAt": "2026-12-12",
+  "reviewVersion": "V3-20261212"
+},
+"GPT6.3Astra(light)V1":{
+  "reference": false,
+  "featureMap": {
+    "rings": 0.4,
+    "belt": 1,
+    "bloom": 0,
+    "aces": 0,
+    "atmo": 0.4
+  },
+  "orbitModel": {
+    "geometry": 1,
+    "kepler": 1,
+    "elements": 1,
+    "orientation": 1,
+    "epoch": 1
+  },
+  "orbitRuntime": {
+    "pathFit": 0.5,
+    "stability": 1
+  },
+  "moons": 0,
+  "hasEarthMoon": false,
+  "earthMoonValid": false,
+  "moonEvidence": [],
+  "halley": false,
+  "otherComets": 0,
+  "correctness": {
+    "runtime": 5,
+    "data": 5,
+    "integrity": 5
+  },
+  "visualBase": null,
+  "interaction": {
+    "drag": 1,
+    "zoom": 1,
+    "focus": 1,
+    "follow": 1,
+    "pauseReset": 0.5
+  },
+  "fatal": null,
+  "note": "离线原生 Canvas 2D。八大行星按 J2000 世纪根数求解开普勒方程，地球取地月质心。3,900 颗主带粒子随时间运动。土星环为固定角度的分层椭圆，无双向投影。没有卫星。未实现哈雷、其他彗星、Bloom 或 ACES，大气仅做边缘增亮。示意比例下轨道贴合。真实比例下，480 段折线在近看时偏离外行星。2006 年 5 月 21 日海王星球心到轨道线的距离约为自身半径的 3.91 倍。拖拽、缩放、聚焦、正倒放跟随和暂停通过。恢复视角和回到当前日期需分别操作，未完整恢复初始状态。",
+  "reviewedAt": "2026-12-12",
+  "reviewVersion": "V3-20261212"
+},
 "DeepSeekFlash1214(Max)V1":{
   "reference": false,
   "featureMap": {
