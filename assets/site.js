@@ -40,6 +40,7 @@
     direction: 'up', count: 5, zh: '差点儿意思', en: 'It’s missing that little something.'
   };
   const PERSONAL_RECOMMENDATIONS = {
+    '安天澜砥 N2.7 (Max)': { direction: 'up', count: 3, zh: '这个模型有别的用处…', en: 'This model has other uses…' },
 "DeepSeek V4.1 Flash 1214 (Max)":{
   "direction": "up",
   "count": 4,
@@ -281,6 +282,7 @@
     return esc(personal.symbols).replace(/△/g, '<span class="recommend-symbol-up">△</span>').replace(/▽/g, '<span class="recommend-symbol-down">▽</span>');
   };
   const MODEL_PROVIDERS = [
+    { pattern: /^安天澜砥\s/, logo: 'avlcode', country: 'CN' },
     { pattern: /^(?:Claude\b|Claude Fable\b)/, logo: 'anthropic' },
     { pattern: /^GPT-/, logo: 'openai' },
     { pattern: /^Gemini\b/, logo: 'gemini' },

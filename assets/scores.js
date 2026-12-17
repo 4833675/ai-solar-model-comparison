@@ -3,6 +3,232 @@
   'use strict';
 
   window.SCORES = {
+"安天澜砥N2.7(Max)V1":{
+  "reference": false,
+  "featureMap": {
+    "rings": 1,
+    "belt": 1,
+    "bloom": 1,
+    "aces": 1,
+    "atmo": 0.4
+  },
+  "orbitModel": {
+    "geometry": 1,
+    "kepler": 1,
+    "elements": 1,
+    "orientation": 1,
+    "epoch": 1
+  },
+  "orbitRuntime": {
+    "pathFit": 0.5,
+    "stability": 1
+  },
+  "moons": 9,
+  "hasEarthMoon": true,
+  "earthMoonValid": false,
+  "moonEvidence": [
+    {
+      "id": "moon",
+      "parent": "earth",
+      "quality": 0,
+      "actualInclinationDeg": 156.56,
+      "reference": "ecliptic",
+      "reason": "月球错误继承地轴倾角，对黄道逆行。"
+    },
+    {
+      "id": "io",
+      "parent": "jupiter",
+      "quality": 0,
+      "actualInclinationDeg": 180,
+      "reference": "parent equator",
+      "reason": "相对母星正向极轴为 180°，应当顺行。"
+    },
+    {
+      "id": "europa",
+      "parent": "jupiter",
+      "quality": 0,
+      "actualInclinationDeg": 180,
+      "reference": "parent equator",
+      "reason": "相对母星正向极轴为 180°，应当顺行。"
+    },
+    {
+      "id": "ganymede",
+      "parent": "jupiter",
+      "quality": 0,
+      "actualInclinationDeg": 180,
+      "reference": "parent equator",
+      "reason": "相对母星正向极轴为 180°，应当顺行。"
+    },
+    {
+      "id": "callisto",
+      "parent": "jupiter",
+      "quality": 0,
+      "actualInclinationDeg": 180,
+      "reference": "parent equator",
+      "reason": "相对母星正向极轴为 180°，应当顺行。"
+    },
+    {
+      "id": "titan",
+      "parent": "saturn",
+      "quality": 0,
+      "actualInclinationDeg": 180,
+      "reference": "parent equator",
+      "reason": "相对母星正向极轴为 180°，应当顺行。"
+    },
+    {
+      "id": "enceladus",
+      "parent": "saturn",
+      "quality": 0,
+      "actualInclinationDeg": 180,
+      "reference": "parent equator",
+      "reason": "相对母星正向极轴为 180°，应当顺行。"
+    },
+    {
+      "id": "titania",
+      "parent": "uranus",
+      "quality": 0,
+      "actualInclinationDeg": 180,
+      "reference": "parent equator",
+      "reason": "相对母星正向极轴为 180°，应当顺行。"
+    },
+    {
+      "id": "triton",
+      "parent": "neptune",
+      "quality": 0,
+      "actualInclinationDeg": 0,
+      "reference": "parent equator",
+      "reason": "相对海王星赤道顺行，应为逆行。"
+    }
+  ],
+  "halley": false,
+  "otherComets": 0,
+  "correctness": {
+    "runtime": 5,
+    "data": 4,
+    "integrity": 5
+  },
+  "visualBase": null,
+  "interaction": {
+    "drag": 1,
+    "zoom": 0.5,
+    "focus": 1,
+    "follow": 1,
+    "pauseReset": 0.5
+  },
+  "fatal": null,
+  "note": "原生离线 WebGL2。九个时刻的八大行星与冥王星位置符合 J2000 根数和开普勒运动。轨道线固定在启动时刻，真实尺寸下 2026 年 12 月 17 日冥王星距线约 91 个自身半径。9 颗卫星周期正确但公转方向全部反了，月球对黄道为 156.56°，海卫一相对海王星赤道为 0°。金星、天王星和冥王星的倒置轴再叠加负自转周期，实际变成顺行。双向环影、8,360 颗运动小天体、三级泛光和最终 ACES 有效，大气只有边缘增亮。没有彗星。拖拽、聚焦、正倒放跟随和暂停有效。缩放能进入地球内部，回到现在仅重置日期。",
+  "reviewedAt": "2026-12-17",
+  "reviewVersion": "V3-20261217"
+},
+"安天澜砥N2.7(Max)V1-TasksAssignedByOpus5":{
+  "reference": false,
+  "featureMap": {
+    "rings": 1,
+    "belt": 1,
+    "bloom": 1,
+    "aces": 1,
+    "atmo": 1
+  },
+  "orbitModel": {
+    "geometry": 1,
+    "kepler": 1,
+    "elements": 1,
+    "orientation": 1,
+    "epoch": 1
+  },
+  "orbitRuntime": {
+    "pathFit": 0.5,
+    "stability": 1
+  },
+  "moons": 8,
+  "hasEarthMoon": true,
+  "earthMoonValid": true,
+  "moonEvidence": [
+    {
+      "id": "moon",
+      "parent": "earth",
+      "quality": 1,
+      "actualInclinationDeg": 174.855,
+      "reference": "ecliptic",
+      "reason": "实测方向相反，直接执行任务 §3.7 的正 Z 局部公式，保留任务分。"
+    },
+    {
+      "id": "io",
+      "parent": "jupiter",
+      "quality": 1,
+      "actualInclinationDeg": 179.95,
+      "reference": "parent equator",
+      "reason": "实测方向相反，直接执行任务 §3.7 的正 Z 局部公式，保留任务分。"
+    },
+    {
+      "id": "europa",
+      "parent": "jupiter",
+      "quality": 1,
+      "actualInclinationDeg": 179.53,
+      "reference": "parent equator",
+      "reason": "实测方向相反，直接执行任务 §3.7 的正 Z 局部公式，保留任务分。"
+    },
+    {
+      "id": "ganymede",
+      "parent": "jupiter",
+      "quality": 1,
+      "actualInclinationDeg": 179.8,
+      "reference": "parent equator",
+      "reason": "实测方向相反，直接执行任务 §3.7 的正 Z 局部公式，保留任务分。"
+    },
+    {
+      "id": "callisto",
+      "parent": "jupiter",
+      "quality": 1,
+      "actualInclinationDeg": 179.81,
+      "reference": "parent equator",
+      "reason": "实测方向相反，直接执行任务 §3.7 的正 Z 局部公式，保留任务分。"
+    },
+    {
+      "id": "titan",
+      "parent": "saturn",
+      "quality": 1,
+      "actualInclinationDeg": 179.65,
+      "reference": "parent equator",
+      "reason": "实测方向相反，直接执行任务 §3.7 的正 Z 局部公式，保留任务分。"
+    },
+    {
+      "id": "triton",
+      "parent": "neptune",
+      "quality": 1,
+      "actualInclinationDeg": 156.9,
+      "reference": "parent equator",
+      "reason": "实测相对海王星赤道 156.9° 逆行。"
+    },
+    {
+      "id": "charon",
+      "parent": "pluto",
+      "quality": 1,
+      "actualInclinationDeg": 179.92,
+      "reference": "parent equator",
+      "reason": "实测方向相反，直接执行任务 §3.7 的正 Z 局部公式，保留任务分。"
+    }
+  ],
+  "halley": true,
+  "otherComets": 0,
+  "correctness": {
+    "runtime": 5,
+    "data": 3,
+    "integrity": 4.5
+  },
+  "visualBase": null,
+  "interaction": {
+    "drag": 1,
+    "zoom": 0.5,
+    "focus": 1,
+    "follow": 0.5,
+    "pauseReset": 1
+  },
+  "fatal": null,
+  "note": "原生离线 WebGL2。行星位置符合任务根数，轨道线固定于 J2000，真实距离下 1810 年 6 月冥王星距线约 1.29 个自身半径。双向环影、17,900 颗运动小天体、六级泛光、ACES 与视线密度大气有效。8 颗卫星按任务 §3.7 计分，实际除海卫一外方向均反。独立的潮汐锁定错误使木卫一公转四分之一圈后木星在体固坐标中转过约 179.95°。哈雷以 162.26° 逆行，近日点约 0.586 AU，但两条彗尾起始方向均朝向太阳，关闭彗星后仍绘制彗核和轨道。缩放可进入地球。约 1.05 天/秒跟随木卫一，65 帧有 50 帧球心在画外。正倒放、暂停和此刻可用。零档标为实时却停走，沿用 §6 建议公式，未另扣分。",
+  "reviewedAt": "2026-12-17",
+  "reviewVersion": "V3-20261217"
+},
 "GPT6.3Astra(high)V1":{
   "reference": false,
   "featureMap": {

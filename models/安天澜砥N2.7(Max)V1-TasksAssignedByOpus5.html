@@ -1,0 +1,3709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>太阳系实时运动模型</title>
+<style>
+:root{
+  --panel-bg: rgba(9,13,21,.62);
+  --panel-bg-soft: rgba(12,17,27,.48);
+  --panel-border: rgba(150,185,255,.16);
+  --panel-border-soft: rgba(150,185,255,.09);
+  --text: #d3dbe8;
+  --text-dim: #96a3b8;
+  --text-faint: #6b7890;
+  --accent: #86b4ff;
+  --accent-warm: #ffcf8a;
+  --radius: 14px;
+  --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+*{ box-sizing: border-box; margin: 0; padding: 0; }
+html, body{ width: 100%; height: 100%; overflow: hidden; background: #000; color: var(--text); font-family: var(--font-ui); font-size: 13px; -webkit-font-smoothing: antialiased; }
+body{ user-select: none; -webkit-user-select: none; }
+canvas#gl{ position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+canvas#gl.dragging{ cursor: grabbing; }
+
+.panel{
+  position: fixed; z-index: 10;
+  background: var(--panel-bg);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  backdrop-filter: blur(16px) saturate(1.25);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);
+  transition: opacity .35s ease, transform .35s ease;
+}
+.mono{ font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ---------- 左侧天体列表 ---------- */
+#listPanel{
+  left: 16px; top: 16px; width: 178px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto; padding: 10px 8px 10px 8px;
+  scrollbar-width: thin; scrollbar-color: rgba(150,185,255,.25) transparent;
+}
+#listPanel::-webkit-scrollbar{ width: 5px; }
+#listPanel::-webkit-scrollbar-thumb{ background: rgba(150,185,255,.22); border-radius: 3px; }
+.list-title{
+  font-size: 10px; letter-spacing: .18em; color: var(--text-faint);
+  padding: 8px 10px 5px 10px; text-transform: uppercase;
+}
+.list-title:first-child{ padding-top: 4px; }
+.body-item{
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 10px; margin: 1px 0; border-radius: 8px;
+  color: var(--text-dim); cursor: pointer; font-size: 12.5px;
+  border-left: 2px solid transparent;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+  white-space: nowrap;
+}
+.body-item:hover{ background: rgba(140,180,255,.09); color: var(--text); }
+.body-item.active{ background: rgba(120,170,255,.15); color: #eaf1ff; border-left-color: var(--accent); }
+.body-item .dot{ width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; box-shadow: 0 0 6px currentColor; }
+.body-item .tag{ margin-left: auto; font-size: 9.5px; color: var(--text-faint); letter-spacing: .06em; }
+.body-item.sub{ padding-left: 24px; font-size: 12px; }
+.body-item.sub .dot{ width: 5px; height: 5px; }
+
+/* ---------- 右侧信息卡 ---------- */
+#infoPanel{
+  right: 16px; top: 16px; width: 312px;
+  max-height: calc(100vh - 236px);
+  overflow-y: auto; padding: 16px 16px 14px 16px;
+  scrollbar-width: thin; scrollbar-color: rgba(150,185,255,.25) transparent;
+}
+#infoPanel::-webkit-scrollbar{ width: 5px; }
+#infoPanel::-webkit-scrollbar-thumb{ background: rgba(150,185,255,.22); border-radius: 3px; }
+.info-head{ display: flex; align-items: baseline; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--panel-border-soft); }
+.info-name{ font-size: 21px; font-weight: 600; letter-spacing: .04em; color: #f0f5ff; }
+.info-kind{ font-size: 10px; letter-spacing: .16em; color: var(--accent); text-transform: uppercase; }
+.info-en{ margin-left: auto; font-size: 10px; color: var(--text-faint); letter-spacing: .08em; }
+.info-section{ padding-top: 11px; }
+.section-title{ font-size: 9.5px; letter-spacing: .2em; color: var(--text-faint); margin-bottom: 6px; text-transform: uppercase; }
+.kv{ display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 11.5px; line-height: 1.55; }
+.kv .k{ color: var(--text-faint); white-space: nowrap; }
+.kv .v{ color: var(--text); text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kv .v.txt{ font-family: var(--font-ui); font-size: 11.5px; }
+.desc{ font-size: 11.5px; line-height: 1.72; color: #b9c4d6; text-align: justify; }
+.info-note{ margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--panel-border-soft); font-size: 10px; line-height: 1.6; color: var(--text-faint); }
+
+/* ---------- 底部时间栏 ---------- */
+#bottomBar{
+  left: 50%; bottom: 16px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px;
+  padding: 9px 14px; max-width: calc(100vw - 32px);
+}
+.btn{
+  appearance: none; border: 1px solid var(--panel-border); background: rgba(130,170,255,.08);
+  color: var(--text); border-radius: 9px; padding: 6px 11px; font-size: 12px; cursor: pointer;
+  font-family: var(--font-ui); letter-spacing: .06em; transition: background .15s ease, border-color .15s ease;
+  white-space: nowrap;
+}
+.btn:hover{ background: rgba(130,170,255,.17); border-color: rgba(150,185,255,.34); }
+.btn:active{ background: rgba(130,170,255,.26); }
+#playBtn{ width: 34px; padding: 6px 0; font-size: 13px; text-align: center; }
+.time-block{ display: flex; flex-direction: column; gap: 2px; min-width: 172px; }
+.date{ font-size: 12px; letter-spacing: .02em; color: #e6edf9; }
+.warn{ font-size: 9.5px; color: var(--accent-warm); letter-spacing: .03em; display: none; }
+.warn.on{ display: block; }
+#speedSlider{
+  -webkit-appearance: none; appearance: none; width: 168px; height: 3px; border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255,160,120,.5), rgba(140,170,220,.35) 50%, rgba(120,170,255,.6));
+  outline: none; cursor: pointer;
+}
+#speedSlider::-webkit-slider-thumb{
+  -webkit-appearance: none; appearance: none; width: 12px; height: 12px; border-radius: 50%;
+  background: #cfe0ff; border: 1px solid rgba(255,255,255,.7); box-shadow: 0 0 8px rgba(140,180,255,.6);
+}
+#speedSlider::-moz-range-thumb{ width: 12px; height: 12px; border-radius: 50%; background: #cfe0ff; border: 1px solid rgba(255,255,255,.7); }
+.speed{ font-size: 10.5px; color: var(--text-dim); min-width: 98px; text-align: right; letter-spacing: .02em; }
+
+/* ---------- 右下显示开关 ---------- */
+#togglePanel{
+  right: 16px; bottom: 16px; width: 196px; padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 1px;
+}
+.toggle{
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 5px 2px; cursor: pointer; font-size: 11.5px; color: var(--text-dim);
+  letter-spacing: .04em;
+}
+.toggle:hover{ color: var(--text); }
+.toggle input{ position: absolute; opacity: 0; pointer-events: none; }
+.toggle i{
+  width: 26px; height: 14px; border-radius: 8px; background: rgba(150,170,210,.18);
+  border: 1px solid rgba(150,185,255,.2); position: relative; flex: 0 0 auto;
+  transition: background .2s ease, border-color .2s ease;
+}
+.toggle i::after{
+  content: ""; position: absolute; left: 2px; top: 1.5px; width: 9px; height: 9px; border-radius: 50%;
+  background: #93a3bd; transition: transform .2s ease, background .2s ease;
+}
+.toggle input:checked + i{ background: rgba(110,160,255,.38); border-color: rgba(140,185,255,.55); }
+.toggle input:checked + i::after{ transform: translateX(12px); background: #e8f0ff; box-shadow: 0 0 7px rgba(140,180,255,.8); }
+
+/* ---------- 天体标签 ---------- */
+#labels{ position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+.body-label{
+  position: absolute; left: 0; top: 0;
+  font-size: 10.5px; letter-spacing: .1em; color: rgba(205,222,250,.82);
+  text-shadow: 0 0 5px rgba(0,0,0,.95), 0 0 12px rgba(0,0,0,.8);
+  white-space: nowrap; will-change: transform, opacity; opacity: 0;
+  padding: 1px 3px;
+}
+.body-label.sel{ color: #ffffff; }
+.body-label.moon{ font-size: 9.5px; color: rgba(170,190,220,.72); letter-spacing: .06em; }
+
+/* ---------- 其他 ---------- */
+#hint{
+  position: fixed; left: 50%; top: 16px; transform: translateX(-50%);
+  font-size: 10px; letter-spacing: .08em; color: rgba(160,180,210,.55);
+  text-shadow: 0 1px 3px rgba(0,0,0,.8); pointer-events: none; z-index: 4;
+  white-space: nowrap; transition: opacity .4s ease;
+}
+#loading{
+  position: fixed; inset: 0; z-index: 50; background: #04060b;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  transition: opacity .6s ease; font-size: 12px; letter-spacing: .16em; color: var(--text-dim);
+}
+#loading.done{ opacity: 0; pointer-events: none; visibility: hidden; }
+.spinner{
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 1.5px solid rgba(140,180,255,.18); border-top-color: var(--accent);
+  animation: spin 1s linear infinite;
+}
+@keyframes spin{ to{ transform: rotate(360deg); } }
+#fatal{
+  position: fixed; inset: 0; z-index: 60; display: none; background: #080a10;
+  align-items: center; justify-content: center; padding: 40px; text-align: center;
+  font-size: 13px; line-height: 1.8; color: #e6c9a8; white-space: pre-wrap;
+}
+body.ui-hidden .panel, body.ui-hidden #hint{ opacity: 0; pointer-events: none; }
+body.ui-hidden .body-label{ opacity: 0 !important; }
+body.no-labels .body-label{ display: none; }
+
+@media (max-width: 980px){
+  #infoPanel{ width: 262px; max-height: calc(100vh - 300px); }
+  #listPanel{ width: 152px; }
+  #bottomBar{ gap: 8px; padding: 8px 10px; }
+  #speedSlider{ width: 110px; }
+  .speed{ min-width: 80px; }
+  #togglePanel{ width: 172px; }
+}
+@media (max-width: 720px){
+  #infoPanel{ display: none; }
+  #listPanel{ max-height: 42vh; }
+  #hint{ display: none; }
+}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="labels"></div>
+
+<div id="hint">拖拽旋转 · 滚轮缩放 · 点击天体聚焦 · 空格暂停 · ←/→ 调速 · H 隐藏界面</div>
+
+<aside id="listPanel" class="panel" aria-label="天体列表"></aside>
+
+<aside id="infoPanel" class="panel" aria-label="天体信息">
+  <div class="info-head">
+    <div class="info-name" id="infoName">太阳</div>
+    <div class="info-kind" id="infoKind">恒星</div>
+    <div class="info-en" id="infoEn">SUN</div>
+  </div>
+  <div class="info-section">
+    <div class="section-title">实时数据</div>
+    <div class="kv" id="liveRows"></div>
+  </div>
+  <div class="info-section">
+    <div class="section-title">物理参数</div>
+    <div class="kv" id="staticRows"></div>
+  </div>
+  <div class="info-section">
+    <div class="section-title">简介</div>
+    <p class="desc" id="infoDesc"></p>
+  </div>
+  <div class="info-note">距离显示采用径向幂律压缩（r<sup>0.62</sup>），角位置、轨道相位、周期与偏心率保持真实；关闭「真实距离比例」前的过渡动画可对比真实间距。</div>
+</aside>
+
+<div id="bottomBar" class="panel" aria-label="时间控制">
+  <button id="playBtn" class="btn" title="播放 / 暂停（空格）">⏸</button>
+  <div class="time-block">
+    <div id="dateText" class="mono date">—</div>
+    <div id="warnText" class="warn">已超出根数有效区间（1800–2050 年，外推）</div>
+  </div>
+  <input id="speedSlider" type="range" min="-100" max="100" value="0" step="1" aria-label="时间速度">
+  <div id="speedText" class="mono speed">实时 1 秒/秒</div>
+  <button id="nowBtn" class="btn" title="回到当前时刻">此刻</button>
+</div>
+
+<div id="togglePanel" class="panel" aria-label="显示开关">
+  <label class="toggle"><span>轨道</span><input type="checkbox" id="tgOrbits" checked><i></i></label>
+  <label class="toggle"><span>名称</span><input type="checkbox" id="tgLabels" checked><i></i></label>
+  <label class="toggle"><span>卫星</span><input type="checkbox" id="tgMoons" checked><i></i></label>
+  <label class="toggle"><span>小行星带</span><input type="checkbox" id="tgBelt" checked><i></i></label>
+  <label class="toggle"><span>彗星</span><input type="checkbox" id="tgComet" checked><i></i></label>
+  <label class="toggle"><span>真实距离比例</span><input type="checkbox" id="tgReal"><i></i></label>
+  <label class="toggle"><span>辉光</span><input type="checkbox" id="tgBloom" checked><i></i></label>
+</div>
+
+<div id="loading"><div class="spinner"></div><div>正在初始化太阳系模型…</div></div>
+<div id="fatal"></div>
+<pre id="diag" style="display:none"></pre>
+
+<script>
+(() => {
+
+'use strict';
+/* =====================================================================
+   太阳系实时运动模型 — 单文件实现（WebGL2 原生，零外部依赖）
+   数据与公式：NASA/JPL《主要行星近似位置》(1800–2050)
+   ===================================================================== */
+
+// ---------- 诊断 ----------
+const diag = { errors: [], glErrors: [], webgl: false, extFloat: false, samples: 0, selftest: null, fps: 0, frames: 0 };
+window.__diag = diag;
+window.addEventListener('error', (e) => { diag.errors.push(String(e.message || e.error || 'error')); });
+window.addEventListener('unhandledrejection', (e) => { diag.errors.push(String(e.reason)); });
+
+// ---------- 基础常量与工具 ----------
+const DEG = Math.PI / 180;
+const RAD = 180 / Math.PI;
+const TAU = Math.PI * 2;
+const SCALE = 34;              // 径向幂律压缩基准
+const COMPRESS_DEFAULT = 0.62;
+const COMPRESS_REAL = 1.0;
+const J2000 = 2451545.0;
+const JD_MIN_VALID = 2378496.5;   // 1800-01-01 00:00 UTC
+const JD_MAX_VALID = 2470171.5;   // 2050-12-31 00:00 UTC
+const SUN_COLOR = new Float32Array([1.0, 0.97, 0.93]);
+const SUN_DISPLAY_RADIUS = 4.6;
+
+const clamp = (x, a, b) => x < a ? a : (x > b ? b : x);
+const lerp = (a, b, t) => a + (b - a) * t;
+// 自定义 smoothstep：a 可以大于 b（GLSL 内置 smoothstep 在 a>=b 时未定义）
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const fract = (x) => x - Math.floor(x);
+
+// ---------- 向量工具（普通数组） ----------
+const V3 = {
+  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  mul: (a, s) => [a[0] * s, a[1] * s, a[2] * s],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  len: (a) => Math.hypot(a[0], a[1], a[2]),
+  norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]); return l > 1e-12 ? [a[0] / l, a[1] / l, a[2] / l] : [0, 0, 0]; }
+};
+
+// ---------- 4x4 矩阵（列主序 Float32Array） ----------
+function m4Identity() {
+  return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+}
+function m4Mul(a, b) {
+  const o = new Float32Array(16);
+  for (let c = 0; c < 4; c++) {
+    const b0 = b[c * 4], b1 = b[c * 4 + 1], b2 = b[c * 4 + 2], b3 = b[c * 4 + 3];
+    for (let r = 0; r < 4; r++) {
+      o[c * 4 + r] = a[r] * b0 + a[4 + r] * b1 + a[8 + r] * b2 + a[12 + r] * b3;
+    }
+  }
+  return o;
+}
+function m4Perspective(fovY, aspect, near, far) {
+  const f = 1 / Math.tan(fovY / 2);
+  const nf = 1 / (near - far);
+  return new Float32Array([
+    f / aspect, 0, 0, 0,
+    0, f, 0, 0,
+    0, 0, (far + near) * nf, -1,
+    0, 0, 2 * far * near * nf, 0
+  ]);
+}
+function m4LookAt(eye, target, up) {
+  const fwd = V3.norm(V3.sub(target, eye));
+  let right = V3.cross(fwd, up);
+  if (V3.len(right) < 1e-6) right = [1, 0, 0];
+  right = V3.norm(right);
+  const up2 = V3.cross(right, fwd);
+  return new Float32Array([
+    right[0], up2[0], -fwd[0], 0,
+    right[1], up2[1], -fwd[1], 0,
+    right[2], up2[2], -fwd[2], 0,
+    -V3.dot(right, eye), -V3.dot(up2, eye), V3.dot(fwd, eye), 1
+  ]);
+}
+function m4Invert(a) {
+  const a00 = a[0], a01 = a[1], a02 = a[2], a03 = a[3];
+  const a10 = a[4], a11 = a[5], a12 = a[6], a13 = a[7];
+  const a20 = a[8], a21 = a[9], a22 = a[10], a23 = a[11];
+  const a30 = a[12], a31 = a[13], a32 = a[14], a33 = a[15];
+  const b00 = a00 * a11 - a01 * a10, b01 = a00 * a12 - a02 * a10;
+  const b02 = a00 * a13 - a03 * a10, b03 = a01 * a12 - a02 * a11;
+  const b04 = a01 * a13 - a03 * a11, b05 = a02 * a13 - a03 * a12;
+  const b06 = a20 * a31 - a21 * a30, b07 = a20 * a32 - a22 * a30;
+  const b08 = a20 * a33 - a23 * a30, b09 = a21 * a32 - a22 * a31;
+  const b10 = a21 * a33 - a23 * a31, b11 = a22 * a33 - a23 * a32;
+  let det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+  if (!det) return m4Identity();
+  det = 1.0 / det;
+  const o = new Float32Array(16);
+  o[0] = (a11 * b11 - a12 * b10 + a13 * b09) * det;
+  o[1] = (a02 * b10 - a01 * b11 - a03 * b09) * det;
+  o[2] = (a31 * b05 - a32 * b04 + a33 * b03) * det;
+  o[3] = (a22 * b04 - a21 * b05 - a23 * b03) * det;
+  o[4] = (a12 * b08 - a10 * b11 - a13 * b07) * det;
+  o[5] = (a00 * b11 - a02 * b08 + a03 * b07) * det;
+  o[6] = (a32 * b02 - a30 * b05 - a33 * b01) * det;
+  o[7] = (a20 * b05 - a22 * b02 + a23 * b01) * det;
+  o[8] = (a10 * b10 - a11 * b08 + a13 * b06) * det;
+  o[9] = (a01 * b08 - a00 * b10 - a03 * b06) * det;
+  o[10] = (a30 * b04 - a31 * b02 + a33 * b00) * det;
+  o[11] = (a21 * b02 - a20 * b04 - a23 * b00) * det;
+  o[12] = (a11 * b07 - a10 * b09 - a12 * b06) * det;
+  o[13] = (a00 * b09 - a01 * b07 + a02 * b06) * det;
+  o[14] = (a31 * b01 - a30 * b03 - a32 * b00) * det;
+  o[15] = (a20 * b03 - a21 * b01 + a22 * b00) * det;
+  return o;
+}
+// 由正交基 X/Y/Z 与缩放、平移构造模型矩阵（列主序）
+function m4Model(pos, X, Y, Z, s) {
+  return new Float32Array([
+    X[0] * s, X[1] * s, X[2] * s, 0,
+    Y[0] * s, Y[1] * s, Y[2] * s, 0,
+    Z[0] * s, Z[1] * s, Z[2] * s, 0,
+    pos[0], pos[1], pos[2], 1
+  ]);
+}
+// 模型矩阵 = 平移 × 自转轴基 × 绕 Y 自转(phase) × 缩放
+function m4Body(pos, basis, phase, s) {
+  const c = Math.cos(phase), sn = Math.sin(phase);
+  const X = basis.X, Z = basis.Z;
+  const col0 = [X[0] * c - Z[0] * sn, X[1] * c - Z[1] * sn, X[2] * c - Z[2] * sn];
+  const col2 = [X[0] * sn + Z[0] * c, X[1] * sn + Z[1] * c, X[2] * sn + Z[2] * c];
+  return m4Model(pos, col0, basis.Y, col2, s);
+}
+// 旋转部分转置（世界方向 → 物体方向，忽略均匀缩放）
+function m4WorldToObj3(model) {
+  return new Float32Array([model[0], model[4], model[8], model[1], model[5], model[9], model[2], model[6], model[10]]);
+}
+
+// =====================================================================
+// 天文数据（照抄任务说明，不要改动数值）
+// =====================================================================
+const PLANETS = [
+  {
+    key: 'mercury', name: '水星', en: 'MERCURY', kind: 'planet', color: [0.60, 0.58, 0.54], orbitColor: [0.58, 0.55, 0.50],
+    el: { a: 0.38709927, e: 0.20563593, I: 7.00497902, L: 252.25032350, peri: 77.45779628, node: 48.33076593 },
+    rate: { a: 0.00000037, e: 0.00001906, I: -0.00594749, L: 149472.67411175, peri: 0.16047689, node: -0.12534081 },
+    tilt: 7.0, poleLon: 318.4, rotH: 1407.6, tiltText: '0.03°',
+    radiusKm: 2439.7, mass: '3.30×10²³ kg', period: '87.97 天', moons: '0', temp: '−173 ~ 427 ℃',
+    atmo: '几乎无大气（微量钠、氧、氢）',
+    desc: '离太阳最近、体积最小的行星。表面布满撞击坑，几乎没有大气保温，昼夜温差超过 600 ℃；它的一天（176 地球日）比一年还长。'
+  },
+  {
+    key: 'venus', name: '金星', en: 'VENUS', kind: 'planet', color: [0.86, 0.76, 0.52], orbitColor: [0.80, 0.70, 0.48],
+    el: { a: 0.72333566, e: 0.00677672, I: 3.39467605, L: 181.97909950, peri: 131.60246718, node: 76.67984255 },
+    rate: { a: 0.00000390, e: -0.00004107, I: -0.00078890, L: 58517.81538729, peri: 0.00268329, node: -0.27769418 },
+    tilt: 177.4, poleLon: 211.2, rotH: -5832.5, tiltText: '177.4°',
+    radiusKm: 6051.8, mass: '4.87×10²⁴ kg', period: '224.70 天', moons: '0', temp: '464 ℃',
+    atmo: 'CO₂ 96.5%、N₂ 3.5%',
+    desc: '被浓厚二氧化碳云层包裹的「姊妹星」。温室效应使地表高达 464 ℃，气压约为地球的 92 倍；它自转极慢且方向逆行，一个金星日长达 243 地球日。'
+  },
+  {
+    key: 'earth', name: '地球', en: 'EARTH', kind: 'planet', color: [0.35, 0.58, 0.88], orbitColor: [0.35, 0.60, 0.95],
+    el: { a: 1.00000261, e: 0.01671123, I: -0.00001531, L: 100.46457166, peri: 102.93768193, node: 0.0 },
+    rate: { a: 0.00000562, e: -0.00004392, I: -0.01294668, L: 35999.37244981, peri: 0.32327364, node: 0.0 },
+    tilt: 23.44, poleLon: 90.0, rotH: 23.9345, tiltText: '23.44°',
+    radiusKm: 6371.0, mass: '5.972×10²⁴ kg', period: '365.256 天', moons: '1', temp: '−89 ~ 57 ℃',
+    atmo: 'N₂ 78%、O₂ 21%、Ar 0.9%',
+    desc: '目前已知唯一存在生命的行星。71% 的表面被液态海洋覆盖，富氧大气与磁场共同屏蔽宇宙辐射；23.44° 的转轴倾角造就了四季更替。'
+  },
+  {
+    key: 'mars', name: '火星', en: 'MARS', kind: 'planet', color: [0.82, 0.42, 0.25], orbitColor: [0.85, 0.45, 0.28],
+    el: { a: 1.52371034, e: 0.09339410, I: 1.84969142, L: -4.55343205, peri: -23.94362959, node: 49.55953891 },
+    rate: { a: 0.00001847, e: 0.00007882, I: -0.00813131, L: 19140.30268499, peri: 0.44441088, node: -0.29257343 },
+    tilt: 26.76, poleLon: 352.9, rotH: 24.6229, tiltText: '25.19°',
+    radiusKm: 3389.5, mass: '6.42×10²³ kg', period: '686.98 天', moons: '2', temp: '−143 ~ 35 ℃',
+    atmo: 'CO₂ 95%、N₂ 2.8%、Ar 2%',
+    desc: '表面富含氧化铁的红色行星。拥有太阳系最高的火山奥林帕斯山和最长的峡谷水手谷；稀薄大气与干涸河床暗示着数十亿年前曾有液态水。'
+  },
+  {
+    key: 'jupiter', name: '木星', en: 'JUPITER', kind: 'planet', color: [0.84, 0.68, 0.48], orbitColor: [0.85, 0.65, 0.42],
+    el: { a: 5.20288700, e: 0.04838624, I: 1.30439695, L: 34.39644051, peri: 14.72847983, node: 100.47390909 },
+    rate: { a: -0.00011607, e: -0.00013253, I: -0.00183714, L: 3034.74612775, peri: 0.21252668, node: 0.20469106 },
+    tilt: 2.25, poleLon: 247.8, rotH: 9.925, tiltText: '3.13°',
+    radiusKm: 69911, mass: '1.898×10²⁷ kg', period: '11.86 年', moons: '95', temp: '−108 ℃',
+    atmo: 'H₂ 90%、He 10%',
+    desc: '太阳系最大的行星，质量是其余七颗行星总和的 2.5 倍。标志性的大红斑是一场持续了至少两百年的巨型风暴；四颗伽利略卫星以 1:2:4 的周期共振环绕着它。'
+  },
+  {
+    key: 'saturn', name: '土星', en: 'SATURN', kind: 'planet', color: [0.86, 0.78, 0.58], orbitColor: [0.85, 0.76, 0.52],
+    el: { a: 9.53667594, e: 0.05386179, I: 2.48599187, L: 49.95424423, peri: 92.59887831, node: 113.66242448 },
+    rate: { a: -0.00125060, e: -0.00050991, I: 0.00193609, L: 1222.49362201, peri: -0.41897216, node: -0.28867794 },
+    tilt: 28.06, poleLon: 79.5, rotH: 10.656, tiltText: '26.73°',
+    radiusKm: 58232, mass: '5.683×10²⁶ kg', period: '29.46 年', moons: '274', temp: '−139 ℃',
+    atmo: 'H₂ 96%、He 3%',
+    desc: '以壮观的环系闻名。环由无数冰块与岩屑组成，厚度仅约 10 米，宽度却达 28 万公里；卡西尼缝把明亮的 A 环与 B 环分开，环面与行星互相投下清晰的阴影。'
+  },
+  {
+    key: 'uranus', name: '天王星', en: 'URANUS', kind: 'planet', color: [0.55, 0.80, 0.82], orbitColor: [0.48, 0.78, 0.82],
+    el: { a: 19.18916464, e: 0.04725744, I: 0.77263783, L: 313.23810451, peri: 170.95427630, node: 74.01692503 },
+    rate: { a: -0.00196176, e: -0.00004397, I: -0.00242939, L: 428.48202785, peri: 0.40805281, node: 0.04240589 },
+    tilt: 97.77, poleLon: 77.7, rotH: -17.24, tiltText: '97.77°',
+    radiusKm: 25362, mass: '8.68×10²⁵ kg', period: '84.01 年', moons: '28', temp: '−195 ℃',
+    atmo: 'H₂ 83%、He 15%、CH₄ 2%',
+    desc: '转轴几乎躺倒在轨道面上的冰巨星，自转轴与黄道北极的夹角达 97.77°，因此两极会各自迎来 42 年的极昼与极夜。甲烷吸收红光，使它呈现青蓝色。'
+  },
+  {
+    key: 'neptune', name: '海王星', en: 'NEPTUNE', kind: 'planet', color: [0.30, 0.48, 0.90], orbitColor: [0.32, 0.50, 0.95],
+    el: { a: 30.06992276, e: 0.00859048, I: 1.77004347, L: -55.12002969, peri: 44.96476227, node: 131.78422574 },
+    rate: { a: 0.00026291, e: 0.00005105, I: 0.00035372, L: 218.45945325, peri: -0.32241464, node: -0.00508664 },
+    tilt: 28.02, poleLon: 319.3, rotH: 16.11, tiltText: '28.32°',
+    radiusKm: 24622, mass: '1.024×10²⁶ kg', period: '164.8 年', moons: '16', temp: '−201 ℃',
+    atmo: 'H₂ 80%、He 19%、CH₄ 1.5%',
+    desc: '距太阳最远的行星，也是唯一先由数学预言、后被观测证实的行星。它拥有太阳系最猛烈的风暴，风速可达 2100 km/h；卫星海卫一沿逆行轨道运行，可能是被俘获的柯伊伯带天体。'
+  },
+  {
+    key: 'pluto', name: '冥王星', en: 'PLUTO', kind: 'dwarf', color: [0.72, 0.62, 0.52], orbitColor: [0.66, 0.56, 0.50],
+    el: { a: 39.48211675, e: 0.24882730, I: 17.14001206, L: 238.92903833, peri: 224.06891629, node: 110.30393684 },
+    rate: { a: -0.00031596, e: 0.00005170, I: 0.00004818, L: 145.20780515, peri: -0.04062942, node: -0.01183482 },
+    tilt: 112.8, poleLon: 137.4, rotH: -153.29, tiltText: '119.6°',
+    radiusKm: 1188.3, mass: '1.303×10²² kg', period: '247.9 年', moons: '5', temp: '−233 ~ −223 ℃',
+    atmo: 'N₂、CH₄、CO（极稀薄）',
+    desc: '2006 年被重新归类为矮行星。轨道偏心率高达 0.249、倾角 17.1°，近日点时会跑到海王星轨道以内；新视野号在 2015 年揭示了它表面心形的斯普特尼克平原。'
+  }
+];
+
+const MOONS = [
+  { key: 'moon', name: '月球', en: 'MOON', parent: 'earth', radiusKm: 1737.4, orbitKm: 384400, periodDays: 27.32166, inc: 5.145, ref: 'ecliptic', color: [0.66, 0.66, 0.66], orbitColor: [0.55, 0.58, 0.64],
+    atmo: '几乎无大气', desc: '地球唯一的天然卫星，被潮汐锁定，始终以同一面朝向地球。它稳定了地球的自转轴倾角，也驱动着海洋的潮汐。' },
+  { key: 'io', name: '木卫一', en: 'IO', parent: 'jupiter', radiusKm: 1821.6, orbitKm: 421700, periodDays: 1.769138, inc: 0.05, ref: 'equator', color: [0.84, 0.68, 0.28], orbitColor: [0.70, 0.58, 0.30],
+    atmo: '极稀薄 SO₂', desc: '太阳系火山活动最剧烈的天体，表面被硫磺染成黄橙色。潮汐加热使 400 多座活火山持续喷发，硫羽可高达 500 公里。' },
+  { key: 'europa', name: '木卫二', en: 'EUROPA', parent: 'jupiter', radiusKm: 1560.8, orbitKm: 671034, periodDays: 3.551181, inc: 0.47, ref: 'equator', color: [0.76, 0.74, 0.72], orbitColor: [0.60, 0.60, 0.58],
+    atmo: '极稀薄 O₂', desc: '冰壳下隐藏着全球性液态海洋，含水量约为地球海洋的两倍。纵横交错的褐色冰裂纹是木星潮汐力揉搓冰壳留下的痕迹，被视为寻找地外生命的首选目标。' },
+  { key: 'ganymede', name: '木卫三', en: 'GANYMEDE', parent: 'jupiter', radiusKm: 2634.1, orbitKm: 1070412, periodDays: 7.154553, inc: 0.20, ref: 'equator', color: [0.58, 0.57, 0.55], orbitColor: [0.55, 0.54, 0.52],
+    atmo: '极稀薄 O₂', desc: '太阳系最大的卫星，直径超过水星。它拥有自己的磁场，表面由暗色古老地块与明亮的沟槽地形交错构成。' },
+  { key: 'callisto', name: '木卫四', en: 'CALLISTO', parent: 'jupiter', radiusKm: 2410.3, orbitKm: 1882709, periodDays: 16.6890, inc: 0.19, ref: 'equator', color: [0.36, 0.34, 0.32], orbitColor: [0.50, 0.48, 0.45],
+    atmo: '极稀薄 CO₂', desc: '太阳系撞击坑最密集的天体之一，表面已有约 40 亿年未被地质活动改造。它位于木星强辐射带之外，被认为是未来载人探测的理想基地。' },
+  { key: 'titan', name: '土卫六', en: 'TITAN', parent: 'saturn', radiusKm: 2574.7, orbitKm: 1221870, periodDays: 15.945, inc: 0.35, ref: 'equator', color: [0.80, 0.56, 0.26], orbitColor: [0.68, 0.52, 0.30],
+    atmo: 'N₂ 95%、CH₄ 5%', desc: '太阳系第二大卫星，也是唯一拥有浓厚大气的卫星。橙色雾霾之下存在液态甲烷的湖泊与河流，构成一个以甲烷为循环介质的世界。' },
+  { key: 'triton', name: '海卫一', en: 'TRITON', parent: 'neptune', radiusKm: 1353.4, orbitKm: 354759, periodDays: -5.876854, inc: 156.9, ref: 'equator', color: [0.72, 0.66, 0.64], orbitColor: [0.62, 0.58, 0.58],
+    atmo: '极稀薄 N₂、CH₄', desc: '沿逆行轨道公转的大卫星，与海王星的自转方向相反，极可能是被引力俘获的柯伊伯带天体。表面温度约 −235 ℃，仍有氮气冰火山喷发。' },
+  { key: 'charon', name: '冥卫一', en: 'CHARON', parent: 'pluto', radiusKm: 606, orbitKm: 19591, periodDays: 6.3872, inc: 0.08, ref: 'equator', color: [0.52, 0.52, 0.54], orbitColor: [0.50, 0.50, 0.54],
+    atmo: '无', desc: '与冥王星互相潮汐锁定，两者绕共同质心旋转，像一对双行星。它的北极覆盖着暗红色的托林沉积，与灰色的撞击坑地貌形成鲜明对比。' }
+];
+
+const COMET = {
+  key: 'halley', name: '哈雷彗星', en: '1P/HALLEY', kind: 'comet', color: [0.62, 0.85, 0.95], orbitColor: [0.55, 0.82, 0.95],
+  a: 17.834, e: 0.96714, I: 162.26, periArg: 111.33, node: 58.42,
+  Tp: 2446470.96, P: 27512.6,
+  radiusKm: 15, mass: '约 2.2×10¹⁴ kg', period: '75.32 年', moons: '0', temp: '—',
+  atmo: 'H₂O、CO₂、CO 等挥发分',
+  desc: '最著名的周期彗星，约每 75–76 年回归一次。1986 年航天器观测确认了它的暗色彗核；2061 年 7 月底它将再次通过近日点，届时彗尾在太阳加热下变得最长。'
+};
+
+const SUN_INFO = {
+  key: 'sun', name: '太阳', en: 'SUN', kind: 'star', color: [1.0, 0.85, 0.55], orbitColor: [1.0, 0.85, 0.55],
+  radiusKm: 696340, mass: '1.989×10³⁰ kg', period: '—', moons: '—', temp: '5,772 K',
+  tilt: 7.25, poleLon: 0, rotH: 609.12, tiltText: '7.25°',
+  atmo: '氢 73%、氦 25%（质量占比）',
+  desc: '占太阳系总质量 99.86% 的恒星，核心每秒把约 6 亿吨氢聚变为氦。光球层约 5,772 K，表面的米粒组织与黑子是剧烈对流活动的直接体现。'
+};
+
+// ---------- 轨道力学 ----------
+function dateToJD(ms) { return ms / 86400000 + 2440587.5; }
+function jdToMs(jd) { return (jd - 2440587.5) * 86400000; }
+function jdToDate(jd) { return new Date(jdToMs(jd)); }
+function fmtDateUTC(d) {
+  if (!isFinite(d.getTime())) return '—';
+  const iso = d.toISOString();
+  return iso.slice(0, 10) + ' ' + iso.slice(11, 19) + ' UTC';
+}
+function solveKepler(M, e) {
+  M = ((M + Math.PI) % TAU + TAU) % TAU - Math.PI;
+  let E = M + e * Math.sin(M) * (1 + e * Math.cos(M));
+  for (let i = 0; i < 12; i++) {
+    const dE = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+    E -= dE;
+    if (Math.abs(dE) < 1e-13) break;
+  }
+  return E;
+}
+// 由轨道根数（a,e,I 弧度；w,O,E 弧度）求黄道直角坐标（AU）
+function keplerToEcl(a, e, I, w, O, E) {
+  const xp = a * (Math.cos(E) - e);
+  const yp = a * Math.sqrt(Math.max(0, 1 - e * e)) * Math.sin(E);
+  const cw = Math.cos(w), sw = Math.sin(w);
+  const cO = Math.cos(O), sO = Math.sin(O);
+  const cI = Math.cos(I), sI = Math.sin(I);
+  const x = (cw * cO - sw * sO * cI) * xp + (-sw * cO - cw * sO * cI) * yp;
+  const y = (cw * sO + sw * cO * cI) * xp + (-sw * sO + cw * cO * cI) * yp;
+  const z = (sw * sI) * xp + (cw * sI) * yp;
+  return [x, y, z];
+}
+// 行星在给定 JD 的状态（NASA/JPL 近似根数）
+function planetState(p, jd) {
+  const T = (jd - J2000) / 36525.0;
+  const a = p.el.a + p.rate.a * T;
+  const e = p.el.e + p.rate.e * T;
+  const I = (p.el.I + p.rate.I * T) * DEG;
+  const L = p.el.L + p.rate.L * T;
+  const peri = p.el.peri + p.rate.peri * T;
+  const node = p.el.node + p.rate.node * T;
+  const w = (peri - node) * DEG;
+  const O = node * DEG;
+  const M = (L - peri) * DEG;
+  const E = solveKepler(M, e);
+  const ecl = keplerToEcl(a, e, I, w, O, E);
+  const r = Math.hypot(ecl[0], ecl[1], ecl[2]);
+  const lon = ((Math.atan2(ecl[1], ecl[0]) * RAD) % 360 + 360) % 360;
+  const lat = Math.asin(clamp(ecl[2] / r, -1, 1)) * RAD;
+  const speed = 29.7847 * Math.sqrt(Math.max(0, 2 / r - 1 / a));
+  const E01 = ((E / TAU) % 1 + 1) % 1;
+  return { ecl, r, a, e, I, L, peri, node, w, O, M, E, E01, lon, lat, speed, T };
+}
+// 哈雷彗星在给定 JD 的位置
+function cometState(jd) {
+  const M = TAU * (jd - COMET.Tp) / COMET.P;
+  const E = solveKepler(M, COMET.e);
+  const I = COMET.I * DEG;
+  const w = COMET.periArg * DEG;
+  const O = COMET.node * DEG;
+  const ecl = keplerToEcl(COMET.a, COMET.e, I, w, O, E);
+  const r = Math.hypot(ecl[0], ecl[1], ecl[2]);
+  const lon = ((Math.atan2(ecl[1], ecl[0]) * RAD) % 360 + 360) % 360;
+  const lat = Math.asin(clamp(ecl[2] / r, -1, 1)) * RAD;
+  const speed = 29.7847 * Math.sqrt(Math.max(0, 2 / r - 1 / COMET.a));
+  return { ecl, r, lon, lat, speed, E };
+}
+// 黄道坐标 → world 坐标：(x_ecl, z_ecl, -y_ecl)
+function eclToWorld(ecl) { return [ecl[0], ecl[2], -ecl[1]]; }
+// 径向幂律压缩：方向不变，r_display = SCALE * r_AU^compress
+function compressVec(w, compress) {
+  const r = Math.hypot(w[0], w[1], w[2]);
+  if (r < 1e-12) return [0, 0, 0];
+  const s = SCALE * Math.pow(r, compress) / r;
+  return [w[0] * s, w[1] * s, w[2] * s];
+}
+function worldPosFromEcl(ecl, compress) { return compressVec(eclToWorld(ecl), compress); }
+// 显示半径：0.72 * (radius_km / 6371)^0.42，太阳单独 4.6
+function displayRadiusOf(radiusKm) { return 0.72 * Math.pow(radiusKm / 6371.0, 0.42); }
+// 自转轴基（world 坐标）：axis_ecl = (sin(tilt)cos(poleLon), sin(tilt)sin(poleLon), cos(tilt))
+function axisBasis(tiltDeg, poleLonDeg) {
+  const t = tiltDeg * DEG, l = poleLonDeg * DEG;
+  const ax = Math.sin(t) * Math.cos(l);
+  const ay = Math.sin(t) * Math.sin(l);
+  const az = Math.cos(t);
+  const Y = [ax, az, -ay]; // 黄道 → world 映射 (x, z, -y)
+  const ref = Math.abs(Y[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+  const X = V3.norm(V3.cross(ref, Y));
+  const Z = V3.cross(X, Y);
+  return { X, Y, Z };
+}
+function sunIntensityAt(rAU) { return clamp(1.5 * Math.pow(1 / Math.max(rAU, 0.05), 0.40), 0.26, 2.1); }
+// 光行时格式化
+function fmtLightTime(distAU) {
+  const sec = distAU * 499.0048;
+  if (sec < 60) return sec.toFixed(1) + ' 秒';
+  if (sec < 3600) return (sec / 60).toFixed(1) + ' 分钟';
+  return (sec / 3600).toFixed(2) + ' 小时';
+}
+function fmtDistAU(d) { return d.toFixed(3) + ' AU'; }
+function fmtKm(km) { return km.toLocaleString('en-US') + ' km'; }
+
+// =====================================================================
+// WebGL2 基础工具
+// =====================================================================
+let gl = null;
+const GLSL_HEAD = '#version 300 es\nprecision highp float;\nprecision highp int;\n';
+
+function compileShader(type, src, label) {
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+    const log = gl.getShaderInfoLog(sh) || 'unknown compile error';
+    diag.errors.push(label + ': ' + log);
+    throw new Error('shader compile failed [' + label + ']: ' + log);
+  }
+  return sh;
+}
+function createProgram(name, vsSrc, fsSrc) {
+  const vs = compileShader(gl.VERTEX_SHADER, vsSrc, name + '.vs');
+  const fs = compileShader(gl.FRAGMENT_SHADER, fsSrc, name + '.fs');
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    const log = gl.getProgramInfoLog(prog) || 'unknown link error';
+    diag.errors.push(name + ' link: ' + log);
+    throw new Error('program link failed [' + name + ']: ' + log);
+  }
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  const u = {};
+  const n = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) {
+    const info = gl.getActiveUniform(prog, i);
+    if (!info) continue;
+    const uname = info.name.replace(/\[0\]$/, '');
+    u[uname] = gl.getUniformLocation(prog, uname);
+  }
+  return { prog, u, name };
+}
+
+// =====================================================================
+// GLSL 公共库（噪声、Worley、撞击坑、环密度、凹凸映射）
+// =====================================================================
+const GLSL_COMMON = `
+const float PI = 3.14159265359;
+const float TAU = 6.28318530718;
+float sstep(float a, float b, float x){ float t = clamp((x - a) / (b - a), 0.0, 1.0); return t*t*(3.0 - 2.0*t); }
+float hash11(float p){ p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
+float hash13(vec3 p3){ p3 = fract(p3 * 0.1031); p3 += dot(p3, p3.zyx + 31.32); return fract((p3.x + p3.y) * p3.z); }
+vec3 hash33(vec3 p3){ p3 = fract(p3 * vec3(0.1031, 0.1030, 0.0973)); p3 += dot(p3, p3.yxz + 33.33); return fract((p3.xxy + p3.yxx) * p3.zyx); }
+float vnoise(vec3 p){
+  vec3 i = floor(p), f = fract(p);
+  f = f*f*(3.0 - 2.0*f);
+  float a = hash13(i);
+  float b = hash13(i + vec3(1.0, 0.0, 0.0));
+  float c = hash13(i + vec3(0.0, 1.0, 0.0));
+  float d = hash13(i + vec3(1.0, 1.0, 0.0));
+  float e = hash13(i + vec3(0.0, 0.0, 1.0));
+  float f1 = hash13(i + vec3(1.0, 0.0, 1.0));
+  float g = hash13(i + vec3(0.0, 1.0, 1.0));
+  float h = hash13(i + vec3(1.0, 1.0, 1.0));
+  return mix(mix(mix(a, b, f.x), mix(c, d, f.x), f.y), mix(mix(e, f1, f.x), mix(g, h, f.x), f.y), f.z);
+}
+const mat3 FBM_ROT = mat3(0.00, 0.80, 0.60, -0.80, 0.36, -0.48, -0.60, -0.48, 0.64);
+float fbm(vec3 p, int oct){
+  float amp = 0.5, sum = 0.0, norm = 0.0;
+  for (int i = 0; i < 8; i++) {
+    if (i >= oct) break;
+    sum += amp * vnoise(p);
+    norm += amp;
+    p = FBM_ROT * p * 2.03 + 17.13;
+    amp *= 0.5;
+  }
+  return sum / max(norm, 1e-4);
+}
+float noise1(float x){ float i = floor(x), f = fract(x); f = f*f*(3.0 - 2.0*f); return mix(hash11(i), hash11(i + 1.0), f); }
+float fbm1(float x){ float a = 0.5, s = 0.0, n = 0.0; for (int i = 0; i < 4; i++){ s += a * noise1(x); n += a; x = x * 2.07 + 13.7; a *= 0.5; } return s / n; }
+// Worley：x = F1，y = F2，z = 胞 id
+vec3 worley(vec3 p){
+  vec3 ip = floor(p), fp = fract(p);
+  float f1 = 8.0, f2 = 8.0, id = 0.0;
+  for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) {
+    vec3 g = vec3(float(x), float(y), float(z));
+    vec3 o = hash33(ip + g);
+    vec3 r = g + o - fp;
+    float d = dot(r, r);
+    if (d < f1) { f2 = f1; f1 = d; id = hash13(ip + g + 19.19); }
+    else if (d < f2) { f2 = d; }
+  }
+  return vec3(sqrt(f1), sqrt(f2), id);
+}
+// 单个撞击坑倍频：返回 (高度, 反照率调制)
+vec2 craterLayer(vec3 p, float freq, float depth){
+  vec3 w = worley(p * freq);
+  float d1 = w.x, id = w.z;
+  float rad = 0.13 + 0.22 * fract(id * 7.31);
+  float t = d1 / rad;
+  float bowl = (t < 1.0) ? -(1.0 - t*t) : 0.0;
+  float rt = (t - 1.0) / 0.26;
+  float rim = exp(-rt * rt);
+  float exist = step(id, 0.62) * sstep(0.60, 0.40, d1);
+  float height = (bowl * 0.90 + rim * 0.50) * depth * exist;
+  float albedo = (bowl * 0.34 + rim * 0.18) * exist;
+  return vec2(height, albedo);
+}
+vec2 craters(vec3 p){
+  vec2 a = craterLayer(p, 5.0, 1.0);
+  vec2 b = craterLayer(p, 10.0, 0.48);
+  vec2 c = craterLayer(p, 19.0, 0.22);
+  vec2 d = craterLayer(p, 36.0, 0.08);
+  return a + b + c + d;
+}
+// 屏幕空间导数凹凸映射（物体空间）
+vec3 bumpNormal(vec3 Nobj, vec3 pObj, float height, float strength){
+  vec3 dpx = dFdx(pObj), dpy = dFdy(pObj);
+  float dhx = dFdx(height), dhy = dFdy(height);
+  vec3 r1 = cross(dpy, Nobj), r2 = cross(Nobj, dpx);
+  float det = dot(dpx, r1);
+  if (abs(det) < 1e-9) return Nobj;
+  vec3 grad = (r1 * dhx + r2 * dhy) / det;
+  return normalize(Nobj - strength * grad);
+}
+// ---------- 环系径向密度（r 以母行星半径为单位） ----------
+float ringBand(float lo, float hi, float r, float e){ return sstep(lo - e, lo + e, r) * (1.0 - sstep(hi - e, hi + e, r)); }
+float ringGauss(float c, float s, float x){ float d = (x - c) / s; return exp(-d * d); }
+float saturnRingDensity(float r){
+  float d = 0.0;
+  d += 0.11 * ringBand(1.235, 1.53, r, 0.004);
+  d += 1.20 * ringBand(1.525, 1.95, r, 0.004);
+  d *= 1.0 - 0.87 * ringBand(1.95, 2.03, r, 0.004);
+  d += 0.58 * ringBand(2.025, 2.27, r, 0.004);
+  d *= 1.0 - 0.92 * ringGauss(2.214, 0.0045, r);
+  d *= 1.0 - 0.80 * ringGauss(2.265, 0.0018, r);
+  d += 0.30 * ringGauss(2.324, 0.0055, r);
+  d *= 0.70 + 0.60 * fbm1(r * 230.0);
+  return max(d, 0.0);
+}
+float uranusRingDensity(float r){
+  float d = 0.0;
+  d += 0.55 * ringGauss(1.951, 0.0055, r);
+  d += 0.20 * ringGauss(1.909, 0.0020, r);
+  d += 0.174 * ringGauss(1.863, 0.0018, r);
+  d += 0.148 * ringGauss(1.823, 0.0022, r);
+  d += 0.122 * ringGauss(1.786, 0.0017, r);
+  d += 0.096 * ringGauss(1.751, 0.0024, r);
+  d += 0.070 * ringGauss(1.690, 0.0021, r);
+  return d;
+}
+float jupiterRingDensity(float r){
+  float b = ringBand(1.40, 1.81, r, 0.02);
+  float n = 0.75 + 0.50 * fbm1(r * 60.0);
+  return 0.010 * b * n;
+}
+`;
+
+// =====================================================================
+// 顶点着色器源码
+// =====================================================================
+const VS_FULL = GLSL_HEAD + `
+layout(location = 0) in vec2 aPos;
+out vec2 vNdc;
+void main(){ vNdc = aPos; gl_Position = vec4(aPos, 1.0, 1.0); }
+`;
+const VS_SPHERE = GLSL_HEAD + `
+layout(location = 0) in vec3 aPos;
+uniform mat4 uModel;
+uniform mat4 uVP;
+out vec3 vObj;
+out vec3 vWorld;
+out vec3 vNormalW;
+void main(){
+  vObj = aPos;
+  vec4 wp = uModel * vec4(aPos, 1.0);
+  vWorld = wp.xyz;
+  vNormalW = normalize(mat3(uModel) * aPos);
+  gl_Position = uVP * wp;
+}
+`;
+
+// =====================================================================
+// 基础着色器：背景银河 / 恒星 / 太阳 / 日冕
+// =====================================================================
+const FS_BACKGROUND = GLSL_HEAD + GLSL_COMMON + `
+uniform mat4 uInvVP;
+uniform vec3 uCamPos;
+in vec2 vNdc;
+out vec4 o;
+const vec3 GAL_N = vec3(-0.8678, 0.4972, 0.0003);
+void main(){
+  vec4 p = uInvVP * vec4(vNdc, 1.0, 1.0);
+  vec3 dir = normalize(p.xyz / p.w - uCamPos);
+  float b = dot(dir, GAL_N);
+  float band = exp(-b * b * 24.0);
+  float n1 = fbm(dir * 3.5 + 11.0, 5);
+  float n2 = fbm(dir * 8.5 + 3.0, 4);
+  float dust = fbm(dir * 5.0 + 7.0, 4);
+  float dustMask = sstep(0.46, 0.68, dust) * band;
+  float lum = band * (0.22 + 1.8 * n1 * n2);
+  lum *= 1.0 - 0.82 * dustMask;
+  vec3 cool = vec3(0.55, 0.68, 1.0);
+  vec3 warm = vec3(1.0, 0.80, 0.60);
+  float mixv = sstep(0.38, 0.68, fbm(dir * 1.6 + 5.0, 3));
+  vec3 neb = mix(cool, warm, mixv) * lum * 0.055;
+  vec3 base = vec3(0.0018, 0.0018, 0.0022);
+  o = vec4(base + neb, 1.0);
+}
+`;
+// 背景预计算：把银河带烘焙到 equirect 纹理（RGBA16F），每帧只采样
+const FS_BG_BAKE = GLSL_HEAD + GLSL_COMMON + `
+in vec2 vNdc;
+out vec4 o;
+const vec3 GAL_N = vec3(-0.8678, 0.4972, 0.0003);
+void main(){
+  vec2 uv = vNdc * 0.5 + 0.5;
+  float lon = (uv.x - 0.5) * 6.28318530718;
+  float lat = (uv.y - 0.5) * 3.14159265359;
+  vec3 dir = vec3(cos(lat) * cos(lon), sin(lat), cos(lat) * sin(lon));
+  float b = dot(dir, GAL_N);
+  float band = exp(-b * b * 24.0);
+  float n1 = fbm(dir * 3.5 + 11.0, 4);
+  float n2 = fbm(dir * 8.5 + 3.0, 3);
+  float dust = fbm(dir * 5.0 + 7.0, 3);
+  float dustMask = sstep(0.46, 0.68, dust) * band;
+  float lum = band * (0.22 + 1.8 * n1 * n2);
+  lum *= 1.0 - 0.82 * dustMask;
+  vec3 cool = vec3(0.55, 0.68, 1.0);
+  vec3 warm = vec3(1.0, 0.80, 0.60);
+  float mixv = sstep(0.38, 0.68, fbm(dir * 1.6 + 5.0, 3));
+  vec3 neb = mix(cool, warm, mixv) * lum * 0.055;
+  vec3 base = vec3(0.0018, 0.0018, 0.0022);
+  o = vec4(base + neb, 1.0);
+}
+`;
+const FS_BG_SAMPLE = GLSL_HEAD + `
+uniform sampler2D uBg;
+uniform mat4 uInvVP;
+uniform vec3 uCamPos;
+in vec2 vNdc;
+out vec4 o;
+const float PI = 3.14159265359;
+void main(){
+  vec4 p = uInvVP * vec4(vNdc, 1.0, 1.0);
+  vec3 dir = normalize(p.xyz / p.w - uCamPos);
+  float u = atan(dir.z, dir.x) / (2.0 * PI) + 0.5;
+  float v = asin(clamp(dir.y, -1.0, 1.0)) / PI + 0.5;
+  o = vec4(texture(uBg, vec2(u, v)).rgb, 1.0);
+}
+`;
+const VS_STARS = GLSL_HEAD + `
+layout(location = 0) in vec3 aDir;
+layout(location = 1) in vec3 aColor;
+layout(location = 2) in float aBright;
+layout(location = 3) in float aPhase;
+uniform mat4 uVP;
+uniform vec3 uCamPos;
+uniform float uTime;
+uniform float uPix;
+out vec3 vColor;
+void main(){
+  vec3 wp = uCamPos + aDir * 4000.0;
+  gl_Position = uVP * vec4(wp, 1.0);
+  float flick = 0.88 + 0.12 * sin(uTime * 1.7 + aPhase * 43.0);
+  vColor = aColor * aBright * flick;
+  gl_PointSize = clamp((0.65 + aBright * 0.45) * uPix, 1.0, 2.2 * uPix);
+}
+`;
+const FS_STARS = GLSL_HEAD + `
+in vec3 vColor;
+out vec4 o;
+void main(){
+  vec2 c = gl_PointCoord - 0.5;
+  float d = length(c) * 2.0;
+  float a = exp(-d * d * 4.5);
+  o = vec4(vColor * a, 1.0);
+}
+`;
+const FS_SUN = GLSL_HEAD + GLSL_COMMON + `
+uniform vec3 uCamPos;
+uniform vec3 uSunPos;
+uniform float uTime;
+in vec3 vObj;
+in vec3 vWorld;
+in vec3 vNormalW;
+out vec4 o;
+vec3 ramp5(float t){
+  t = clamp(t, 0.0, 1.0) * 4.0;
+  vec3 c0 = vec3(0.55, 0.07, 0.005);
+  vec3 c1 = vec3(1.00, 0.30, 0.04);
+  vec3 c2 = vec3(1.00, 0.62, 0.12);
+  vec3 c3 = vec3(1.00, 0.86, 0.45);
+  vec3 c4 = vec3(1.00, 0.98, 0.88);
+  if (t < 1.0) return mix(c0, c1, t);
+  if (t < 2.0) return mix(c1, c2, t - 1.0);
+  if (t < 3.0) return mix(c2, c3, t - 2.0);
+  return mix(c3, c4, t - 3.0);
+}
+void main(){
+  vec3 p = normalize(vObj);
+  float t = uTime;
+  float ra = t * 0.02;
+  float cr = cos(ra), sr = sin(ra);
+  vec3 pf = vec3(p.x * cr - p.z * sr, p.y, p.x * sr + p.z * cr);
+  // 米粒组织：Worley F2-F1（胞界接近 0）叠加两个频率
+  vec3 wa = worley(pf * 46.0 + vec3(0.0, t * 0.03, 0.0));
+  vec3 wb = worley(pf * 20.0 + vec3(t * 0.015, 0.0, 3.7));
+  float cellA = smoothstep(0.0, 0.26, wa.y - wa.x);
+  float cellB = smoothstep(0.0, 0.30, wb.y - wb.x);
+  float grain = mix(0.52, 1.0, cellA) * mix(0.72, 1.0, cellB);
+  // 超米粒组织
+  float superg = fbm(pf * 6.5 + vec3(0.0, t * 0.012, 2.0), 4);
+  // 黑子：fbm 高端阈值，分半影与本影
+  float spotField = fbm(p * 3.1 + vec3(11.0, 3.0, 7.0), 4);
+  float penumbra = sstep(0.675, 0.72, spotField);
+  float umbra = sstep(0.735, 0.765, spotField);
+  // 临边昏暗（同时作用于亮度与色温）
+  vec3 N = normalize(vNormalW);
+  vec3 V = normalize(uCamPos - vWorld);
+  float mu = max(dot(N, V), 0.0);
+  float limb = 0.24 + 0.76 * pow(mu, 0.38);
+  float temp = 0.74 + (superg - 0.5) * 0.45 + (grain - 0.8) * 0.50;
+  temp = clamp(temp, 0.0, 1.0);
+  temp *= mix(0.60, 1.0, pow(mu, 0.40));
+  temp *= mix(1.0, 0.42, penumbra);
+  temp *= mix(1.0, 0.10, umbra);
+  vec3 col = ramp5(temp);
+  float dark = mix(1.0, 0.55, penumbra) * mix(1.0, 0.14, umbra);
+  float bright = 1.45 * limb * grain * mix(0.80, 1.10, superg) * dark;
+  o = vec4(col * bright, 1.0);
+}
+`;
+const VS_CORONA = GLSL_HEAD + `
+layout(location = 0) in vec2 aCorner;
+uniform vec3 uCenter;
+uniform vec3 uRight;
+uniform vec3 uUp;
+uniform float uSize;
+uniform mat4 uVP;
+out vec2 vCorner;
+void main(){
+  vCorner = aCorner;
+  vec3 wp = uCenter + uRight * aCorner.x * uSize + uUp * aCorner.y * uSize;
+  gl_Position = uVP * vec4(wp, 1.0);
+}
+`;
+const FS_CORONA = GLSL_HEAD + GLSL_COMMON + `
+uniform float uSize;
+uniform float uSunRadius;
+uniform float uFalloff;
+uniform float uStrength;
+uniform vec3 uColor;
+uniform float uTime;
+in vec2 vCorner;
+out vec4 o;
+void main(){
+  float r = length(vCorner) * uSize / uSunRadius;
+  float ang = atan(vCorner.y, vCorner.x);
+  vec3 sd = vec3(cos(ang), sin(ang), 0.0);
+  float stream = fbm(sd * 2.6 + vec3(0.0, 0.0, r * 0.55) + uTime * 0.01, 4);
+  float rays = 0.40 + 0.95 * stream;
+  float fall = exp(-max(r - 1.0, 0.0) * uFalloff);
+  float edge = 1.0 - smoothstep(0.90, 1.0, max(abs(vCorner.x), abs(vCorner.y)));
+  float inten = fall * rays * uStrength * edge;
+  o = vec4(uColor * inten, 1.0);
+}
+`;
+
+// =====================================================================
+// 天体材质片元着色器（全部在物体空间采样噪声，随模型矩阵自转）
+// =====================================================================
+const MAT_HEAD = `
+uniform mat4 uModel;
+uniform vec3 uCamPos;
+uniform vec3 uSunPos;
+uniform float uSunIntensity;
+uniform vec3 uSunColor;
+uniform float uTime;
+uniform float uPlanetRadius;
+uniform mat3 uWorldToObj;
+uniform float uRingShadow;
+in vec3 vObj;
+in vec3 vWorld;
+in vec3 vNormalW;
+out vec4 o;
+`;
+
+// ---------- 岩质天体（水星 / 木卫四 / 冥卫一） ----------
+const FS_ROCKY = GLSL_HEAD + GLSL_COMMON + MAT_HEAD + `
+const vec3 BASE_COLOR = vec3(0.145, 0.135, 0.12);
+const float CRATER_SCALE = 1.0;
+const float BUMP_STRENGTH = 0.32;
+void main(){
+  vec3 p = normalize(vObj);
+  vec2 c = craters(p) * CRATER_SCALE;
+  float height = c.x;
+  float alb = c.y;
+  float var = fbm(p * 2.5 + 3.0, 4);
+  vec3 base = BASE_COLOR * (0.82 + 0.36 * var);
+  base *= 1.0 + alb * 0.35;
+  vec3 N = bumpNormal(p, p, height, BUMP_STRENGTH);
+  vec3 Nw = normalize(mat3(uModel) * N);
+  vec3 L = normalize(uSunPos - vWorld);
+  float diff = clamp((dot(Nw, L) + 0.02) / 1.02, 0.0, 1.0);
+  vec3 col = base * diff * uSunIntensity * uSunColor;
+  col += base * 0.002;
+  o = vec4(col, 1.0);
+}
+`;
+const FS_CALLISTO = GLSL_HEAD + GLSL_COMMON + MAT_HEAD + `
+void main(){
+  vec3 p = normalize(vObj);
+  vec2 c = craters(p) * 1.1;
+  float ice = sstep(0.58, 0.72, fbm(p * 2.5 + 9.0, 4));
+  vec3 base = vec3(0.17, 0.16, 0.15) * (0.82 + 0.36 * fbm(p * 3.0 + 2.0, 4));
+  base *= 1.0 + c.y * 0.35;
+  base = mix(base, vec3(0.38, 0.37, 0.36), ice * 0.7);
+  vec3 N = bumpNormal(p, p, c.x, 0.35);
+  vec3 Nw = normalize(mat3(uModel) * N);
+  vec3 L = normalize(uSunPos - vWorld);
+  float diff = clamp((dot(Nw, L) + 0.02) / 1.02, 0.0, 1.0);
+  o = vec4(base * diff * uSunIntensity * uSunColor, 1.0);
+}
+`;
+const FS_CHARON = GLSL_HEAD + GLSL_COMMON + MAT_HEAD + `
+void main(){
+  vec3 p = normalize(vObj);
+  vec2 c = craters(p);
+  vec3 col = vec3(0.26, 0.26, 0.275) * (0.85 + 0.30 * fbm(p * 3.0, 3));
+  col *= 1.0 + c.y * 0.35;
+  float darkCap = sstep(0.52, 0.78, p.y + (fbm(p * 3.0 + 2.0, 3) - 0.5) * 0.25);
+  col = mix(col, vec3(0.10, 0.09, 0.085), darkCap * 0.85);
+  vec3 N = bumpNormal(p, p, c.x, 0.30);
+  vec3 Nw = normalize(mat3(uModel) * N);
+  vec3 L = normalize(uSunPos - vWorld);
+  float diff = clamp((dot(Nw, L) + 0.02) / 1.02, 0.0, 1.0);
+  o = vec4(col * diff * uSunIntensity * uSunColor, 1.0);
+}
+`;
+// ---------- 月球 ----------
+const FS_MOON = GLSL_HEAD + GLSL_COMMON + MAT_HEAD + `
+void main(){
+  vec3 p = normalize(vObj);
+  float mariaN = fbm(p * 2.6 + vec3(4.0, 9.0, 2.0), 5);
+  float maria = sstep(0.545, 0.60, mariaN);
+  vec2 c = craters(p);
+  float reduce = mix(1.0, 0.28, maria);
+  float height = c.x * reduce;
+  float alb = c.y * reduce;
+  vec3 base = vec3(0.118, 0.112, 0.102) * (0.85 + 0.30 * fbm(p * 2.0 + 7.0, 3));
+  base *= 1.0 + alb * 0.4;
+  base = mix(base, vec3(0.052, 0.055, 0.062), maria * 0.85);
+  // 亮色辐射纹（仅影响反照率）
+  float rayN = abs(fbm(p * 24.0 + 7.0, 3) - 0.5);
+  float rayMask = sstep(0.55, 0.72, fbm(p * 1.8 + 3.0, 3));
+  float rays = sstep(0.035, 0.0, rayN) * rayMask * (1.0 - maria);
+  base += vec3(0.11, 0.11, 0.115) * rays * 1.2;
+  vec3 N = bumpNormal(p, p, height, 0.32);
+  vec3 Nw = normalize(mat3(uModel) * N);
+  vec3 L = normalize(uSunPos - vWorld);
+  float diff = clamp((dot(Nw, L) + 0.02) / 1.02, 0.0, 1.0);
+  o = vec4(base * diff * uSunIntensity * uSunColor, 1.0);
+}
+`;
+// ---------- 地球 ----------
+const FS_EARTH = GLSL_HEAD + GLSL_COMMON + MAT_HEAD + `
+void main(){
+  vec3 p = normalize(vObj);
+  float t = uTime;
+  float h = fbm(p * 2.15 + vec3(3.1, 7.7, 1.3), 7);
+  float land = sstep(0.552, 0.562, h);
+  float lat = asin(clamp(p.y, -1.0, 1.0));
+  // 极冰（随纬度 + 噪声）
+  float iceN = fbm(p * 5.0 + 9.0, 3) - 0.5;
+  float northIce = sstep(0.87, 0.93, p.y + iceN * 0.10);
+  float southIce = sstep(-0.80, -0.88, p.y - iceN * 0.10);
+  float ice = max(northIce, southIce);
+  // 云层：随纬度变化的纬向漂移（低纬快、高纬慢）
+  float rotAng = t * 0.012 * (0.35 + 0.65 * (1.0 - abs(p.y)));
+  float ca = cos(rotAng), sa = sin(rotAng);
+  vec3 pr = vec3(p.x * ca - p.z * sa, p.y, p.x * sa + p.z * ca);
+  float cloudN = fbm(pr * 3.1 + vec3(5.0, 2.0, 8.0), 6);
+  float coverage = 0.36 + 0.20 * cos(lat * 6.0);
+  float cloud = sstep(1.0 - coverage, 1.0 - coverage + 0.20, cloudN);
+  float cloud2 = fbm(pr * 6.5 + vec3(1.0, 4.0, 2.0) + t * 0.008, 4);
+  cloud = max(cloud, sstep(0.60, 0.76, cloud2) * 0.45 * (coverage + 0.1));
+  cloud = clamp(cloud, 0.0, 1.0);
+  // 海洋
+  vec3 deepOcean = vec3(0.006, 0.026, 0.075);
+  vec3 shallowOcean = vec3(0.018, 0.105, 0.145);
+  vec3 oceanCol = mix(deepOcean, shallowOcean, sstep(0.47, 0.552, h));
+  float shoal = sstep(0.535, 0.552, h) * (1.0 - land);
+  oceanCol = mix(oceanCol, vec3(0.04, 0.20, 0.19), shoal * 0.7);
+  // 陆地
+  float biome = fbm(p * 4.5 + vec3(21.0, 4.0, 13.0), 4);
+  vec3 green = vec3(0.028, 0.046, 0.022);
+  vec3 desert = vec3(0.21, 0.145, 0.075);
+  vec3 rock = vec3(0.16, 0.14, 0.12);
+  vec3 landCol = mix(green, desert, sstep(0.48, 0.58, biome));
+  landCol = mix(landCol, rock, sstep(0.60, 0.68, h));
+  landCol = mix(landCol, vec3(0.42, 0.45, 0.48), sstep(0.95, 1.20, abs(lat)));
+  vec3 albedo = mix(oceanCol, landCol, land);
+  albedo = mix(albedo, vec3(0.56, 0.59, 0.63), ice);
+  // 凹凸只在陆地（海面加了会打碎镜面高光）
+  vec3 N = bumpNormal(p, p, h * land * (1.0 - ice) * 0.6, 0.35);
+  vec3 Nw = normalize(mat3(uModel) * N);
+  vec3 V = normalize(uCamPos - vWorld);
+  vec3 L = normalize(uSunPos - vWorld);
+  float nl = dot(Nw, L);
+  float diff = clamp((nl + 0.02) / 1.02, 0.0, 1.0);
+  float cloudLight = clamp((dot(p, L) + 0.05) / 1.05, 0.0, 1.0);
+  vec3 H = normalize(L + V);
+  float spec = pow(max(dot(Nw, H), 0.0), 420.0) * (1.0 - land) * (1.0 - ice) * (1.0 - cloud) * 0.55;
+  vec3 col = albedo * diff * uSunIntensity * uSunColor;
+  col += vec3(1.0, 0.95, 0.85) * spec * uSunIntensity;
+  // 云
+  vec3 cloudCol = vec3(0.55, 0.58, 0.63);
+  col = mix(col, cloudCol * cloudLight * uSunIntensity, cloud * 0.92);
+  // 夜面城市灯光（陆地、无云、夜面）
+  float night = sstep(0.06, -0.12, nl);
+  float pop = sstep(0.50, 0.72, fbm(p * 3.3 + vec3(33.0, 5.0, 17.0), 3));
+  float cityNoise = vnoise(p * 110.0) * 0.65 + vnoise(p * 240.0) * 0.35;
+  float city = pow(cityNoise, 9.0) * pop * land * (1.0 - ice) * (1.0 - cloud) * night;
+  col += vec3(1.0, 0.62, 0.28) * city * 3.0;
+  o = vec4(col, 1.0);
+}
+`;
+// ---------- 金星 ----------
+const FS_VENUS = GLSL_HEAD + GLSL_COMMON + MAT_HEAD + `
+void main(){
+  vec3 p = normalize(vObj);
+  float t = uTime;
+  float warp = fbm(p * 2.2 + vec3(1.0, 5.0, 3.0) + t * 0.004, 3) - 0.5;
+  float tw = p.y * 2.2 + warp * 2.6 + t * 0.008;
+  float c = cos(tw), s = sin(tw);
+  vec3 q = vec3(p.x * c - p.z * s, p.y, p.x * s + p.z * c);
+  float bands = fbm(q * 3.2 + vec3(7.0, 2.0, 4.0), 6);
+  float fine = fbm(q * 9.0 + 3.0, 4);
+  float v = bands * 0.72 + fine * 0.28;
+  vec3 cLow = vec3(0.70, 0.54, 0.28);
+  vec3 cHigh = vec3(0.95, 0.86, 0.66);
+  vec3 col = mix(cLow, cHigh, sstep(0.36, 0.66, v));
+  col *= 0.78 + 0.44 * v;
+  vec3 Nw = normalize(vNormalW);
+  vec3 V = normalize(uCamPos - vWorld);
+  vec3 L = normalize(uSunPos - vWorld);
+  float mu = max(dot(Nw, V), 0.0);
+  float limb = 0.40 + 0.60 * pow(mu, 0.45);
+  float day = sstep(-0.18, 0.22, dot(Nw, L));
+  col *= limb * day * uSunIntensity * uSunColor;
+  o = vec4(col, 1.0);
+}
+`;
+// ---------- 火星 ----------
+const FS_MARS = GLSL_HEAD + GLSL_COMMON + MAT_HEAD + `
+void main(){
+  vec3 p = normalize(vObj);
+  float lat = asin(clamp(p.y, -1.0, 1.0));
+  float lon = atan(p.z, p.x);
+  vec3 base = vec3(0.17, 0.063, 0.027);
+  float tone = fbm(p * 3.0 + 5.0, 4);
+  base *= 0.72 + 0.56 * tone;
+  // 南北二分性：北半球年轻平原，撞击坑减少约 78%
+  float northMask = sstep(-0.06, 0.10, p.y);
+  float craterScale = mix(1.0, 0.22, northMask) * 0.5; // 深度减半
+  vec2 c = craters(p) * craterScale;
+  float height = c.x;
+  float alb = c.y;
+  // 水手谷
+  float vlat = (lat + 0.245) / 0.045;
+  float vlon = (lon + 0.55) / 0.50;
+  float valles = exp(-vlat * vlat) * exp(-vlon * vlon);
+  // 极冠（随纬度 + 噪声）
+  float n1 = fbm(p * 6.0 + 3.0, 3) - 0.5;
+  float northCap = sstep(0.86, 0.90, p.y + n1 * 0.08);
+  float southCap = sstep(-0.82, -0.88, p.y - n1 * 0.08);
+  float cap = max(northCap, southCap);
+  vec3 col = base * (1.0 + alb * 0.35);
+  col *= 1.0 - 0.78 * valles;
+  col = mix(col, vec3(0.70, 0.70, 0.74), cap);
+  vec3 N = bumpNormal(p, p, height - valles * 0.8, 0.32);
+  vec3 Nw = normalize(mat3(uModel) * N);
+  vec3 L = normalize(uSunPos - vWorld);
+  float diff = clamp((dot(Nw, L) + 0.02) / 1.02, 0.0, 1.0);
+  o = vec4(col * diff * uSunIntensity * uSunColor, 1.0);
+}
+`;
+// ---------- 木星 ----------
+const FS_JUPITER = GLSL_HEAD + GLSL_COMMON + MAT_HEAD + `
+void main(){
+  vec3 p = normalize(vObj);
+  float lat = asin(clamp(p.y, -1.0, 1.0));
+  float lon = atan(p.z, p.x);
+  float latDeg = degrees(lat);
+  float t = uTime;
+  float w1 = fbm(p * 2.4 + vec3(2.0, 7.0, 1.0) + t * 0.003, 4) - 0.5;
+  float w2 = fbm(p * 5.0 + vec3(9.0, 1.0, 4.0), 3) - 0.5;
+  float latW = latDeg + (w1 * 1.0 + w2 * 0.4) * 13.0;
+  float fade = 1.0 - 0.94 * sstep(46.0, 88.0, abs(latDeg));
+  float bands = 0.0;
+  bands += 0.42 * sin(latW * TAU * 4.0 / 180.0 + 0.4);
+  bands += 0.30 * sin(latW * TAU * 9.0 / 180.0 + 1.9);
+  bands += 0.20 * sin(latW * TAU * 17.0 / 180.0 + 4.1);
+  bands += 0.12 * sin(latW * TAU * 30.0 / 180.0 + 2.7);
+  bands *= fade;
+  float v = clamp(0.5 + bands * 0.72, 0.0, 1.0);
+  vec3 cDark = vec3(0.30, 0.18, 0.09);
+  vec3 cMid = vec3(0.68, 0.53, 0.35);
+  vec3 cLight = vec3(0.86, 0.80, 0.66);
+  vec3 col = v < 0.5 ? mix(cDark, cMid, v * 2.0) : mix(cMid, cLight, (v - 0.5) * 2.0);
+  // 涡旋斑点（纬度方向压扁）
+  vec3 w = worley(vec3(p.x, p.y * 3.2, p.z) * 4.0);
+  float spot = sstep(0.30, 0.12, w.x);
+  col *= 1.0 + (w.z - 0.5) * 0.35 * spot;
+  // 大红斑（椭圆 2.15:1，内部螺旋）
+  float grsLat = -0.384;
+  float grsLon = 0.6;
+  float dlon = atan(sin(lon - grsLon), cos(lon - grsLon));
+  float ex = dlon * 0.927 / 0.30;
+  float ey = (lat - grsLat) / 0.135;
+  float ed = sqrt(ex * ex + ey * ey);
+  float grsMask = sstep(1.06, 0.94, ed);
+  float grsAngle = atan(ey, ex);
+  float spiral = grsAngle + ed * 3.5 - t * 0.04;
+  float sn = fbm(vec3(cos(spiral), sin(spiral), ed * 2.5) * 2.5, 3);
+  float sn2 = smoothstep(0.32, 0.68, sn);
+  vec3 grsCol = mix(vec3(0.48, 0.13, 0.06), vec3(0.90, 0.50, 0.25), sn2);
+  col = mix(col, grsCol, grsMask);
+  float rt = (ed - 1.02) / 0.09;
+  col += vec3(0.16, 0.11, 0.06) * exp(-rt * rt) * 0.9;
+  col *= 0.88;
+  vec3 Nw = normalize(vNormalW);
+  vec3 V = normalize(uCamPos - vWorld);
+  float mu = max(dot(Nw, V), 0.0);
+  float limb = 0.45 + 0.55 * pow(mu, 0.4);
+  vec3 L = normalize(uSunPos - vWorld);
+  float diff = clamp((dot(Nw, L) + 0.02) / 1.02, 0.0, 1.0);
+  col *= limb * diff * uSunIntensity * uSunColor;
+  o = vec4(col, 1.0);
+}
+`;
+// ---------- 土星 ----------
+const FS_SATURN = GLSL_HEAD + GLSL_COMMON + MAT_HEAD + `
+void main(){
+  vec3 p = normalize(vObj);
+  float lat = asin(clamp(p.y, -1.0, 1.0));
+  float lon = atan(p.z, p.x);
+  float latDeg = degrees(lat);
+  float t = uTime;
+  float w1 = fbm(p * 2.4 + vec3(5.0, 2.0, 8.0) + t * 0.002, 4) - 0.5;
+  float w2 = fbm(p * 5.0 + vec3(1.0, 7.0, 3.0), 3) - 0.5;
+  float latW = latDeg + (w1 * 1.0 + w2 * 0.4) * 5.46; // 木星的 0.42 倍
+  float fade = 1.0 - 0.94 * sstep(46.0, 88.0, abs(latDeg));
+  float bands = 0.0;
+  bands += 0.42 * sin(latW * TAU * 4.0 / 180.0 + 2.0);
+  bands += 0.30 * sin(latW * TAU * 9.0 / 180.0 + 0.7);
+  bands += 0.20 * sin(latW * TAU * 17.0 / 180.0 + 3.3);
+  bands += 0.12 * sin(latW * TAU * 30.0 / 180.0 + 5.1);
+  bands *= fade;
+  float v = clamp(0.5 + bands * 0.50, 0.0, 1.0);
+  vec3 cDark = vec3(0.50, 0.40, 0.24);
+  vec3 cMid = vec3(0.75, 0.65, 0.44);
+  vec3 cLight = vec3(0.88, 0.82, 0.64);
+  vec3 col = v < 0.5 ? mix(cDark, cMid, v * 2.0) : mix(cMid, cLight, (v - 0.5) * 2.0);
+  col *= 0.72;
+  // 北极六边形
+  float polar = acos(clamp(p.y, -1.0, 1.0));
+  float hexLon = mod(degrees(lon), 60.0) - 30.0;
+  float hexEdge = 0.115 / cos(radians(hexLon));
+  float hexMask = sstep(0.80, 0.86, p.y);
+  float hexT = (polar - hexEdge) / 0.006;
+  float hexLine = exp(-hexT * hexT) * hexMask;
+  col *= 1.0 - 0.35 * hexLine;
+  // 环在行星上的投影（物体空间环平面 y=0）
+  float lightFactor = 1.0;
+  if (uRingShadow > 0.5) {
+    vec3 Lw = normalize(uSunPos - vWorld);
+    vec3 Lobj = normalize(uWorldToObj * Lw);
+    if (abs(Lobj.y) > 1e-4) {
+      float tt = -p.y / Lobj.y;
+      if (tt > 0.0) {
+        vec3 q = p + tt * Lobj;
+        float rr = length(q.xz);
+        float rd = saturnRingDensity(rr);
+        lightFactor = exp(-rd * 1.45 / max(abs(Lobj.y), 0.02));
+      }
+    }
+  }
+  vec3 Nw = normalize(vNormalW);
+  vec3 V = normalize(uCamPos - vWorld);
+  float mu = max(dot(Nw, V), 0.0);
+  float limb = 0.45 + 0.55 * pow(mu, 0.4);
+  vec3 L = normalize(uSunPos - vWorld);
+  float diff = clamp((dot(Nw, L) + 0.02) / 1.02, 0.0, 1.0);
+  col *= limb * diff * lightFactor * uSunIntensity * uSunColor;
+  o = vec4(col, 1.0);
+}
+`;
+// ---------- 天王星 ----------
+const FS_URANUS = GLSL_HEAD + GLSL_COMMON + MAT_HEAD + `
+void main(){
+  vec3 p = normalize(vObj);
+  float lat = degrees(asin(clamp(p.y, -1.0, 1.0)));
+  float t = uTime;
+  float v = 0.5 + 0.05 * sin(lat * TAU * 5.0 / 180.0 + 1.0) + 0.03 * sin(lat * TAU * 13.0 / 180.0 + 2.2);
+  vec3 col = mix(vec3(0.28, 0.54, 0.58), vec3(0.42, 0.68, 0.70), v);
+  float c1 = (lat - 18.0) / 5.0;
+  float c2 = (lat + 32.0) / 4.0;
+  float cloud = exp(-c1 * c1) + 0.7 * exp(-c2 * c2);
+  cloud *= 0.5 + 0.5 * fbm(p * 5.0 + vec3(3.0, 1.0, 7.0) + t * 0.005, 3);
+  col += vec3(0.16, 0.22, 0.22) * cloud * 0.6;
+  vec3 Nw = normalize(vNormalW);
+  vec3 V = normalize(uCamPos - vWorld);
+  float mu = max(dot(Nw, V), 0.0);
+  float limb = 0.42 + 0.58 * pow(mu, 0.42);
+  vec3 L = normalize(uSunPos - vWorld);
+  float diff = clamp((dot(Nw, L) + 0.02) / 1.02, 0.0, 1.0);
+  col *= limb * diff * uSunIntensity * uSunColor;
+  o = vec4(col, 1.0);
+}
+`;
+// ---------- 海王星 ----------
+const FS_NEPTUNE = GLSL_HEAD + GLSL_COMMON + MAT_HEAD + `
+void main(){
+  vec3 p = normalize(vObj);
+  float lat = degrees(asin(clamp(p.y, -1.0, 1.0)));
+  float lon = atan(p.z, p.x);
+  float t = uTime;
+  float v = 0.5 + 0.05 * sin(lat * TAU * 5.0 / 180.0 + 0.4) + 0.03 * sin(lat * TAU * 11.0 / 180.0 + 1.7);
+  vec3 col = mix(vec3(0.16, 0.32, 0.68), vec3(0.28, 0.48, 0.86), v);
+  // 明亮甲烷云条纹（只影响反照率，不进高度场）
+  float c1 = (lat + 26.0) / 6.0;
+  float c2 = (lat - 42.0) / 4.5;
+  float cloud = exp(-c1 * c1) + 0.6 * exp(-c2 * c2);
+  cloud *= 0.45 + 0.55 * fbm(p * 6.0 + vec3(3.0, 1.0, 7.0) + t * 0.006, 3);
+  col += vec3(0.30, 0.36, 0.40) * cloud * 0.7;
+  // 暗斑
+  float dlon = atan(sin(lon - 2.2), cos(lon - 2.2));
+  float ex = dlon * 0.94 / 0.22;
+  float ey = (lat + 20.0) / 0.10;
+  float ed = sqrt(ex * ex + ey * ey);
+  col *= 1.0 - 0.38 * sstep(1.05, 0.75, ed);
+  vec3 Nw = normalize(vNormalW);
+  vec3 V = normalize(uCamPos - vWorld);
+  float mu = max(dot(Nw, V), 0.0);
+  float limb = 0.42 + 0.58 * pow(mu, 0.42);
+  vec3 L = normalize(uSunPos - vWorld);
+  float diff = clamp((dot(Nw, L) + 0.02) / 1.02, 0.0, 1.0);
+  col *= limb * diff * uSunIntensity * uSunColor;
+  o = vec4(col, 1.0);
+}
+`;
+// ---------- 卫星：木卫一 ----------
+const FS_IO = GLSL_HEAD + GLSL_COMMON + MAT_HEAD + `
+void main(){
+  vec3 p = normalize(vObj);
+  float base = fbm(p * 4.0 + 2.0, 4);
+  vec3 col = mix(vec3(0.62, 0.42, 0.10), vec3(0.82, 0.64, 0.20), base);
+  vec3 w = worley(p * 9.0);
+  float vent = sstep(0.22, 0.10, w.x) * step(w.z, 0.70);
+  col = mix(col, vec3(0.16, 0.06, 0.02), vent * 0.85);
+  float glow = sstep(0.14, 0.04, w.x) * step(w.z, 0.55);
+  vec3 Nw = normalize(vNormalW);
+  vec3 L = normalize(uSunPos - vWorld);
+  float diff = clamp((dot(Nw, L) + 0.02) / 1.02, 0.0, 1.0);
+  col *= diff * uSunIntensity * uSunColor;
+  col += vec3(0.9, 0.25, 0.05) * glow * 0.35;
+  o = vec4(col, 1.0);
+}
+`;
+// ---------- 卫星：木卫二 ----------
+const FS_EUROPA = GLSL_HEAD + GLSL_COMMON + MAT_HEAD + `
+void main(){
+  vec3 p = normalize(vObj);
+  float n1 = abs(fbm(p * 3.5 + 1.0, 4) - 0.5);
+  float n2 = abs(fbm(p * 7.0 + 5.0, 4) - 0.5);
+  float n3 = abs(fbm(p * 14.0 + 9.0, 3) - 0.5);
+  float lines = sstep(0.035, 0.0, n1) * 0.8 + sstep(0.025, 0.0, n2) * 0.6 + sstep(0.02, 0.0, n3) * 0.4;
+  vec3 ice = vec3(0.56, 0.58, 0.61) * (0.85 + 0.30 * fbm(p * 5.0 + 3.0, 3));
+  vec3 rust = vec3(0.30, 0.13, 0.06);
+  vec3 col = mix(ice, rust, clamp(lines, 0.0, 0.85));
+  vec3 Nw = normalize(vNormalW);
+  vec3 V = normalize(uCamPos - vWorld);
+  vec3 L = normalize(uSunPos - vWorld);
+  float diff = clamp((dot(Nw, L) + 0.02) / 1.02, 0.0, 1.0);
+  float limb = 0.55 + 0.45 * pow(max(dot(Nw, V), 0.0), 0.4);
+  col *= diff * limb * uSunIntensity * uSunColor;
+  o = vec4(col, 1.0);
+}
+`;
+// ---------- 卫星：木卫三 ----------
+const FS_GANYMEDE = GLSL_HEAD + GLSL_COMMON + MAT_HEAD + `
+void main(){
+  vec3 p = normalize(vObj);
+  float region = fbm(p * 2.0 + 3.0, 4);
+  float grooves = abs(fbm(p * 6.0 + 7.0, 4) - 0.5);
+  float groove = sstep(0.045, 0.01, grooves) * sstep(0.45, 0.56, region);
+  vec3 dark = vec3(0.17, 0.155, 0.14);
+  vec3 light = vec3(0.44, 0.43, 0.41);
+  vec3 col = mix(dark, light, groove);
+  col *= 0.85 + 0.30 * fbm(p * 18.0 + 1.0, 3);
+  vec3 Nw = normalize(vNormalW);
+  vec3 L = normalize(uSunPos - vWorld);
+  float diff = clamp((dot(Nw, L) + 0.02) / 1.02, 0.0, 1.0);
+  o = vec4(col * diff * uSunIntensity * uSunColor, 1.0);
+}
+`;
+// ---------- 卫星：土卫六 ----------
+const FS_TITAN = GLSL_HEAD + GLSL_COMMON + MAT_HEAD + `
+void main(){
+  vec3 p = normalize(vObj);
+  float n = fbm(p * 3.0 + 1.0, 4);
+  vec3 col = mix(vec3(0.52, 0.29, 0.07), vec3(0.76, 0.46, 0.14), n);
+  col *= 0.50;
+  vec3 Nw = normalize(vNormalW);
+  vec3 V = normalize(uCamPos - vWorld);
+  vec3 L = normalize(uSunPos - vWorld);
+  float nl = dot(Nw, L);
+  // 浓雾散射：晨昏线特别柔和
+  float diff = clamp((nl + 0.35) / 1.35, 0.0, 1.0);
+  diff = diff * diff * (3.0 - 2.0 * diff);
+  float limb = 0.55 + 0.45 * pow(max(dot(Nw, V), 0.0), 0.4);
+  col *= diff * limb * uSunIntensity * uSunColor;
+  o = vec4(col, 1.0);
+}
+`;
+// ---------- 卫星：海卫一 ----------
+const FS_TRITON = GLSL_HEAD + GLSL_COMMON + MAT_HEAD + `
+void main(){
+  vec3 p = normalize(vObj);
+  float n = fbm(p * 3.0 + 2.0, 4);
+  vec3 base = vec3(0.52, 0.47, 0.45) * (0.78 + 0.44 * n);
+  float capN = fbm(p * 5.0 + 7.0, 3) - 0.5;
+  float capA = sstep(0.35, 0.70, p.y + capN * 0.2);
+  float capB = sstep(-0.35, -0.70, p.y - capN * 0.2);
+  base = mix(base, vec3(0.68, 0.64, 0.62), max(capA, capB) * 0.5);
+  float dark = sstep(0.60, 0.70, fbm(p * 2.0 + 8.0, 3));
+  base = mix(base, vec3(0.18, 0.16, 0.15), dark * 0.55);
+  vec3 Nw = normalize(vNormalW);
+  vec3 L = normalize(uSunPos - vWorld);
+  float diff = clamp((dot(Nw, L) + 0.02) / 1.02, 0.0, 1.0);
+  o = vec4(base * diff * uSunIntensity * uSunColor, 1.0);
+}
+`;
+
+// =====================================================================
+// 环系 / 大气 / 轨道线 / 小行星带 / 彗星
+// =====================================================================
+const VS_RING = GLSL_HEAD + `
+layout(location = 0) in vec3 aPos;
+uniform mat4 uModel;
+uniform mat4 uVP;
+out vec3 vObj;
+out vec3 vWorld;
+void main(){
+  vObj = aPos;
+  vec4 wp = uModel * vec4(aPos, 1.0);
+  vWorld = wp.xyz;
+  gl_Position = uVP * wp;
+}
+`;
+const FS_RING = GLSL_HEAD + GLSL_COMMON + `
+uniform vec3 uCamPos;
+uniform vec3 uSunPos;
+uniform vec3 uPlanetCenter;
+uniform float uPlanetRadius;
+uniform vec3 uAxis;
+uniform int uRingType;
+uniform float uSunIntensity;
+uniform vec3 uSunColor;
+in vec3 vObj;
+in vec3 vWorld;
+out vec4 o;
+void main(){
+  float r = length(vObj.xz);
+  float d = 0.0;
+  vec3 ringColor = vec3(0.0);
+  if (uRingType == 0) { d = saturnRingDensity(r); ringColor = vec3(0.80, 0.66, 0.42); }
+  else if (uRingType == 1) { d = uranusRingDensity(r); ringColor = vec3(0.16, 0.16, 0.165); }
+  else { d = jupiterRingDensity(r); ringColor = vec3(0.45, 0.38, 0.30); }
+  if (d < 0.0005) discard;
+  vec3 N = normalize(uAxis);
+  vec3 V = normalize(uCamPos - vWorld);
+  vec3 L = normalize(uSunPos - vWorld);
+  float muV = max(abs(dot(N, V)), 0.10);
+  float muS = max(abs(dot(N, L)), 0.10);
+  float tv = d * 1.45 / muV;
+  float ts = d * 1.45 / muS;
+  float alpha = 1.0 - exp(-tv);
+  float lit;
+  if (dot(N, V) * dot(N, L) > 0.0) {
+    lit = (1.0 - exp(-ts)) * 0.78;
+  } else {
+    lit = exp(-ts * 0.42) * 1.15 * (1.0 - exp(-ts * 0.75));
+  }
+  // 行星在环上的投影（解析球面求交 + 半影软边）
+  vec3 oc = vWorld - uPlanetCenter;
+  float bb = dot(oc, L);
+  float shadow = 1.0;
+  if (bb < 0.0) {
+    float dmin = sqrt(max(dot(oc, oc) - bb * bb, 0.0));
+    shadow = sstep(uPlanetRadius * 0.97, uPlanetRadius * 1.09, dmin);
+  }
+  vec3 col = ringColor * lit * shadow * uSunIntensity * uSunColor;
+  o = vec4(col, alpha);
+}
+`;
+const FS_ATMO = GLSL_HEAD + GLSL_COMMON + `
+uniform vec3 uCamPos;
+uniform vec3 uSunPos;
+uniform vec3 uPlanetCenter;
+uniform float uPlanetRadius;
+uniform float uScaleHeight;
+uniform vec3 uAtmoColor;
+uniform float uAtmoStrength;
+in vec3 vWorld;
+out vec4 o;
+void main(){
+  vec3 rd = normalize(vWorld - uCamPos);
+  vec3 oc = uPlanetCenter - uCamPos;
+  float tca = dot(oc, rd);
+  if (tca < 0.0) discard;
+  float b = sqrt(max(dot(oc, oc) - tca * tca, 0.0)) / uPlanetRadius;
+  float dens = exp(-max(b - 1.0, 0.0) / uScaleHeight);
+  dens *= 1.0 - sstep(1.0, 0.960, b) * 0.86;
+  vec3 an = normalize(uCamPos + rd * tca - uPlanetCenter);
+  vec3 L = normalize(uSunPos - uPlanetCenter);
+  float lit = max(dot(an, L), 0.0);
+  lit = pow(lit, 0.75);
+  float forward = pow(clamp(dot(rd, L) * 0.5 + 0.5, 0.0, 1.0), 4.0);
+  float inten = dens * lit * (0.55 + 0.9 * forward) * uAtmoStrength;
+  o = vec4(uAtmoColor * inten, 1.0);
+}
+`;
+// ---------- 轨道缎带 ----------
+const VS_ORBIT = GLSL_HEAD + `
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec3 aTan;
+layout(location = 2) in float aU;
+layout(location = 3) in float aSide;
+uniform mat4 uVP;
+uniform float uCompress;
+uniform float uNow;
+uniform float uBase;
+uniform float uPeak;
+uniform float uWidthPx;
+uniform vec2 uResolution;
+uniform vec3 uColor;
+out float vSide;
+out float vAlpha;
+out vec3 vColor;
+vec3 compressEcl(vec3 e){
+  vec3 w = vec3(e.x, e.z, -e.y);
+  float r = length(w);
+  float s = r > 1e-9 ? 34.0 * pow(r, uCompress) / r : 0.0;
+  return w * s;
+}
+void main(){
+  vec3 w0 = compressEcl(aPos);
+  vec3 w1 = compressEcl(aPos + aTan * 0.02);
+  vec4 c0 = uVP * vec4(w0, 1.0);
+  vec4 c1 = uVP * vec4(w1, 1.0);
+  vSide = aSide;
+  vColor = uColor;
+  float back = fract(uNow - aU + 1.0);
+  float tail = pow(max(0.0, 1.0 - back * 3.6), 3.2);
+  vAlpha = uBase + uPeak * tail;
+  if (c0.w < 0.02 || c1.w < 0.02) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+  vec2 s0 = c0.xy / c0.w;
+  vec2 s1 = c1.xy / c1.w;
+  vec2 d = (s1 - s0) * 0.5 * uResolution;
+  float dl = length(d);
+  if (dl < 1e-6) { gl_Position = c0; return; }
+  d /= dl;
+  vec2 nPix = vec2(-d.y, d.x);
+  vec2 nNdc = nPix * 2.0 / uResolution;
+  c0.xy += nNdc * aSide * uWidthPx * c0.w;
+  gl_Position = c0;
+}
+`;
+const FS_ORBIT = GLSL_HEAD + `
+in float vSide;
+in float vAlpha;
+in vec3 vColor;
+out vec4 o;
+void main(){
+  float edge = 1.0 - abs(vSide);
+  float a = smoothstep(0.0, 0.75, edge) * vAlpha;
+  o = vec4(vColor * a, 1.0);
+}
+`;
+// ---------- 小行星带 / 柯伊伯带 ----------
+const VS_BELT = GLSL_HEAD + `
+const float PI = 3.14159265359;
+const float TAU = 6.28318530718;
+
+layout(location = 0) in vec4 aAEIO; // a, e, I, node
+layout(location = 1) in vec4 aWMNS; // w, M0, n, size
+uniform mat4 uVP;
+uniform float uCompress;
+uniform float uDays;
+uniform float uPointScale;
+uniform vec3 uCamPos;
+out vec3 vColor;
+vec3 keplerPos(float a, float e, float I, float node, float w, float M){
+  M = mod(M + PI, TAU) - PI;
+  float E = M + e * sin(M) * (1.0 + e * cos(M));
+  for (int i = 0; i < 8; i++) {
+    float dE = (E - e * sin(E) - M) / (1.0 - e * cos(E));
+    E -= dE;
+  }
+  float xp = a * (cos(E) - e);
+  float yp = a * sqrt(max(1.0 - e * e, 0.0)) * sin(E);
+  float cw = cos(w), sw = sin(w), cO = cos(node), sO = sin(node), cI = cos(I), sI = sin(I);
+  float x = (cw * cO - sw * sO * cI) * xp + (-sw * cO - cw * sO * cI) * yp;
+  float y = (cw * sO + sw * cO * cI) * xp + (-sw * sO + cw * cO * cI) * yp;
+  float z = (sw * sI) * xp + (cw * sI) * yp;
+  return vec3(x, y, z);
+}
+void main(){
+  float a = aAEIO.x, e = aAEIO.y, I = aAEIO.z, node = aAEIO.w;
+  float w = aWMNS.x, M0 = aWMNS.y, n = aWMNS.z, size = aWMNS.w;
+  vec3 ecl = keplerPos(a, e, I, node, w, M0 + n * uDays);
+  vec3 wpos = vec3(ecl.x, ecl.z, -ecl.y);
+  float r = length(wpos);
+  wpos *= 34.0 * pow(max(r, 1e-4), uCompress) / max(r, 1e-4);
+  gl_Position = uVP * vec4(wpos, 1.0);
+  float dist = length(uCamPos - wpos);
+  gl_PointSize = clamp(size * uPointScale / max(dist, 1.0), 0.75, 2.4);
+  vec3 col;
+  if (a < 3.4) col = vec3(0.62, 0.55, 0.46);
+  else if (a < 4.5) col = vec3(0.58, 0.50, 0.42);
+  else if (a < 6.5) col = vec3(0.68, 0.48, 0.36);
+  else col = vec3(0.55, 0.66, 0.82);
+  float bright = clamp(3.0 / max(r, 0.4), 0.05, 1.0) * (0.35 + 0.45 * size / 2.5);
+  vColor = col * bright * 0.30;
+}
+`;
+const FS_BELT = GLSL_HEAD + `
+in vec3 vColor;
+out vec4 o;
+void main(){
+  vec2 c = gl_PointCoord - 0.5;
+  float d = length(c) * 2.0;
+  if (d > 1.0) discard;
+  float a = smoothstep(1.0, 0.25, d);
+  o = vec4(vColor * a, 1.0);
+}
+`;
+// ---------- 彗尾 / 彗发 ----------
+const VS_COMET_TAIL = GLSL_HEAD + `
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in float aSide;
+layout(location = 2) in float aAlpha;
+uniform mat4 uVP;
+out float vSide;
+out float vAlpha;
+void main(){
+  vSide = aSide;
+  vAlpha = aAlpha;
+  gl_Position = uVP * vec4(aPos, 1.0);
+}
+`;
+const FS_COMET_TAIL = GLSL_HEAD + `
+uniform vec3 uColor;
+in float vSide;
+in float vAlpha;
+out vec4 o;
+void main(){
+  float edge = 1.0 - abs(vSide);
+  float a = smoothstep(0.0, 0.8, edge) * vAlpha;
+  o = vec4(uColor * a, 1.0);
+}
+`;
+const FS_COMET_COMA = GLSL_HEAD + GLSL_COMMON + `
+uniform vec3 uColor;
+uniform float uIntensity;
+in vec2 vCorner;
+out vec4 o;
+void main(){
+  float d = length(vCorner);
+  float a = exp(-d * d * 4.5) * (1.0 - smoothstep(0.82, 1.0, d));
+  o = vec4(uColor * a * uIntensity, 1.0);
+}
+`;
+// ---------- 后期处理 ----------
+const FS_DOWN = GLSL_HEAD + `
+uniform sampler2D uSrc;
+uniform vec2 uTexel;
+uniform float uThreshold;
+uniform float uKnee;
+uniform float uApply;
+in vec2 vNdc;
+out vec4 o;
+vec3 T(vec2 off){ return texture(uSrc, vNdc * 0.5 + 0.5 + off * uTexel).rgb; }
+void main(){
+  vec3 a = T(vec2(-2.0, -2.0));
+  vec3 b = T(vec2( 0.0, -2.0));
+  vec3 c = T(vec2( 2.0, -2.0));
+  vec3 d = T(vec2(-2.0,  0.0));
+  vec3 e = T(vec2( 0.0,  0.0));
+  vec3 f = T(vec2( 2.0,  0.0));
+  vec3 g = T(vec2(-2.0,  2.0));
+  vec3 h = T(vec2( 0.0,  2.0));
+  vec3 i = T(vec2( 2.0,  2.0));
+  vec3 j = T(vec2(-1.0, -1.0));
+  vec3 k = T(vec2( 1.0, -1.0));
+  vec3 l = T(vec2(-1.0,  1.0));
+  vec3 m = T(vec2( 1.0,  1.0));
+  vec3 col = e * 0.125 + (a + c + g + i) * 0.03125 + (b + d + f + h) * 0.0625 + (j + k + l + m) * 0.125;
+  if (uApply > 0.5) {
+    float br = max(col.r, max(col.g, col.b));
+    float soft = clamp((br - uThreshold + uKnee) / (2.0 * uKnee), 0.0, 1.0);
+    float contrib = max(br - uThreshold + uKnee * soft * soft, 0.0) / max(br, 1e-4);
+    col *= contrib;
+  }
+  o = vec4(col, 1.0);
+}
+`;
+const FS_UP = GLSL_HEAD + `
+uniform sampler2D uSrc;
+uniform vec2 uTexel;
+in vec2 vNdc;
+out vec4 o;
+vec3 T(vec2 off){ return texture(uSrc, vNdc * 0.5 + 0.5 + off * uTexel).rgb; }
+void main(){
+  vec3 col = T(vec2(-1.0, -1.0)) + T(vec2(0.0, -1.0)) * 2.0 + T(vec2(1.0, -1.0))
+           + T(vec2(-1.0,  0.0)) * 2.0 + T(vec2(0.0, 0.0)) * 4.0 + T(vec2(1.0,  0.0)) * 2.0
+           + T(vec2(-1.0,  1.0)) + T(vec2(0.0, 1.0)) * 2.0 + T(vec2(1.0,  1.0));
+  o = vec4(col / 16.0, 1.0);
+}
+`;
+const FS_COMPOSITE = GLSL_HEAD + `
+uniform sampler2D uScene;
+uniform sampler2D uBloom;
+uniform vec2 uRes;
+uniform float uTime;
+uniform float uBloomStr;
+uniform vec2 uSunUV;
+uniform float uSunVis;
+uniform float uExposure;
+in vec2 vNdc;
+out vec4 o;
+vec3 aces(vec3 x){
+  const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+  return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+}
+float hash12(vec2 p){
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+void main(){
+  vec2 uv = vNdc * 0.5 + 0.5;
+  vec2 d = uv - 0.5;
+  float r2 = dot(d, d);
+  // 轻微色散
+  vec2 off = d * r2 * 0.012;
+  vec3 col;
+  col.r = texture(uScene, uv + off).r;
+  col.g = texture(uScene, uv).g;
+  col.b = texture(uScene, uv - off).b;
+  // 泛光
+  col += texture(uBloom, uv).rgb * uBloomStr;
+  // 镜头眩光
+  float aspect = uRes.x / uRes.y;
+  vec2 sp = (uSunUV - 0.5) * vec2(aspect, 1.0);
+  vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
+  vec2 dd = p - sp;
+  float dist = length(dd);
+  float ang = atan(dd.y, dd.x);
+  float glow = exp(-dist * 16.0) * 0.08 + exp(-dist * 4.5) * 0.014;
+  float spike = pow(abs(cos(ang * 3.0 + 0.25)), 48.0) * exp(-dist * 7.0) * 0.045
+              + pow(abs(cos(ang * 3.0 + 1.20)), 90.0) * exp(-dist * 12.0) * 0.028;
+  float streak = exp(-abs(dd.y) * 160.0) * exp(-abs(dd.x) * 2.8) * 0.028;
+  float glare = glow + spike + streak;
+  vec3 ghost = vec3(0.0);
+  for (int i = 0; i < 4; i++) {
+    float fi = float(i);
+    float tt = 0.5 + fi * 0.42;
+    vec2 gp = sp + (vec2(0.0) - sp) * tt;
+    float gr = 0.022 + 0.015 * fi;
+    vec2 gd = p - gp;
+    float gm = exp(-dot(gd, gd) / (gr * gr)) * (0.022 - 0.004 * fi);
+    vec3 gc = i == 0 ? vec3(0.5, 0.8, 1.0) : (i == 1 ? vec3(1.0, 0.7, 0.4) : (i == 2 ? vec3(0.6, 0.9, 0.7) : vec3(0.8, 0.6, 1.0)));
+    ghost += gc * gm;
+  }
+  col += (vec3(1.0, 0.92, 0.78) * glare + ghost) * uSunVis;
+  // 曝光 + ACES + gamma
+  col *= uExposure;
+  col = aces(col);
+  col = pow(col, vec3(1.0 / 2.2));
+  // 暗角
+  float vig = 1.0 - 0.32 * smoothstep(0.25, 0.85, length(d) * 1.35);
+  col *= vig;
+  // 动态颗粒
+  float g = hash12(gl_FragCoord.xy + fract(uTime) * 137.0);
+  col += (g - 0.5) * 0.018;
+  o = vec4(clamp(col, 0.0, 1.0), 1.0);
+}
+`;
+
+// =====================================================================
+// 几何体与 VAO
+// =====================================================================
+const VAO = {};
+function createBuffer(data, target, usage) {
+  const b = gl.createBuffer();
+  gl.bindBuffer(target, b);
+  gl.bufferData(target, data, usage || gl.STATIC_DRAW);
+  return b;
+}
+function buildFullscreen() {
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  createBuffer(new Float32Array([-1, -1, 3, -1, -1, 3]), gl.ARRAY_BUFFER);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+  return vao;
+}
+function buildSphere() {
+  const rings = 48, segs = 96;
+  const verts = new Float32Array((rings + 1) * (segs + 1) * 3);
+  let p = 0;
+  for (let i = 0; i <= rings; i++) {
+    const phi = Math.PI * i / rings;
+    const sp = Math.sin(phi), cp = Math.cos(phi);
+    for (let j = 0; j <= segs; j++) {
+      const th = TAU * j / segs;
+      verts[p++] = sp * Math.cos(th);
+      verts[p++] = cp;
+      verts[p++] = sp * Math.sin(th);
+    }
+  }
+  // 绕序验证：赤道处 (a, c, b) 与 (b, c, d) 法向朝外
+  const idx = new Uint16Array(rings * segs * 6);
+  let q = 0;
+  for (let i = 0; i < rings; i++) {
+    for (let j = 0; j < segs; j++) {
+      const a = i * (segs + 1) + j;
+      const b = (i + 1) * (segs + 1) + j;
+      const c = i * (segs + 1) + j + 1;
+      const d = (i + 1) * (segs + 1) + j + 1;
+      idx[q++] = a; idx[q++] = c; idx[q++] = b;
+      idx[q++] = b; idx[q++] = c; idx[q++] = d;
+    }
+  }
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  createBuffer(verts, gl.ARRAY_BUFFER);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  createBuffer(idx, gl.ELEMENT_ARRAY_BUFFER);
+  gl.bindVertexArray(null);
+  return { vao, count: idx.length };
+}
+function buildRingMesh(inner, outer, segs, rsegs) {
+  const verts = new Float32Array((rsegs + 1) * (segs + 1) * 3);
+  let p = 0;
+  for (let k = 0; k <= rsegs; k++) {
+    const r = inner + (outer - inner) * k / rsegs;
+    for (let j = 0; j <= segs; j++) {
+      const th = TAU * j / segs;
+      verts[p++] = Math.cos(th) * r;
+      verts[p++] = 0;
+      verts[p++] = Math.sin(th) * r;
+    }
+  }
+  const idx = new Uint16Array(rsegs * segs * 6);
+  let q = 0;
+  for (let k = 0; k < rsegs; k++) {
+    for (let j = 0; j < segs; j++) {
+      const a = k * (segs + 1) + j;
+      const b = (k + 1) * (segs + 1) + j;
+      const c = k * (segs + 1) + j + 1;
+      const d = (k + 1) * (segs + 1) + j + 1;
+      idx[q++] = a; idx[q++] = c; idx[q++] = b;
+      idx[q++] = b; idx[q++] = c; idx[q++] = d;
+    }
+  }
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  createBuffer(verts, gl.ARRAY_BUFFER);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  createBuffer(idx, gl.ELEMENT_ARRAY_BUFFER);
+  gl.bindVertexArray(null);
+  return { vao, count: idx.length };
+}
+function buildBillboard() {
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  createBuffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.ARRAY_BUFFER);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+  return vao;
+}
+// 轨道几何：黄道坐标 + 切线 + 环绕参数 u + side；triangle strip 顶点顺序交替 side
+function buildOrbit(a, e, I, w, O, N) {
+  const stride = 8;
+  const verts = new Float32Array((N + 1) * 2 * stride);
+  let p = 0;
+  const eps = 1e-3;
+  for (let i = 0; i <= N; i++) {
+    const E = TAU * i / N;
+    const pos = keplerToEcl(a, e, I, w, O, E);
+    const pa = keplerToEcl(a, e, I, w, O, E + eps);
+    const pb = keplerToEcl(a, e, I, w, O, E - eps);
+    const tx = (pa[0] - pb[0]) / (2 * eps);
+    const ty = (pa[1] - pb[1]) / (2 * eps);
+    const tz = (pa[2] - pb[2]) / (2 * eps);
+    const u = i / N;
+    for (let s = -1; s <= 1; s += 2) {
+      verts[p++] = pos[0]; verts[p++] = pos[1]; verts[p++] = pos[2];
+      verts[p++] = tx; verts[p++] = ty; verts[p++] = tz;
+      verts[p++] = u; verts[p++] = s;
+    }
+  }
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  createBuffer(verts, gl.ARRAY_BUFFER);
+  const sb = stride * 4;
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, sb, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, sb, 12);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, sb, 24);
+  gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 1, gl.FLOAT, false, sb, 28);
+  gl.bindVertexArray(null);
+  return { vao, count: (N + 1) * 2 };
+}
+// 小行星带 VAO：每粒子 8 floats（a,e,I,node, w,M0,n,size）
+function buildBeltVAO(data) {
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  createBuffer(data, gl.ARRAY_BUFFER);
+  const sb = 32;
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, sb, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, sb, 16);
+  gl.bindVertexArray(null);
+  return vao;
+}
+// 恒星 VAO：每星 8 floats（dir3, color3, bright, phase）
+function buildStarVAO(data) {
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  createBuffer(data, gl.ARRAY_BUFFER);
+  const sb = 32;
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, sb, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, sb, 12);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, sb, 24);
+  gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 1, gl.FLOAT, false, sb, 28);
+  gl.bindVertexArray(null);
+  return vao;
+}
+const COMET_TAIL_SEG = 24;
+function buildCometTailVAO() {
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, (COMET_TAIL_SEG + 1) * 2 * 5 * 4 * 2, gl.DYNAMIC_DRAW);
+  const sb = 20;
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, sb, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, sb, 12);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, sb, 16);
+  gl.bindVertexArray(null);
+  return { vao, vbo };
+}
+
+// =====================================================================
+// 渲染目标（MSAA HDR + 泛光链）
+// =====================================================================
+const TGT = { w: 0, h: 0, msaa: false, sceneFBO: null, sceneTex: null, sceneDepth: null, msFBO: null, msColor: null, msDepth: null, bloom: [] };
+let COLOR_FMT = 0, COLOR_TYPE = 0, COLOR_FORMAT = 0, IS_HALF = true;
+function destroyTargets() {
+  if (TGT.sceneFBO) gl.deleteFramebuffer(TGT.sceneFBO);
+  if (TGT.sceneTex) gl.deleteTexture(TGT.sceneTex);
+  if (TGT.sceneDepth) gl.deleteRenderbuffer(TGT.sceneDepth);
+  if (TGT.msFBO) gl.deleteFramebuffer(TGT.msFBO);
+  if (TGT.msColor) gl.deleteRenderbuffer(TGT.msColor);
+  if (TGT.msDepth) gl.deleteRenderbuffer(TGT.msDepth);
+  for (const b of TGT.bloom) { gl.deleteFramebuffer(b.fbo); gl.deleteTexture(b.tex); }
+  TGT.bloom = [];
+  TGT.sceneFBO = TGT.sceneTex = TGT.sceneDepth = TGT.msFBO = TGT.msColor = TGT.msDepth = null;
+}
+function makeTex2D(w, h) {
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, COLOR_FMT, w, h, 0, COLOR_FORMAT, COLOR_TYPE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return tex;
+}
+function tryCreateTargets(w, h, fmt, format, type) {
+  COLOR_FMT = fmt; COLOR_FORMAT = format; COLOR_TYPE = type;
+  // 解析后的场景纹理
+  TGT.sceneTex = makeTex2D(w, h);
+  TGT.sceneFBO = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, TGT.sceneFBO);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, TGT.sceneTex, 0);
+  TGT.sceneDepth = gl.createRenderbuffer();
+  gl.bindRenderbuffer(gl.RENDERBUFFER, TGT.sceneDepth);
+  gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, TGT.sceneDepth);
+  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) return false;
+  // MSAA（失败则退回非 MSAA）
+  TGT.msaa = false;
+  TGT.samples = 0;
+  const maxSamples = gl.getParameter(gl.MAX_SAMPLES) || 0;
+  const highDpi = (window.devicePixelRatio || 1) > 1.4;
+  // 高 DPI 或高像素量时用 2× MSAA，其余 4×，兼顾 60fps
+  const wantSamples = state.msaaSamples === undefined ? ((highDpi || w * h > 2500000) ? 2 : 4) : state.msaaSamples;
+  const samples = Math.min(wantSamples, maxSamples);
+  if (samples > 1) {
+    const msFBO = gl.createFramebuffer();
+    const msColor = gl.createRenderbuffer();
+    const msDepth = gl.createRenderbuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, msFBO);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, msColor);
+    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, COLOR_FMT, w, h);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, msColor);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, msDepth);
+    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.DEPTH_COMPONENT24, w, h);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, msDepth);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) {
+      TGT.msaa = true; TGT.msFBO = msFBO; TGT.msColor = msColor; TGT.msDepth = msDepth;
+      TGT.samples = samples;
+    } else {
+      gl.deleteFramebuffer(msFBO); gl.deleteRenderbuffer(msColor); gl.deleteRenderbuffer(msDepth);
+    }
+  }
+  // 6 级泛光链
+  TGT.bloom = [];
+  for (let i = 0; i < 6; i++) {
+    const bw = Math.max(1, w >> (i + 1));
+    const bh = Math.max(1, h >> (i + 1));
+    const tex = makeTex2D(bw, bh);
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) return false;
+    TGT.bloom.push({ fbo, tex, w: bw, h: bh });
+  }
+  return true;
+}
+function createTargets(w, h) {
+  destroyTargets();
+  TGT.w = w; TGT.h = h;
+  IS_HALF = diag.extFloat;
+  let ok = false;
+  if (diag.extFloat) {
+    // 优先 R11F_G11F_B10F：每像素 4 字节（RGBA16F 的一半），大幅降低 MSAA / blit 带宽
+    ok = tryCreateTargets(w, h, gl.R11F_G11F_B10F, gl.RGB, gl.FLOAT);
+    if (ok) diag.hdrFmt = 'R11F_G11F_B10F';
+    else destroyTargets();
+  }
+  if (!ok) {
+    if (diag.extFloat) ok = tryCreateTargets(w, h, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT);
+    else ok = tryCreateTargets(w, h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE);
+    if (ok) diag.hdrFmt = diag.extFloat ? 'RGBA16F' : 'RGBA8';
+    else destroyTargets();
+  }
+  if (!ok) diag.errors.push('all scene FBO formats failed');
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  diag.w = w; diag.h = h; diag.msaa = TGT.msaa; diag.samples = TGT.samples || 0;
+}
+
+// =====================================================================
+// 冥王星材质（暗色赤道带 + 心形亮区）
+// =====================================================================
+const FS_PLUTO = GLSL_HEAD + GLSL_COMMON + MAT_HEAD + `
+void main(){
+  vec3 p = normalize(vObj);
+  float lat = asin(clamp(p.y, -1.0, 1.0));
+  float lon = atan(p.z, p.x);
+  float n = fbm(p * 3.0 + 2.0, 4);
+  vec3 col = vec3(0.44, 0.36, 0.28) * (0.72 + 0.56 * n);
+  vec2 c = craters(p) * 0.35;
+  col *= 1.0 + c.y * 0.3;
+  // 暗色赤道带（克苏鲁区）
+  float dlonC = atan(sin(lon - 2.6), cos(lon - 2.6));
+  float l1 = lat / 0.28;
+  float l2 = dlonC / 0.85;
+  float cth = exp(-l1 * l1) * exp(-l2 * l2);
+  col = mix(col, vec3(0.10, 0.06, 0.045), cth * 0.75);
+  // 心形亮区（斯普特尼克平原）：两个高斯斑拼出心形
+  float lon0 = -0.9;
+  float d1x = atan(sin(lon - lon0 + 0.16), cos(lon - lon0 + 0.16)) * 0.95 / 0.17;
+  float d1y = (lat - 0.02) / 0.20;
+  float g1 = exp(-(d1x * d1x + d1y * d1y));
+  float d2x = atan(sin(lon - lon0 - 0.17), cos(lon - lon0 - 0.17)) * 0.95 / 0.15;
+  float d2y = (lat - 0.10) / 0.15;
+  float g2 = exp(-(d2x * d2x + d2y * d2y));
+  float heart = clamp(g1 + g2, 0.0, 1.0);
+  col = mix(col, vec3(0.80, 0.76, 0.70), sstep(0.25, 0.75, heart) * 0.9);
+  // 北极冰盖
+  col = mix(col, vec3(0.65, 0.62, 0.58), sstep(0.75, 0.90, p.y + (n - 0.5) * 0.15) * 0.7);
+  vec3 N = bumpNormal(p, p, c.x, 0.35);
+  vec3 Nw = normalize(mat3(uModel) * N);
+  vec3 L = normalize(uSunPos - vWorld);
+  float diff = clamp((dot(Nw, L) + 0.02) / 1.02, 0.0, 1.0);
+  o = vec4(col * diff * uSunIntensity * uSunColor, 1.0);
+}
+`;
+
+// =====================================================================
+// 程序初始化
+// =====================================================================
+const P = {};
+function initPrograms() {
+  P.bgBake = createProgram('bgBake', VS_FULL, FS_BG_BAKE);
+  if (diag.extFloat) P.background = createProgram('background', VS_FULL, FS_BG_SAMPLE);
+  else P.background = createProgram('background', VS_FULL, FS_BACKGROUND);
+  P.stars = createProgram('stars', VS_STARS, FS_STARS);
+  P.sun = createProgram('sun', VS_SPHERE, FS_SUN);
+  P.corona = createProgram('corona', VS_CORONA, FS_CORONA);
+  P.rocky = createProgram('rocky', VS_SPHERE, FS_ROCKY);
+  P.moon = createProgram('moon', VS_SPHERE, FS_MOON);
+  P.earth = createProgram('earth', VS_SPHERE, FS_EARTH);
+  P.venus = createProgram('venus', VS_SPHERE, FS_VENUS);
+  P.mars = createProgram('mars', VS_SPHERE, FS_MARS);
+  P.jupiter = createProgram('jupiter', VS_SPHERE, FS_JUPITER);
+  P.saturn = createProgram('saturn', VS_SPHERE, FS_SATURN);
+  P.uranus = createProgram('uranus', VS_SPHERE, FS_URANUS);
+  P.neptune = createProgram('neptune', VS_SPHERE, FS_NEPTUNE);
+  P.pluto = createProgram('pluto', VS_SPHERE, FS_PLUTO);
+  P.io = createProgram('io', VS_SPHERE, FS_IO);
+  P.europa = createProgram('europa', VS_SPHERE, FS_EUROPA);
+  P.ganymede = createProgram('ganymede', VS_SPHERE, FS_GANYMEDE);
+  P.callisto = createProgram('callisto', VS_SPHERE, FS_CALLISTO);
+  P.titan = createProgram('titan', VS_SPHERE, FS_TITAN);
+  P.triton = createProgram('triton', VS_SPHERE, FS_TRITON);
+  P.charon = createProgram('charon', VS_SPHERE, FS_CHARON);
+  P.ring = createProgram('ring', VS_RING, FS_RING);
+  P.atmo = createProgram('atmo', VS_SPHERE, FS_ATMO);
+  P.orbit = createProgram('orbit', VS_ORBIT, FS_ORBIT);
+  P.belt = createProgram('belt', VS_BELT, FS_BELT);
+  P.cometTail = createProgram('cometTail', VS_COMET_TAIL, FS_COMET_TAIL);
+  P.cometComa = createProgram('cometComa', VS_CORONA, FS_COMET_COMA);
+  P.down = createProgram('down', VS_FULL, FS_DOWN);
+  P.up = createProgram('up', VS_FULL, FS_UP);
+  P.composite = createProgram('composite', VS_FULL, FS_COMPOSITE);
+}
+
+// =====================================================================
+// 小行星带 / 柯伊伯带 / 恒星 生成
+// =====================================================================
+function randn() {
+  let u = 0, v = 0;
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v);
+}
+function halfNormal(mean) {
+  const sigma = mean / Math.sqrt(2 / Math.PI);
+  return Math.abs(randn()) * sigma;
+}
+function generateBelt() {
+  const out = [];
+  const push = (a, e, I, node, w, M0, n, size) => { out.push(a, e, I, node, w, M0, n, size); };
+  const nOf = (a) => TAU / (365.256 * Math.pow(a, 1.5));
+  const gaps = [[2.502, 0.022, 0.93], [2.825, 0.016, 0.85], [2.958, 0.012, 0.70], [3.279, 0.020, 0.90], [2.065, 0.010, 0.60]];
+  // 主带 9000：拒绝采样挖出柯克伍德空隙
+  let count = 0;
+  while (count < 9000) {
+    const a = 2.06 + Math.random() * 1.22;
+    let keep = 1;
+    for (const g of gaps) {
+      const d = (a - g[0]) / g[1];
+      keep *= 1 - g[2] * Math.exp(-d * d);
+    }
+    keep *= Math.exp(-Math.pow((a - 2.72) / 0.55, 2));
+    if (Math.random() > keep) continue;
+    let e = 0;
+    do { e = halfNormal(0.14); } while (e > 0.34);
+    let I = 0;
+    do { I = halfNormal(8) * DEG; } while (I > 35 * DEG);
+    push(a, e, I, Math.random() * TAU, Math.random() * TAU, Math.random() * TAU, nOf(a), 0.9 + Math.random() * 1.5);
+    count++;
+  }
+  // 希尔达族 900
+  for (let i = 0; i < 900; i++) {
+    const a = 3.90 + randn() * 0.09;
+    if (a < 3.55 || a > 4.25) { i--; continue; }
+    const e = 0.10 + Math.random() * 0.20;
+    const I = Math.min(halfNormal(8) * DEG, 35 * DEG);
+    push(a, e, I, Math.random() * TAU, Math.random() * TAU, Math.random() * TAU, nOf(a), 0.9 + Math.random() * 1.4);
+  }
+  // 木星特洛伊群 2000：平近点角锁在木星前后 60°，n 用木星平均运动
+  const nJ = 3034.74612775 * DEG / 36525; // 弧度/天
+  const L_J2000 = 34.396 * DEG;
+  for (let i = 0; i < 2000; i++) {
+    const a = 5.202 + randn() * 0.02;
+    let e = 0;
+    do { e = halfNormal(0.08); } while (e > 0.25);
+    const I = Math.min(halfNormal(12) * DEG, 40 * DEG);
+    const side = (i % 2 === 0) ? 1 : -1;
+    const M0 = L_J2000 + side * 60 * DEG + randn() * 26 * DEG;
+    // 保持 ϖ = ω + Ω ≈ 0，使平黄经 ≈ M0（锁在木星前后 60°）
+    const Om = randn() * 20 * DEG;
+    const w = -Om + randn() * 8 * DEG;
+    push(a, e, I, Om, w, M0, nJ, 0.9 + Math.random() * 1.4);
+  }
+  // 柯伊伯带 6000：22% 冥族（3:2 共振）+ 64% 经典带 + 14% 离散盘
+  for (let i = 0; i < 1320; i++) {
+    const a = 39.45 + randn() * 0.55;
+    if (a < 37.5 || a > 41.5) { i--; continue; }
+    let e = 0;
+    do { e = halfNormal(0.15); } while (e > 0.35);
+    const I = Math.min(halfNormal(10) * DEG, 35 * DEG);
+    push(a, e, I, Math.random() * TAU, Math.random() * TAU, Math.random() * TAU, nOf(a), 0.7 + Math.random() * 1.0);
+  }
+  for (let i = 0; i < 3840; i++) {
+    const a = 42.5 + Math.random() * 5.2;
+    const e = Math.random() * 0.11;
+    const I = Math.min(halfNormal(7) * DEG, 30 * DEG);
+    push(a, e, I, Math.random() * TAU, Math.random() * TAU, Math.random() * TAU, nOf(a), 0.7 + Math.random() * 1.0);
+  }
+  for (let i = 0; i < 840; i++) {
+    const a = 48 + Math.random() * 32;
+    const e = 0.15 + Math.random() * 0.35;
+    const I = Math.min(halfNormal(22) * DEG, 60 * DEG);
+    push(a, e, I, Math.random() * TAU, Math.random() * TAU, Math.random() * TAU, nOf(a), 0.7 + Math.random() * 1.0);
+  }
+  return new Float32Array(out);
+}
+function generateStars(count) {
+  const out = new Float32Array(count * 8);
+  const GN = [-0.8678, 0.4972, 0.0003];
+  const palette = [
+    [0.62, [1.00, 0.72, 0.50]],
+    [0.22, [1.00, 0.84, 0.68]],
+    [0.09, [1.00, 0.95, 0.85]],
+    [0.045, [0.97, 0.98, 1.00]],
+    [0.02, [0.84, 0.89, 1.00]],
+    [0.004, [0.70, 0.79, 1.00]],
+    [0.001, [0.60, 0.70, 1.00]]
+  ];
+  let p = 0;
+  for (let i = 0; i < count; i++) {
+    let dx, dy, dz;
+    for (let guard = 0; guard < 100; guard++) {
+      const z = Math.random() * 2 - 1;
+      const a = Math.random() * TAU;
+      const r = Math.sqrt(Math.max(0, 1 - z * z));
+      dx = r * Math.cos(a); dy = z; dz = r * Math.sin(a);
+      const b = dx * GN[0] + dy * GN[1] + dz * GN[2];
+      const prob = 0.25 + 0.75 * Math.exp(-(b * b) / (0.35 * 0.35));
+      if (Math.random() < prob) break;
+    }
+    const bright = Math.pow(Math.random(), 3.6);
+    const rr = Math.random();
+    let col = palette[palette.length - 1][1];
+    let acc = 0;
+    for (const pc of palette) { acc += pc[0]; if (rr <= acc) { col = pc[1]; break; } }
+    const lum = 0.16 + bright * 1.5;
+    out[p++] = dx; out[p++] = dy; out[p++] = dz;
+    out[p++] = col[0]; out[p++] = col[1]; out[p++] = col[2];
+    out[p++] = lum;
+    out[p++] = Math.random();
+  }
+  return out;
+}
+
+// =====================================================================
+// 场景对象与状态
+// =====================================================================
+const bodies = [];
+const bodyByKey = {};
+const state = {
+  simJD: 0,
+  paused: false,
+  speed: 0,
+  compress: COMPRESS_DEFAULT,
+  compressTarget: COMPRESS_DEFAULT,
+  selected: 'sun',
+  cam: { yaw: 0.55, pitch: 0.38, dist: 150, desiredDist: 150, target: [0, 0, 0], fov: 50 * DEG },
+  show: { orbits: true, labels: true, moons: true, belt: true, comet: true, realScale: false, bloom: true },
+  time: 0,
+  renderScale: 1,
+  width: 0, height: 0, cssW: 0, cssH: 0, dpr: 1,
+  ready: false,
+};
+const PLANET_MATERIALS = { mercury: 'rocky', venus: 'venus', earth: 'earth', mars: 'mars', jupiter: 'jupiter', saturn: 'saturn', uranus: 'uranus', neptune: 'neptune', pluto: 'pluto' };
+const MOON_MATERIALS = { moon: 'moon', io: 'io', europa: 'europa', ganymede: 'ganymede', callisto: 'callisto', titan: 'titan', triton: 'triton', charon: 'charon' };
+
+let beltCount = 0, starCount = 0, cometTailVbo = null;
+
+function initBodies() {
+  // 太阳
+  const sun = {
+    key: 'sun', name: '太阳', en: 'SUN', kind: 'star', color: [1.0, 0.85, 0.55], orbitColor: [1.0, 0.85, 0.55],
+    radiusKm: 696340, displayRadius: SUN_DISPLAY_RADIUS, info: SUN_INFO,
+    material: P.sun, basis: axisBasis(SUN_INFO.tilt, SUN_INFO.poleLon), phase: 0,
+    world: [0, 0, 0], ecl: [0, 0, 0], rAU: 0, lonDeg: 0, latDeg: 0, speedKmS: 0, distEarth: 1,
+    sunIntensity: 1, model: m4Identity(), parent: null, orbit: null, ring: null, atmo: null,
+  };
+  bodies.push(sun); bodyByKey.sun = sun;
+
+  // 行星与矮行星
+  for (const p of PLANETS) {
+    const b = {
+      key: p.key, name: p.name, en: p.en, kind: p.kind, color: p.color, orbitColor: p.orbitColor,
+      radiusKm: p.radiusKm, displayRadius: displayRadiusOf(p.radiusKm), info: p,
+      material: P[PLANET_MATERIALS[p.key]], basis: axisBasis(p.tilt, p.poleLon), phase: 0,
+      world: [0, 0, 0], ecl: [0, 0, 0], rAU: 1, lonDeg: 0, latDeg: 0, speedKmS: 0, distEarth: 1,
+      sunIntensity: 1, model: m4Identity(), parent: null, orbit: null, ring: null, atmo: null,
+    };
+    bodies.push(b); bodyByKey[b.key] = b;
+  }
+  // 环系
+  const ringDefs = {
+    saturn: { type: 0, inner: 1.235, outer: 2.34, vao: VAO.ringSaturn.vao, count: VAO.ringSaturn.count },
+    uranus: { type: 1, inner: 1.60, outer: 2.00, vao: VAO.ringUranus.vao, count: VAO.ringUranus.count },
+    jupiter: { type: 2, inner: 1.40, outer: 1.81, vao: VAO.ringJupiter.vao, count: VAO.ringJupiter.count },
+  };
+  for (const k in ringDefs) bodyByKey[k].ring = ringDefs[k];
+  // 大气壳层
+  const atmoDefs = {
+    earth: { color: [0.22, 0.45, 1.0], height: 0.025, strength: 0.55 },
+    venus: { color: [0.95, 0.85, 0.60], height: 0.040, strength: 0.30 },
+    mars: { color: [0.90, 0.55, 0.35], height: 0.020, strength: 0.10 },
+    uranus: { color: [0.45, 0.80, 0.85], height: 0.035, strength: 0.26 },
+    neptune: { color: [0.30, 0.50, 1.0], height: 0.035, strength: 0.28 },
+  };
+  for (const k in atmoDefs) bodyByKey[k].atmo = atmoDefs[k];
+  // 木星初始自转相位：让大红斑朝向默认视角
+  bodyByKey.jupiter.phase = 1.15;
+  // 卫星
+  for (const m of MOONS) {
+    const parent = bodyByKey[m.parent];
+    const r = displayRadiusOf(m.radiusKm);
+    const siblings = MOONS.filter(x => x.parent === m.parent);
+    const a0 = Math.min(...siblings.map(x => x.orbitKm));
+    const innerMoon = siblings.find(x => x.orbitKm === a0);
+    const innerR = displayRadiusOf(innerMoon.radiusKm);
+    const ringOuter = parent.ring ? parent.ring.outer : 0;
+    const base = Math.max(2.35, ringOuter + innerR / parent.displayRadius + 0.55);
+    const dispDist = parent.displayRadius * base * Math.pow(m.orbitKm / a0, 0.55);
+    const b = {
+      key: m.key, name: m.name, en: m.en, kind: 'moon', color: m.color, orbitColor: m.orbitColor,
+      radiusKm: m.radiusKm, displayRadius: r, info: m, material: P[MOON_MATERIALS[m.key]],
+      basis: parent.basis, phase: 0,
+      world: [0, 0, 0], ecl: [0, 0, 0], rAU: 1, lonDeg: 0, latDeg: 0, speedKmS: 0, distEarth: 1,
+      sunIntensity: 1, model: m4Identity(), parent: parent, orbit: null, ring: null, atmo: null,
+      moon: {
+        dispDist, incRad: m.inc * DEG, ref: m.ref, periodDays: m.periodDays,
+        phase0: (m.key.charCodeAt(0) * 0.7 + m.key.length * 1.3) % TAU
+      },
+    };
+    if (m.key === 'titan') b.atmo = { color: [0.95, 0.60, 0.25], height: 0.05, strength: 0.40 };
+    bodies.push(b); bodyByKey[b.key] = b;
+  }
+  // 哈雷彗星
+  const comet = {
+    key: COMET.key, name: COMET.name, en: COMET.en, kind: 'comet', color: COMET.color, orbitColor: COMET.orbitColor,
+    radiusKm: COMET.radiusKm, displayRadius: 0.03, info: COMET, material: P.rocky,
+    basis: axisBasis(0, 0), phase: 0,
+    world: [0, 0, 0], ecl: [0, 0, 0], rAU: 1, lonDeg: 0, latDeg: 0, speedKmS: 0, distEarth: 1,
+    sunIntensity: 1, model: m4Identity(), parent: null, orbit: null, ring: null, atmo: null,
+    velWorld: [0, 0, 0],
+  };
+  bodies.push(comet); bodyByKey[comet.key] = comet;
+
+  // 轨道线（J2000 根数，形状固定）
+  for (const p of PLANETS) {
+    const N = Math.round(clamp(360 * Math.sqrt(p.el.a), 360, 1600));
+    const og = buildOrbit(p.el.a, p.el.e, p.el.I * DEG, (p.el.peri - p.el.node) * DEG, p.el.node * DEG, N);
+    bodyByKey[p.key].orbit = { vao: og.vao, count: og.count, uNow: 0, color: p.orbitColor, a: p.el.a };
+  }
+  {
+    const N = Math.round(clamp(360 * Math.sqrt(COMET.a), 360, 1600));
+    const og = buildOrbit(COMET.a, COMET.e, COMET.I * DEG, COMET.periArg * DEG, COMET.node * DEG, N);
+    comet.orbit = { vao: og.vao, count: og.count, uNow: 0, color: COMET.orbitColor, a: COMET.a };
+  }
+}
+
+function initGeometry() {
+  VAO.fullscreen = buildFullscreen();
+  const sphere = buildSphere();
+  VAO.sphere = sphere.vao; VAO.sphereCount = sphere.count;
+  VAO.billboard = buildBillboard();
+  VAO.ringSaturn = buildRingMesh(1.235, 2.34, 192, 4);
+  VAO.ringUranus = buildRingMesh(1.60, 2.00, 192, 4);
+  VAO.ringJupiter = buildRingMesh(1.40, 1.81, 192, 4);
+  const belt = generateBelt();
+  beltCount = belt.length / 8;
+  VAO.belt = buildBeltVAO(belt);
+  const stars = generateStars(11000);
+  starCount = stars.length / 8;
+  VAO.stars = buildStarVAO(stars);
+  const ct = buildCometTailVAO();
+  VAO.cometTail = ct.vao; cometTailVbo = ct.vbo;
+}
+
+// 背景 equirect 纹理（2048x1024 RGBA16F，启动时烘焙一次）
+const BG_W = 2048, BG_H = 1024;
+let bgTex = null, bgFBO = null;
+function buildBackground() {
+  if (!diag.extFloat) return;
+  bgTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, bgTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, BG_W, BG_H, 0, gl.RGBA, gl.HALF_FLOAT, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  bgFBO = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, bgFBO);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, bgTex, 0);
+  const st = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+  if (st !== gl.FRAMEBUFFER_COMPLETE) {
+    diag.errors.push('bg FBO incomplete: 0x' + st.toString(16));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return;
+  }
+  gl.viewport(0, 0, BG_W, BG_H);
+  gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+  gl.useProgram(P.bgBake.prog);
+  gl.bindVertexArray(VAO.fullscreen);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.bindVertexArray(null);
+  gl.useProgram(null);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  diag.bgTex = true;
+}
+
+// =====================================================================
+// 每帧更新天体状态
+// =====================================================================
+function updateBodies(jd, dtDays) {
+  let earth = null;
+  for (const b of bodies) {
+    if (b.kind === 'planet' || b.kind === 'dwarf') {
+      const st = planetState(b.info, jd);
+      b.ecl = st.ecl;
+      b.rAU = st.r; b.lonDeg = st.lon; b.latDeg = st.lat; b.speedKmS = st.speed;
+      b.world = worldPosFromEcl(st.ecl, state.compress);
+      b.sunIntensity = sunIntensityAt(st.r);
+      if (b.orbit) b.orbit.uNow = st.E01;
+      const rotDays = b.info.rotH / 24;
+      b.phase += clamp(TAU * dtDays / rotDays, -0.22, 0.22);
+      b.model = m4Body(b.world, b.basis, b.phase, b.displayRadius);
+      if (b.key === 'earth') earth = b;
+    }
+  }
+  const sun = bodyByKey.sun;
+  sun.world = [0, 0, 0];
+  sun.phase += clamp(TAU * dtDays / (SUN_INFO.rotH / 24), -0.22, 0.22);
+  sun.model = m4Body([0, 0, 0], sun.basis, sun.phase, sun.displayRadius);
+
+  for (const b of bodies) {
+    if (b.kind !== 'moon') continue;
+    const p = b.parent;
+    const m = b.moon;
+    const th = TAU * (jd - J2000) / m.periodDays + m.phase0;
+    const d = m.dispDist;
+    const lx = Math.cos(th) * d, lz = Math.sin(th) * d;
+    const ci = Math.cos(m.incRad), si = Math.sin(m.incRad);
+    const ly2 = -lz * si, lz2 = lz * ci;
+    let off;
+    if (m.ref === 'ecliptic') {
+      off = [lx, ly2, lz2];
+    } else {
+      const X = p.basis.X, Y = p.basis.Y, Z = p.basis.Z;
+      off = [
+        X[0] * lx + Y[0] * ly2 + Z[0] * lz2,
+        X[1] * lx + Y[1] * ly2 + Z[1] * lz2,
+        X[2] * lx + Y[2] * ly2 + Z[2] * lz2
+      ];
+    }
+    b.world = V3.add(p.world, off);
+    b.rAU = p.rAU; b.sunIntensity = p.sunIntensity;
+    b.lonDeg = p.lonDeg; b.latDeg = p.latDeg;
+    b.phase = th;
+    b.model = m4Body(b.world, b.basis, b.phase, b.displayRadius);
+  }
+
+  const comet = bodyByKey.halley;
+  const cs = cometState(jd);
+  comet.ecl = cs.ecl;
+  comet.rAU = cs.r; comet.lonDeg = cs.lon; comet.latDeg = cs.lat; comet.speedKmS = cs.speed;
+  comet.world = worldPosFromEcl(cs.ecl, state.compress);
+  comet.sunIntensity = sunIntensityAt(cs.r);
+  if (comet.orbit) comet.orbit.uNow = ((cs.E / TAU) % 1 + 1) % 1;
+  comet.model = m4Body(comet.world, comet.basis, comet.phase, comet.displayRadius);
+  {
+    const dtc = 0.05;
+    const c1 = cometState(jd + dtc), c0 = cometState(jd - dtc);
+    comet.velWorld = V3.norm(V3.sub(eclToWorld(c1.ecl), eclToWorld(c0.ecl)));
+  }
+
+  // 与地球距离（真实 AU，用黄道坐标）
+  const eEcl = earth ? earth.ecl : [0, 0, 0];
+  for (const b of bodies) {
+    if (b.key === 'sun') { b.distEarth = earth ? earth.rAU : 1; continue; }
+    if (b.key === 'earth') { b.distEarth = 0; continue; }
+    const src = (b.kind === 'moon') ? b.parent.ecl : b.ecl;
+    b.distEarth = Math.hypot(src[0] - eEcl[0], src[1] - eEcl[1], src[2] - eEcl[2]);
+  }
+}
+
+// =====================================================================
+// 渲染
+// =====================================================================
+const SUN_POS = new Float32Array([0, 0, 0]);
+
+function drawBody(prog, b, vp, camPos, time) {
+  gl.useProgram(prog.prog);
+  gl.uniformMatrix4fv(prog.u.uVP, false, vp);
+  gl.uniformMatrix4fv(prog.u.uModel, false, b.model);
+  gl.uniform3fv(prog.u.uCamPos, camPos);
+  gl.uniform3fv(prog.u.uSunPos, SUN_POS);
+  gl.uniform1f(prog.u.uSunIntensity, b.sunIntensity);
+  gl.uniform3fv(prog.u.uSunColor, SUN_COLOR);
+  gl.uniform1f(prog.u.uTime, time);
+  gl.uniform1f(prog.u.uPlanetRadius, b.displayRadius);
+  gl.uniform1f(prog.u.uRingShadow, b.key === 'saturn' ? 1 : 0);
+  gl.uniformMatrix3fv(prog.u.uWorldToObj, false, m4WorldToObj3(b.model));
+  gl.bindVertexArray(VAO.sphere);
+  gl.drawElements(gl.TRIANGLES, VAO.sphereCount, gl.UNSIGNED_SHORT, 0);
+}
+
+function drawCorona(camPos, camRight, camUp, vp, time) {
+  const sun = bodyByKey.sun;
+  gl.useProgram(P.corona.prog);
+  gl.uniformMatrix4fv(P.corona.u.uVP, false, vp);
+  gl.uniform3fv(P.corona.u.uCenter, sun.world);
+  gl.uniform3fv(P.corona.u.uRight, camRight);
+  gl.uniform3fv(P.corona.u.uUp, camUp);
+  gl.uniform1f(P.corona.u.uSunRadius, sun.displayRadius);
+  gl.uniform1f(P.corona.u.uTime, time);
+  gl.bindVertexArray(VAO.billboard);
+  const layers = [
+    { size: sun.displayRadius * 3.1, falloff: 2.4, strength: 0.14, color: [1.0, 0.78, 0.48] },
+    { size: sun.displayRadius * 9.0, falloff: 1.10, strength: 0.028, color: [1.0, 0.62, 0.32] }
+  ];
+  for (const L of layers) {
+    gl.uniform1f(P.corona.u.uSize, L.size);
+    gl.uniform1f(P.corona.u.uFalloff, L.falloff);
+    gl.uniform1f(P.corona.u.uStrength, L.strength);
+    gl.uniform3fv(P.corona.u.uColor, L.color);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+}
+
+function drawComet(camPos, camRight, camUp, vp, time) {
+  const comet = bodyByKey.halley;
+  const r = comet.rAU;
+  if (r > 6.5) return;
+  const k = (3.0 / r) * (3.0 / r);
+  const len = clamp(5.0 * k, 0.4, 80.0);
+  const bright = clamp(k * 0.30, 0.0, 1.2);
+  const pos = comet.world;
+  const antiSun = V3.mul(V3.norm(pos), -1);
+  const vdir = comet.velWorld;
+  const tails = [
+    { color: [0.38, 0.58, 1.0], width0: 0.012, width1: 0.085, bend: 0.0, lenMul: 1.0, alphaMul: 0.62 },
+    { color: [1.0, 0.80, 0.50], width0: 0.020, width1: 0.260, bend: 1.35, lenMul: 0.82, alphaMul: 0.40 }
+  ];
+  const vertsPerTail = (COMET_TAIL_SEG + 1) * 2;
+  const buf = new Float32Array(vertsPerTail * 5 * tails.length);
+  for (let ti = 0; ti < tails.length; ti++) {
+    const T = tails[ti];
+    const lenT = len * T.lenMul;
+    const step = lenT / COMET_TAIL_SEG;
+    // 中心线积分
+    const pts = [];
+    let cur = [pos[0], pos[1], pos[2]];
+    for (let i = 0; i <= COMET_TAIL_SEG; i++) {
+      const t = i / COMET_TAIL_SEG;
+      pts.push([cur[0], cur[1], cur[2]]);
+      const dir = V3.norm([
+        antiSun[0] + vdir[0] * T.bend * t,
+        antiSun[1] + vdir[1] * T.bend * t,
+        antiSun[2] + vdir[2] * T.bend * t
+      ]);
+      cur = [cur[0] + dir[0] * step, cur[1] + dir[1] * step, cur[2] + dir[2] * step];
+    }
+    let p = ti * vertsPerTail * 5;
+    for (let i = 0; i <= COMET_TAIL_SEG; i++) {
+      const t = i / COMET_TAIL_SEG;
+      const c = pts[i];
+      const cn = pts[Math.min(i + 1, COMET_TAIL_SEG)];
+      const cp = pts[Math.max(i - 1, 0)];
+      let tang = V3.norm([cn[0] - cp[0], cn[1] - cp[1], cn[2] - cp[2]]);
+      if (V3.len(tang) < 1e-6) tang = antiSun;
+      const view = V3.norm(V3.sub(camPos, c));
+      let side = V3.cross(tang, view);
+      if (V3.len(side) < 1e-6) side = camRight;
+      side = V3.norm(side);
+      const w = lerp(T.width0, T.width1, t) * lenT * 0.5 + 0.01;
+      const alpha = Math.pow(1 - t, 1.5) * T.alphaMul * bright;
+      for (let s = -1; s <= 1; s += 2) {
+        buf[p++] = c[0] + side[0] * w * s;
+        buf[p++] = c[1] + side[1] * w * s;
+        buf[p++] = c[2] + side[2] * w * s;
+        buf[p++] = s;
+        buf[p++] = alpha;
+      }
+    }
+  }
+  gl.useProgram(P.cometTail.prog);
+  gl.uniformMatrix4fv(P.cometTail.u.uVP, false, vp);
+  gl.bindVertexArray(VAO.cometTail);
+  gl.bindBuffer(gl.ARRAY_BUFFER, cometTailVbo);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf);
+  for (let ti = 0; ti < tails.length; ti++) {
+    gl.uniform3fv(P.cometTail.u.uColor, tails[ti].color);
+    gl.drawArrays(gl.TRIANGLE_STRIP, ti * vertsPerTail, vertsPerTail);
+  }
+  // 彗发 billboard
+  const comaSize = clamp(0.35 * Math.pow(3.0 / r, 1.2), 0.06, 1.6);
+  gl.useProgram(P.cometComa.prog);
+  gl.uniformMatrix4fv(P.cometComa.u.uVP, false, vp);
+  gl.uniform3fv(P.cometComa.u.uCenter, pos);
+  gl.uniform3fv(P.cometComa.u.uRight, camRight);
+  gl.uniform3fv(P.cometComa.u.uUp, camUp);
+  gl.uniform1f(P.cometComa.u.uSize, comaSize);
+  gl.uniform3fv(P.cometComa.u.uColor, [0.65, 0.82, 1.0]);
+  gl.uniform1f(P.cometComa.u.uIntensity, clamp(k * 0.35, 0.15, 1.4));
+  gl.bindVertexArray(VAO.billboard);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+function renderScene(vp, camPos, camRight, camUp, sunUV, sunVis, time) {
+  const W = TGT.w, H = TGT.h;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, TGT.msaa ? TGT.msFBO : TGT.sceneFBO);
+  gl.viewport(0, 0, W, H);
+  // 7.1：clear 前必须显式打开 depthMask
+  gl.depthMask(true);
+  gl.colorMask(true, true, true, true);
+  gl.disable(gl.BLEND);
+  gl.disable(gl.CULL_FACE);
+  gl.disable(gl.DEPTH_TEST);
+  gl.clearColor(0, 0, 0, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+  // 1. 背景星云（预烘焙 equirect 纹理，每帧一次采样）
+  gl.useProgram(P.background.prog);
+  gl.uniformMatrix4fv(P.background.u.uInvVP, false, state.invVP);
+  gl.uniform3fv(P.background.u.uCamPos, camPos);
+  if ('uBg' in P.background.u && bgTex) {
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, bgTex);
+    gl.uniform1i(P.background.u.uBg, 0);
+  }
+  gl.bindVertexArray(VAO.fullscreen);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  // 2. 恒星
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  gl.useProgram(P.stars.prog);
+  gl.uniformMatrix4fv(P.stars.u.uVP, false, vp);
+  gl.uniform3fv(P.stars.u.uCamPos, camPos);
+  gl.uniform1f(P.stars.u.uTime, time);
+  gl.uniform1f(P.stars.u.uPix, H / 1080);
+  gl.bindVertexArray(VAO.stars);
+  gl.drawArrays(gl.POINTS, 0, starCount);
+
+  // 3. 太阳（深度测试开、深度写开、背面剔除）
+  gl.disable(gl.BLEND);
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+  gl.depthMask(true);
+  gl.enable(gl.CULL_FACE);
+  gl.cullFace(gl.BACK);
+  gl.frontFace(gl.CCW);
+  drawBody(P.sun, bodyByKey.sun, vp, camPos, time);
+
+  // 4. 行星 / 卫星 / 彗核
+  for (const b of bodies) {
+    if (b.kind === 'planet' || b.kind === 'dwarf' || b.kind === 'comet') {
+      drawBody(b.material, b, vp, camPos, time);
+    } else if (b.kind === 'moon' && state.show.moons) {
+      drawBody(b.material, b, vp, camPos, time);
+    }
+  }
+
+  // 5. 轨道缎带（深度测试开、深度写关、加法混合）
+  if (state.show.orbits) {
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.depthMask(false);
+    gl.disable(gl.CULL_FACE);
+    gl.enable(gl.DEPTH_TEST);
+    gl.useProgram(P.orbit.prog);
+    gl.uniformMatrix4fv(P.orbit.u.uVP, false, vp);
+    gl.uniform1f(P.orbit.u.uCompress, state.compress);
+    gl.uniform2f(P.orbit.u.uResolution, W, H);
+    for (const b of bodies) {
+      if (!b.orbit) continue;
+      const sel = b.key === state.selected;
+      gl.uniform1f(P.orbit.u.uNow, b.orbit.uNow);
+      gl.uniform1f(P.orbit.u.uBase, sel ? 0.15 : 0.07);
+      gl.uniform1f(P.orbit.u.uPeak, sel ? 0.90 : 0.50);
+      gl.uniform1f(P.orbit.u.uWidthPx, (sel ? 2.1 : 1.4) * (H / 1080));
+      gl.uniform3fv(P.orbit.u.uColor, b.orbit.color);
+      gl.bindVertexArray(b.orbit.vao);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, b.orbit.count);
+    }
+  }
+
+  // 6. 小行星带 / 柯伊伯带
+  if (state.show.belt) {
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.depthMask(false);
+    gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.CULL_FACE);
+    gl.useProgram(P.belt.prog);
+    gl.uniformMatrix4fv(P.belt.u.uVP, false, vp);
+    gl.uniform1f(P.belt.u.uCompress, state.compress);
+    gl.uniform1f(P.belt.u.uDays, state.simJD - J2000);
+    gl.uniform1f(P.belt.u.uPointScale, 170 * (H / 1080));
+    gl.uniform3fv(P.belt.u.uCamPos, camPos);
+    gl.bindVertexArray(VAO.belt);
+    gl.drawArrays(gl.POINTS, 0, beltCount);
+  }
+
+  // 7. 大气壳层（深度测试开、深度写关、加法混合、剔除背面）
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  gl.depthMask(false);
+  gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.CULL_FACE);
+  gl.cullFace(gl.BACK);
+  gl.useProgram(P.atmo.prog);
+  gl.uniformMatrix4fv(P.atmo.u.uVP, false, vp);
+  gl.uniform3fv(P.atmo.u.uCamPos, camPos);
+  gl.uniform3fv(P.atmo.u.uSunPos, SUN_POS);
+  for (const b of bodies) {
+    if (!b.atmo) continue;
+    if (b.kind === 'moon' && !state.show.moons) continue;
+    const scale = b.displayRadius * (1 + b.atmo.height * 7.5);
+    const m = m4Model(b.world, [1, 0, 0], [0, 1, 0], [0, 0, 1], scale);
+    gl.uniformMatrix4fv(P.atmo.u.uModel, false, m);
+    gl.uniform3fv(P.atmo.u.uPlanetCenter, b.world);
+    gl.uniform1f(P.atmo.u.uPlanetRadius, b.displayRadius);
+    gl.uniform1f(P.atmo.u.uScaleHeight, b.atmo.height);
+    gl.uniform3fv(P.atmo.u.uAtmoColor, b.atmo.color);
+    gl.uniform1f(P.atmo.u.uAtmoStrength, b.atmo.strength);
+    gl.bindVertexArray(VAO.sphere);
+    gl.drawElements(gl.TRIANGLES, VAO.sphereCount, gl.UNSIGNED_SHORT, 0);
+  }
+
+  // 8. 环系（深度测试开、深度写关、正常 alpha 混合、不剔除）
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.depthMask(false);
+  gl.enable(gl.DEPTH_TEST);
+  gl.disable(gl.CULL_FACE);
+  gl.useProgram(P.ring.prog);
+  gl.uniformMatrix4fv(P.ring.u.uVP, false, vp);
+  gl.uniform3fv(P.ring.u.uCamPos, camPos);
+  gl.uniform3fv(P.ring.u.uSunPos, SUN_POS);
+  gl.uniform3fv(P.ring.u.uSunColor, SUN_COLOR);
+  for (const b of bodies) {
+    if (!b.ring) continue;
+    const ringModel = m4Model(b.world, b.basis.X, b.basis.Y, b.basis.Z, b.displayRadius);
+    gl.uniformMatrix4fv(P.ring.u.uModel, false, ringModel);
+    gl.uniform3fv(P.ring.u.uPlanetCenter, b.world);
+    gl.uniform1f(P.ring.u.uPlanetRadius, b.displayRadius);
+    gl.uniform3fv(P.ring.u.uAxis, b.basis.Y);
+    gl.uniform1i(P.ring.u.uRingType, b.ring.type);
+    gl.uniform1f(P.ring.u.uSunIntensity, b.sunIntensity);
+    gl.bindVertexArray(b.ring.vao);
+    gl.drawElements(gl.TRIANGLES, b.ring.count, gl.UNSIGNED_SHORT, 0);
+  }
+
+  // 9. 彗尾 + 彗发
+  if (state.show.comet) {
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.depthMask(false);
+    gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.CULL_FACE);
+    drawComet(camPos, camRight, camUp, vp, time);
+  }
+
+  // 10. 日冕（深度测试开，行星经过时正确遮挡）
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  gl.depthMask(false);
+  gl.enable(gl.DEPTH_TEST);
+  gl.disable(gl.CULL_FACE);
+  drawCorona(camPos, camRight, camUp, vp, time);
+
+  gl.disable(gl.BLEND);
+  gl.disable(gl.DEPTH_TEST);
+  gl.disable(gl.CULL_FACE);
+  gl.depthMask(true);
+  gl.bindVertexArray(null);
+  gl.useProgram(null);
+}
+
+function renderPost(camPos, sunUV, sunVis, time) {
+  const W = TGT.w, H = TGT.h;
+  // MSAA 解析
+  if (TGT.msaa) {
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, TGT.msFBO);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, TGT.sceneFBO);
+    gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+  }
+  gl.disable(gl.DEPTH_TEST);
+  gl.disable(gl.BLEND);
+  gl.disable(gl.CULL_FACE);
+  gl.depthMask(false);
+  gl.bindVertexArray(VAO.fullscreen);
+  gl.activeTexture(gl.TEXTURE0);
+
+  // 降采样链（13-tap，第一级带软膝阈值）
+  gl.useProgram(P.down.prog);
+  gl.uniform1i(P.down.u.uSrc, 0);
+  let srcTex = TGT.sceneTex, srcW = W, srcH = H;
+  const thresh = IS_HALF ? 1.25 : 0.70;
+  const knee = IS_HALF ? 0.60 : 0.30;
+  for (let i = 0; i < 6; i++) {
+    const dst = TGT.bloom[i];
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fbo);
+    gl.viewport(0, 0, dst.w, dst.h);
+    gl.bindTexture(gl.TEXTURE_2D, srcTex);
+    gl.uniform2f(P.down.u.uTexel, 1 / srcW, 1 / srcH);
+    gl.uniform1f(P.down.u.uThreshold, thresh);
+    gl.uniform1f(P.down.u.uKnee, knee);
+    gl.uniform1f(P.down.u.uApply, i === 0 ? 1 : 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    srcTex = dst.tex; srcW = dst.w; srcH = dst.h;
+  }
+
+  // 升采样：3×3 tent 加法混合累加到上一级（不读写同一纹理）
+  gl.useProgram(P.up.prog);
+  gl.uniform1i(P.up.u.uSrc, 0);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  for (let i = 4; i >= 0; i--) {
+    const src = TGT.bloom[i + 1];
+    const dst = TGT.bloom[i];
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fbo);
+    gl.viewport(0, 0, dst.w, dst.h);
+    gl.bindTexture(gl.TEXTURE_2D, src.tex);
+    gl.uniform2f(P.up.u.uTexel, 1 / src.w, 1 / src.h);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  gl.disable(gl.BLEND);
+
+  // 合成到默认帧缓冲
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, W, H);
+  gl.useProgram(P.composite.prog);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, TGT.sceneTex);
+  gl.uniform1i(P.composite.u.uScene, 0);
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, TGT.bloom[0].tex);
+  gl.uniform1i(P.composite.u.uBloom, 1);
+  gl.uniform2f(P.composite.u.uRes, W, H);
+  gl.uniform1f(P.composite.u.uTime, time);
+  gl.uniform1f(P.composite.u.uBloomStr, state.show.bloom ? 0.28 : 0.0);
+  gl.uniform2f(P.composite.u.uSunUV, sunUV[0], sunUV[1]);
+  gl.uniform1f(P.composite.u.uSunVis, state.show.bloom ? sunVis : 0.0);
+  gl.uniform1f(P.composite.u.uExposure, 1.0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindVertexArray(null);
+  gl.useProgram(null);
+}
+
+// =====================================================================
+// 相机、投影与太阳屏幕可见度
+// =====================================================================
+function updateCamera(dt) {
+  const cam = state.cam;
+  const focusBody = bodyByKey[state.selected];
+  const td = focusBody ? focusBody.world : [0, 0, 0];
+  const k = 1 - Math.exp(-dt * 5.0);
+  cam.target[0] += (td[0] - cam.target[0]) * k;
+  cam.target[1] += (td[1] - cam.target[1]) * k;
+  cam.target[2] += (td[2] - cam.target[2]) * k;
+  cam.dist += (cam.desiredDist - cam.dist) * k;
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const eye = [
+    cam.target[0] + cam.dist * cp * Math.sin(cam.yaw),
+    cam.target[1] + cam.dist * sp,
+    cam.target[2] + cam.dist * cp * Math.cos(cam.yaw)
+  ];
+  const near = Math.max(0.012, cam.dist * 0.0035);
+  const far = Math.max(cam.dist * 14, 4200);
+  const aspect = state.width / state.height;
+  const proj = m4Perspective(cam.fov, aspect, near, far);
+  const view = m4LookAt(eye, cam.target, [0, 1, 0]);
+  const vp = m4Mul(proj, view);
+  const invVP = m4Invert(vp);
+  const fwd = V3.norm(V3.sub(cam.target, eye));
+  let right = V3.cross(fwd, [0, 1, 0]);
+  if (V3.len(right) < 1e-6) right = [1, 0, 0];
+  right = V3.norm(right);
+  const up = V3.cross(right, fwd);
+  return { eye, vp, invVP, right, up, proj, view };
+}
+function transformPoint(m, p) {
+  return [
+    m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12],
+    m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13],
+    m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14],
+    m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15]
+  ];
+}
+function computeSunScreen(eye, vp, cam) {
+  const p = bodyByKey.sun.world;
+  const clip = transformPoint(vp, p);
+  if (clip[3] <= 0.001) return { uv: [0.5, 0.5], vis: 0 };
+  const uv = [clip[0] / clip[3] * 0.5 + 0.5, clip[1] / clip[3] * 0.5 + 0.5];
+  let vis = 1;
+  if (uv[0] < -0.1 || uv[0] > 1.1 || uv[1] < -0.1 || uv[1] > 1.1) {
+    vis = 0;
+  } else {
+    const edge = Math.min(uv[0], 1 - uv[0], uv[1], 1 - uv[1]);
+    vis = sstep(-0.08, 0.02, edge);
+  }
+  if (vis > 0) {
+    const sunDist = V3.len(V3.sub(p, eye));
+    const aspect = state.width / state.height;
+    const tanHalf = Math.tan(cam.fov / 2);
+    for (const b of bodies) {
+      if (b.kind !== 'planet' && b.kind !== 'dwarf') continue;
+      const c = transformPoint(vp, b.world);
+      if (c[3] <= 0.001) continue;
+      const bx = c[0] / c[3] * 0.5 + 0.5;
+      const by = c[1] / c[3] * 0.5 + 0.5;
+      const bd = V3.len(V3.sub(b.world, eye));
+      if (bd > sunDist) continue;
+      const rUv = b.displayRadius / (c[3] * tanHalf) * 0.5;
+      const dx = (uv[0] - bx) * aspect;
+      const dy = uv[1] - by;
+      if (Math.hypot(dx, dy) < rUv * 0.95) { vis = 0; break; }
+    }
+  }
+  return { uv, vis };
+}
+
+// =====================================================================
+// 主循环
+// =====================================================================
+let lastTs = 0;
+let fpsAcc = 0, fpsFrames = 0;
+let adaptiveOff = false;
+
+function frame(ts) {
+  requestAnimationFrame(frame);
+  if (!state.ready) return;
+  const now = ts / 1000;
+  let dt = lastTs ? Math.min(now - lastTs, 0.1) : 0.016;
+  if (dt <= 0) dt = 0.016;
+  lastTs = now;
+  state.time = now;
+
+  if (!state.paused) {
+    const dps = speedToDaysPerSec(state.speed);
+    state.simJD = clamp(state.simJD + dps * dt, 2440587.5 - 1e8, 2440587.5 + 1e8);
+  }
+  // 真实距离比例：0.4 秒动画过渡
+  const step = dt / 0.4;
+  const diff = state.compressTarget - state.compress;
+  if (Math.abs(diff) <= step) state.compress = state.compressTarget;
+  else state.compress += Math.sign(diff) * step;
+
+  const dtDays = state.paused ? 0 : speedToDaysPerSec(state.speed) * dt;
+  updateBodies(state.simJD, dtDays);
+  resize();
+
+  const cam = updateCamera(dt);
+  state.invVP = cam.invVP;
+  const sunInfo = computeSunScreen(cam.eye, cam.vp, state.cam);
+  renderScene(cam.vp, cam.eye, cam.right, cam.up, sunInfo.uv, sunInfo.vis, now);
+  renderPost(cam.eye, sunInfo.uv, sunInfo.vis, now);
+
+  updateLabels(cam.vp, cam.eye);
+  updateInfoThrottled(dt);
+  updateTimeUI();
+
+  state.frames++;
+  if (state.frames % 120 === 0) {
+    const err = gl.getError();
+    if (err !== gl.NO_ERROR && diag.glErrors.length < 20) diag.glErrors.push(err);
+  }
+  // 帧率统计与自适应分辨率
+  fpsAcc += dt; fpsFrames++;
+  if (fpsAcc >= 1.0) {
+    diag.fps = Math.round((fpsFrames / fpsAcc) * 10) / 10;
+    if (!adaptiveOff) {
+      if (diag.fps < 48 && state.renderScale > 0.5) {
+        state.renderScale = Math.max(0.5, state.renderScale * 0.88);
+      }
+    }
+    fpsAcc = 0; fpsFrames = 0;
+  }
+}
+
+// =====================================================================
+// 界面、交互与自检
+// =====================================================================
+const canvas = document.getElementById('gl');
+const ui = {
+  listPanel: document.getElementById('listPanel'),
+  infoName: document.getElementById('infoName'),
+  infoKind: document.getElementById('infoKind'),
+  infoEn: document.getElementById('infoEn'),
+  liveRows: document.getElementById('liveRows'),
+  staticRows: document.getElementById('staticRows'),
+  infoDesc: document.getElementById('infoDesc'),
+  dateText: document.getElementById('dateText'),
+  warnText: document.getElementById('warnText'),
+  speedSlider: document.getElementById('speedSlider'),
+  speedText: document.getElementById('speedText'),
+  playBtn: document.getElementById('playBtn'),
+  nowBtn: document.getElementById('nowBtn'),
+};
+
+function speedToDaysPerSec(v) {
+  return Math.sign(v) * 1.157407e-5 * Math.pow(10, Math.abs(v) / 100 * 8.55);
+}
+function formatSpeed(v) {
+  if (v === 0) return '实时 1 秒/秒';
+  const dps = Math.abs(speedToDaysPerSec(v));
+  const sec = dps * 86400;
+  let val, unit;
+  if (sec < 60) { val = sec; unit = '秒/秒'; }
+  else if (sec < 3600) { val = sec / 60; unit = '分/秒'; }
+  else if (dps < 1) { val = sec / 3600; unit = '小时/秒'; }
+  else if (dps < 365.25) { val = dps; unit = '天/秒'; }
+  else { val = dps / 365.25; unit = '年/秒'; }
+  let num;
+  if (val >= 100) num = val.toFixed(0);
+  else if (val >= 10) num = val.toFixed(1);
+  else num = val.toFixed(2);
+  return (v < 0 ? '倒放 ' : '') + num + ' ' + unit;
+}
+
+function resize() {
+  const cssW = Math.max(2, window.innerWidth);
+  const cssH = Math.max(2, window.innerHeight);
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.8);
+  const w = Math.max(2, Math.floor(cssW * dpr * state.renderScale));
+  const h = Math.max(2, Math.floor(cssH * dpr * state.renderScale));
+  state.cssW = cssW; state.cssH = cssH; state.dpr = dpr;
+  if (w === state.width && h === state.height && TGT.w === w && TGT.h === h) return;
+  state.width = w; state.height = h;
+  canvas.width = w; canvas.height = h;
+  createTargets(w, h);
+}
+
+// ---------- 标签 ----------
+const labelEls = {};
+function initLabels() {
+  const container = document.getElementById('labels');
+  container.innerHTML = '';
+  for (const b of bodies) {
+    const el = document.createElement('div');
+    el.className = 'body-label' + (b.kind === 'moon' ? ' moon' : '');
+    el.textContent = b.name;
+    container.appendChild(el);
+    labelEls[b.key] = el;
+  }
+}
+function updateLabels(vp, eye) {
+  const show = state.show.labels;
+  const W = state.cssW, H = state.cssH;
+  const tanHalf = Math.tan(state.cam.fov / 2);
+  for (const b of bodies) {
+    const el = labelEls[b.key];
+    if (!el) continue;
+    if (!show || (b.kind === 'moon' && !state.show.moons) || (b.kind === 'comet' && !state.show.comet)) {
+      el.style.opacity = '0';
+      continue;
+    }
+    const clip = transformPoint(vp, b.world);
+    if (clip[3] <= 0.01) { el.style.opacity = '0'; continue; }
+    const ndcX = clip[0] / clip[3], ndcY = clip[1] / clip[3];
+    const sx = (ndcX * 0.5 + 0.5) * W;
+    const sy = (1 - (ndcY * 0.5 + 0.5)) * H;
+    const labelR = b.kind === 'comet' ? Math.max(b.displayRadius, 0.6) : b.displayRadius;
+    const rPx = labelR / (clip[3] * tanHalf) * (H / 2);
+    let op = clamp((rPx - 0.4) / 2.5, 0, 1) * 0.95;
+    if (sx < -80 || sx > W + 80 || sy < -40 || sy > H + 40) op = 0;
+    const yOff = Math.min(rPx, 48) + 8;
+    if (b.kind === 'moon') {
+      el.style.transform = 'translate(' + sx.toFixed(1) + 'px,' + (sy + yOff).toFixed(1) + 'px) translate(-50%, 0%)';
+    } else {
+      el.style.transform = 'translate(' + sx.toFixed(1) + 'px,' + (sy - yOff).toFixed(1) + 'px) translate(-50%, -100%)';
+    }
+    el.style.opacity = op.toFixed(3);
+    el.classList.toggle('sel', b.key === state.selected);
+  }
+}
+
+// ---------- 列表与选择 ----------
+function initList() {
+  const panel = ui.listPanel;
+  panel.innerHTML = '';
+  const groups = [
+    { title: '恒星', keys: ['sun'] },
+    { title: '行星', keys: ['mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'io', 'europa', 'ganymede', 'callisto', 'saturn', 'titan', 'uranus', 'neptune', 'triton'] },
+    { title: '矮行星', keys: ['pluto', 'charon'] },
+    { title: '彗星', keys: ['halley'] },
+  ];
+  for (const g of groups) {
+    const t = document.createElement('div');
+    t.className = 'list-title';
+    t.textContent = g.title;
+    panel.appendChild(t);
+    for (const k of g.keys) {
+      const b = bodyByKey[k];
+      if (!b) continue;
+      const el = document.createElement('div');
+      el.className = 'body-item' + (b.kind === 'moon' ? ' sub' : '');
+      el.dataset.key = k;
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      const rgb = 'rgb(' + b.color.map(c => Math.round(c * 255)).join(',') + ')';
+      dot.style.background = rgb;
+      dot.style.color = rgb;
+      const nm = document.createElement('span');
+      nm.textContent = b.name;
+      el.appendChild(dot);
+      el.appendChild(nm);
+      if (b.kind === 'dwarf') {
+        const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = '矮行星'; el.appendChild(tag);
+      } else if (b.kind === 'moon') {
+        const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = bodyByKey[b.parent.key].name; el.appendChild(tag);
+      }
+      el.addEventListener('click', () => focusOn(k, true));
+      panel.appendChild(el);
+    }
+  }
+}
+function refreshSelectionUI() {
+  document.querySelectorAll('.body-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.key === state.selected);
+  });
+}
+function focusOn(key, setDist) {
+  const b = bodyByKey[key];
+  if (!b) return;
+  state.selected = key;
+  if (setDist) {
+    let d;
+    if (b.kind === 'star') d = 30;
+    else if (b.kind === 'comet') d = 1.2;
+    else d = Math.max(b.displayRadius * 8.5, 0.8);
+    state.cam.desiredDist = d;
+  }
+  refreshSelectionUI();
+  buildInfoPanel();
+}
+
+// ---------- 信息面板 ----------
+let liveUpdaters = [];
+function kvRow(container, k) {
+  const kd = document.createElement('div');
+  kd.className = 'k';
+  kd.textContent = k;
+  const vd = document.createElement('div');
+  vd.className = 'v';
+  container.appendChild(kd);
+  container.appendChild(vd);
+  return vd;
+}
+function buildInfoPanel() {
+  const b = bodyByKey[state.selected];
+  if (!b) return;
+  const kindMap = { star: '恒星', planet: '行星', dwarf: '矮行星', moon: '卫星', comet: '周期彗星' };
+  ui.infoName.textContent = b.name;
+  ui.infoKind.textContent = kindMap[b.kind] || '';
+  ui.infoEn.textContent = b.en || '';
+  ui.infoDesc.textContent = (b.info && b.info.desc) || '';
+  ui.liveRows.innerHTML = '';
+  liveUpdaters = [];
+  const addLive = (label, fn) => {
+    const vd = kvRow(ui.liveRows, label);
+    liveUpdaters.push(() => { const t = fn(); if (vd.textContent !== t) vd.textContent = t; });
+  };
+  if (b.kind === 'star') {
+    addLive('距地球', () => fmtDistAU(bodyByKey.earth.rAU));
+    addLive('光行时', () => fmtLightTime(bodyByKey.earth.rAU));
+    addLive('自转周期', () => '25.4 天（赤道）');
+    addLive('表面温度', () => '5,772 K');
+  } else if (b.kind === 'moon') {
+    addLive('距母行星', () => fmtKm(b.info.orbitKm));
+    addLive('公转周期', () => Math.abs(b.info.periodDays).toFixed(4) + ' 天' + (b.info.periodDays < 0 ? '（逆行）' : ''));
+    addLive('轨道速度', () => (TAU * b.info.orbitKm / (Math.abs(b.info.periodDays) * 86400)).toFixed(2) + ' km/s');
+    addLive('与地球距离', () => b.parent.key === 'earth' ? '—（地月系统内）' : fmtDistAU(b.distEarth));
+    addLive('光行时', () => b.parent.key === 'earth' ? '—' : fmtLightTime(b.distEarth));
+  } else if (b.kind === 'comet') {
+    addLive('日心距离', () => fmtDistAU(b.rAU));
+    addLive('黄经 / 黄纬', () => b.lonDeg.toFixed(1) + '° / ' + b.latDeg.toFixed(2) + '°');
+    addLive('与地球距离', () => fmtDistAU(b.distEarth));
+    addLive('光行时', () => fmtLightTime(b.distEarth));
+    addLive('近日点 / 远日点', () => (COMET.a * (1 - COMET.e)).toFixed(3) + ' / ' + (COMET.a * (1 + COMET.e)).toFixed(2) + ' AU');
+    addLive('轨道速度', () => b.speedKmS.toFixed(2) + ' km/s');
+  } else {
+    addLive('日心距离', () => fmtDistAU(b.rAU));
+    addLive('黄经 / 黄纬', () => b.lonDeg.toFixed(1) + '° / ' + b.latDeg.toFixed(2) + '°');
+    addLive('与地球距离', () => b.key === 'earth' ? '—（当前行星）' : fmtDistAU(b.distEarth));
+    addLive('光行时', () => b.key === 'earth' ? '—' : fmtLightTime(b.distEarth));
+    addLive('近日点 / 远日点', () => (b.info.el.a * (1 - b.info.el.e)).toFixed(3) + ' / ' + (b.info.el.a * (1 + b.info.el.e)).toFixed(2) + ' AU');
+    addLive('轨道速度', () => b.speedKmS.toFixed(2) + ' km/s');
+  }
+  ui.staticRows.innerHTML = '';
+  const addStatic = (k, v) => { kvRow(ui.staticRows, k).textContent = v; };
+  if (b.kind === 'planet' || b.kind === 'dwarf') {
+    addStatic('半径', fmtKm(b.info.radiusKm));
+    addStatic('质量', b.info.mass);
+    addStatic('公转周期', b.info.period);
+    addStatic('卫星数', b.info.moons);
+    addStatic('表面温度', b.info.temp);
+    addStatic('轨道偏心率', b.info.el.e.toFixed(4));
+    addStatic('轨道倾角', b.info.el.I.toFixed(2) + '°');
+    addStatic('转轴倾角', b.info.tiltText);
+    addStatic('大气成分', b.info.atmo);
+  } else if (b.kind === 'moon') {
+    addStatic('半径', fmtKm(b.info.radiusKm));
+    addStatic('轨道半径', fmtKm(b.info.orbitKm));
+    addStatic('公转周期', Math.abs(b.info.periodDays).toFixed(4) + ' 天' + (b.info.periodDays < 0 ? '（逆行）' : ''));
+    addStatic('轨道倾角', b.info.inc + '°');
+    addStatic('参考面', b.info.ref === 'ecliptic' ? '黄道面' : '母行星赤道面');
+    addStatic('大气', b.info.atmo);
+  } else if (b.kind === 'star') {
+    addStatic('半径', fmtKm(b.info.radiusKm));
+    addStatic('质量', b.info.mass);
+    addStatic('自转周期', '约 25.4 天（赤道）');
+    addStatic('表面温度', b.info.temp);
+    addStatic('成分', b.info.atmo);
+  } else if (b.kind === 'comet') {
+    addStatic('核尺寸', '约 15 × 8 km');
+    addStatic('质量', b.info.mass);
+    addStatic('公转周期', b.info.period);
+    addStatic('轨道偏心率', COMET.e.toFixed(5));
+    addStatic('轨道倾角', COMET.I.toFixed(2) + '°（逆行）');
+    addStatic('近日点距离', (COMET.a * (1 - COMET.e)).toFixed(3) + ' AU');
+    addStatic('远日点距离', (COMET.a * (1 + COMET.e)).toFixed(2) + ' AU');
+    addStatic('挥发分', b.info.atmo);
+  }
+  updateLiveRows();
+}
+function updateLiveRows() {
+  for (const fn of liveUpdaters) {
+    try { fn(); } catch (e) { /* 忽略单行更新失败 */ }
+  }
+}
+let infoTimer = 0;
+function updateInfoThrottled(dt) {
+  infoTimer += dt;
+  if (infoTimer < 0.09) return;
+  infoTimer = 0;
+  updateTimeUI();
+  updateLiveRows();
+}
+function updateTimeUI() {
+  const d = jdToDate(state.simJD);
+  const t = fmtDateUTC(d);
+  if (ui.dateText.textContent !== t) ui.dateText.textContent = t;
+  const out = state.simJD < JD_MIN_VALID || state.simJD > JD_MAX_VALID;
+  ui.warnText.classList.toggle('on', out);
+  const sp = formatSpeed(state.speed);
+  if (ui.speedText.textContent !== sp) ui.speedText.textContent = sp;
+  const pb = state.paused ? '▶' : '⏸';
+  if (ui.playBtn.textContent !== pb) ui.playBtn.textContent = pb;
+}
+
+// ---------- 控件 ----------
+function initToggles() {
+  const bind = (id, key) => {
+    const el = document.getElementById(id);
+    el.checked = !!state.show[key];
+    el.addEventListener('change', () => { state.show[key] = el.checked; });
+  };
+  bind('tgOrbits', 'orbits');
+  bind('tgLabels', 'labels');
+  bind('tgMoons', 'moons');
+  bind('tgBelt', 'belt');
+  bind('tgComet', 'comet');
+  bind('tgBloom', 'bloom');
+  const real = document.getElementById('tgReal');
+  real.checked = false;
+  real.addEventListener('change', () => {
+    state.show.realScale = real.checked;
+    state.compressTarget = real.checked ? COMPRESS_REAL : COMPRESS_DEFAULT;
+  });
+}
+function togglePause() {
+  state.paused = !state.paused;
+  updateTimeUI();
+}
+function initControls() {
+  ui.playBtn.addEventListener('click', togglePause);
+  ui.speedSlider.addEventListener('input', () => {
+    state.speed = parseFloat(ui.speedSlider.value) || 0;
+    updateTimeUI();
+  });
+  ui.nowBtn.addEventListener('click', () => {
+    state.simJD = dateToJD(Date.now());
+    state.speed = 0;
+    ui.speedSlider.value = '0';
+    state.paused = false;
+    updateTimeUI();
+  });
+  window.addEventListener('keydown', (e) => {
+    const tag = e.target && e.target.tagName;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      togglePause();
+    } else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+      if (tag === 'INPUT' && e.target.type !== 'range') return;
+      e.preventDefault();
+      const dir = e.code === 'ArrowLeft' ? -4 : 4;
+      state.speed = clamp(state.speed + dir, -100, 100);
+      ui.speedSlider.value = String(state.speed);
+      updateTimeUI();
+    } else if (e.code === 'KeyH') {
+      document.body.classList.toggle('ui-hidden');
+    }
+  });
+}
+
+// ---------- 指针：旋转 / 缩放 / 拾取 ----------
+function pickBody(clientX, clientY) {
+  const W = state.cssW, H = state.cssH;
+  const cam = updateCamera(0);
+  const tanHalf = Math.tan(state.cam.fov / 2);
+  let best = null, bestScore = 1e9;
+  for (const b of bodies) {
+    if (b.kind === 'moon' && !state.show.moons) continue;
+    if (b.kind === 'comet' && !state.show.comet) continue;
+    const clip = transformPoint(cam.vp, b.world);
+    if (clip[3] <= 0.01) continue;
+    const sx = (clip[0] / clip[3] * 0.5 + 0.5) * W;
+    const sy = (1 - (clip[1] / clip[3] * 0.5 + 0.5)) * H;
+    const labelR = b.kind === 'comet' ? 0.5 : b.displayRadius;
+    const rPx = labelR / (clip[3] * tanHalf) * (H / 2);
+    const thresh = Math.max(rPx + 4, 14);
+    const d = Math.hypot(clientX - sx, clientY - sy);
+    if (d < thresh) {
+      const score = d / thresh;
+      if (score < bestScore) { bestScore = score; best = b; }
+    }
+  }
+  return best;
+}
+function initPointer() {
+  const pointers = new Map();
+  let dragging = false, moved = 0, downX = 0, downY = 0, downTime = 0, lastX = 0, lastY = 0;
+  let pinchDist = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 忽略 */ }
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      dragging = true; moved = 0;
+      downX = lastX = e.clientX; downY = lastY = e.clientY;
+      downTime = performance.now();
+      canvas.classList.add('dragging');
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1 && dragging) {
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      moved += Math.abs(dx) + Math.abs(dy);
+      state.cam.yaw -= dx * 0.005;
+      state.cam.pitch = clamp(state.cam.pitch + dy * 0.005, -1.45, 1.45);
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const nd = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (pinchDist > 0 && nd > 0) {
+        state.cam.desiredDist = clamp(state.cam.desiredDist * (pinchDist / nd), 0.12, 1800);
+      }
+      pinchDist = nd;
+    }
+  });
+  const endPointer = (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if (pointers.size === 0) {
+      canvas.classList.remove('dragging');
+      if (dragging && moved < 6 && performance.now() - downTime < 500) {
+        const b = pickBody(e.clientX, e.clientY);
+        if (b) focusOn(b.key, true);
+      }
+      dragging = false;
+    } else if (pointers.size === 1) {
+      const p = [...pointers.values()][0];
+      lastX = p.x; lastY = p.y;
+    }
+  };
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    state.cam.desiredDist = clamp(state.cam.desiredDist * Math.exp(e.deltaY * 0.001), 0.12, 1800);
+  }, { passive: false });
+}
+
+// ---------- URL hash 调试参数 ----------
+function parseHash() {
+  const h = location.hash.replace(/^#/, '');
+  state.hashHasDist = false;
+  if (!h) return;
+  const params = {};
+  for (const part of h.split('&')) {
+    const idx = part.indexOf('=');
+    if (idx < 0) params[decodeURIComponent(part)] = '';
+    else params[decodeURIComponent(part.slice(0, idx))] = decodeURIComponent(part.slice(idx + 1));
+  }
+  if (params.jd) state.simJD = parseFloat(params.jd);
+  if (params.paused === '1') state.paused = true;
+  if (params.speed !== undefined) state.speed = clamp(parseFloat(params.speed) || 0, -100, 100);
+  if (params.focus && bodyByKey[params.focus]) state.selected = params.focus;
+  if (params.dist) { state.cam.desiredDist = parseFloat(params.dist); state.cam.dist = state.cam.desiredDist; state.hashHasDist = true; }
+  if (params.yaw !== undefined) state.cam.yaw = parseFloat(params.yaw);
+  if (params.pitch !== undefined) state.cam.pitch = parseFloat(params.pitch);
+  if (params.sunside === '1') state.sunside = true;
+  if (params.autotest === '1') state.autotest = true;
+  if (params.msaa !== undefined) state.msaaSamples = parseInt(params.msaa, 10) || 0;
+  if (params.bench === '1') state.bench = true;
+  if (params.ui === '0') document.body.classList.add('ui-hidden');
+  if (params.noadapt === '1') adaptiveOff = true;
+  if (params.bloom === '0') state.show.bloom = false;
+  if (params.orbits === '0') state.show.orbits = false;
+  if (params.labels === '0') state.show.labels = false;
+  if (params.belt === '0') state.show.belt = false;
+  if (params.comet === '0') state.show.comet = false;
+  if (params.moons === '0') state.show.moons = false;
+  if (params.real === '1') { state.compressTarget = COMPRESS_REAL; state.compress = COMPRESS_REAL; }
+  if (state.paused) {
+    // 保持 simJD
+  }
+  if (params.speed !== undefined) ui.speedSlider.value = String(state.speed);
+}
+
+// ---------- 自检（天文正确性） ----------
+function runSelfTest() {
+  try {
+    const jd = dateToJD(Date.UTC(2026, 7, 7, 12, 0, 0));
+    const stE = planetState(bodyByKey.earth.info, jd);
+    const stS = planetState(bodyByKey.saturn.info, jd);
+    const stN = planetState(bodyByKey.neptune.info, jd);
+    function ringSunAngle(key, jd2) {
+      const st = planetState(bodyByKey[key].info, jd2);
+      const w = eclToWorld(st.ecl);
+      const r = V3.len(w);
+      const sunDir = V3.mul(w, -1 / r);
+      return Math.asin(clamp(V3.dot(bodyByKey[key].basis.Y, sunDir), -1, 1)) * RAD;
+    }
+    const jd61 = dateToJD(Date.UTC(2061, 6, 28, 0, 0, 0));
+    const cs = cometState(jd61);
+    const csNow = cometState(jd);
+    diag.selftest = {
+      jd_2026_08_07_12utc: jd,
+      earth_r_AU: +stE.r.toFixed(4),
+      earth_lon_deg: +stE.lon.toFixed(2),
+      earth_speed_kms: +stE.speed.toFixed(3),
+      saturn_speed_kms: +stS.speed.toFixed(3),
+      neptune_r_AU: +stN.r.toFixed(3),
+      saturn_ring_sun_angle_2026_deg: +ringSunAngle('saturn', jd).toFixed(2),
+      saturn_ring_sun_angle_2033_deg: +ringSunAngle('saturn', dateToJD(Date.UTC(2033, 7, 7))).toFixed(2),
+      halley_r_2061_07_28_AU: +cs.r.toFixed(4),
+      halley_lon_2061_deg: +cs.lon.toFixed(1),
+      halley_r_2026_AU: +csNow.r.toFixed(3),
+      moon_period_ratio_io_europa_ganymede: [1, +(3.551181 / 1.769138).toFixed(3), +(7.154553 / 1.769138).toFixed(3)],
+      valid_jd_range: [JD_MIN_VALID, JD_MAX_VALID],
+      samples: diag.samples,
+      msaa: TGT.msaa,
+      extFloat: diag.extFloat,
+      glErrors: diag.glErrors.slice(),
+      errors: diag.errors.slice(),
+      fps: diag.fps,
+    };
+    document.getElementById('diag').textContent = JSON.stringify(diag, null, 1);
+  } catch (e) {
+    diag.errors.push('selftest: ' + e);
+  }
+}
+
+// ---------- 自动化自检（仅通过 URL hash 触发） ----------
+function runAutoTest() {
+  const out = {};
+  try {
+    state.paused = true;
+    state.simJD = 2461260;
+    state.speed = 0;
+    // 手动驱动 4 帧渲染
+    for (let i = 0; i < 4; i++) {
+      updateBodies(state.simJD, 0);
+      resize();
+      const cam = updateCamera(0.016);
+      state.invVP = cam.invVP;
+      const sunInfo = computeSunScreen(cam.eye, cam.vp, state.cam);
+      renderScene(cam.vp, cam.eye, cam.right, cam.up, sunInfo.uv, sunInfo.vis, i * 0.016);
+      renderPost(cam.eye, sunInfo.uv, sunInfo.vis, i * 0.016);
+      updateLabels(cam.vp, cam.eye);
+      updateLiveRows();
+    }
+    out.framesRendered = 4;
+    out.glErrorAfterRender = gl.getError();
+    // 聚焦切换
+    focusOn('earth', true);
+    out.selectedAfterFocus = state.selected;
+    out.infoName = ui.infoName.textContent;
+    out.liveRowsSample = ui.liveRows.textContent.slice(0, 80);
+    // 拾取：投影地球到屏幕再拾取
+    const cam2 = updateCamera(0);
+    const clip = transformPoint(cam2.vp, bodyByKey.earth.world);
+    const sx = (clip[0] / clip[3] * 0.5 + 0.5) * state.cssW;
+    const sy = (1 - (clip[1] / clip[3] * 0.5 + 0.5)) * state.cssH;
+    const picked = pickBody(sx, sy);
+    out.pickAtEarth = picked ? picked.key : null;
+    out.pickAtCorner = pickBody(2, 2) ? pickBody(2, 2).key : null;
+    // 速度映射
+    out.speed0 = formatSpeed(0);
+    out.speed50 = formatSpeed(50);
+    out.speed100 = formatSpeed(100);
+    out.speedNeg100 = formatSpeed(-100);
+    out.dps100 = +speedToDaysPerSec(100).toFixed(2);
+    // 真实比例过渡（模拟 0.4 秒）
+    state.compressTarget = COMPRESS_REAL;
+    for (let i = 0; i < 30; i++) {
+      const step = (1 / 60) / 0.4;
+      const diff = state.compressTarget - state.compress;
+      if (Math.abs(diff) <= step) state.compress = state.compressTarget;
+      else state.compress += Math.sign(diff) * step;
+    }
+    out.compressAfterTransition = +state.compress.toFixed(3);
+    state.compressTarget = COMPRESS_DEFAULT;
+    state.compress = COMPRESS_DEFAULT;
+    // 有效区间提示
+    state.simJD = JD_MAX_VALID + 10;
+    updateTimeUI();
+    out.warnShownOutsideRange = ui.warnText.classList.contains('on');
+    state.simJD = 2461260;
+    updateTimeUI();
+    out.warnHiddenInsideRange = !ui.warnText.classList.contains('on');
+    // 自转限速
+    const b = bodyByKey.earth;
+    const p0 = b.phase;
+    updateBodies(2461260, 10); // 10 天
+    out.spinDeltaClamped = +Math.abs(b.phase - p0).toFixed(3);
+    // 卫星显示距离（7.6）
+    out.titanDistOverSaturnRadius = +(bodyByKey.titan.moon.dispDist / bodyByKey.saturn.displayRadius).toFixed(3);
+    out.saturnRingOuter = bodyByKey.saturn.ring.outer;
+    // 木卫周期比
+    out.ioEuropaGanymede = [1, +(3.551181 / 1.769138).toFixed(3), +(7.154553 / 1.769138).toFixed(3)];
+    // 标签
+    updateLabels(cam2.vp, cam2.eye);
+    out.earthLabelOpacity = labelEls.earth.style.opacity;
+    out.earthLabelTransform = labelEls.earth.style.transform;
+    // 列表项数量
+    out.listItems = document.querySelectorAll('.body-item').length;
+    out.toggleCount = document.querySelectorAll('#togglePanel input').length;
+    diag.autotest = out;
+    const el = document.getElementById('diag');
+    if (el) el.textContent = JSON.stringify(diag, null, 1);
+  } catch (e) {
+    diag.autotest = { error: String((e && e.stack) || e) };
+  }
+}
+function runBench() {
+  try {
+    const N = 30;
+    const px = new Uint8Array(4);
+    // 预热
+    for (let i = 0; i < 3; i++) {
+      updateBodies(2461260, 0);
+      const cam = updateCamera(0.016);
+      state.invVP = cam.invVP;
+      const si = computeSunScreen(cam.eye, cam.vp, state.cam);
+      renderScene(cam.vp, cam.eye, cam.right, cam.up, si.uv, si.vis, 0);
+      renderPost(cam.eye, si.uv, si.vis, 0);
+    }
+    const t0 = performance.now();
+    for (let i = 0; i < N; i++) {
+      updateBodies(2461260 + i * 0.01, 0.0002);
+      const cam = updateCamera(0.016);
+      state.invVP = cam.invVP;
+      const si = computeSunScreen(cam.eye, cam.vp, state.cam);
+      renderScene(cam.vp, cam.eye, cam.right, cam.up, si.uv, si.vis, i * 0.016);
+      renderPost(cam.eye, si.uv, si.vis, i * 0.016);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    }
+    const ms = (performance.now() - t0) / N;
+    diag.bench = { msPerFrame: +ms.toFixed(2), width: state.width, height: state.height, dpr: state.dpr, renderScale: state.renderScale, samples: diag.samples };
+    const el = document.getElementById('diag');
+    if (el) el.textContent = JSON.stringify(diag, null, 1);
+  } catch (e) {
+    diag.bench = { error: String((e && e.stack) || e) };
+  }
+}
+
+// ---------- 启动 ----------
+function initGL() {
+  gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+  if (!gl) {
+    showFatal('当前浏览器不支持 WebGL2，无法运行本模型。\n请使用最新版 Chrome / Edge / Firefox / Safari。');
+    return false;
+  }
+  diag.webgl = true;
+  diag.extFloat = !!gl.getExtension('EXT_color_buffer_float');
+  try {
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    diag.renderer = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '';
+  } catch (e) { diag.renderer = ''; }
+  return true;
+}
+function showFatal(msg) {
+  const el = document.getElementById('fatal');
+  el.style.display = 'flex';
+  el.textContent = msg;
+  document.getElementById('loading').classList.add('done');
+}
+function initUI() {
+  initList();
+  initLabels();
+  initToggles();
+  initControls();
+  initPointer();
+}
+function boot() {
+  if (!initGL()) return;
+  try {
+    initPrograms();
+    initGeometry();
+    buildBackground();
+    initBodies();
+    initUI();
+    parseHash();
+    if (!isFinite(state.simJD) || state.simJD === 0) state.simJD = dateToJD(Date.now());
+    updateBodies(state.simJD, 0);
+    const fb = bodyByKey[state.selected];
+    if (fb) {
+      state.cam.target = [fb.world[0], fb.world[1], fb.world[2]];
+      if (state.sunside) {
+        const rw = V3.len(fb.world);
+        if (rw > 1e-6) {
+          state.cam.yaw = Math.atan2(-fb.world[0] / rw, -fb.world[2] / rw);
+          state.cam.pitch = 0.25;
+        }
+      }
+      if (!state.hashHasDist && state.selected !== 'sun') {
+        state.cam.desiredDist = Math.max(fb.displayRadius * 8.5, 0.8);
+        state.cam.dist = state.cam.desiredDist;
+      }
+    }
+    if (!adaptiveOff) {
+      const dpr0 = Math.min(window.devicePixelRatio || 1, 1.8);
+      if (window.innerWidth * dpr0 * window.innerHeight * dpr0 > 4500000) state.renderScale = 0.8;
+    }
+    resize();
+    updateTimeUI();
+    buildInfoPanel();
+    refreshSelectionUI();
+    document.getElementById('loading').classList.add('done');
+    state.ready = true;
+    requestAnimationFrame(frame);
+    setInterval(() => {
+      const el = document.getElementById('diag');
+      if (el) el.textContent = JSON.stringify(diag, null, 1);
+    }, 1000);
+    setTimeout(runSelfTest, 200);
+    if (state.autotest) setTimeout(runAutoTest, 500);
+    if (state.bench) setTimeout(runBench, 500);
+  } catch (err) {
+    diag.errors.push(String((err && err.stack) || err));
+    showFatal('初始化失败：\n' + (err && err.message ? err.message : err));
+    console.error(err);
+  }
+}
+window.__solar = { state, bodies, bodyByKey, runBench, runAutoTest, focusOn, pickBody, updateBodies, updateCamera, renderScene, renderPost };
+boot();
+})();
+</script>
+</body>
+</html>
