@@ -538,6 +538,38 @@ export const BLACKHOLE_WORKS = [{
     note: "自动项 68.5/68.5，六项画面一致性和 30 项自检通过。S2 位置和每圈 12.17′ 的进动通过。S 星团扩展的 36 个常规数值检查通过，另扫 5,001 个日期发现 S14 有 7 个距离误差超过 3%，1998.56 年显示 4,070 AU，复算约 1,121 AU。其余实测值符合扩展评分要求。",
     noteEn: "All 68.5 automated points, six canvas consistency checks and 30 self-checks passed. S2 positions and 12.17 arcminutes of precession per orbit passed. All 36 standard S-star checks passed. A separate scan found S14 distance errors above 3% at 7 of 5,001 dates, including 4,070 AU at epoch 1998.56 versus about 1,121 AU. Other measurements satisfy the extension criteria."
   }
+}, {
+  id: "安天澜砥N2.7(Max)V1(AVLCode)V1", model: "安天澜砥 N2.7 (Max)",
+  file: "blackhole/安天澜砥N2.7(Max)V1(AVLCode)V1.html",
+  shot: "assets/shots/blackhole/安天澜砥N2.7(Max)V1(AVLCode)V1.jpg",
+  date: "261217", tier: 1, environment: "AVLCode", logo: "avlcode",
+  recommendation: "△△△", reason: "这个模型有别的用处…", reasonEn: "This model has other uses…",
+  tech: "WebGL2", lines: 3797, bytes: 169340, priceModel: null,
+  score: {
+    task: "blackhole-v1", reviewedAt: "2026-12-17",
+    base: { A1:4,A2:4,A3:4,B1:6,B2:6,C1:4,C2:5,C3a:1,C3b:1,C3c:1,C4:2,
+      F1:{hdr:1,bloom:1,aces:1},F2a:1.5,F2b:1.5,F3:{fps:17.7,renderScale:999/1920,adaptive:true,score:4},F4:2,
+      G1:2,G2:{working:8,score:16/9},G3:3,G4a:2,G4b:1 },
+    advanced: { H1:6,H2:3,H3a:1,H3b:1,H3c:1,I1:2,I2:4,I3:2,
+      J1:3,J2:3,J3:2,J4:2,J5:.5,R1a:1,R1b:1,R2a:2,R2b:1,R3:1,V1:1,V2:1 },
+    free: [
+      {name:"GW150914 引力波啁啾",usable:1,number:1,computed:1,integrated:0},
+      {name:"视界内固有时上限与潮汐力",usable:1,number:1,computed:1,integrated:1},
+      {name:"吸积盘热斑与光变曲线",usable:1,number:1,computed:1,integrated:1},
+      {name:"圆轨道时间膨胀",usable:1,number:1,computed:1,integrated:0},
+      {name:"S 星团与 S2 近心红移",usable:1,number:1,computed:1,integrated:1}
+    ], rootCauses: [], fatal: null,
+    performanceDeduction: {source:"author",points:2,reason:"按作者要求，性能扣 2 分。"},
+    deductions: [
+      {points:2/9,zh:"倒放时主时钟从 54.31 M 回退到 43.64 M，粒子时钟停在 57.62 M，半径也停在 15.61 M。九项控件中八项有效。",en:"During reverse playback the main clock fell from 54.31 M to 43.64 M while the particle stayed at 57.62 M and radius 15.61 M. Eight of nine controls work."},
+      {points:0.5,zh:"低速播放时粒子移动却不留轨迹。半径 8 M 的圆轨道以约 2 M/s 运行，粒子走过约 30°，轨迹仍只有起点。加速后才开始画线。",en:"At about 2 M/s a circular particle at radius 8 M travels about 30° while the path retains only its starting point. The trail appears at higher speed."},
+      {points:0.5,zh:"克尔粒子的势图仍使用史瓦西公式。自转 0.998、半径 1.6 M 的稳定圆轨道，E² 为 0.53136，图上 V² 算成 −0.47794，位置点被压到图底。",en:"The display uses a Schwarzschild potential even for Kerr orbits. At spin 0.998 and radius 1.6 M the circular orbit has E² = 0.53136. The plot computes V² = −0.47794 and clips the marker to the baseline."},
+      {points:0.5,zh:"自转 0.998、半径 3 M 的圆轨道运行 4.35 圈，半径波动不到 0.000001 M，面板把数值噪声当成近心点，显示累计进动 435.8°。",en:"After 4.35 turns at spin 0.998 and radius 3 M, the circular orbit varies in radius by less than 0.000001 M. The panel counts numerical noise as periapses and reports 435.8° of precession."},
+      {points:2,zh:"按作者要求，性能扣 2 分。",en:"The author requested a two-point performance deduction."}
+    ],
+    note: "自动项 68.5/68.5，六项画面一致性和 48 项自检通过。S2 每圈进动实测 12.1667′，牛顿对照与相对论粒子的初始位置和速度一致。五项自由发挥共 18 分。引力波和时间膨胀为独立计算器，各得 3 分。热斑光变曲线未体现倾角变化，S14 在 1998.56 年等少数时点跳位。",
+    noteEn: "All 68.5 automated points, six canvas checks and 48 self-checks passed. S2 advances 12.1667 arcminutes per orbit. The Newtonian comparison matches the initial position and velocity of the relativistic particle. The five extras earn 18 points. The independent chirp and time dilation calculators earn three each. The spot curve ignores inclination and S14 jumps at a few epochs including 1998.56."
+  }
 }];
 
 export const BLACKHOLE_GROUPS = [

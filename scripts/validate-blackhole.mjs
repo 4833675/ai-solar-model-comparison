@@ -5,7 +5,7 @@ import {BLACKHOLE_WORKS,BLACKHOLE_GROUPS,blackholeScore,blackholeRows,blackholeT
 
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
-assert.equal(BLACKHOLE_WORKS.length,20,'One pinned example and nineteen published submissions');
+assert.equal(BLACKHOLE_WORKS.length,21,'One pinned example and twenty published submissions');
 const w=BLACKHOLE_WORKS[0];
 assert.equal(w.id,'Fable5.2(Max)(Claude Code)');assert.equal(w.example,true);assert.ok(!w.reference);
 assert.equal(w.tier,1);assert.equal(w.recommendation,'△△△△△');assert.equal(w.reason,'示例、未按任务文档执行、任务发布者');assert.equal(w.environment,'Claude Code');
@@ -261,6 +261,25 @@ assert.deepEqual([flashScore.base,flashScore.advanced,flashScore.free,flashScore
 assert.equal(hash(await readFile(flash1214.file)), 'f1ff4758fc2465a150b2b676c3ed015aa263e2c36cc4bb3d0bb677c39e88e8d0');
 assert.equal(hash(await readFile(flash1214.shot)), '7981e59c4482c29053187d833f13e9ebe039b3d2345096e9ad9046bacb7f7d4b');
 
+const n27 = BLACKHOLE_WORKS.find(work => work.id === '安天澜砥N2.7(Max)V1(AVLCode)V1');
+assert.deepEqual(
+  [n27.model, n27.date, n27.tier, n27.environment, n27.recommendation, n27.reason, n27.reasonEn, n27.logo, n27.priceModel],
+  ['安天澜砥 N2.7 (Max)', '261217', 1, 'AVLCode', '△△△', '这个模型有别的用处…', 'This model has other uses…', 'avlcode', null],
+);
+assert.equal(n27.score.base.F3.score, 4);
+assert.deepEqual(n27.score.performanceDeduction, {source:'author', points:2, reason:'按作者要求，性能扣 2 分。'});
+const n27Score = blackholeScore(n27);
+close(n27Score.base, 520/9);
+close(n27Score.exact, 2057/18);
+assert.deepEqual(
+  [n27Score.advanced, n27Score.free, n27Score.adjustment, n27Score.performanceDeduction, n27Score.total],
+  [38.5, 18, 0, 2, 114],
+);
+assert.equal(hash(await readFile(n27.file)), '92a3f1596ee02bfda2b3293195b818cfa16b29c4d9160683e77abdd3c636a86c');
+assert.equal(hash(await readFile(n27.shot)), '56eba8134c7385309daa60b0a68564d59c0901161ac7c7c05d3c0900d6fa487e');
+assert.equal((await readFile(n27.file)).length, n27.bytes);
+assert.equal((await readFile(n27.file, 'utf8')).split('\n').length - 1, n27.lines);
+
 const m4 = BLACKHOLE_WORKS.find(work => work.id === 'MiniMaxM4(Max)(MiniMaxCode)V1');
 assert.deepEqual(
   [m4.model, m4.date, m4.environment, m4.tier, m4.recommendation, m4.reason, m4.priceModel],
@@ -279,10 +298,10 @@ assert.equal(hash(await readFile(m4.shot)), 'b8f466907d94c17f919cdc247ad8b2e289e
 assert.equal((await readFile(m4.file)).length, m4.bytes);
 assert.equal((await readFile(m4.file, 'utf8')).split('\n').length - 1, m4.lines);
 
-assert.deepEqual(blackholeRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,astra63High.id,astra63.id,sonnet.id,neon.id,haiku.id,carbon.id,astraV2.id,hydrogen.id,astraId,argon.id,sol.id,sol62Id,hy.id,d.id,flash1214.id,m4.id,kimiId,m.id]);
-assert.deepEqual(blackholeRows(BLACKHOLE_WORKS,'score',1).map(w=>w.id),[w.id,m.id,kimiId,m4.id,d.id,flash1214.id,hy.id,sol.id,sol62Id,argon.id,astraId,hydrogen.id,astraV2.id,carbon.id,neon.id,haiku.id,astra63High.id,astra63.id,sonnet.id,o.id]);
+assert.deepEqual(blackholeRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,astra63High.id,astra63.id,sonnet.id,neon.id,haiku.id,carbon.id,astraV2.id,n27.id,hydrogen.id,astraId,argon.id,sol.id,sol62Id,hy.id,d.id,flash1214.id,m4.id,kimiId,m.id]);
+assert.deepEqual(blackholeRows(BLACKHOLE_WORKS,'score',1).map(w=>w.id),[w.id,m.id,kimiId,m4.id,d.id,flash1214.id,hy.id,sol.id,sol62Id,argon.id,astraId,hydrogen.id,n27.id,astraV2.id,carbon.id,neon.id,haiku.id,astra63High.id,astra63.id,sonnet.id,o.id]);
 assert.deepEqual(BLACKHOLE_WORKS.filter(work=>work.archived),[d,m,sol,argon],'Keep archived submissions accessible by direct URL and out of the table');
-assert.deepEqual(blackholeTableRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,astra63.id,sonnet.id,neon.id,haiku.id,carbon.id,astraV2.id,hydrogen.id,sol62Id,hy.id,flash1214.id,m4.id,kimiId]);
+assert.deepEqual(blackholeTableRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,astra63.id,sonnet.id,neon.id,haiku.id,carbon.id,astraV2.id,n27.id,hydrogen.id,sol62Id,hy.id,flash1214.id,m4.id,kimiId]);
 for(const key of ['score','tier','model','date','recommendation','lines','environment','tech'])for(const direction of [-1,1]){
  const other=structuredClone(flash1214);other.id='sort-fixture';other.model='A';other.date='250101';other.tier=3;
  assert.equal(blackholeRows([other,d,w],key,direction)[0].id,w.id,'Example stays pinned outside every sort');
