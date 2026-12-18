@@ -3,6 +3,115 @@
   'use strict';
 
   window.SCORES = {
+"安天澜砥N2.7(Max)V2":{
+  "reference": false,
+  "featureMap": {
+    "rings": 0.4,
+    "belt": 1,
+    "bloom": 1,
+    "aces": 0,
+    "atmo": 0.4
+  },
+  "orbitModel": {
+    "geometry": 1,
+    "kepler": 1,
+    "elements": 1,
+    "orientation": 1,
+    "epoch": 1
+  },
+  "orbitRuntime": {
+    "pathFit": 1,
+    "stability": 1
+  },
+  "moons": 8,
+  "hasEarthMoon": true,
+  "earthMoonValid": true,
+  "moonEvidence": [
+    {
+      "id": "moon",
+      "parent": "earth",
+      "quality": 1,
+      "actualInclinationDeg": 5.15662,
+      "reference": "ecliptic",
+      "reason": "按全局反射坐标还原后，相对黄道顺行，周期 27.321661 天。"
+    },
+    {
+      "id": "io",
+      "parent": "jupiter",
+      "quality": 0,
+      "actualInclinationDeg": 3.181958,
+      "reference": "parent equator",
+      "reason": "木卫一直接绕黄道参考面设置倾角，未转换到母星赤道。实测相对母星赤道为 3.18°。"
+    },
+    {
+      "id": "europa",
+      "parent": "jupiter",
+      "quality": 0,
+      "actualInclinationDeg": 3.181958,
+      "reference": "parent equator",
+      "reason": "木卫二直接绕黄道参考面设置倾角，未转换到母星赤道。实测相对母星赤道为 3.18°。"
+    },
+    {
+      "id": "ganymede",
+      "parent": "jupiter",
+      "quality": 0,
+      "actualInclinationDeg": 3.332974,
+      "reference": "parent equator",
+      "reason": "木卫三直接绕黄道参考面设置倾角，未转换到母星赤道。实测相对母星赤道为 3.33°。"
+    },
+    {
+      "id": "callisto",
+      "parent": "jupiter",
+      "quality": 0,
+      "actualInclinationDeg": 3.570502,
+      "reference": "parent equator",
+      "reason": "木卫四直接绕黄道参考面设置倾角，未转换到母星赤道。实测相对母星赤道为 3.57°。"
+    },
+    {
+      "id": "enceladus",
+      "parent": "saturn",
+      "quality": 0,
+      "actualInclinationDeg": 26.735688,
+      "reference": "parent equator",
+      "reason": "土卫二直接绕黄道参考面设置倾角，未转换到母星赤道。实测相对母星赤道为 26.74°。"
+    },
+    {
+      "id": "titan",
+      "parent": "saturn",
+      "quality": 0,
+      "actualInclinationDeg": 26.820862,
+      "reference": "parent equator",
+      "reason": "土卫六直接绕黄道参考面设置倾角，未转换到母星赤道。实测相对母星赤道为 26.82°。"
+    },
+    {
+      "id": "triton",
+      "parent": "neptune",
+      "quality": 0,
+      "actualInclinationDeg": 149.628377,
+      "reference": "parent equator",
+      "reason": "海卫一直接绕黄道参考面设置倾角，未转换到母星赤道。实测相对母星赤道为 149.63°。逆行方向正确，参考倾角约 157°。"
+    }
+  ],
+  "halley": false,
+  "otherComets": 0,
+  "correctness": {
+    "runtime": 5,
+    "data": 3,
+    "integrity": 5
+  },
+  "visualBase": null,
+  "interaction": {
+    "drag": 1,
+    "zoom": 0.5,
+    "focus": 1,
+    "follow": 0.5,
+    "pauseReset": 0.5
+  },
+  "fatal": null,
+  "note": "离线原生 WebGL。八大行星与冥王星在九个历元的位置符合 J2000 根数，两种距离模式下轨道线均贴合。8 颗卫星中，月球以 5.16° 相对黄道顺行，其余 7 颗的轨道倾角均未转到母星赤道。地球等六颗顺行行星的自转反向。月球公转四分之一圈后，地球在月球体固坐标中的方向变化约 175.75°，潮汐锁定失效。7,400 颗小天体随时间运动，泛光有效。土星仅向环投影，大气为边缘光，没有 ACES 或彗星。拖拽、聚焦、常速跟随和暂停有效。10 年/秒跟随地球时，80 帧中有 67 帧地心在画外。滚轮可进入土星，时间和视角分开复位，速度保留。",
+  "reviewedAt": "2026-12-18",
+  "reviewVersion": "V3-20261218"
+},
 "安天澜砥N2.7(Max)V1":{
   "reference": false,
   "featureMap": {
