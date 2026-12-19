@@ -40,6 +40,7 @@
     direction: 'up', count: 5, zh: '差点儿意思', en: 'It’s missing that little something.'
   };
   const PERSONAL_RECOMMENDATIONS = {
+    'Gemini 4 Helium (xhigh)': { direction: 'up', count: 3, zh: 'Antigravity太他妈烂了', en: 'Antigravity is fucking awful' },
     '安天澜砥 N2.7 (Max)': { direction: 'up', count: 3, zh: '这个模型有别的用处…', en: 'This model has other uses…' },
 "DeepSeek V4.1 Flash 1214 (Max)":{
   "direction": "up",

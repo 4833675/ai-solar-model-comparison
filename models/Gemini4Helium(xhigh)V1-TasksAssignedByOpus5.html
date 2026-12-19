@@ -1,0 +1,4899 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>太阳系实时运动模型 · WebGL2 星历模拟</title>
+<style>
+  :root {
+    --glass-bg: rgba(7, 10, 19, 0.66);
+    --glass-bg-strong: rgba(8, 12, 23, 0.80);
+    --glass-border: rgba(255, 255, 255, 0.10);
+    --glass-border-hi: rgba(138, 196, 255, 0.36);
+    --text-main: rgba(238, 243, 255, 0.94);
+    --text-dim: rgba(176, 190, 216, 0.68);
+    --text-faint: rgba(154, 170, 200, 0.48);
+    --accent: #7ec4ff;
+    --warn: #f5b960;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #020308;
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    user-select: none;
+  }
+
+  #gl-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+  }
+  #gl-canvas.dragging {
+    cursor: grabbing;
+  }
+
+  /* Overlay labels */
+  #labels-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 5;
+    transition: opacity 0.3s ease;
+  }
+  .body-label {
+    position: absolute;
+    transform: translate(10px, -50%);
+    pointer-events: auto;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: rgba(235, 242, 255, 0.88);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.8);
+    white-space: nowrap;
+    padding: 2px 5px 2px 2px;
+    border-radius: 3px;
+    transition: color 0.15s ease;
+    will-change: transform, opacity;
+  }
+  .body-label:hover {
+    color: #fff;
+  }
+  .body-label.selected {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .body-label.moon {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    color: rgba(205, 218, 240, 0.78);
+  }
+  .body-label .dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    opacity: 0.85;
+  }
+
+  /* UI Chrome wrapper */
+  #ui-root {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+    transition: opacity 0.32s ease;
+  }
+  body.ui-hidden #ui-root,
+  body.ui-hidden #labels-layer {
+    opacity: 0;
+    pointer-events: none;
+  }
+  body.ui-hidden #labels-layer .body-label {
+    pointer-events: none;
+  }
+
+  .panel {
+    pointer-events: auto;
+    background: var(--glass-bg);
+    backdrop-filter: blur(14px) saturate(135%);
+    -webkit-backdrop-filter: blur(14px) saturate(135%);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  /* Top header badge */
+  #title-badge {
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    padding: 9px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-width: 310px;
+  }
+  #title-badge h1 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: rgba(244, 248, 255, 0.96);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #title-badge h1 .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #6ce3a0;
+    box-shadow: 0 0 8px rgba(108, 227, 160, 0.8);
+  }
+  #title-badge .sub {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+  }
+  #scale-note {
+    color: var(--text-dim);
+  }
+  #scale-note.real-scale {
+    color: #8ee5b8;
+  }
+  #extrap-warning {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 6px 14px;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--warn);
+    border-color: rgba(245, 185, 96, 0.38);
+    background: rgba(34, 23, 8, 0.72);
+    display: none;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  #extrap-warning.visible {
+    display: flex;
+  }
+
+  /* Left body list */
+  #body-list-panel {
+    position: fixed;
+    top: 76px;
+    left: 14px;
+    bottom: 72px;
+    width: 192px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+  .panel-header {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--glass-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    flex-shrink: 0;
+  }
+  .collapse-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 3px;
+  }
+  .collapse-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  #body-list-scroll {
+    overflow-y: auto;
+    padding: 6px 0;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.16) transparent;
+  }
+  #body-list-scroll::-webkit-scrollbar {
+    width: 4px;
+  }
+  #body-list-scroll::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 2px;
+  }
+  .list-group-label {
+    padding: 7px 12px 3px;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    color: var(--text-faint);
+  }
+  .list-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    border-left: 2px solid transparent;
+    color: var(--text-main);
+    padding: 5px 12px 5px 11px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+  .list-item:hover {
+    background: rgba(255, 255, 255, 0.055);
+  }
+  .list-item.active {
+    background: rgba(126, 196, 255, 0.13);
+    border-left-color: var(--accent);
+    color: #fff;
+  }
+  .list-item.moon {
+    padding-left: 26px;
+    font-size: 11px;
+    color: var(--text-dim);
+    position: relative;
+  }
+  .list-item.moon::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    width: 6px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .list-item.moon.active {
+    color: var(--accent);
+  }
+  .list-swatch {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.15);
+  }
+  .list-item.moon .list-swatch {
+    width: 6px;
+    height: 6px;
+  }
+  .list-en {
+    margin-left: auto;
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+  }
+  #body-list-panel.collapsed {
+    bottom: auto;
+    width: 110px;
+  }
+  #body-list-panel.collapsed #body-list-scroll {
+    display: none;
+  }
+
+  /* Right info card */
+  #info-panel {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    width: 286px;
+    max-height: calc(100vh - 134px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #info-panel.collapsed #info-scroll {
+    display: none;
+  }
+  #info-scroll {
+    overflow-y: auto;
+    padding: 10px 14px 12px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.16) transparent;
+  }
+  #info-scroll::-webkit-scrollbar {
+    width: 4px;
+  }
+  #info-scroll::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 2px;
+  }
+  .info-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 2px;
+  }
+  #info-name {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #fff;
+  }
+  #info-en {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-family: var(--font-mono);
+  }
+  #info-kind {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--text-faint);
+    margin-bottom: 11px;
+  }
+  .section-tag {
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    color: var(--text-faint);
+    margin: 10px 0 6px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    text-transform: uppercase;
+  }
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px 10px;
+  }
+  .metric {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .metric.wide {
+    grid-column: 1 / -1;
+  }
+  .metric-k {
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+  }
+  .metric-v {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    color: rgba(235, 245, 255, 0.94);
+    letter-spacing: 0.01em;
+  }
+  .metric-v.accent {
+    color: #a9d6ff;
+  }
+  .static-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+  .static-table td {
+    padding: 2.5px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+    vertical-align: top;
+  }
+  .static-table td:first-child {
+    color: var(--text-dim);
+    width: 44%;
+    letter-spacing: 0.04em;
+  }
+  .static-table td:last-child {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: rgba(236, 242, 252, 0.9);
+    font-size: 10.5px;
+  }
+  #info-desc {
+    margin-top: 8px;
+    font-size: 11px;
+    line-height: 1.52;
+    color: rgba(208, 220, 240, 0.80);
+  }
+  #info-footnote {
+    margin-top: 6px;
+    font-size: 9.5px;
+    line-height: 1.42;
+    color: var(--text-faint);
+  }
+
+  /* Bottom-center transport bar */
+  #transport-bar {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .t-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+    border-radius: 6px;
+    height: 30px;
+    padding: 0 10px;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .t-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+  .t-btn.icon {
+    width: 30px;
+    padding: 0;
+  }
+  .t-btn.active {
+    background: rgba(126, 196, 255, 0.18);
+    border-color: var(--glass-border-hi);
+    color: #fff;
+  }
+  #datetime-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 148px;
+  }
+  #datetime-display {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    color: #eef5ff;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.02em;
+  }
+  #datetime-display:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  #jd-display {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 9px;
+    color: var(--text-faint);
+    letter-spacing: 0.04em;
+  }
+  #date-popover {
+    position: fixed;
+    bottom: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 20;
+    min-width: 248px;
+    background: var(--glass-bg-strong);
+  }
+  #date-popover.open {
+    display: flex;
+  }
+  #date-popover label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+  }
+  #date-input {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--glass-border);
+    border-radius: 6px;
+    color: #eef5ff;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 6px 8px;
+    color-scheme: dark;
+  }
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .preset-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--glass-border);
+    color: var(--text-dim);
+    border-radius: 4px;
+    padding: 3px 7px;
+    font-size: 10px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+  }
+  .preset-btn:hover {
+    color: #fff;
+    border-color: var(--glass-border-hi);
+  }
+  .speed-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 8px;
+    border-left: 1px solid var(--glass-border);
+  }
+  #speed-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 132px;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+  #speed-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid #09101f;
+    box-shadow: 0 0 8px rgba(126, 196, 255, 0.7);
+    cursor: pointer;
+  }
+  #speed-slider::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid #09101f;
+    box-shadow: 0 0 8px rgba(126, 196, 255, 0.7);
+    cursor: pointer;
+  }
+  #speed-readout {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    color: #b7dbff;
+    min-width: 82px;
+    text-align: right;
+  }
+
+  /* Bottom-right toggles */
+  #toggles-panel {
+    position: fixed;
+    bottom: 14px;
+    right: 14px;
+    padding: 9px 11px;
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 5px 10px;
+  }
+  .toggle-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    padding: 3px 4px;
+    border-radius: 4px;
+    transition: color 0.14s ease, background 0.14s ease;
+    white-space: nowrap;
+  }
+  .toggle-chip:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .toggle-chip .sw {
+    width: 24px;
+    height: 13px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    position: relative;
+    transition: background 0.18s ease, border-color 0.18s ease;
+    flex-shrink: 0;
+  }
+  .toggle-chip .sw::after {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.58);
+    transition: transform 0.18s ease, background 0.18s ease;
+  }
+  .toggle-chip.on {
+    color: rgba(235, 244, 255, 0.94);
+  }
+  .toggle-chip.on .sw {
+    background: rgba(126, 196, 255, 0.34);
+    border-color: rgba(126, 196, 255, 0.65);
+  }
+  .toggle-chip.on .sw::after {
+    transform: translateX(11px);
+    background: #dff0ff;
+  }
+  .toggle-chip.wide {
+    grid-column: 1 / -1;
+    padding-top: 5px;
+    margin-top: 2px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  /* Bottom-left hints */
+  #hotkey-hint {
+    position: fixed;
+    bottom: 18px;
+    left: 14px;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+    pointer-events: none;
+    line-height: 1.6;
+  }
+  #hotkey-hint kbd {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(220, 232, 252, 0.78);
+  }
+
+  /* Fallback overlay */
+  #error-overlay {
+    position: fixed;
+    inset: 0;
+    background: #04060d;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    padding: 24px;
+    text-align: center;
+  }
+  #error-overlay.visible {
+    display: flex;
+  }
+
+  @media (max-width: 1120px) {
+    #hotkey-hint { display: none; }
+    #toggles-panel { bottom: 72px; right: 14px; }
+    #info-panel { max-height: calc(100vh - 220px); width: 252px; }
+    #body-list-panel { width: 162px; bottom: 72px; }
+  }
+  @media (max-width: 780px) {
+    #body-list-panel { top: 72px; bottom: auto; max-height: 40vh; width: 150px; }
+    #info-panel { width: 220px; max-height: 44vh; }
+    #transport-bar { width: calc(100vw - 20px); max-width: 520px; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 7px 9px; }
+    .speed-group { border-left: none; padding-left: 0; }
+    #speed-slider { width: 110px; }
+    #toggles-panel { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="gl-canvas"></canvas>
+<div id="labels-layer"></div>
+
+<div id="ui-root">
+  <!-- Title -->
+  <div id="title-badge" class="panel">
+    <h1><span class="live-dot"></span>太阳系 · 实时星历</h1>
+    <div class="sub">JPL 轨道根数实时求解 · <span id="scale-note">径向幂律压缩，角位置精确</span></div>
+  </div>
+
+  <!-- Extrapolation warning -->
+  <div id="extrap-warning" class="panel">
+    <span>⚠</span><span>已超出根数有效区间（1800–2050 年，当前为外推值）</span>
+  </div>
+
+  <!-- Left body hierarchy list -->
+  <aside id="body-list-panel" class="panel">
+    <div class="panel-header">
+      <span>天体索引</span>
+      <button class="collapse-btn" id="btn-collapse-list" title="折叠/展开">−</button>
+    </div>
+    <div id="body-list-scroll"></div>
+  </aside>
+
+  <!-- Right info card -->
+  <aside id="info-panel" class="panel">
+    <div class="panel-header">
+      <span>天体星历与档案</span>
+      <button class="collapse-btn" id="btn-collapse-info" title="折叠/展开">−</button>
+    </div>
+    <div id="info-scroll">
+      <div class="info-title-row">
+        <div id="info-name">太阳</div>
+        <div id="info-en">SUN</div>
+      </div>
+      <div id="info-kind">G2V 黄矮星</div>
+
+      <div class="section-tag">实时星历（黄道历元 J2000）</div>
+      <div class="telemetry-grid" id="info-telemetry"></div>
+
+      <div class="section-tag">物理与轨道参数</div>
+      <table class="static-table" id="info-table"></table>
+
+      <div id="info-desc"></div>
+      <div id="info-footnote"></div>
+    </div>
+  </aside>
+
+  <!-- Bottom center transport bar -->
+  <div id="transport-bar" class="panel">
+    <button class="t-btn icon active" id="btn-play" title="播放 / 暂停 (空格)">❚❚</button>
+    <div id="datetime-wrap">
+      <button id="datetime-display" title="点击选择日期或跳转特定天象">2026-12-19 02:02:03</button>
+      <div id="jd-display">JD 2461393.585 · UTC</div>
+    </div>
+    <button class="t-btn" id="btn-now" title="返回系统当前时刻">此刻</button>
+    <div class="speed-group">
+      <input type="range" id="speed-slider" min="-100" max="100" step="0.5" value="0" title="时间流速（对数映射）" />
+      <span id="speed-readout">1× 实时</span>
+    </div>
+  </div>
+
+  <!-- Date picker popover -->
+  <div id="date-popover" class="panel">
+    <label for="date-input">跳转至 UTC 日期时间</label>
+    <input type="datetime-local" id="date-input" step="1" />
+    <div class="preset-row">
+      <button class="preset-btn" data-iso="2026-08-07T12:00:00Z">2026-08-07 校验</button>
+      <button class="preset-btn" data-iso="2033-06-01T00:00:00Z">2033 土星环大开</button>
+      <button class="preset-btn" data-iso="2061-06-08T12:00:00Z">2061 哈雷近日点</button>
+      <button class="preset-btn" data-iso="2000-01-01T12:00:00Z">J2000.0 历元</button>
+    </div>
+  </div>
+
+  <!-- Bottom right display toggles -->
+  <div id="toggles-panel" class="panel">
+    <button class="toggle-chip on" data-opt="orbits"><span class="sw"></span>轨道</button>
+    <button class="toggle-chip on" data-opt="labels"><span class="sw"></span>名称</button>
+    <button class="toggle-chip on" data-opt="moons"><span class="sw"></span>卫星</button>
+    <button class="toggle-chip on" data-opt="asteroids"><span class="sw"></span>小行星带</button>
+    <button class="toggle-chip on" data-opt="comet"><span class="sw"></span>彗星</button>
+    <button class="toggle-chip on" data-opt="bloom"><span class="sw"></span>辉光</button>
+    <button class="toggle-chip wide" data-opt="realScale"><span class="sw"></span>真实距离比例 (1:1)</button>
+  </div>
+
+  <!-- Hotkey hint -->
+  <div id="hotkey-hint">
+    拖拽旋转 · 滚轮缩放 · 点击聚焦<br />
+    <kbd>空格</kbd> 暂停 &nbsp;<kbd>←</kbd><kbd>→</kbd> 调速 &nbsp;<kbd>H</kbd> 隐藏界面
+  </div>
+</div>
+
+<div id="error-overlay">
+  <div>
+    <h2 style="font-size:16px;margin-bottom:8px;letter-spacing:0.08em;">无法初始化 WebGL2 渲染引擎</h2>
+    <p id="error-msg" style="font-size:12px;color:rgba(200,210,230,0.72);max-width:420px;line-height:1.6;">
+      当前浏览器或设备不支持 WebGL2，请使用新版 Chrome、Edge、Firefox 或 Safari 打开此文件。
+    </p>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ============================================================================
+// 1. Constants & Astronomical Data (exact NASA/JPL & IAU values from spec)
+// ============================================================================
+const DEG2RAD = Math.PI / 180;
+const RAD2DEG = 180 / Math.PI;
+const TWO_PI = Math.PI * 2;
+const J2000_JD = 2451545.0;
+const AU_KM = 149597870.7;
+const LIGHT_SEC_PER_AU = 499.004783836;
+const DIST_SCALE = 34.0;
+const COMPRESS_COMPRESSED = 0.62;
+const COMPRESS_REAL = 1.0;
+const SUN_DISPLAY_RADIUS = 4.6;
+// Galactic north pole in WebGL world coords (already mapped per spec)
+const GAL_NORTH_WORLD = [-0.8678, 0.4972, 0.0003];
+
+// Helper: display radius (planets use 0.72 factor; moons use 0.42 for natural proportion)
+function calcPlanetRadius(km) {
+  return 0.72 * Math.pow(km / 6371.0, 0.42);
+}
+function calcMoonRadius(km) {
+  return 0.42 * Math.pow(km / 6371.0, 0.42);
+}
+
+// Planetary orbital elements (NASA/JPL Approximate Positions 1800-2050)
+// Units: a in AU, angles in deg, rates per Julian century (36525 days)
+const PLANET_DATA = [
+  {
+    id: 'mercury', name: '水星', en: 'MERCURY', kind: '类地行星', color: '#a59e96',
+    shaderType: 'rocky', styleId: 0,
+    a: 0.38709927, e: 0.20563593, I: 7.00497902, L: 252.25032350, wbar: 77.45779628, Om: 48.33076593,
+    da: 0.00000037, de: 0.00001906, dI: -0.00594749, dL: 149472.67411175, dwbar: 0.16047689, dOm: -0.12534081,
+    tilt: 7.0, poleLon: 318.4, rotH: 1407.6, axialTiltNote: '0.03°',
+    radiusKm: 2439.7, mass: '3.30×10²³ kg', periodLabel: '87.97 天', moonCount: '0', temp: '−173 ~ 427 ℃',
+    atm: '极稀薄外逸层（氧、钠、氢）',
+    orbitColor: [0.68, 0.65, 0.61],
+    desc: '太阳系最小且最靠近太阳的行星，拥有最大的轨道偏心率（0.206）。其表面密布古老撞击坑与巨型盆地，且因 3:2 自旋-轨道共振而呈现极端昼夜温差。'
+  },
+  {
+    id: 'venus', name: '金星', en: 'VENUS', kind: '类地行星', color: '#e6ca96',
+    shaderType: 'venus', styleId: 0,
+    a: 0.72333566, e: 0.00677672, I: 3.39467605, L: 181.97909950, wbar: 131.60246718, Om: 76.67984255,
+    da: 0.00000390, de: -0.00004107, dI: -0.00078890, dL: 58517.81538729, dwbar: 0.00268329, dOm: -0.27769418,
+    tilt: 177.4, poleLon: 211.2, rotH: -5832.5, axialTiltNote: '177.4°（逆行自转）',
+    radiusKm: 6051.8, mass: '4.87×10²⁴ kg', periodLabel: '224.70 天', moonCount: '0', temp: '464 ℃',
+    atm: '96.5% CO₂，3.5% N₂（硫酸云层）',
+    atmo: { color: [0.95, 0.80, 0.50], scaleH: 0.036, intensity: 0.42 },
+    orbitColor: [0.90, 0.78, 0.54],
+    desc: '地球的姊妹行星，却被浓密二氧化碳与硫酸云完全笼罩，失控的温室效应使其地表温度高达 464 ℃。金星以逆行方向极其缓慢地自转，一个金星日甚至长于一个金星年。'
+  },
+  {
+    id: 'earth', name: '地球', en: 'EARTH', kind: '类地行星', color: '#5fa0e8',
+    shaderType: 'earth', styleId: 0,
+    a: 1.00000261, e: 0.01671123, I: -0.00001531, L: 100.46457166, wbar: 102.93768193, Om: 0.0,
+    da: 0.00000562, de: -0.00004392, dI: -0.01294668, dL: 35999.37244981, dwbar: 0.32327364, dOm: 0.0,
+    tilt: 23.44, poleLon: 90.0, rotH: 23.9345, axialTiltNote: '23.44°',
+    radiusKm: 6371.0, mass: '5.972×10²⁴ kg', periodLabel: '365.256 天', moonCount: '1', temp: '−89 ~ 57 ℃',
+    atm: '78% N₂，21% O₂，0.9% Ar',
+    atmo: { color: [0.24, 0.58, 1.0], scaleH: 0.028, intensity: 0.58 },
+    orbitColor: [0.38, 0.70, 1.0],
+    desc: '目前已知唯一孕育生命的星球，液态海洋覆盖约 71% 地表。23.44° 的黄赤交角驱动四季更替，稳定的磁场与氮氧大气共同抵御太阳风与高能辐射。'
+  },
+  {
+    id: 'mars', name: '火星', en: 'MARS', kind: '类地行星', color: '#c86642',
+    shaderType: 'mars', styleId: 0,
+    a: 1.52371034, e: 0.09339410, I: 1.84969142, L: -4.55343205, wbar: -23.94362959, Om: 49.55953891,
+    da: 0.00001847, de: 0.00007882, dI: -0.00813131, dL: 19140.30268499, dwbar: 0.44441088, dOm: -0.29257343,
+    tilt: 26.76, poleLon: 352.9, rotH: 24.6229, axialTiltNote: '25.19°',
+    radiusKm: 3389.5, mass: '6.42×10²³ kg', periodLabel: '686.98 天', moonCount: '2', temp: '−143 ~ 35 ℃',
+    atm: '95.3% CO₂，2.6% N₂，1.9% Ar',
+    atmo: { color: [0.88, 0.46, 0.28], scaleH: 0.024, intensity: 0.30 },
+    orbitColor: [0.86, 0.44, 0.30],
+    desc: '富铁尘埃赋予火星标志性的锈红色泽。地质上呈现鲜明的南北二分性：北半球多为年轻平坦的低地，南半球则遍布古老高地与撞击坑，赤道附近横亘着巨大的水手谷。'
+  },
+  {
+    id: 'jupiter', name: '木星', en: 'JUPITER', kind: '气态巨行星', color: '#d8b48a',
+    shaderType: 'gas', styleId: 0,
+    a: 5.20288700, e: 0.04838624, I: 1.30439695, L: 34.39644051, wbar: 14.72847983, Om: 100.47390909,
+    da: -0.00011607, de: -0.00013253, dI: -0.00183714, dL: 3034.74612775, dwbar: 0.21252668, dOm: 0.20469106,
+    tilt: 2.25, poleLon: 247.8, rotH: 9.925, axialTiltNote: '3.13°',
+    radiusKm: 69911, mass: '1.898×10²⁷ kg', periodLabel: '11.86 年', moonCount: '95', temp: '−108 ℃',
+    atm: '89.8% H₂，10.2% He',
+    atmo: { color: [0.85, 0.72, 0.56], scaleH: 0.018, intensity: 0.24 },
+    ring: { inner: 1.40, outer: 1.81, type: 2 },
+    orbitColor: [0.82, 0.68, 0.52],
+    desc: '太阳系体积与质量最大的行星，质量相当于其余七大行星总和的 2.5 倍。不足 10 小时的飞快自转扯出剧烈湍流的氨冰云带与持续数百年的反气旋大红斑。'
+  },
+  {
+    id: 'saturn', name: '土星', en: 'SATURN', kind: '气态巨行星', color: '#dfd0a6',
+    shaderType: 'gas', styleId: 1,
+    a: 9.53667594, e: 0.05386179, I: 2.48599187, L: 49.95424423, wbar: 92.59887831, Om: 113.66242448,
+    da: -0.00125060, de: -0.00050991, dI: 0.00193609, dL: 1222.49362201, dwbar: -0.41897216, dOm: -0.28867794,
+    tilt: 28.06, poleLon: 79.5, rotH: 10.656, axialTiltNote: '26.73°',
+    radiusKm: 58232, mass: '5.683×10²⁶ kg', periodLabel: '29.46 年', moonCount: '274', temp: '−139 ℃',
+    atm: '96.3% H₂，3.25% He',
+    atmo: { color: [0.92, 0.84, 0.64], scaleH: 0.020, intensity: 0.22 },
+    ring: { inner: 1.235, outer: 2.34, type: 0 },
+    orbitColor: [0.86, 0.78, 0.58],
+    desc: '以壮丽的冰岩环系闻名，主要由 A、B、C 环与卡西尼缝组成，总跨度达 28 万公里而厚度仅数十米。自转轴在惯性空间固定倾斜 28.06°，令环面随 29.46 年公转周期自然开合，北极盘踞着神秘的六边形急流。'
+  },
+  {
+    id: 'uranus', name: '天王星', en: 'URANUS', kind: '冰巨行星', color: '#8fd2db',
+    shaderType: 'ice', styleId: 0,
+    a: 19.18916464, e: 0.04725744, I: 0.77263783, L: 313.23810451, wbar: 170.95427630, Om: 74.01692503,
+    da: -0.00196176, de: -0.00004397, dI: -0.00242939, dL: 428.48202785, dwbar: 0.40805281, dOm: 0.04240589,
+    tilt: 97.77, poleLon: 77.7, rotH: -17.24, axialTiltNote: '97.77°（躺倒逆行）',
+    radiusKm: 25362, mass: '8.68×10²⁵ kg', periodLabel: '84.01 年', moonCount: '28', temp: '−195 ℃',
+    atm: '82.5% H₂，15.2% He，2.3% CH₄',
+    atmo: { color: [0.50, 0.86, 0.92], scaleH: 0.026, intensity: 0.36 },
+    ring: { inner: 1.60, outer: 2.00, type: 1 },
+    orbitColor: [0.52, 0.83, 0.88],
+    desc: '大气中的甲烷吸收红光，呈现柔和的青蓝色调。它以 97.77° 的极端倾角几乎“躺”在黄道面上滚行，并由 13 条极暗极窄的碳质细环环绕，其中最亮的 ε 环反照率仍不足 0.04。'
+  },
+  {
+    id: 'neptune', name: '海王星', en: 'NEPTUNE', kind: '冰巨行星', color: '#4c7be0',
+    shaderType: 'ice', styleId: 1,
+    a: 30.06992276, e: 0.00859048, I: 1.77004347, L: -55.12002969, wbar: 44.96476227, Om: 131.78422574,
+    da: 0.00026291, de: 0.00005105, dI: 0.00035372, dL: 218.45945325, dwbar: -0.32241464, dOm: -0.00508664,
+    tilt: 28.02, poleLon: 319.3, rotH: 16.11, axialTiltNote: '28.32°',
+    radiusKm: 24622, mass: '1.024×10²⁶ kg', periodLabel: '164.8 年', moonCount: '16', temp: '−201 ℃',
+    atm: '80% H₂，19% He，1.5% CH₄',
+    atmo: { color: [0.28, 0.52, 1.0], scaleH: 0.028, intensity: 0.44 },
+    orbitColor: [0.34, 0.56, 0.96],
+    desc: '太阳系最外侧的巨行星，距离太阳约 30 AU。尽管接收的阳光不足地球的千分之一，其内部热流仍驱动着时速超过 2000 公里的太阳系最强风暴、高空甲烷卷云与大暗斑。'
+  },
+  {
+    id: 'pluto', name: '冥王星', en: 'PLUTO', kind: '矮行星 · 柯伊伯带', color: '#c4b19d',
+    shaderType: 'pluto', styleId: 0,
+    a: 39.48211675, e: 0.24882730, I: 17.14001206, L: 238.92903833, wbar: 224.06891629, Om: 110.30393684,
+    da: -0.00031596, de: 0.00005170, dI: 0.00004818, dL: 145.20780515, dwbar: -0.04062942, dOm: -0.01183482,
+    tilt: 112.8, poleLon: 137.4, rotH: -153.29, axialTiltNote: '119.6°（逆行）',
+    radiusKm: 1188.3, mass: '1.303×10²² kg', periodLabel: '247.9 年', moonCount: '5', temp: '−233 ~ −223 ℃',
+    atm: '极稀薄 N₂、CH₄、CO 冰雾层',
+    atmo: { color: [0.58, 0.72, 0.95], scaleH: 0.032, intensity: 0.16 },
+    orbitColor: [0.68, 0.60, 0.56],
+    desc: '柯伊伯带中最著名的冥族天体，与海王星保持 3:2 轨道共振，轨道倾角达 17.14°。其地表拥有暗红褐色的克苏鲁赤道带，以及由氮冰对流形成的明亮心形盆地——斯普特尼克平原。'
+  }
+];
+
+const SUN_DATA = {
+  id: 'sun', name: '太阳', en: 'SUN', kind: 'G2V 主序黄矮星', color: '#ffcb6b',
+  shaderType: 'sun', radiusKm: 696340, mass: '1.989×10³⁰ kg', periodLabel: '—',
+  moonCount: '—', temp: '5,772 K（光球）', atm: '73.5% H，24.9% He（等离子体）',
+  displayRadius: SUN_DISPLAY_RADIUS,
+  desc: '占据太阳系总质量 99.86% 的炽热等离子体球体，核心每秒将约 6 亿吨氢聚变为氦。光球层翻涌着直径约千公里的米粒组织对流胞、较暗的太阳黑子群，以及随磁场向外延展的稀薄日冕。'
+};
+
+// Moons (exact Section 2.4 table)
+// Note: phase0 values for Io/Europa/Ganymede satisfy approximate Laplace resonance
+const MOON_DATA = [
+  {
+    id: 'moon', name: '月球', en: 'MOON', parent: 'earth', kind: '地球天然卫星', color: '#b8b8ba',
+    shaderType: 'rocky', styleId: 1,
+    rKm: 1737.4, aKm: 384400, period: 27.32166, inc: 5.145, ref: 'ecliptic', phase0: 1.2,
+    mass: '7.342×10²² kg', temp: '−173 ~ 127 ℃', atm: '近真空外逸层',
+    desc: '地球唯一的天然卫星，轨道参考面相对黄道面倾斜 5.145°。古老的玄武岩月海相对平坦少坑，而亮色高地密布叠压撞击坑与明亮的辐射纹。'
+  },
+  {
+    id: 'io', name: '木卫一', en: 'IO', parent: 'jupiter', kind: '伽利略卫星', color: '#e6be4c',
+    shaderType: 'special', styleId: 0,
+    rKm: 1821.6, aKm: 421700, period: 1.769138, inc: 0.05, ref: 'equatorial', phase0: 0.25,
+    mass: '8.93×10²² kg', temp: '−143 ℃（火山口 > 1000 ℃）', atm: '极稀薄 SO₂',
+    desc: '太阳系地质活动最剧烈的天体，与木卫二、木卫三形成精确的 1:2:4 拉普拉斯轨道共振。强烈的潮汐加热驱动数百座硫磺火山持续喷发，赋予其明黄与焦橙斑驳的地表。'
+  },
+  {
+    id: 'europa', name: '木卫二', en: 'EUROPA', parent: 'jupiter', kind: '伽利略卫星', color: '#d7cdb8',
+    shaderType: 'special', styleId: 1,
+    rKm: 1560.8, aKm: 671034, period: 3.551181, inc: 0.47, ref: 'equatorial', phase0: 1.95,
+    mass: '4.80×10²² kg', temp: '−160 ℃', atm: '极稀薄 O₂',
+    desc: '光滑明亮的水冰外壳几乎不见大型撞击坑，表面纵横交错着红褐色的潮汐断裂线纹。科学家普遍认为其冰壳之下隐藏着全球性咸水海洋，是搜寻地外生命的热点目标。'
+  },
+  {
+    id: 'ganymede', name: '木卫三', en: 'GANYMEDE', parent: 'jupiter', kind: '伽利略卫星', color: '#a59a8c',
+    shaderType: 'special', styleId: 2,
+    rKm: 2634.1, aKm: 1070412, period: 7.154553, inc: 0.20, ref: 'equatorial', phase0: 1.15,
+    mass: '1.48×10²³ kg', temp: '−163 ℃', atm: '极稀薄 O₂',
+    desc: '太阳系体积最大的卫星，直径甚至超过水星，也是已知唯一拥有自身内禀磁场的卫星。地表由暗色古老高地与较浅色的平行沟槽地形拼接而成。'
+  },
+  {
+    id: 'callisto', name: '木卫四', en: 'CALLISTO', parent: 'jupiter', kind: '伽利略卫星', color: '#837b72',
+    shaderType: 'rocky', styleId: 2,
+    rKm: 2410.3, aKm: 1882709, period: 16.6890, inc: 0.19, ref: 'equatorial', phase0: 4.05,
+    mass: '1.08×10²³ kg', temp: '−139 ℃', atm: '极稀薄 CO₂',
+    desc: '最外侧的伽利略卫星，几乎脱离强潮汐加热区，保留了太阳系中最古老、撞击坑密度最高的冰岩混合地表，点缀着明亮的冰质坑缘。'
+  },
+  {
+    id: 'titan', name: '土卫六', en: 'TITAN', parent: 'saturn', kind: '土星卫星', color: '#d99848',
+    shaderType: 'special', styleId: 3,
+    rKm: 2574.7, aKm: 1221870, period: 15.945, inc: 0.35, ref: 'equatorial', phase0: 0.9,
+    mass: '1.345×10²³ kg', temp: '−179 ℃', atm: '94.2% N₂，5.65% CH₄（浓厚霾层）',
+    atmo: { color: [0.95, 0.58, 0.22], scaleH: 0.052, intensity: 0.50 },
+    desc: '太阳系唯一拥有浓厚大气层的卫星，地表气压达地球的 1.45 倍。橘红色光化学雾霾完全遮蔽了地表，在晨昏线上折射出极柔和的散射晕圈，其下存在着液态甲烷湖泊。'
+  },
+  {
+    id: 'triton', name: '海卫一', en: 'TRITON', parent: 'neptune', kind: '海王星卫星（逆行）', color: '#c4b7ba',
+    shaderType: 'rocky', styleId: 3,
+    rKm: 1353.4, aKm: 354759, period: -5.876854, inc: 156.9, ref: 'equatorial', phase0: 2.4,
+    mass: '2.14×10²² kg', temp: '−235 ℃', atm: '极稀薄 N₂、CH₄',
+    desc: '太阳系中唯一呈大幅逆行公转的大型卫星（倾角 156.9°），与海王星自转方向相反，强烈暗示它是一颗被海王星引力捕获的柯伊伯带天体，正缓慢螺旋靠近行星。'
+  },
+  {
+    id: 'charon', name: '冥卫一', en: 'CHARON', parent: 'pluto', kind: '冥王星卫星', color: '#9f9996',
+    shaderType: 'rocky', styleId: 4,
+    rKm: 606, aKm: 19591, period: 6.3872, inc: 0.08, ref: 'equatorial', phase0: 0.5,
+    mass: '1.586×10²¹ kg', temp: '−220 ℃', atm: '无显著大气',
+    desc: '直径约为冥王星一半，两者质心位于冥王星表面之外，形成罕见的潮汐双星锁定系统。灰褐色的古老地壳点缀着暗红色的北极帽（魔多斑）与深邃峡谷。'
+  }
+];
+
+// Halley's Comet 1P/Halley (Section 2.5)
+const HALLEY_DATA = {
+  id: 'halley', name: '哈雷彗星', en: '1P/HALLEY', kind: '周期彗星（逆行）', color: '#8ad4ff',
+  a: 17.834, e: 0.96714, I: 162.26, omega: 111.33, Om: 58.42,
+  Tp: 2446470.96, P: 27512.6,
+  radiusKm: 5.5, mass: '2.2×10¹⁴ kg', periodLabel: '75.32 年', moonCount: '—',
+  temp: '−200 ~ 100 ℃（随日距变化）', atm: '升华彗发（H₂O、CO、尘埃）',
+  displayRadius: 0.16,
+  orbitColor: [0.36, 0.72, 0.96],
+  desc: '最著名的短周期逆行彗星，偏心率高达 0.967，近日点深入金星轨道内侧（0.586 AU），远日点越过海王星。靠近太阳时冰物质升华，形成笔直的蓝色离子尾与弯曲的暖色尘埃尾；下次过近日点在 2061 年 7 月底。'
+};
+
+// Prepare runtime objects
+const bodiesById = new Map();
+bodiesById.set('sun', { ...SUN_DATA, isSun: true, worldPos: [0, 0, 0], eclPos: [0, 0, 0], spinPhase: 0, rotH: 609.12, axisWorld: [0, 1, 0], basis: [[1,0,0],[0,1,0],[0,0,1]] });
+
+function computeAxisWorld(tiltDeg, poleLonDeg) {
+  const t = tiltDeg * DEG2RAD;
+  const p = poleLonDeg * DEG2RAD;
+  const st = Math.sin(t);
+  const xe = st * Math.cos(p);
+  const ye = st * Math.sin(p);
+  const ze = Math.cos(t);
+  // ecliptic -> world: (x_ecl, z_ecl, -y_ecl)
+  return vec3Norm([xe, ze, -ye]);
+}
+
+function makeBasis(axis) {
+  const y = vec3Norm(axis);
+  const ref = Math.abs(y[1]) < 0.99 ? [0, 1, 0] : [0, 0, 1];
+  const x = vec3Norm(vec3Cross(y, ref));
+  const z = vec3Norm(vec3Cross(x, y));
+  return [x, y, z]; // right-handed: x × y = z
+}
+
+const planets = PLANET_DATA.map((p, idx) => {
+  const displayRadius = calcPlanetRadius(p.radiusKm);
+  const axisWorld = computeAxisWorld(p.tilt, p.poleLon);
+  const basis = makeBasis(axisWorld);
+  const obj = {
+    ...p,
+    index: idx,
+    isPlanet: true,
+    displayRadius,
+    axisWorld,
+    basis,
+    worldPos: [0, 0, 0],
+    eclPos: [0, 0, 0],
+    spinPhase: p.id === 'jupiter' ? 3.55 : 0.4 * idx,
+    curA: p.a, curE: p.e, curI: p.I, curOmega: 0, curOm: p.Om, curM: 0,
+    rAU: p.a, lonDeg: 0, latDeg: 0, speedKms: 0, dEarthAU: 0,
+    ringSunElevDeg: 0,
+    moons: [],
+    orbitData: null
+  };
+  bodiesById.set(p.id, obj);
+  return obj;
+});
+
+const moons = MOON_DATA.map((m, idx) => {
+  const parent = bodiesById.get(m.parent);
+  const displayRadius = calcMoonRadius(m.rKm);
+  const obj = {
+    ...m,
+    isMoon: true,
+    parentObj: parent,
+    displayRadius,
+    worldPos: [0, 0, 0],
+    eclPos: [0, 0, 0],
+    spinPhase: 0.7 * idx,
+    axisWorld: parent.axisWorld,
+    basis: makeBasis(parent.axisWorld),
+    orbitDist: 0,
+    theta: 0
+  };
+  parent.moons.push(obj);
+  bodiesById.set(m.id, obj);
+  return obj;
+});
+
+// Precompute moon display distances per Section 3.7 (prevents ring collisions!)
+for (const p of planets) {
+  if (!p.moons.length) continue;
+  let inner = p.moons[0];
+  for (const m of p.moons) if (m.aKm < inner.aKm) inner = m;
+  const ringOuter = p.ring ? p.ring.outer : 0;
+  const base = Math.max(2.35, ringOuter + inner.displayRadius / p.displayRadius + 0.55);
+  for (const m of p.moons) {
+    m.orbitDist = p.displayRadius * base * Math.pow(m.aKm / inner.aKm, 0.55);
+  }
+}
+
+const halley = {
+  ...HALLEY_DATA,
+  isComet: true,
+  worldPos: [0, 0, 0],
+  eclPos: [0, 0, 0],
+  velWorld: [1, 0, 0],
+  rAU: 10,
+  lonDeg: 0,
+  latDeg: 0,
+  speedKms: 0,
+  dEarthAU: 10,
+  spinPhase: 0,
+  axisWorld: [0, 1, 0],
+  basis: [[1,0,0],[0,1,0],[0,0,1]]
+};
+bodiesById.set('halley', halley);
+
+// ============================================================================
+// 2. Vector & Matrix Math Helpers (column-major Float32Array)
+// ============================================================================
+function vec3Add(a, b) { return [a[0]+b[0], a[1]+b[1], a[2]+b[2]]; }
+function vec3Sub(a, b) { return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+function vec3Scale(a, s) { return [a[0]*s, a[1]*s, a[2]*s]; }
+function vec3Dot(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
+function vec3Cross(a, b) {
+  return [
+    a[1]*b[2] - a[2]*b[1],
+    a[2]*b[0] - a[0]*b[2],
+    a[0]*b[1] - a[1]*b[0]
+  ];
+}
+function vec3Len(a) { return Math.hypot(a[0], a[1], a[2]); }
+function vec3Norm(a) {
+  const l = Math.hypot(a[0], a[1], a[2]);
+  return l > 1e-12 ? [a[0]/l, a[1]/l, a[2]/l] : [0, 1, 0];
+}
+
+function mat4Create() {
+  const m = new Float32Array(16);
+  m[0] = m[5] = m[10] = m[15] = 1;
+  return m;
+}
+function mat4Perspective(out, fovyRad, aspect, near, far) {
+  const f = 1.0 / Math.tan(fovyRad * 0.5);
+  out.fill(0);
+  out[0] = f / aspect;
+  out[5] = f;
+  out[10] = (far + near) / (near - far);
+  out[11] = -1;
+  out[14] = (2 * far * near) / (near - far);
+  return out;
+}
+function mat4LookAt(out, eye, target, up) {
+  const f = vec3Norm(vec3Sub(target, eye));
+  const s = vec3Norm(vec3Cross(f, up));
+  const u = vec3Cross(s, f);
+  out[0] = s[0]; out[4] = s[1]; out[8]  = s[2]; out[12] = -vec3Dot(s, eye);
+  out[1] = u[0]; out[5] = u[1]; out[9]  = u[2]; out[13] = -vec3Dot(u, eye);
+  out[2] = -f[0];out[6] = -f[1];out[10] = -f[2];out[14] =  vec3Dot(f, eye);
+  out[3] = 0;    out[7] = 0;    out[11] = 0;    out[15] = 1;
+  return out;
+}
+function mat4Mul(out, a, b) {
+  const a00=a[0],a01=a[1],a02=a[2],a03=a[3];
+  const a10=a[4],a11=a[5],a12=a[6],a13=a[7];
+  const a20=a[8],a21=a[9],a22=a[10],a23=a[11];
+  const a30=a[12],a31=a[13],a32=a[14],a33=a[15];
+  for (let i = 0; i < 4; i++) {
+    const b0=b[i*4], b1=b[i*4+1], b2=b[i*4+2], b3=b[i*4+3];
+    out[i*4]   = b0*a00 + b1*a10 + b2*a20 + b3*a30;
+    out[i*4+1] = b0*a01 + b1*a11 + b2*a21 + b3*a31;
+    out[i*4+2] = b0*a02 + b1*a12 + b2*a22 + b3*a32;
+    out[i*4+3] = b0*a03 + b1*a13 + b2*a23 + b3*a33;
+  }
+  return out;
+}
+function mat4Invert(out, m) {
+  const a00=m[0],a01=m[1],a02=m[2],a03=m[3],a10=m[4],a11=m[5],a12=m[6],a13=m[7];
+  const a20=m[8],a21=m[9],a22=m[10],a23=m[11],a30=m[12],a31=m[13],a32=m[14],a33=m[15];
+  const b00 = a00*a11 - a01*a10, b01 = a00*a12 - a02*a10, b02 = a00*a13 - a03*a10;
+  const b03 = a01*a12 - a02*a11, b04 = a01*a13 - a03*a11, b05 = a02*a13 - a03*a12;
+  const b06 = a20*a31 - a21*a30, b07 = a20*a32 - a22*a30, b08 = a20*a33 - a23*a30;
+  const b09 = a21*a32 - a22*a31, b10 = a21*a33 - a23*a31, b11 = a22*a33 - a23*a32;
+  let det = b00*b11 - b01*b10 + b02*b09 + b03*b08 - b04*b07 + b05*b06;
+  if (Math.abs(det) < 1e-18) return null;
+  det = 1.0 / det;
+  out[0]  = ( a11*b11 - a12*b10 + a13*b09)*det;
+  out[1]  = (-a01*b11 + a02*b10 - a03*b09)*det;
+  out[2]  = ( a31*b05 - a32*b04 + a33*b03)*det;
+  out[3]  = (-a21*b05 + a22*b04 - a23*b03)*det;
+  out[4]  = (-a10*b11 + a12*b08 - a13*b07)*det;
+  out[5]  = ( a00*b11 - a02*b08 + a03*b07)*det;
+  out[6]  = (-a30*b05 + a32*b02 - a33*b01)*det;
+  out[7]  = ( a20*b05 - a22*b02 + a23*b01)*det;
+  out[8]  = ( a10*b10 - a11*b08 + a13*b06)*det;
+  out[9]  = (-a00*b10 + a01*b08 - a03*b06)*det;
+  out[10] = ( a30*b04 - a31*b02 + a33*b00)*det;
+  out[11] = (-a20*b04 + a21*b02 - a23*b00)*det;
+  out[12] = (-a10*b09 + a11*b07 - a12*b06)*det;
+  out[13] = ( a00*b09 - a01*b07 + a02*b06)*det;
+  out[14] = (-a30*b03 + a31*b01 - a32*b00)*det;
+  out[15] = ( a20*b03 - a21*b01 + a22*b00)*det;
+  return out;
+}
+function mat4FromBody(out, pos, basis, spinPhase, scale) {
+  const bx = basis[0], by = basis[1], bz = basis[2];
+  const c = Math.cos(spinPhase), s = Math.sin(spinPhase);
+  // Column 0: (c*X - s*Z) * scale
+  out[0] = (c*bx[0] - s*bz[0]) * scale;
+  out[1] = (c*bx[1] - s*bz[1]) * scale;
+  out[2] = (c*bx[2] - s*bz[2]) * scale;
+  out[3] = 0;
+  // Column 1: Y * scale
+  out[4] = by[0] * scale;
+  out[5] = by[1] * scale;
+  out[6] = by[2] * scale;
+  out[7] = 0;
+  // Column 2: (s*X + c*Z) * scale
+  out[8]  = (s*bx[0] + c*bz[0]) * scale;
+  out[9]  = (s*bx[1] + c*bz[1]) * scale;
+  out[10] = (s*bx[2] + c*bz[2]) * scale;
+  out[11] = 0;
+  // Column 3: translation
+  out[12] = pos[0];
+  out[13] = pos[1];
+  out[14] = pos[2];
+  out[15] = 1;
+  return out;
+}
+function mat3InvFromBody(out, basis, spinPhase) {
+  const bx = basis[0], by = basis[1], bz = basis[2];
+  const c = Math.cos(spinPhase), s = Math.sin(spinPhase);
+  const c0x = c*bx[0] - s*bz[0], c0y = c*bx[1] - s*bz[1], c0z = c*bx[2] - s*bz[2];
+  const c2x = s*bx[0] + c*bz[0], c2y = s*bx[1] + c*bz[1], c2z = s*bx[2] + c*bz[2];
+  // Transpose of [c0, by, c2] stored column-major
+  out[0] = c0x; out[3] = c0y; out[6] = c0z;
+  out[1] = by[0]; out[4] = by[1]; out[7] = by[2];
+  out[2] = c2x; out[5] = c2y; out[8] = c2z;
+  return out;
+}
+function projectPoint(m, p) {
+  const x = p[0], y = p[1], z = p[2];
+  const cx = m[0]*x + m[4]*y + m[8]*z + m[12];
+  const cy = m[1]*x + m[5]*y + m[9]*z + m[13];
+  const cz = m[2]*x + m[6]*y + m[10]*z + m[14];
+  const cw = m[3]*x + m[7]*y + m[11]*z + m[15];
+  return [cx, cy, cz, cw];
+}
+
+// ============================================================================
+// 3. Orbital Mechanics (Kepler solver & coordinate transforms)
+// ============================================================================
+function unixMsToJD(ms) { return ms / 86400000.0 + 2440587.5; }
+function jdToUnixMs(jd) { return (jd - 2440587.5) * 86400000.0; }
+function wrapPi(rad) {
+  let r = (rad + Math.PI) % TWO_PI;
+  if (r < 0) r += TWO_PI;
+  return r - Math.PI;
+}
+function mod360(deg) {
+  let d = deg % 360;
+  if (d < 0) d += 360;
+  return d;
+}
+function solveKepler(M, e) {
+  const m = wrapPi(M);
+  let E = m + e * Math.sin(m) * (1.0 + e * Math.cos(m));
+  for (let i = 0; i < 10; i++) {
+    const f = E - e * Math.sin(E) - m;
+    const fp = 1.0 - e * Math.cos(E);
+    const dE = f / fp;
+    E -= dE;
+    if (Math.abs(dE) < 1e-13) break;
+  }
+  return E;
+}
+function orbitPlaneToEcliptic(a, e, Irad, omRad, OmRad, E) {
+  const cosE = Math.cos(E), sinE = Math.sin(E);
+  const xp = a * (cosE - e);
+  const yp = a * Math.sqrt(1.0 - e * e) * sinE;
+  const cw = Math.cos(omRad), sw = Math.sin(omRad);
+  const cO = Math.cos(OmRad), sO = Math.sin(OmRad);
+  const cI = Math.cos(Irad),  sI = Math.sin(Irad);
+  const x = (cw*cO - sw*sO*cI)*xp + (-sw*cO - cw*sO*cI)*yp;
+  const y = (cw*sO + sw*cO*cI)*xp + (-sw*sO + cw*cO*cI)*yp;
+  const z = (sw*sI)*xp            + (cw*sI)*yp;
+  return [x, y, z];
+}
+function eclToWorld(ecl) {
+  // Right-handed: world = (x_ecl, z_ecl, -y_ecl)
+  return [ecl[0], ecl[2], -ecl[1]];
+}
+function compressLen(rAU, comp) {
+  return DIST_SCALE * Math.pow(Math.max(rAU, 1e-6), comp);
+}
+function eclToDisplayWorld(ecl, comp) {
+  const r = Math.hypot(ecl[0], ecl[1], ecl[2]);
+  if (r < 1e-9) return [0, 0, 0];
+  const rd = compressLen(r, comp);
+  const s = rd / r;
+  return [ecl[0] * s, ecl[2] * s, -ecl[1] * s];
+}
+
+function updateEphemeris(jd, dtDays, comp) {
+  const T = (jd - J2000_JD) / 36525.0;
+
+  // Update planets
+  for (const p of planets) {
+    const a = p.a + p.da * T;
+    const e = Math.min(Math.max(p.e + p.de * T, 0.0), 0.99);
+    const I = (p.I + p.dI * T) * DEG2RAD;
+    const L = p.L + p.dL * T;
+    const wbar = p.wbar + p.dwbar * T;
+    const Om = (p.Om + p.dOm * T) * DEG2RAD;
+    const omega = (wbar - (p.Om + p.dOm * T)) * DEG2RAD;
+    const M = wrapPi((L - wbar) * DEG2RAD);
+    const E = solveKepler(M, e);
+    const ecl = orbitPlaneToEcliptic(a, e, I, omega, Om, E);
+
+    p.curA = a; p.curE = e; p.curI = I; p.curOmega = omega; p.curOm = Om; p.curM = M;
+    p.eclPos = ecl;
+    p.worldPos = eclToDisplayWorld(ecl, comp);
+    p.rAU = Math.hypot(ecl[0], ecl[1], ecl[2]);
+    p.lonDeg = mod360(Math.atan2(ecl[1], ecl[0]) * RAD2DEG);
+    p.latDeg = Math.atan2(ecl[2], Math.hypot(ecl[0], ecl[1])) * RAD2DEG;
+    p.speedKms = 29.7847 * Math.sqrt(Math.max(0, 2.0 / p.rAU - 1.0 / a));
+
+    // Spin phase clamped per frame to avoid high-speed strobing (trap 7.11)
+    if (dtDays !== 0) {
+      const rotDays = p.rotH / 24.0;
+      let dPhase = (TWO_PI * dtDays) / rotDays;
+      if (dPhase > 0.22) dPhase = 0.22;
+      if (dPhase < -0.22) dPhase = -0.22;
+      p.spinPhase = (p.spinPhase + dPhase) % TWO_PI;
+    }
+
+    // Ring solar elevation angle (for Saturn info & checks)
+    if (p.ring) {
+      const toSun = vec3Norm([-p.worldPos[0], -p.worldPos[1], -p.worldPos[2]]);
+      const sinEl = Math.max(-1, Math.min(1, vec3Dot(toSun, p.axisWorld)));
+      p.ringSunElevDeg = Math.asin(sinEl) * RAD2DEG;
+    }
+  }
+
+  // Earth-relative distances
+  const earth = bodiesById.get('earth');
+  for (const p of planets) {
+    p.dEarthAU = Math.hypot(
+      p.eclPos[0] - earth.eclPos[0],
+      p.eclPos[1] - earth.eclPos[1],
+      p.eclPos[2] - earth.eclPos[2]
+    );
+  }
+
+  // Sun slow rotation (visual)
+  const sun = bodiesById.get('sun');
+  if (dtDays !== 0) {
+    let ds = (TWO_PI * dtDays) / 25.38;
+    if (ds > 0.14) ds = 0.14;
+    if (ds < -0.14) ds = -0.14;
+    sun.spinPhase = (sun.spinPhase + ds) % TWO_PI;
+  }
+
+  // Update moons (circular orbits with real periods & proper reference plane)
+  const dJ2000 = jd - J2000_JD;
+  for (const m of moons) {
+    const parent = m.parentObj;
+    const theta = (TWO_PI * dJ2000) / m.period + m.phase0;
+    m.theta = theta;
+    // Prograde CCW viewed from +Y is (cos θ, 0, -sin θ) in world=(x_ecl,z_ecl,-y_ecl)
+    const lx = Math.cos(theta) * m.orbitDist;
+    const lz0 = -Math.sin(theta) * m.orbitDist;
+    // Avoid double-negation for Triton (period < 0 already provides retrograde direction)
+    const incEff = (m.period < 0 && m.inc > 90) ? (180 - m.inc) : m.inc;
+    const incRad = incEff * DEG2RAD;
+    const ly = -lz0 * Math.sin(incRad);
+    const lz =  lz0 * Math.cos(incRad);
+
+    let ox, oy, oz;
+    if (m.ref === 'ecliptic') {
+      ox = lx; oy = ly; oz = lz;
+    } else {
+      const bx = parent.basis[0], by = parent.basis[1], bz = parent.basis[2];
+      ox = bx[0]*lx + by[0]*ly + bz[0]*lz;
+      oy = bx[1]*lx + by[1]*ly + bz[1]*lz;
+      oz = bx[2]*lx + by[2]*ly + bz[2]*lz;
+    }
+    m.worldPos = [parent.worldPos[0] + ox, parent.worldPos[1] + oy, parent.worldPos[2] + oz];
+    m.eclPos = parent.eclPos;
+    m.dEarthAU = parent.dEarthAU;
+    m.rAU = parent.rAU;
+    // Spin phase tidally locked / gentle
+    m.spinPhase = theta;
+  }
+
+  // Update Halley's Comet
+  const hM = wrapPi(TWO_PI * (jd - halley.Tp) / halley.P);
+  const hE = solveKepler(hM, halley.e);
+  const hEcl = orbitPlaneToEcliptic(halley.a, halley.e, halley.I * DEG2RAD, halley.omega * DEG2RAD, halley.Om * DEG2RAD, hE);
+  const hWorld = eclToDisplayWorld(hEcl, comp);
+  // Compute instantaneous velocity direction via tiny forward step
+  const hM2 = wrapPi(TWO_PI * (jd + 0.05 - halley.Tp) / halley.P);
+  const hE2 = solveKepler(hM2, halley.e);
+  const hEcl2 = orbitPlaneToEcliptic(halley.a, halley.e, halley.I * DEG2RAD, halley.omega * DEG2RAD, halley.Om * DEG2RAD, hE2);
+  const hWorld2 = eclToDisplayWorld(hEcl2, comp);
+
+  halley.curM = hM;
+  halley.eclPos = hEcl;
+  halley.worldPos = hWorld;
+  halley.velWorld = vec3Norm(vec3Sub(hWorld2, hWorld));
+  halley.rAU = Math.hypot(hEcl[0], hEcl[1], hEcl[2]);
+  halley.lonDeg = mod360(Math.atan2(hEcl[1], hEcl[0]) * RAD2DEG);
+  halley.latDeg = Math.atan2(hEcl[2], Math.hypot(hEcl[0], hEcl[1])) * RAD2DEG;
+  halley.speedKms = 29.7847 * Math.sqrt(Math.max(0, 2.0 / halley.rAU - 1.0 / halley.a));
+  halley.dEarthAU = Math.hypot(
+    hEcl[0] - earth.eclPos[0],
+    hEcl[1] - earth.eclPos[1],
+    hEcl[2] - earth.eclPos[2]
+  );
+}
+
+// ============================================================================
+// 4. WebGL2 Initialization
+// ============================================================================
+const canvas = document.getElementById('gl-canvas');
+const gl = canvas.getContext('webgl2', {
+  antialias: false,
+  alpha: false,
+  depth: true,
+  stencil: false,
+  powerPreference: 'high-performance',
+  preserveDrawingBuffer: false
+});
+if (!gl) {
+  document.getElementById('error-overlay').classList.add('visible');
+  return;
+}
+
+const extColorBufFloat = gl.getExtension('EXT_color_buffer_float');
+const extColorBufHalfFloat = !extColorBufFloat ? gl.getExtension('EXT_color_buffer_half_float') : null;
+const useHDR = !!(extColorBufFloat || extColorBufHalfFloat);
+const hdrInternalFormat = useHDR ? gl.RGBA16F : gl.RGBA8;
+const hdrType = useHDR ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE;
+const maxSamples = gl.getParameter(gl.MAX_SAMPLES) || 0;
+let msaaSamples = useHDR ? Math.min(4, maxSamples) : 0;
+
+function compileShader(type, src, label) {
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+    const info = gl.getShaderInfoLog(sh);
+    console.error(`Shader compile error (${label}):\n`, info);
+    throw new Error(`Shader error (${label}): ${info}`);
+  }
+  return sh;
+}
+function createProgram(vsSrc, fsSrc, label) {
+  const prog = gl.createProgram();
+  const vs = compileShader(gl.VERTEX_SHADER, vsSrc, label + ' VS');
+  const fs = compileShader(gl.FRAGMENT_SHADER, fsSrc, label + ' FS');
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    const info = gl.getProgramInfoLog(prog);
+    console.error(`Program link error (${label}):\n`, info);
+    throw new Error(`Program link error (${label}): ${info}`);
+  }
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  const uniforms = {};
+  const n = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) {
+    const u = gl.getActiveUniform(prog, i);
+    uniforms[u.name] = gl.getUniformLocation(prog, u.name);
+  }
+  return { prog, u: uniforms };
+}
+
+// ============================================================================
+// 5. Shared GLSL Library (Noise, Worley F1/F2, Craters, Rings, Custom sstep)
+// ============================================================================
+const GLSL_COMMON = /* glsl */`
+// Trap 7.13 safe smoothstep (works when a > b)
+float sstep(float a, float b, float x) {
+  float t = clamp((x - a) / (b - a), 0.0, 1.0);
+  return t * t * (3.0 - 2.0 * t);
+}
+
+float hash13(vec3 p3) {
+  p3 = fract(p3 * 0.1031);
+  p3 += dot(p3, p3.zyx + 31.32);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+vec3 hash33(vec3 p3) {
+  p3 = fract(p3 * vec3(0.1031, 0.1030, 0.0973));
+  p3 += dot(p3, p3.yxz + 33.33);
+  return fract((p3.xxy + p3.yxx) * p3.zyx);
+}
+
+float vnoise(vec3 x) {
+  vec3 i = floor(x);
+  vec3 f = fract(x);
+  f = f * f * (3.0 - 2.0 * f);
+  float n000 = hash13(i + vec3(0.0,0.0,0.0));
+  float n100 = hash13(i + vec3(1.0,0.0,0.0));
+  float n010 = hash13(i + vec3(0.0,1.0,0.0));
+  float n110 = hash13(i + vec3(1.0,1.0,0.0));
+  float n001 = hash13(i + vec3(0.0,0.0,1.0));
+  float n101 = hash13(i + vec3(1.0,0.0,1.0));
+  float n011 = hash13(i + vec3(0.0,1.0,1.0));
+  float n111 = hash13(i + vec3(1.0,1.0,1.0));
+  return mix(
+    mix(mix(n000, n100, f.x), mix(n010, n110, f.x), f.y),
+    mix(mix(n001, n101, f.x), mix(n011, n111, f.x), f.y),
+    f.z
+  );
+}
+
+const mat3 OCT_ROT = mat3(
+   0.80,  0.60,  0.00,
+  -0.48,  0.64,  0.60,
+   0.36, -0.48,  0.80
+);
+
+float fbm4(vec3 p) {
+  float s = 0.0, a = 0.5;
+  for (int i = 0; i < 4; i++) {
+    s += a * vnoise(p);
+    p = OCT_ROT * p * 2.03 + vec3(13.7, 7.1, 19.3);
+    a *= 0.5;
+  }
+  return s;
+}
+
+float fbm5(vec3 p) {
+  float s = 0.0, a = 0.5;
+  for (int i = 0; i < 5; i++) {
+    s += a * vnoise(p);
+    p = OCT_ROT * p * 2.02 + vec3(11.3, 17.9, 5.7);
+    a *= 0.5;
+  }
+  return s;
+}
+
+float fbm7(vec3 p) {
+  float s = 0.0, a = 0.5;
+  for (int i = 0; i < 7; i++) {
+    s += a * vnoise(p);
+    p = OCT_ROT * p * 2.04 + vec3(9.1, 14.3, 21.7);
+    a *= 0.5;
+  }
+  return s;
+}
+
+// Worley returning (F1, F2, cellId)
+vec3 worleyF1F2(vec3 x) {
+  vec3 n = floor(x);
+  vec3 f = fract(x);
+  float d1 = 8.0;
+  float d2 = 8.0;
+  float id = 0.0;
+  for (int k = -1; k <= 1; k++) {
+    for (int j = -1; j <= 1; j++) {
+      for (int i = -1; i <= 1; i++) {
+        vec3 g = vec3(float(i), float(j), float(k));
+        vec3 r = g + hash33(n + g) - f;
+        float d = length(r);
+        if (d < d1) {
+          d2 = d1;
+          d1 = d;
+          id = hash13(n + g + vec3(47.1, 11.3, 23.7));
+        } else if (d < d2) {
+          d2 = d;
+        }
+      }
+    }
+  }
+  return vec3(d1, d2, id);
+}
+
+// Impact crater octave (Section 5.2 + trap 7.5 seam-free falloff)
+vec2 craterLayer(vec3 p, float freq, float depth, float presence) {
+  vec3 w = worleyF1F2(p * freq);
+  float d1 = w.x;
+  float id = w.z;
+  float rad = 0.13 + 0.22 * fract(id * 7.31);
+  float t = d1 / rad;
+  float bowl = (t < 1.0) ? -(1.0 - t * t) : 0.0;
+  float rim = exp(-pow((t - 1.0) / 0.26, 2.0));
+  float mask = step(id, presence) * sstep(0.60, 0.40, d1);
+  float h = (bowl * 0.90 + rim * 0.50) * depth * mask;
+  float alb = (bowl * 0.55 + rim * 0.32) * mask;
+  return vec2(h, alb);
+}
+
+// Ring radial density functions (exact Section 2.7)
+float ringDensitySaturn(float r) {
+  if (r < 1.235 || r > 2.345) return 0.0;
+  float d = 0.0;
+  // C ring 1.235 - 1.53
+  d += 0.11 * sstep(1.235, 1.265, r) * sstep(1.545, 1.515, r);
+  // B ring 1.525 - 1.95
+  float bEnv = 0.86 + 0.14 * sin((r - 1.525) * 42.0);
+  d += 1.20 * bEnv * sstep(1.515, 1.545, r) * sstep(1.965, 1.938, r);
+  // A ring 2.025 - 2.27
+  d += 0.58 * sstep(2.012, 2.038, r) * sstep(2.278, 2.262, r);
+  // Cassini division 1.95 - 2.03 (reduce by 87%)
+  float cassini = sstep(1.942, 1.960, r) * sstep(2.036, 2.018, r);
+  d *= (1.0 - 0.87 * cassini);
+  // Encke gap 2.214 (sigma 0.0045, reduce by 92%)
+  d *= (1.0 - 0.92 * exp(-pow((r - 2.214) / 0.0045, 2.0)));
+  // Keeler gap 2.265 (sigma 0.0018, reduce by 80%)
+  d *= (1.0 - 0.80 * exp(-pow((r - 2.265) / 0.0018, 2.0)));
+  // F ring 2.324 (sigma 0.0055, +0.30)
+  d += 0.30 * exp(-pow((r - 2.324) / 0.0055, 2.0));
+  // Fine radial ringlets
+  float fine = fbm4(vec3(r * 230.0, 2.3, 5.1));
+  d *= (0.70 + 0.60 * fine);
+  return max(d, 0.0);
+}
+
+float ringDensityUranus(float r) {
+  if (r < 1.60 || r > 2.00) return 0.0;
+  float d = 0.0;
+  d += 0.55 * exp(-pow((r - 1.951) / 0.0055, 2.0)); // epsilon
+  d += 0.20 * exp(-pow((r - 1.909) / 0.0024, 2.0));
+  d += 0.17 * exp(-pow((r - 1.863) / 0.0021, 2.0));
+  d += 0.14 * exp(-pow((r - 1.823) / 0.0020, 2.0));
+  d += 0.11 * exp(-pow((r - 1.786) / 0.0018, 2.0));
+  d += 0.09 * exp(-pow((r - 1.751) / 0.0017, 2.0));
+  d += 0.07 * exp(-pow((r - 1.690) / 0.0016, 2.0));
+  return d;
+}
+
+float ringDensityJupiter(float r) {
+  if (r < 1.40 || r > 1.81) return 0.0;
+  float env = sstep(1.40, 1.48, r) * sstep(1.81, 1.73, r);
+  float peak = 0.72 + 0.28 * exp(-pow((r - 1.72) / 0.055, 2.0));
+  return 0.016 * env * peak;
+}
+
+float evalRingDensity(float r, int rType) {
+  if (rType == 0) return ringDensitySaturn(r);
+  if (rType == 1) return ringDensityUranus(r);
+  if (rType == 2) return ringDensityJupiter(r);
+  return 0.0;
+}
+
+// Screen-space derivative bump mapping (single height evaluation)
+vec3 perturbNormal(vec3 N, vec3 worldPos, float h, float strength) {
+  vec3 dpx = dFdx(worldPos);
+  vec3 dpy = dFdy(worldPos);
+  float dhx = dFdx(h);
+  float dhy = dFdy(h);
+  vec3 r1 = cross(dpy, N);
+  vec3 r2 = cross(N, dpx);
+  float det = dot(dpx, r1);
+  if (abs(det) < 1e-10) return N;
+  vec3 grad = (r1 * dhx + r2 * dhy) / det;
+  return normalize(N - strength * grad);
+}
+
+// Ring shadow cast onto planet surface in object space
+float planetRingShadow(vec3 pObj, vec3 sunObj, int ringType, float rInner, float rOuter) {
+  if (ringType < 0) return 1.0;
+  if (abs(sunObj.y) < 0.003) return 1.0;
+  float t = -pObj.y / sunObj.y;
+  if (t <= 0.0) return 1.0;
+  vec2 hit = pObj.xz + sunObj.xz * t;
+  float r = length(hit);
+  if (r < rInner || r > rOuter) return 1.0;
+  float d = evalRingDensity(r, ringType);
+  float mu = max(abs(sunObj.y), 0.10);
+  return exp(-d * 1.45 / mu);
+}
+`;
+
+// ============================================================================
+// 6. Shader Programs
+// ============================================================================
+const VS_FULLSCREEN = /* glsl */`#version 300 es
+precision highp float;
+out vec2 vUv;
+void main() {
+  vec2 p = vec2((gl_VertexID == 1) ? 3.0 : -1.0, (gl_VertexID == 2) ? 3.0 : -1.0);
+  vUv = p * 0.5 + 0.5;
+  gl_Position = vec4(p, 0.0, 1.0);
+}
+`;
+
+// Background Milky Way + deep obsidian sky
+const FS_BG = /* glsl */`#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform mat4 uInvVPNoTrans;
+uniform vec3 uGalNorth;
+${GLSL_COMMON}
+
+void main() {
+  vec2 ndc = vUv * 2.0 - 1.0;
+  vec4 w = uInvVPNoTrans * vec4(ndc, 1.0, 1.0);
+  vec3 dir = normalize(w.xyz / w.w);
+
+  // Deep obsidian space base (~0.0014 linear so stars pop cleanly, trap 7.7)
+  vec3 col = vec3(0.0010, 0.0013, 0.0022);
+
+  // Milky Way galactic band
+  float galLat = dot(dir, uGalNorth);
+  float band = exp(-galLat * galLat * 22.0);
+  float wideBand = exp(-galLat * galLat * 5.5);
+
+  // Galactic center direction (approx perpendicular to galactic north)
+  vec3 galCenter = normalize(vec3(-0.055, -0.098, 0.994));
+  float core = pow(max(dot(dir, galCenter), 0.0), 3.6);
+
+  float n1 = fbm5(dir * 3.8 + vec3(1.2, 4.7, 2.9));
+  float n2 = fbm5(dir * 9.5 + vec3(n1 * 1.4, -2.1, 3.3));
+  float dust = fbm5(dir * 6.2 + vec3(5.3, -1.7, n1 * 0.9));
+
+  float mwShape = sstep(0.32, 0.78, n1 * 0.62 + n2 * 0.38);
+  float rift = sstep(0.46, 0.68, dust) * exp(-galLat * galLat * 85.0);
+
+  vec3 mwCool = vec3(0.009, 0.013, 0.025);
+  vec3 mwWarm = vec3(0.024, 0.018, 0.013);
+  vec3 mwCol = mix(mwCool, mwWarm, core * 0.75 + sstep(0.45, 0.8, n2) * 0.25);
+
+  float mwIntensity = (band * (0.45 + 0.95 * mwShape) + wideBand * 0.14 * n1) * (1.0 - 0.72 * rift);
+  mwIntensity *= (0.72 + 1.15 * core);
+  col += mwCol * mwIntensity;
+
+  // Extremely faint nebula wisps in the galactic plane
+  float neb = sstep(0.62, 0.86, n2) * band * (1.0 - rift * 0.5);
+  col += vec3(0.009, 0.005, 0.010) * neb * (0.4 + 0.8 * core);
+
+  fragColor = vec4(col, 1.0);
+}
+`;
+
+// Starfield (11,500 points)
+const VS_STARS = /* glsl */`#version 300 es
+precision highp float;
+layout(location = 0) in vec3 aDir;
+layout(location = 1) in vec3 aColor;
+layout(location = 2) in vec2 aMeta; // (brightness, sizeSeed)
+uniform mat4 uVPNoTrans;
+uniform float uTime;
+uniform float uDPR;
+out vec3 vColor;
+out float vAlpha;
+
+void main() {
+  vec4 clip = uVPNoTrans * vec4(aDir * 100.0, 1.0);
+  gl_Position = clip;
+  float twinkle = 0.90 + 0.10 * sin(uTime * (0.9 + aMeta.y * 2.1) + aMeta.y * 83.0);
+  float br = aMeta.x * twinkle;
+  vColor = aColor * (0.14 + 2.35 * br);
+  vAlpha = clamp(0.18 + 0.82 * br, 0.0, 1.0);
+  gl_PointSize = clamp((0.85 + 2.5 * pow(aMeta.x, 0.55)) * min(uDPR, 1.5), 0.9, 4.4);
+}
+`;
+const FS_STARS = /* glsl */`#version 300 es
+precision highp float;
+in vec3 vColor;
+in float vAlpha;
+out vec4 fragColor;
+void main() {
+  vec2 c = gl_PointCoord - 0.5;
+  float r = length(c) * 2.0;
+  if (r > 1.0) discard;
+  float core = exp(-r * r * 5.2);
+  float halo = exp(-r * r * 1.9) * 0.28;
+  fragColor = vec4(vColor * (core + halo) * vAlpha, 1.0);
+}
+`;
+
+// Common Sphere Vertex Shader
+const VS_SPHERE = /* glsl */`#version 300 es
+precision highp float;
+layout(location = 0) in vec3 aPos;
+uniform mat4 uModel;
+uniform mat4 uVP;
+out vec3 vObjPos;
+out vec3 vWorldPos;
+out vec3 vNormal;
+
+void main() {
+  vObjPos = aPos;
+  vec4 wp = uModel * vec4(aPos, 1.0);
+  vWorldPos = wp.xyz;
+  // Normal: uniform scale orthogonal basis -> mat3(uModel) * aPos normalized
+  vNormal = normalize(mat3(uModel) * aPos);
+  gl_Position = uVP * wp;
+}
+`;
+
+// Sun Fragment Shader (Worley F2-F1 granulation + sunspots + limb darkening)
+const FS_SUN = /* glsl */`#version 300 es
+precision highp float;
+in vec3 vObjPos;
+in vec3 vWorldPos;
+in vec3 vNormal;
+out vec4 fragColor;
+uniform vec3 uCamPos;
+uniform float uTime;
+${GLSL_COMMON}
+
+vec3 sunColorRamp(float t) {
+  t = clamp(t, 0.0, 1.0);
+  vec3 c0 = vec3(0.14, 0.018, 0.004); // deep dark red-brown (umbra)
+  vec3 c1 = vec3(0.76, 0.17, 0.018);  // rich solar orange-red
+  vec3 c2 = vec3(1.14, 0.50, 0.08);   // warm golden orange
+  vec3 c3 = vec3(1.42, 0.95, 0.34);   // bright golden yellow
+  vec3 c4 = vec3(1.74, 1.54, 1.16);   // warm white-yellow photosphere core
+  if (t < 0.22) return mix(c0, c1, t / 0.22);
+  if (t < 0.52) return mix(c1, c2, (t - 0.22) / 0.30);
+  if (t < 0.80) return mix(c2, c3, (t - 0.52) / 0.28);
+  return mix(c3, c4, (t - 0.80) / 0.20);
+}
+
+void main() {
+  vec3 p = normalize(vObjPos);
+  vec3 N = normalize(vNormal);
+  vec3 V = normalize(uCamPos - vWorldPos);
+  float ndv = max(dot(N, V), 0.0);
+
+  // Subtle plasma drift
+  vec3 drift = vec3(uTime * 0.018, uTime * 0.008, -uTime * 0.014);
+  // Supergranulation (low-freq fbm centered around 0)
+  float sg = (fbm4(p * 6.5 + drift * 0.6) - 0.5) * 1.9;
+  // Granulation via Worley F2 - F1 (trap 7.9: cell boundaries are dark lanes)
+  vec3 wHi = worleyF1F2(p * 76.0 + drift * 2.2 + vec3(sg * 0.22));
+  vec3 wLo = worleyF1F2(p * 31.0 - drift * 1.2 + vec3(sg * 0.15));
+  float gHi = sstep(0.02, 0.34, wHi.y - wHi.x);
+  float gLo = sstep(0.04, 0.40, wLo.y - wLo.x);
+  float gran = gHi * 0.58 + gLo * 0.42;
+
+  // Faculae / bright magnetic regions
+  float magNoise = fbm4(p * 9.0 + vec3(2.1, 0.8, 4.4) + drift * 0.35);
+  float faculae = sstep(0.64, 0.78, magNoise) * (1.0 - ndv * 0.65);
+
+  // Sunspots concentrated in active latitude belts (|lat| 6°..36°)
+  float lat = abs(p.y);
+  float belt = sstep(0.05, 0.20, lat) * sstep(0.66, 0.44, lat);
+  float spField = fbm4(p * 5.2 + vec3(7.3, -2.1, 3.8) + drift * 0.15) * 0.72
+                + fbm4(p * 12.0 + vec3(-4.1, 1.9, 6.2)) * 0.28;
+  float spMasked = spField * (0.45 + 0.55 * belt);
+  // High threshold so only ~5% area shows spots
+  float penumbra = sstep(0.635, 0.695, spMasked);
+  float umbra = sstep(0.695, 0.735, spMasked);
+
+  // Limb darkening affects BOTH brightness and color temperature
+  float limb = 0.24 + 0.76 * pow(ndv, 0.38);
+
+  // Combine heat value carefully re-centered for ramp (trap 7.14)
+  float heat = 0.58 + (gran - 0.58) * 0.38 + sg * 0.10 + faculae * 0.22;
+  // Limb shifts toward cooler redder spectrum
+  heat *= (0.56 + 0.44 * pow(ndv, 0.48));
+  // Spots drop temperature sharply
+  heat = mix(heat, 0.30, penumbra * 0.72);
+  heat = mix(heat, 0.04, umbra * 0.94);
+
+  vec3 col = sunColorRamp(heat);
+  // Separate darkening multiplier so umbra is dark brown-black, not orange
+  float spotDark = mix(1.0, 0.42, penumbra);
+  spotDark = mix(spotDark, 0.08, umbra);
+  float bright = (0.76 + 0.44 * gran + sg * 0.14 + faculae * 0.34) * limb * spotDark;
+
+  fragColor = vec4(col * bright * 1.18, 1.0);
+}
+`;
+
+// Earth Fragment Shader
+const FS_EARTH = /* glsl */`#version 300 es
+precision highp float;
+in vec3 vObjPos;
+in vec3 vWorldPos;
+in vec3 vNormal;
+out vec4 fragColor;
+uniform vec3 uCamPos;
+uniform vec3 uSunPos;
+uniform float uSunIntensity;
+uniform float uTime;
+${GLSL_COMMON}
+
+float continentHeight(vec3 p) {
+  float warp = fbm4(p * 2.2 + vec3(3.1, -1.7, 5.4));
+  vec3 pw = p + vec3(warp - 0.5) * 0.42;
+  return fbm7(pw * 2.85 + vec3(4.2, 1.3, -2.7));
+}
+
+float cloudDensity(vec3 p, float t) {
+  // Latitude-dependent zonal drift (faster near equator)
+  float lat = abs(p.y);
+  float driftSpeed = 0.042 * (1.0 - 0.62 * lat);
+  float ang = t * driftSpeed;
+  float ca = cos(ang), sa = sin(ang);
+  vec3 pc = vec3(p.x * ca - p.z * sa, p.y, p.x * sa + p.z * ca);
+  float swirl = fbm4(pc * 3.4 + vec3(1.1, 4.3, -2.2)) - 0.5;
+  vec3 pw = pc * 4.8 + vec3(swirl * 1.35, swirl * 0.72, -swirl * 1.05);
+  float c = fbm5(pw) * 0.78 + fbm4(pc * 11.5 - vec3(swirl * 0.8)) * 0.22;
+  // Modulate by climate bands: ITCZ + mid-lat storm tracks cloudier, subtropics drier
+  float itcz = exp(-pow(lat / 0.18, 2.0)) * 0.08;
+  float subtrop = -exp(-pow((lat - 0.42) / 0.15, 2.0)) * 0.09;
+  float midlat = exp(-pow((lat - 0.72) / 0.18, 2.0)) * 0.08;
+  float thresh = 0.532 - (itcz + subtrop + midlat);
+  return sstep(thresh, thresh + 0.18, c);
+}
+
+void main() {
+  vec3 p = normalize(vObjPos);
+  vec3 Ngeom = normalize(vNormal);
+  vec3 V = normalize(uCamPos - vWorldPos);
+  vec3 L = normalize(uSunPos - vWorldPos);
+  float lat = abs(p.y);
+
+  // Land vs ocean (threshold 0.552 for ~71% ocean)
+  float h = continentHeight(p);
+  float seaLvl = 0.552;
+  float isLand = sstep(seaLvl - 0.006, seaLvl + 0.008, h);
+  float landH = max(0.0, h - seaLvl) / 0.30;
+
+  // Biome noise
+  float arid = fbm4(p * 5.6 + vec3(8.2, -3.1, 2.4));
+  float polar = sstep(0.76, 0.90, lat + (arid - 0.5) * 0.16 - landH * 0.04);
+
+  // Ocean color + cyan coastal shelf
+  float deepT = sstep(0.42, seaLvl, h);
+  vec3 oceanDeep = vec3(0.008, 0.028, 0.095);
+  vec3 oceanMid  = vec3(0.015, 0.068, 0.165);
+  vec3 coastal   = vec3(0.032, 0.165, 0.215);
+  vec3 oceanCol = mix(oceanDeep, oceanMid, deepT);
+  oceanCol = mix(oceanCol, coastal, sstep(seaLvl - 0.038, seaLvl, h) * 0.80);
+
+  // Land colors: lush green / desert / mountain rock / alpine snow
+  float desertMask = sstep(0.46, 0.66, arid) * exp(-pow((lat - 0.36) / 0.22, 2.0));
+  vec3 grass = mix(vec3(0.035, 0.095, 0.028), vec3(0.075, 0.115, 0.038), arid);
+  vec3 desert = vec3(0.26, 0.185, 0.105);
+  vec3 rock = vec3(0.14, 0.125, 0.115);
+  vec3 snow = vec3(0.62, 0.67, 0.72);
+  vec3 landCol = mix(grass, desert, desertMask * 0.85);
+  landCol = mix(landCol, rock, sstep(0.32, 0.62, landH));
+  landCol = mix(landCol, snow, sstep(0.64, 0.84, landH));
+  landCol = mix(landCol, snow, polar * 0.92);
+
+  // Sea ice near poles
+  vec3 iceCol = vec3(0.58, 0.64, 0.70);
+  oceanCol = mix(oceanCol, iceCol, sstep(0.84, 0.93, lat + (arid - 0.5) * 0.10));
+
+  vec3 surfAlb = mix(oceanCol, landCol, isLand);
+
+  // Bump mapping ONLY on land (keeps ocean specular crisp)
+  float bumpH = isLand * (landH * 0.85 + fbm4(p * 26.0) * 0.10 * isLand);
+  vec3 N = perturbNormal(Ngeom, vWorldPos, bumpH, 1.35 * isLand);
+
+  float ndlGeom = dot(Ngeom, L);
+  float ndl = max(dot(N, L), 0.0);
+  float diffTerm = sstep(-0.08, 0.14, ndlGeom) * (0.20 + 0.80 * ndl);
+
+  // Clouds + subtle cloud shadow shifted along sun tangent
+  float clouds = cloudDensity(p, uTime);
+  vec3 cloudAlb = vec3(0.76, 0.79, 0.83);
+  vec3 sunTangent = L - Ngeom * dot(L, Ngeom);
+  float cloudSh = cloudDensity(normalize(p + sunTangent * 0.014), uTime);
+  float shadowMul = 1.0 - cloudSh * 0.42 * sstep(0.0, 0.25, ndlGeom);
+
+  // Specular reflection on clear oceans (Blinn-Phong ~420)
+  vec3 H = normalize(L + V);
+  float spec = pow(max(dot(Ngeom, H), 0.0), 420.0);
+  float oceanMask = (1.0 - isLand) * (1.0 - polar) * (1.0 - clouds * 0.92);
+  vec3 specCol = vec3(1.15, 1.08, 0.96) * spec * oceanMask * sstep(0.0, 0.20, ndlGeom);
+
+  // Night city lights (on clear land where dot(N,L) < 0)
+  float nightMask = sstep(0.05, -0.18, ndlGeom);
+  float cityRegion = fbm4(p * 7.5 + vec3(1.4, 2.7, -5.2));
+  float cityDots = pow(vnoise(p * 78.0), 5.0) * 0.65 + pow(vnoise(p * 42.0), 4.0) * 0.35;
+  float coastBoost = 1.0 + 1.4 * sstep(0.08, 0.0, landH);
+  float cityTemp = sstep(0.10, 0.32, lat) * sstep(0.84, 0.62, lat);
+  float lights = cityDots * sstep(0.46, 0.72, cityRegion) * coastBoost * cityTemp
+               * isLand * (1.0 - clouds * 0.75) * nightMask;
+  vec3 cityCol = vec3(1.05, 0.68, 0.28) * lights * 1.45;
+
+  // Diffuse lighting + subtle ambient blue earthshine on night side
+  vec3 sunCol = vec3(1.0, 0.985, 0.95) * uSunIntensity;
+  vec3 surface = mix(surfAlb * shadowMul, cloudAlb, clouds * 0.90);
+  vec3 lit = surface * sunCol * diffTerm + specCol * uSunIntensity;
+  lit += surface * vec3(0.008, 0.012, 0.022); // ultra subtle night fill
+  lit += cityCol;
+
+  // Subtle Rayleigh horizon tint on sunlit limb
+  float ndv = max(dot(Ngeom, V), 0.0);
+  float fres = pow(1.0 - ndv, 3.6);
+  lit += vec3(0.16, 0.42, 0.95) * fres * 0.22 * sstep(-0.22, 0.35, ndlGeom) * uSunIntensity;
+
+  // Sunset warm tint right along terminator on clouds
+  float termWarm = exp(-pow(ndlGeom / 0.09, 2.0)) * clouds * 0.22;
+  lit += vec3(0.95, 0.38, 0.14) * termWarm * uSunIntensity;
+
+  fragColor = vec4(lit, 1.0);
+}
+`;
+
+// Rocky Cratered Bodies (0=Mercury, 1=Moon, 2=Callisto, 3=Triton, 4=Charon)
+const FS_ROCKY = /* glsl */`#version 300 es
+precision highp float;
+in vec3 vObjPos;
+in vec3 vWorldPos;
+in vec3 vNormal;
+out vec4 fragColor;
+uniform vec3 uCamPos;
+uniform vec3 uSunPos;
+uniform float uSunIntensity;
+uniform int uStyleId;
+${GLSL_COMMON}
+
+void main() {
+  vec3 p = normalize(vObjPos);
+  vec3 Ngeom = normalize(vNormal);
+  vec3 V = normalize(uCamPos - vWorldPos);
+  vec3 L = normalize(uSunPos - vWorldPos);
+
+  float reg = fbm4(p * 3.4 + vec3(float(uStyleId) * 4.7, 1.3, -2.1));
+  float fine = fbm4(p * 18.0 + vec3(2.9, -1.7, 4.1));
+
+  // Moon maria mask
+  float maria = 0.0;
+  if (uStyleId == 1) {
+    float mn = fbm5(p * 2.3 + vec3(0.8, 2.4, -1.9));
+    // Bias slightly to one hemisphere like Earth-facing side
+    float hemi = 0.85 + 0.15 * p.x;
+    maria = sstep(0.515, 0.435, mn * hemi);
+  }
+
+  // Multi-octave crater field (4 octaves per Section 5.2)
+  vec2 c1 = craterLayer(p + vec3(0.11, 0.23, 0.37),  5.0, 1.00, 0.74);
+  vec2 c2 = craterLayer(p + vec3(1.71, -0.43, 0.91), 12.0, 0.52, 0.74);
+  vec2 c3 = craterLayer(p + vec3(-2.13, 1.19, 0.53), 28.0, 0.26, 0.76);
+  vec2 c4 = craterLayer(p + vec3(3.41, 2.07, -1.83), 62.0, 0.13, 0.78);
+
+  float craterScale = mix(1.0, 0.32, maria);
+  float h = (c1.x + c2.x + c3.x + c4.x) * craterScale + (reg - 0.5) * 0.22 + (fine - 0.5) * 0.05;
+  float albMod = (c1.y + c2.y * 0.7 + c3.y * 0.4 + c4.y * 0.2) * craterScale;
+
+  // Base realistic low albedos (trap 7.8)
+  vec3 baseCol;
+  if (uStyleId == 0) {
+    // Mercury (~0.14 albedo, warm brownish-gray)
+    baseCol = mix(vec3(0.095, 0.088, 0.082), vec3(0.185, 0.172, 0.158), reg);
+  } else if (uStyleId == 1) {
+    // Moon (~0.12 avg: bright highlands + dark basaltic maria)
+    vec3 highCol = mix(vec3(0.145, 0.143, 0.140), vec3(0.215, 0.210, 0.205), reg);
+    vec3 mareCol = mix(vec3(0.048, 0.050, 0.055), vec3(0.072, 0.073, 0.076), fine);
+    baseCol = mix(highCol, mareCol, maria);
+    // Bright crater rays around selected young impacts
+    float raySrc = worleyF1F2(p * 3.8 + vec3(1.2, -0.5, 2.8)).x;
+    float rayNoise = vnoise(p * 24.0 + normalize(p) * 3.0);
+    float rays = exp(-raySrc * 6.5) * sstep(0.42, 0.78, rayNoise) * (1.0 - maria * 0.3);
+    baseCol += vec3(0.10, 0.10, 0.098) * rays;
+  } else if (uStyleId == 2) {
+    // Callisto (dark dusty ice-rock + bright icy crater spots)
+    baseCol = mix(vec3(0.075, 0.068, 0.062), vec3(0.145, 0.132, 0.118), reg);
+    float iceRim = max(0.0, c1.y + c2.y) * 0.45;
+    baseCol += vec3(0.24, 0.25, 0.27) * iceRim;
+  } else if (uStyleId == 3) {
+    // Triton (pinkish nitrogen frost + cantaloupe terrain)
+    vec3 frost = vec3(0.32, 0.28, 0.29);
+    vec3 darker = vec3(0.16, 0.13, 0.14);
+    float cant = worleyF1F2(p * 18.0).x;
+    baseCol = mix(darker, frost, reg * 0.7 + sstep(0.55, 0.15, cant) * 0.25);
+    baseCol = mix(baseCol, vec3(0.42, 0.36, 0.33), sstep(0.35, -0.45, p.y) * 0.55);
+  } else {
+    // Charon (gray crust + dark reddish Mordor Macula north pole)
+    baseCol = mix(vec3(0.11, 0.105, 0.105), vec3(0.20, 0.19, 0.185), reg);
+    float cap = sstep(0.62, 0.85, p.y + (fine - 0.5) * 0.15);
+    baseCol = mix(baseCol, vec3(0.14, 0.065, 0.045), cap * 0.85);
+  }
+
+  baseCol *= clamp(1.0 + albMod * 0.52 + (fine - 0.5) * 0.18, 0.45, 1.85);
+
+  vec3 N = perturbNormal(Ngeom, vWorldPos, h, 2.2);
+  float ndlGeom = dot(Ngeom, L);
+  float ndl = max(dot(N, L), 0.0);
+  // Rough airless regolith Oren-Nayar-like soft falloff
+  float diff = sstep(-0.04, 0.08, ndlGeom) * pow(ndl, 0.86);
+
+  vec3 col = baseCol * vec3(1.0, 0.985, 0.96) * uSunIntensity * diff;
+  col += baseCol * vec3(0.008, 0.009, 0.013);
+  fragColor = vec4(col, 1.0);
+}
+`;
+
+// Mars Fragment Shader (low albedo rust red, N/S dichotomy, Valles Marineris, polar caps)
+const FS_MARS = /* glsl */`#version 300 es
+precision highp float;
+in vec3 vObjPos;
+in vec3 vWorldPos;
+in vec3 vNormal;
+out vec4 fragColor;
+uniform vec3 uCamPos;
+uniform vec3 uSunPos;
+uniform float uSunIntensity;
+${GLSL_COMMON}
+
+void main() {
+  vec3 p = normalize(vObjPos);
+  vec3 Ngeom = normalize(vNormal);
+  vec3 V = normalize(uCamPos - vWorldPos);
+  vec3 L = normalize(uSunPos - vWorldPos);
+
+  float reg = fbm5(p * 3.1 + vec3(2.3, -1.4, 5.7));
+  float med = fbm4(p * 9.5 + vec3(-3.1, 2.8, 1.1));
+  float fine = fbm4(p * 24.0);
+
+  // North/South dichotomy: northern hemisphere young plains (~78% fewer craters!)
+  float northMask = sstep(-0.10, 0.30, p.y + (reg - 0.5) * 0.25);
+  float craterWeight = mix(1.0, 0.22, northMask);
+
+  vec2 c1 = craterLayer(p + vec3(0.31, -0.19, 0.47), 5.0, 0.50, 0.72);
+  vec2 c2 = craterLayer(p + vec3(-1.12, 0.67, 1.83), 12.0, 0.26, 0.74);
+  vec2 c3 = craterLayer(p + vec3(2.41, 1.37, -0.91), 28.0, 0.13, 0.76);
+  vec2 c4 = craterLayer(p + vec3(-0.77, -2.11, 1.29), 62.0, 0.065, 0.78);
+
+  // Valles Marineris: equatorial dark canyon scar
+  float lon = atan(p.z, p.x);
+  float vmLon = exp(-pow((lon - 0.35) / 0.48, 2.0));
+  float vmLatWobble = sin(lon * 5.0) * 0.025 + (med - 0.5) * 0.03;
+  float vm = vmLon * exp(-pow((p.y + 0.16 + vmLatWobble) / 0.032, 2.0));
+
+  float h = (c1.x + c2.x + c3.x + c4.x) * craterWeight - vm * 0.75 + (reg - 0.5) * 0.26;
+  float albMod = (c1.y + c2.y * 0.6 + c3.y * 0.3) * craterWeight;
+
+  // Realistic low-albedo iron-oxide rust red (linear RGB deepened for ACES so Mars reads unmistakably red, not tan!)
+  vec3 rust = vec3(0.255, 0.068, 0.024);
+  vec3 ochre = vec3(0.325, 0.102, 0.036);
+  vec3 basalt = vec3(0.088, 0.034, 0.018);
+  vec3 baseCol = mix(rust, ochre, sstep(0.36, 0.72, reg));
+  // Large-scale dark albedo regions (Syrtis Major / Acidalia-style plains)
+  float albedoRegion = fbm4(p * 1.9 + vec3(-1.4, 2.1, 3.6));
+  float darkPlains = sstep(0.52, 0.70, med * 0.45 + albedoRegion * 0.55);
+  baseCol = mix(baseCol, basalt, darkPlains * 0.70);
+  baseCol = mix(baseCol, vec3(0.068, 0.024, 0.012), vm * 0.80);
+  baseCol *= clamp(1.0 + albMod * 0.30 + (fine - 0.5) * 0.14, 0.55, 1.48);
+
+  // Polar ice caps
+  float capN = sstep(0.90, 0.96, p.y + (med - 0.5) * 0.09);
+  float capS = sstep(-0.88, -0.95, p.y + (med - 0.5) * 0.09);
+  float cap = max(capN, capS);
+  baseCol = mix(baseCol, vec3(0.68, 0.62, 0.58), cap * 0.92);
+
+  vec3 N = perturbNormal(Ngeom, vWorldPos, h, 1.15);
+  float ndlGeom = dot(Ngeom, L);
+  float ndl = max(dot(N, L), 0.0);
+  float diff = sstep(-0.07, 0.12, ndlGeom) * (0.16 + 0.84 * ndl);
+
+  vec3 col = baseCol * vec3(1.0, 0.985, 0.95) * uSunIntensity * diff;
+  // Dusty salmon scattering tint on limb
+  float ndv = max(dot(Ngeom, V), 0.0);
+  col += vec3(0.45, 0.21, 0.12) * pow(1.0 - ndv, 3.8) * 0.18 * sstep(-0.2, 0.3, ndlGeom) * uSunIntensity;
+  col += baseCol * vec3(0.008, 0.007, 0.009);
+  fragColor = vec4(col, 1.0);
+}
+`;
+
+// Venus Fragment Shader (thick swirling creamy sulfuric clouds)
+const FS_VENUS = /* glsl */`#version 300 es
+precision highp float;
+in vec3 vObjPos;
+in vec3 vWorldPos;
+in vec3 vNormal;
+out vec4 fragColor;
+uniform vec3 uCamPos;
+uniform vec3 uSunPos;
+uniform float uSunIntensity;
+uniform float uTime;
+${GLSL_COMMON}
+
+void main() {
+  vec3 p = normalize(vObjPos);
+  vec3 N = normalize(vNormal);
+  vec3 V = normalize(uCamPos - vWorldPos);
+  vec3 L = normalize(uSunPos - vWorldPos);
+
+  float lat = p.y;
+  float drift = uTime * 0.032;
+  // Y-shaped chevron swirl warping by latitude
+  float chev = lat * lat * 2.2;
+  vec3 pw = vec3(p.x * cos(drift + chev) - p.z * sin(drift + chev), p.y * 1.45, p.x * sin(drift + chev) + p.z * cos(drift + chev));
+  float w1 = fbm5(pw * 2.8 + vec3(1.7, -0.8, 3.4));
+  float w2 = fbm5(pw * 5.6 + vec3(w1 * 1.8, 2.2, -w1 * 1.4));
+  float band = sin(lat * 11.0 + w1 * 3.8) * 0.5 + 0.5;
+  float cloud = band * 0.34 + w2 * 0.66;
+
+  // High-albedo creamy yellow-ivory (~0.68 balanced for ACES)
+  vec3 cDark = vec3(0.42, 0.32, 0.17);
+  vec3 cMid  = vec3(0.62, 0.51, 0.32);
+  vec3 cHi   = vec3(0.76, 0.69, 0.52);
+  vec3 col = mix(cDark, cMid, sstep(0.24, 0.56, cloud));
+  col = mix(col, cHi, sstep(0.56, 0.86, cloud));
+
+  float ndl = dot(N, L);
+  // Very soft atmospheric terminator
+  float diff = sstep(-0.22, 0.55, ndl) * 0.92 + 0.08 * sstep(-0.35, 0.1, ndl);
+  float limb = 0.72 + 0.28 * pow(max(dot(N, V), 0.0), 0.45);
+  vec3 lit = col * vec3(1.0, 0.985, 0.95) * uSunIntensity * diff * limb;
+  lit += col * vec3(0.008, 0.007, 0.006);
+  fragColor = vec4(lit, 1.0);
+}
+`;
+
+// Gas Giant Fragment Shader (0=Jupiter, 1=Saturn) with rings shadow & hexagon!
+const FS_GAS = /* glsl */`#version 300 es
+precision highp float;
+in vec3 vObjPos;
+in vec3 vWorldPos;
+in vec3 vNormal;
+out vec4 fragColor;
+uniform vec3 uCamPos;
+uniform vec3 uSunPos;
+uniform float uSunIntensity;
+uniform float uTime;
+uniform int uStyleId; // 0=Jupiter, 1=Saturn
+uniform int uRingType;
+uniform float uRingInner;
+uniform float uRingOuter;
+uniform mat3 uInvRot;
+${GLSL_COMMON}
+
+void main() {
+  vec3 p = normalize(vObjPos);
+  vec3 N = normalize(vNormal);
+  vec3 V = normalize(uCamPos - vWorldPos);
+  vec3 L = normalize(uSunPos - vWorldPos);
+
+  float latDeg = asin(clamp(p.y, -1.0, 1.0)) * 57.29578;
+  float absLat = abs(latDeg);
+  float lon = atan(p.z, p.x);
+
+  // Turbulence warp strength: strong on Jupiter, softer (0.42×) on Saturn
+  float turbStr = (uStyleId == 0) ? 1.0 : 0.42;
+  vec3 ps = vec3(p.x * 2.1, p.y * 5.2, p.z * 2.1);
+  float f1 = fbm5(ps * 1.45 + vec3(uTime * 0.014, 1.7, 3.2)) - 0.5;
+  float f2 = fbm5(ps * 3.8 + vec3(f1 * 2.4 * turbStr, -0.8, 5.1 - uTime * 0.02)) - 0.5;
+  float latW = latDeg + (f1 * 11.5 + f2 * 5.2) * turbStr;
+
+  // Polar band fade (starts at ~46 deg, avoids concentric bullseye rings at poles!)
+  float polarFade = 1.0 - 0.94 * sstep(46.0, 82.0, absLat);
+
+  // Multi-frequency zonal bands (~4 / 9 / 17 / 30 bands)
+  float b = 0.5
+    + 0.22 * sin(latW * 0.145)
+    + 0.16 * sin(latW * 0.315 + 1.1)
+    + 0.10 * sin(latW * 0.595 + 2.4)
+    + 0.06 * sin(latW * 1.050 + 0.7);
+  b = mix(0.46, b, polarFade);
+
+  // Elongated oval storms via latitude-squashed Worley
+  vec3 wp = vec3(p.x * 3.2, p.y * 11.0, p.z * 3.2) + vec3(f1 * 0.8 * turbStr, 0.0, f2 * 0.5 * turbStr);
+  vec3 ov = worleyF1F2(wp);
+  float ovals = sstep(0.32, 0.10, ov.x) * step(0.68, ov.z) * polarFade;
+
+  vec3 col;
+  if (uStyleId == 0) {
+    // Jupiter: cream zones, rich ochre/russet belts, slate-blue polar regions
+    vec3 c0 = vec3(0.21, 0.105, 0.062); // dark russet belt
+    vec3 c1 = vec3(0.43, 0.225, 0.118); // warm terracotta-ochre
+    vec3 c2 = vec3(0.58, 0.445, 0.305); // pale tan
+    vec3 c3 = vec3(0.70, 0.635, 0.525); // bright cream zone
+    float bt = clamp(b + f2 * 0.14, 0.0, 1.0);
+    if (bt < 0.35) col = mix(c0, c1, bt / 0.35);
+    else if (bt < 0.68) col = mix(c1, c2, (bt - 0.35) / 0.33);
+    else col = mix(c2, c3, (bt - 0.68) / 0.32);
+
+    // Storm festoons & bright white ovals
+    col = mix(col, vec3(0.66, 0.62, 0.58), ovals * 0.48);
+
+    // Cool moody polar haze
+    float poleHaze = sstep(56.0, 86.0, absLat);
+    col = mix(col, vec3(0.22, 0.23, 0.27), poleHaze * 0.68);
+
+    // Great Red Spot at ~lat -21°, lon 2.1 rad, aspect ~2.15:1 with vivid spiral!
+    float dLat = (latDeg + 21.0) / 9.8;
+    float dLon = atan(sin(lon - 2.10), cos(lon - 2.10)) * 57.29578 / (9.8 * 2.15);
+    float rG = length(vec2(dLon, dLat));
+    if (rG < 1.38) {
+      float ang = atan(dLat, dLon) + (1.0 - rG) * 5.2 + uTime * 0.18;
+      float sp = fbm4(vec3(cos(ang) * rG * 3.0, sin(ang) * rG * 3.0, rG * 2.5));
+      float grsMask = sstep(1.04, 0.44, rG);
+      vec3 grsCol = mix(vec3(0.48, 0.102, 0.042), vec3(0.68, 0.225, 0.095), sp);
+      // Bright collar around storm
+      float collar = exp(-pow((rG - 1.06) / 0.17, 2.0));
+      col = mix(col, vec3(0.70, 0.62, 0.52), collar * 0.52);
+      col = mix(col, grsCol, grsMask * 0.96);
+    }
+  } else {
+    // Saturn: richer warm butterscotch-gold bands
+    vec3 c0 = vec3(0.34, 0.260, 0.155);
+    vec3 c1 = vec3(0.50, 0.398, 0.245);
+    vec3 c2 = vec3(0.62, 0.530, 0.355);
+    vec3 c3 = vec3(0.71, 0.635, 0.455);
+    float bt = clamp(b + f2 * 0.06, 0.0, 1.0);
+    if (bt < 0.36) col = mix(c0, c1, bt / 0.36);
+    else if (bt < 0.70) col = mix(c1, c2, (bt - 0.36) / 0.34);
+    else col = mix(c2, c3, (bt - 0.70) / 0.30);
+    col = mix(col, vec3(0.66, 0.61, 0.50), ovals * 0.22);
+
+    // Subtle cool-teal north polar region + Saturn Hexagon (Section 5.6)
+    float nPole = sstep(62.0, 86.0, latDeg);
+    col = mix(col, vec3(0.28, 0.33, 0.32), nPole * 0.55);
+    if (p.y > 0.80) {
+      float rp = length(p.xz);
+      float lonDegH = mod(lon * 57.29578 + 360.0, 60.0) - 30.0;
+      float hexEdge = 0.115 / cos(lonDegH * 0.0174533);
+      float hexBand = exp(-pow((rp - hexEdge) / 0.022, 2.0));
+      float hexFill = sstep(hexEdge + 0.018, hexEdge - 0.022, rp);
+      col = mix(col, vec3(0.18, 0.23, 0.24), hexBand * 0.48 + hexFill * 0.18);
+      // Polar vortex eye
+      col = mix(col, vec3(0.14, 0.19, 0.20), sstep(0.055, 0.015, rp) * 0.55);
+    }
+  }
+
+  // Ring shadow cast onto planet!
+  vec3 sunObj = uInvRot * L;
+  float rShadow = planetRingShadow(p, sunObj, uRingType, uRingInner, uRingOuter);
+
+  float ndl = dot(N, L);
+  float diff = sstep(-0.14, 0.22, ndl) * max(ndl, 0.0) * 0.90 + 0.10 * sstep(-0.18, 0.25, ndl);
+  float limb = 0.66 + 0.34 * pow(max(dot(N, V), 0.0), 0.46);
+  vec3 lit = col * vec3(1.0, 0.985, 0.95) * uSunIntensity * diff * rShadow * limb;
+  lit += col * vec3(0.008, 0.008, 0.010);
+  fragColor = vec4(lit, 1.0);
+}
+`;
+
+// Ice Giant Fragment Shader (0=Uranus, 1=Neptune) — clouds in albedo only (trap 7.10)
+const FS_ICE = /* glsl */`#version 300 es
+precision highp float;
+in vec3 vObjPos;
+in vec3 vWorldPos;
+in vec3 vNormal;
+out vec4 fragColor;
+uniform vec3 uCamPos;
+uniform vec3 uSunPos;
+uniform float uSunIntensity;
+uniform float uTime;
+uniform int uStyleId;
+uniform int uRingType;
+uniform float uRingInner;
+uniform float uRingOuter;
+uniform mat3 uInvRot;
+${GLSL_COMMON}
+
+void main() {
+  vec3 p = normalize(vObjPos);
+  vec3 N = normalize(vNormal);
+  vec3 V = normalize(uCamPos - vWorldPos);
+  vec3 L = normalize(uSunPos - vWorldPos);
+
+  float latDeg = asin(clamp(p.y, -1.0, 1.0)) * 57.29578;
+  float lon = atan(p.z, p.x);
+  float f = fbm4(vec3(p.x * 2.5, p.y * 5.0, p.z * 2.5) + vec3(uTime * 0.015, 0.0, 0.0)) - 0.5;
+  float band = sin((latDeg + f * 7.0) * 0.18) * 0.5 + 0.5;
+
+  vec3 col;
+  if (uStyleId == 0) {
+    // Uranus: serene cyan-aqua with faint polar brightening
+    vec3 c0 = vec3(0.22, 0.44, 0.48);
+    vec3 c1 = vec3(0.32, 0.56, 0.60);
+    col = mix(c0, c1, band * 0.45 + 0.25);
+    float hood = sstep(35.0, 82.0, latDeg);
+    col = mix(col, vec3(0.42, 0.62, 0.64), hood * 0.35);
+    // Faint methane streaks (albedo only)
+    float streak = sstep(0.68, 0.84, fbm4(vec3(p.x * 3.0, p.y * 22.0, p.z * 3.0) + vec3(uTime * 0.04, 0.0, 0.0)));
+    col = mix(col, vec3(0.56, 0.74, 0.76), streak * 0.16);
+  } else {
+    // Neptune: rich deep cobalt-azure with high methane cirrus & Great Dark Spot
+    vec3 c0 = vec3(0.06, 0.145, 0.38);
+    vec3 c1 = vec3(0.11, 0.245, 0.54);
+    col = mix(c0, c1, band * 0.72 + f * 0.20);
+    // Methane cirrus streaks (albedo only — never bump mapped!)
+    float streak = sstep(0.64, 0.82, fbm4(vec3(p.x * 2.6, p.y * 24.0, p.z * 2.6) + vec3(-uTime * 0.06, 1.4, 2.2)));
+    col = mix(col, vec3(0.58, 0.76, 0.96), streak * 0.42);
+    // Great Dark Spot
+    float dLat = (latDeg + 20.0) / 8.0;
+    float dLon = atan(sin(lon - 1.1), cos(lon - 1.1)) * 57.29578 / 15.0;
+    float rD = length(vec2(dLon, dLat));
+    float darkSpot = sstep(1.0, 0.35, rD);
+    col = mix(col, vec3(0.035, 0.075, 0.22), darkSpot * 0.78);
+    // Companion bright cloud edge
+    float edge = exp(-pow((rD - 1.05) / 0.22, 2.0)) * sstep(0.0, 0.6, dLat);
+    col = mix(col, vec3(0.55, 0.72, 0.92), edge * 0.42);
+  }
+
+  vec3 sunObj = uInvRot * L;
+  float rShadow = planetRingShadow(p, sunObj, uRingType, uRingInner, uRingOuter);
+
+  float ndl = dot(N, L);
+  float diff = sstep(-0.15, 0.24, ndl) * max(ndl, 0.0) * 0.90 + 0.10 * sstep(-0.18, 0.25, ndl);
+  float limb = 0.68 + 0.32 * pow(max(dot(N, V), 0.0), 0.44);
+  vec3 lit = col * vec3(1.0, 0.985, 0.95) * uSunIntensity * diff * rShadow * limb;
+  lit += col * vec3(0.009, 0.012, 0.022);
+  fragColor = vec4(lit, 1.0);
+}
+`;
+
+// Special Moons (0=Io, 1=Europa, 2=Ganymede, 3=Titan)
+const FS_SPECIAL_MOON = /* glsl */`#version 300 es
+precision highp float;
+in vec3 vObjPos;
+in vec3 vWorldPos;
+in vec3 vNormal;
+out vec4 fragColor;
+uniform vec3 uCamPos;
+uniform vec3 uSunPos;
+uniform float uSunIntensity;
+uniform int uStyleId;
+${GLSL_COMMON}
+
+void main() {
+  vec3 p = normalize(vObjPos);
+  vec3 Ngeom = normalize(vNormal);
+  vec3 V = normalize(uCamPos - vWorldPos);
+  vec3 L = normalize(uSunPos - vWorldPos);
+
+  vec3 baseCol = vec3(0.3);
+  vec3 emissive = vec3(0.0);
+  float bumpH = 0.0;
+  float bumpStr = 0.6;
+  float softTerm = 0.08;
+
+  if (uStyleId == 0) {
+    // Io: sulfuric yellow-orange + dark volcanic calderas with faint lava glow
+    float n1 = fbm4(p * 4.5 + vec3(1.2, 3.1, -2.4));
+    float n2 = fbm4(p * 11.0 + vec3(-2.3, 0.9, 4.1));
+    baseCol = mix(vec3(0.36, 0.21, 0.03), vec3(0.62, 0.50, 0.10), n1);
+    baseCol = mix(baseCol, vec3(0.68, 0.64, 0.42), sstep(0.62, 0.80, n2) * 0.55);
+    vec3 w = worleyF1F2(p * 7.8 + vec3(0.7, -1.3, 2.5));
+    float cald = sstep(0.18, 0.04, w.x) * step(0.55, w.z) * sstep(0.55, 0.35, w.x);
+    float ring = exp(-pow((w.x - 0.20) / 0.06, 2.0)) * step(0.55, w.z);
+    baseCol = mix(baseCol, vec3(0.045, 0.025, 0.015), cald * 0.92);
+    baseCol = mix(baseCol, vec3(0.45, 0.13, 0.025), ring * 0.42);
+    emissive = vec3(1.15, 0.32, 0.03) * sstep(0.11, 0.02, w.x) * step(0.72, w.z) * 0.85;
+    bumpH = (n1 - 0.5) * 0.25 - cald * 0.28;
+    bumpStr = 1.2;
+  } else if (uStyleId == 1) {
+    // Europa: high-albedo ice + reddish-brown lineae fracture network (3 octaves)
+    float n = fbm4(p * 4.0 + vec3(2.1, -1.7, 3.3));
+    baseCol = mix(vec3(0.54, 0.50, 0.44), vec3(0.72, 0.69, 0.63), n);
+    float l1 = 1.0 - sstep(0.008, 0.042, abs(fbm4(p * 5.2 + vec3(1.1, 4.2, 0.3)) - 0.5));
+    float l2 = 1.0 - sstep(0.006, 0.032, abs(fbm4(p * 11.5 + vec3(-3.1, 0.7, 2.8)) - 0.5));
+    float l3 = 1.0 - sstep(0.005, 0.024, abs(fbm4(p * 23.0 + vec3(4.5, -2.1, 1.9)) - 0.5));
+    float lineae = clamp(l1 * 0.72 + l2 * 0.48 + l3 * 0.28, 0.0, 1.0);
+    baseCol = mix(baseCol, vec3(0.28, 0.13, 0.075), lineae * 0.76);
+    // Keep lineae out of heavy bump to avoid sharp dark scratches (trap 7.10)
+    bumpH = lineae * 0.06 + (n - 0.5) * 0.08;
+    bumpStr = 0.35;
+  } else if (uStyleId == 2) {
+    // Ganymede: dark ancient regions + bright grooved terrain
+    float region = fbm5(p * 2.8 + vec3(-1.3, 2.2, 0.9));
+    float groove = 1.0 - sstep(0.015, 0.095, abs(fbm4(p * 12.0 + vec3(2.5, -1.1, 4.3)) - 0.5));
+    vec3 dark = vec3(0.11, 0.095, 0.082);
+    vec3 bright = vec3(0.28, 0.26, 0.23);
+    baseCol = mix(dark, bright, sstep(0.42, 0.62, region));
+    baseCol = mix(baseCol, vec3(0.36, 0.33, 0.29), groove * sstep(0.45, 0.65, region) * 0.55);
+    vec2 c = craterLayer(p, 10.0, 0.4, 0.70);
+    bumpH = c.x + groove * 0.06;
+    bumpStr = 1.0;
+  } else {
+    // Titan: thick orange photochemical haze, super soft terminator
+    float n = fbm4(p * 3.0 + vec3(0.5, 2.1, -1.8));
+    baseCol = mix(vec3(0.38, 0.20, 0.065), vec3(0.56, 0.33, 0.125), n * 0.6 + 0.2);
+    bumpH = 0.0;
+    bumpStr = 0.0;
+    softTerm = 0.34;
+  }
+
+  vec3 N = (bumpStr > 0.01) ? perturbNormal(Ngeom, vWorldPos, bumpH, bumpStr) : Ngeom;
+  float ndlGeom = dot(Ngeom, L);
+  float ndl = max(dot(N, L), 0.0);
+  float diff = sstep(-softTerm, 0.22 + softTerm, ndlGeom) * (0.22 + 0.78 * ndl);
+
+  vec3 col = baseCol * vec3(1.0, 0.985, 0.95) * uSunIntensity * diff + emissive;
+  col += baseCol * vec3(0.010, 0.010, 0.014);
+  fragColor = vec4(col, 1.0);
+}
+`;
+
+// Pluto Fragment Shader (Cthulhu dark equatorial band + Sputnik Planitia heart!)
+const FS_PLUTO = /* glsl */`#version 300 es
+precision highp float;
+in vec3 vObjPos;
+in vec3 vWorldPos;
+in vec3 vNormal;
+out vec4 fragColor;
+uniform vec3 uCamPos;
+uniform vec3 uSunPos;
+uniform float uSunIntensity;
+${GLSL_COMMON}
+
+void main() {
+  vec3 p = normalize(vObjPos);
+  vec3 Ngeom = normalize(vNormal);
+  vec3 V = normalize(uCamPos - vWorldPos);
+  vec3 L = normalize(uSunPos - vWorldPos);
+
+  float reg = fbm5(p * 3.6 + vec3(1.8, -0.7, 3.1));
+  float fine = fbm4(p * 16.0);
+  float lon = atan(p.z, p.x);
+
+  vec3 baseCol = mix(vec3(0.24, 0.19, 0.15), vec3(0.38, 0.31, 0.25), reg);
+
+  // Dark equatorial Cthulhu Macula band
+  float eqBand = exp(-pow((p.y + 0.08 + (reg - 0.5) * 0.18) / 0.22, 2.0));
+  float cthulhu = eqBand * sstep(0.30, 0.72, reg);
+  baseCol = mix(baseCol, vec3(0.11, 0.055, 0.036), cthulhu * 0.85);
+
+  // Heart-shaped Sputnik Planitia (two Gaussian lobes tilted into a heart!)
+  float dLon = atan(sin(lon - 0.45), cos(lon - 0.45));
+  float hx = dLon * 1.15;
+  float hy = p.y - 0.14;
+  float lobeL = exp(-(pow((hx + 0.16) * 0.82 - hy * 0.45, 2.0) / 0.065 + pow(hy * 0.82 + (hx + 0.16) * 0.45, 2.0) / 0.115));
+  float lobeR = exp(-(pow((hx - 0.16) * 0.82 + hy * 0.45, 2.0) / 0.065 + pow(hy * 0.82 - (hx - 0.16) * 0.45, 2.0) / 0.115));
+  float heart = sstep(0.36, 0.62, max(lobeL, lobeR) + (fine - 0.5) * 0.06);
+  baseCol = mix(baseCol, vec3(0.62, 0.58, 0.52), heart * 0.94);
+
+  vec2 c1 = craterLayer(p, 8.0, 0.32, 0.65);
+  float h = c1.x * (1.0 - heart) + (reg - 0.5) * 0.18;
+  vec3 N = perturbNormal(Ngeom, vWorldPos, h, 1.3);
+  float ndlGeom = dot(Ngeom, L);
+  float ndl = max(dot(N, L), 0.0);
+  float diff = sstep(-0.06, 0.12, ndlGeom) * (0.18 + 0.82 * ndl);
+
+  vec3 col = baseCol * vec3(1.0, 0.985, 0.95) * uSunIntensity * diff;
+  col += baseCol * vec3(0.012, 0.013, 0.018);
+  fragColor = vec4(col, 1.0);
+}
+`;
+
+// Atmosphere Shell Shader (optical depth by impact parameter, Section 5.9)
+const VS_ATMO = /* glsl */`#version 300 es
+precision highp float;
+layout(location = 0) in vec3 aPos;
+uniform mat4 uModel;
+uniform mat4 uVP;
+out vec3 vWorldPos;
+void main() {
+  vec4 wp = uModel * vec4(aPos, 1.0);
+  vWorldPos = wp.xyz;
+  gl_Position = uVP * wp;
+}
+`;
+const FS_ATMO = /* glsl */`#version 300 es
+precision highp float;
+in vec3 vWorldPos;
+out vec4 fragColor;
+uniform vec3 uCamPos;
+uniform vec3 uPlanetPos;
+uniform float uPlanetRadius;
+uniform vec3 uSunPos;
+uniform float uSunIntensity;
+uniform vec3 uAtmoColor;
+uniform float uScaleH;
+uniform float uIntensity;
+${GLSL_COMMON}
+
+void main() {
+  vec3 rd = normalize(vWorldPos - uCamPos);
+  vec3 oc = uPlanetPos - uCamPos;
+  float tca = dot(oc, rd);
+  float oc2 = dot(oc, oc);
+  float d2 = max(0.0, oc2 - tca * tca);
+  float b = sqrt(d2) / uPlanetRadius;
+
+  // Exponential decay outside limb
+  float dens = exp(-max(b - 1.0, 0.0) / uScaleH);
+  // Across the planet disk ray only passes through half the atmosphere column
+  dens *= 1.0 - sstep(1.0, 0.960, b) * 0.86;
+  // Fade completely before shell geometry edge (1 + scaleH * 7.5)
+  dens *= sstep(1.0 + uScaleH * 7.4, 1.0 + uScaleH * 5.0, b);
+
+  // Day/night test using normal at closest approach point on ray (Section 5.9)
+  vec3 an = normalize(uCamPos + rd * tca - uPlanetPos);
+  vec3 L = normalize(uSunPos - uPlanetPos);
+  float lit = sstep(-0.26, 0.30, dot(an, L));
+  // Subtle forward Mie scattering glow
+  float mie = pow(max(0.0, dot(rd, L) * 0.5 + 0.5), 4.0) * 0.45;
+  float a = dens * (lit * 0.92 + 0.08 * sstep(-0.42, 0.0, dot(an, L))) * (1.0 + mie);
+
+  vec3 col = uAtmoColor * a * uIntensity * (0.45 + 0.55 * uSunIntensity);
+  fragColor = vec4(col, a * uIntensity);
+}
+`;
+
+// Ring System Shader (mutual shadow + front/back scattering, Section 5.10)
+const VS_RING = /* glsl */`#version 300 es
+precision highp float;
+layout(location = 0) in vec2 aRing; // (cos, sin) * radius in planet radii
+uniform vec3 uPlanetPos;
+uniform float uPlanetRadius;
+uniform vec3 uBasisX;
+uniform vec3 uBasisZ;
+uniform mat4 uVP;
+out vec3 vWorldPos;
+out float vR;
+void main() {
+  vR = length(aRing);
+  vec3 wp = uPlanetPos + (uBasisX * aRing.x + uBasisZ * aRing.y) * uPlanetRadius;
+  vWorldPos = wp;
+  gl_Position = uVP * vec4(wp, 1.0);
+}
+`;
+const FS_RING = /* glsl */`#version 300 es
+precision highp float;
+in vec3 vWorldPos;
+in float vR;
+out vec4 fragColor;
+uniform vec3 uCamPos;
+uniform vec3 uPlanetPos;
+uniform float uPlanetRadius;
+uniform vec3 uRingNormal;
+uniform vec3 uSunPos;
+uniform float uSunIntensity;
+uniform int uRingType;
+${GLSL_COMMON}
+
+void main() {
+  float d = evalRingDensity(vR, uRingType);
+  if (d < 0.0005) discard;
+
+  vec3 V = normalize(uCamPos - vWorldPos);
+  vec3 L = normalize(uSunPos - vWorldPos);
+  vec3 N = normalize(uRingNormal);
+
+  // Clamp mu >= 0.10 so thin rings never turn into black grazing slashes (trap 7.4)
+  float muView = max(abs(dot(N, V)), 0.10);
+  float muSun  = max(abs(dot(N, L)), 0.10);
+
+  float tauView = d * 1.45 / muView;
+  float tauSun  = d * 1.45 / muSun;
+  float alpha = 1.0 - exp(-tauView);
+  if (alpha < 0.002) discard;
+
+  // Planet shadow on ring (analytical ray-sphere test)
+  vec3 oc = vWorldPos - uPlanetPos;
+  float bb = dot(oc, L);
+  float planetShadow = 1.0;
+  if (bb < 0.0) {
+    float dmin = sqrt(max(0.0, dot(oc, oc) - bb * bb));
+    planetShadow = sstep(uPlanetRadius * 0.97, uPlanetRadius * 1.09, dmin);
+  }
+
+  // Front-lit (same side of ring plane) vs back-lit (opposite side)
+  bool sameSide = (dot(N, V) * dot(N, L)) > 0.0;
+  float scatter;
+  if (sameSide) {
+    scatter = (1.0 - exp(-tauSun)) * 0.85;
+  } else {
+    // Forward scattering: thin C ring & Cassini glow; optically thick B ring silhouettes dark!
+    scatter = exp(-tauSun * 0.62) * 1.25 * (1.0 - exp(-tauSun * 0.85));
+  }
+
+  // Subtle azimuthal texture variation
+  vec3 ringTint = vec3(0.75, 0.70, 0.60);
+  if (uRingType == 0) {
+    // Saturn: cool-brown C ring, rich ivory-gold B ring, muted beige A ring, icy F ring
+    vec3 cCol = vec3(0.42, 0.39, 0.35);
+    vec3 bCol = vec3(0.84, 0.76, 0.61);
+    vec3 aCol = vec3(0.68, 0.63, 0.55);
+    vec3 fCol = vec3(0.82, 0.80, 0.78);
+    ringTint = mix(cCol, bCol, sstep(1.48, 1.56, vR));
+    ringTint = mix(ringTint, aCol, sstep(1.96, 2.04, vR));
+    ringTint = mix(ringTint, fCol, sstep(2.29, 2.32, vR));
+    float fbmT = fbm4(vec3(vR * 85.0, 1.7, 3.2));
+    ringTint *= (0.86 + 0.24 * fbmT);
+  } else if (uRingType == 1) {
+    // Uranus: ultra-dark charcoal rings (~0.03 albedo, slightly lifted for legibility)
+    ringTint = vec3(0.11, 0.12, 0.13);
+  } else {
+    // Jupiter: delicate dusty amber-gray halo
+    ringTint = vec3(0.32, 0.27, 0.22);
+    alpha = min(alpha, 0.20);
+  }
+
+  vec3 col = ringTint * scatter * (0.04 + 0.96 * planetShadow) * uSunIntensity * 1.05;
+  // Tiny ambient planetshine/starlight bounce so shadowed back isn't pitch flat
+  col += ringTint * 0.015;
+  fragColor = vec4(col, alpha);
+}
+`;
+
+// Orbit Ribbon (screen-space expanded triangle strip, trap 7.2!)
+const VS_ORBIT = /* glsl */`#version 300 es
+precision highp float;
+layout(location = 0) in vec3 aPrev;
+layout(location = 1) in vec3 aCurr;
+layout(location = 2) in vec3 aNext;
+layout(location = 3) in vec2 aSideTrail; // x = -1 or +1, y = trail [0..1] (0=at body, 1=behind)
+uniform mat4 uView;
+uniform mat4 uProj;
+uniform vec2 uViewport;
+uniform float uHalfWidth;
+out float vSide;
+out float vTrail;
+
+void main() {
+  vSide = aSideTrail.x;
+  vTrail = aSideTrail.y;
+
+  // Transform into view space and safely clamp behind-camera segments
+  vec4 vPrev = uView * vec4(aPrev, 1.0);
+  vec4 vCurr = uView * vec4(aCurr, 1.0);
+  vec4 vNext = uView * vec4(aNext, 1.0);
+
+  float minZ = -0.05;
+  if (vCurr.z > minZ) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
+  if (vPrev.z > minZ) {
+    float t = (minZ - vCurr.z) / max(vPrev.z - vCurr.z, 1e-4);
+    vPrev = mix(vCurr, vPrev, clamp(t, 0.0, 1.0));
+  }
+  if (vNext.z > minZ) {
+    float t = (minZ - vCurr.z) / max(vNext.z - vCurr.z, 1e-4);
+    vNext = mix(vCurr, vNext, clamp(t, 0.0, 1.0));
+  }
+
+  vec4 cPrev = uProj * vPrev;
+  vec4 cCurr = uProj * vCurr;
+  vec4 cNext = uProj * vNext;
+
+  vec2 halfVP = uViewport * 0.5;
+  vec2 nPrev = (cPrev.xy / cPrev.w) * halfVP;
+  vec2 nNext = (cNext.xy / cNext.w) * halfVP;
+  vec2 tang = nNext - nPrev;
+  float len = length(tang);
+  vec2 normalPx = (len > 1e-4) ? vec2(-tang.y, tang.x) / len : vec2(0.0, 1.0);
+
+  // Trap 7.2: offsetPx / halfVP is EXACTLY pixel width in NDC!
+  vec2 offsetNDC = (normalPx * vSide * uHalfWidth) / halfVP;
+  cCurr.xy += offsetNDC * cCurr.w;
+  gl_Position = cCurr;
+}
+`;
+const FS_ORBIT = /* glsl */`#version 300 es
+precision highp float;
+in float vSide;
+in float vTrail;
+out vec4 fragColor;
+uniform vec3 uColor;
+uniform float uBaseAlpha;
+uniform float uPeakAlpha;
+uniform float uDecay;
+
+void main() {
+  float edge = 1.0 - abs(vSide);
+  float soft = pow(clamp(edge, 0.0, 1.0), 1.35);
+  float trail = uBaseAlpha + uPeakAlpha * pow(max(0.0, 1.0 - vTrail * uDecay), 3.2);
+  float a = soft * trail;
+  if (a < 0.002) discard;
+  fragColor = vec4(uColor * a, a);
+}
+`;
+
+// Asteroid / Kuiper / Hilda / Trojan Belts (GPU Kepler solver in vertex shader!)
+const VS_ASTEROID = /* glsl */`#version 300 es
+precision highp float;
+layout(location = 0) in vec4 aOrb0; // (a, e, I_rad, Omega_rad)
+layout(location = 1) in vec4 aOrb1; // (omega_rad, M0_rad, n_rad_per_day, size)
+layout(location = 2) in vec3 aMeta; // (colorTemp, bandType, brightness)
+uniform mat4 uVP;
+uniform vec3 uCamPos;
+uniform float uDaysSinceJ2000;
+uniform float uCompress;
+uniform float uScale;
+uniform float uDPR;
+out vec3 vColor;
+out float vAlpha;
+
+const float PI_TWO = 6.28318530718;
+const float PI_VAL = 3.14159265359;
+
+void main() {
+  float a = aOrb0.x;
+  float e = aOrb0.y;
+  float I = aOrb0.z;
+  float Om = aOrb0.w;
+  float w = aOrb1.x;
+  float M = mod(aOrb1.y + aOrb1.z * uDaysSinceJ2000 + PI_VAL, PI_TWO) - PI_VAL;
+  if (M < -PI_VAL) M += PI_TWO;
+
+  // Solve Kepler equation E - e sin E = M (6 Newton iterations)
+  float E = M + e * sin(M) * (1.0 + e * cos(M));
+  for (int i = 0; i < 6; i++) {
+    E -= (E - e * sin(E) - M) / (1.0 - e * cos(E));
+  }
+
+  float xp = a * (cos(E) - e);
+  float yp = a * sqrt(max(0.0, 1.0 - e * e)) * sin(E);
+  float cw = cos(w), sw = sin(w);
+  float cO = cos(Om), sO = sin(Om);
+  float cI = cos(I),  sI = sin(I);
+
+  float xe = (cw*cO - sw*sO*cI)*xp + (-sw*cO - cw*sO*cI)*yp;
+  float ye = (cw*sO + sw*cO*cI)*xp + (-sw*sO + cw*cO*cI)*yp;
+  float ze = (sw*sI)*xp            + (cw*sI)*yp;
+
+  vec3 ecl = vec3(xe, ye, ze);
+  float rAU = length(ecl);
+  float rDisp = uScale * pow(max(rAU, 0.01), uCompress);
+  vec3 world = vec3(xe, ze, -ye) * (rDisp / max(rAU, 1e-5));
+
+  gl_Position = uVP * vec4(world, 1.0);
+  float dist = length(uCamPos - world);
+  gl_PointSize = clamp((aOrb1.w * 200.0 / max(dist, 8.0)) * min(uDPR, 1.4), 0.75, 4.5);
+
+  // Heliocentric distance brightness attenuation
+  float rFade = clamp(pow(2.7 / max(rAU, 0.5), 0.58), 0.24, 1.15);
+
+  // Color palette by family
+  vec3 c;
+  if (aMeta.y < 0.5) {
+    // Main belt: warm silicate / neutral carbonaceous
+    c = mix(vec3(0.45, 0.44, 0.47), vec3(0.76, 0.65, 0.52), aMeta.x);
+  } else if (aMeta.y < 1.5) {
+    // Hilda: reddish-tan
+    c = mix(vec3(0.62, 0.44, 0.34), vec3(0.76, 0.58, 0.44), aMeta.x);
+  } else if (aMeta.y < 2.5) {
+    // Jupiter Trojans: distinctive muted amber-bronze
+    c = mix(vec3(0.68, 0.48, 0.30), vec3(0.84, 0.68, 0.46), aMeta.x);
+  } else {
+    // Kuiper belt: icy cool blue-gray
+    c = mix(vec3(0.42, 0.52, 0.68), vec3(0.66, 0.74, 0.86), aMeta.x);
+  }
+
+  vColor = c * (0.28 + 0.52 * aMeta.z) * rFade;
+  vAlpha = (aMeta.y > 2.5 ? 0.26 : (aMeta.y > 1.5 ? 0.34 : 0.24)) * rFade;
+}
+`;
+const FS_ASTEROID = /* glsl */`#version 300 es
+precision highp float;
+in vec3 vColor;
+in float vAlpha;
+out vec4 fragColor;
+void main() {
+  vec2 c = gl_PointCoord - 0.5;
+  float r = length(c) * 2.0;
+  if (r > 1.0) discard;
+  float falloff = pow(1.0 - r * r, 1.6);
+  fragColor = vec4(vColor * falloff * vAlpha, falloff * vAlpha);
+}
+`;
+
+// Solar Corona Billboard Shader
+const VS_CORONA = /* glsl */`#version 300 es
+precision highp float;
+layout(location = 0) in vec2 aQuad; // [-1, 1]
+uniform mat4 uVP;
+uniform vec3 uRight;
+uniform vec3 uUp;
+uniform float uSize;
+out vec2 vUv;
+void main() {
+  vUv = aQuad;
+  vec3 wp = (uRight * aQuad.x + uUp * aQuad.y) * uSize;
+  gl_Position = uVP * vec4(wp, 1.0);
+}
+`;
+const FS_CORONA = /* glsl */`#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform float uTime;
+uniform int uLayer; // 0 = inner (3.1×), 1 = outer (9.0×)
+${GLSL_COMMON}
+
+void main() {
+  float r = length(vUv);
+  if (r > 1.0) discard;
+  float ang = atan(vUv.y, vUv.x);
+
+  // Coronal radial streamers via polar fbm
+  vec3 p1 = vec3(cos(ang) * 2.2, sin(ang) * 2.2, uTime * 0.035);
+  vec3 p2 = vec3(cos(ang * 2.0 + 0.5) * 1.8, sin(ang * 2.0 + 0.5) * 1.8, -uTime * 0.022);
+  float s1 = fbm4(p1 * 2.0 + vec3(0.0, 0.0, r * 0.6));
+  float s2 = fbm4(p2 * 3.1 - vec3(0.0, 0.0, r * 0.9));
+  float rays = 0.58 + 0.62 * s1 + 0.35 * s2;
+
+  vec3 col;
+  float fall;
+  if (uLayer == 0) {
+    // Inner corona (reaches Sun edge at r ≈ 1/3.1 = 0.322)
+    fall = exp(-max(r - 0.25, 0.0) * 5.8) * sstep(1.0, 0.42, r);
+    // Avoid over-brightening right across the Sun photosphere center
+    float innerMask = sstep(0.18, 0.36, r);
+    col = mix(vec3(1.0, 0.58, 0.18), vec3(1.35, 1.12, 0.72), fall);
+    col *= fall * (0.55 + 0.45 * rays) * (0.35 + 0.65 * innerMask) * 0.52;
+  } else {
+    // Outer corona streamer halo
+    fall = pow(max(0.0, 1.0 - r), 3.4);
+    float eqBoost = 0.75 + 0.38 * pow(abs(cos(ang)), 2.2);
+    col = mix(vec3(0.45, 0.52, 0.78), vec3(1.0, 0.72, 0.36), fall);
+    col *= fall * rays * eqBoost * 0.16;
+  }
+  fragColor = vec4(col, 1.0);
+}
+`;
+
+// Comet Tail & Coma Shader
+const VS_COMET_TAIL = /* glsl */`#version 300 es
+precision highp float;
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec2 aUv; // x = across [-1..1], y = along [0..1]
+uniform mat4 uVP;
+out vec2 vUv;
+void main() {
+  vUv = aUv;
+  gl_Position = uVP * vec4(aPos, 1.0);
+}
+`;
+const FS_COMET_TAIL = /* glsl */`#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform vec3 uColor;
+uniform float uIntensity;
+uniform float uTime;
+${GLSL_COMMON}
+void main() {
+  float across = 1.0 - abs(vUv.x);
+  float along = vUv.y;
+  float streak = 0.72 + 0.45 * fbm4(vec3(vUv.x * 5.0, along * 7.0 - uTime * 0.6, 1.3));
+  float a = pow(max(0.0, across), 1.8) * pow(max(0.0, 1.0 - along), 1.65) * sstep(0.0, 0.05, along + 0.02);
+  fragColor = vec4(uColor * a * streak * uIntensity, a);
+}
+`;
+const VS_COMA = /* glsl */`#version 300 es
+precision highp float;
+layout(location = 0) in vec2 aQuad;
+uniform mat4 uVP;
+uniform vec3 uCenter;
+uniform vec3 uRight;
+uniform vec3 uUp;
+uniform float uSize;
+out vec2 vUv;
+void main() {
+  vUv = aQuad;
+  vec3 wp = uCenter + (uRight * aQuad.x + uUp * aQuad.y) * uSize;
+  gl_Position = uVP * vec4(wp, 1.0);
+}
+`;
+const FS_COMA = /* glsl */`#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform float uIntensity;
+void main() {
+  float r = length(vUv);
+  if (r > 1.0) discard;
+  float core = exp(-r * r * 14.0);
+  float halo = exp(-r * r * 4.2) * 0.38;
+  float edgeFade = pow(max(0.0, 1.0 - r * r), 2.0);
+  vec3 col = mix(vec3(0.32, 0.72, 1.0), vec3(1.1, 1.15, 1.25), core);
+  fragColor = vec4(col * (core + halo) * edgeFade * uIntensity, 1.0);
+}
+`;
+
+// Post-processing: Bright Extract + 13-tap Downsample + 3×3 Tent Upsample + Composite
+const FS_BLOOM_EXTRACT = /* glsl */`#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uTex;
+uniform float uThreshold;
+uniform float uKnee;
+void main() {
+  vec3 c = texture(uTex, vUv).rgb;
+  // Clamp outliers to keep bloom stable
+  c = min(c, vec3(16.0));
+  float br = max(c.r, max(c.g, c.b));
+  float soft = br - uThreshold + uKnee;
+  soft = clamp(soft, 0.0, 2.0 * uKnee);
+  soft = (soft * soft) / (4.0 * uKnee + 1e-5);
+  float contrib = max(soft, br - uThreshold) / max(br, 1e-5);
+  fragColor = vec4(c * contrib, 1.0);
+}
+`;
+
+// Jimenez 13-tap downsample
+const FS_BLOOM_DOWN = /* glsl */`#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uTex;
+uniform vec2 uTexel;
+void main() {
+  vec2 d = uTexel;
+  vec3 a = texture(uTex, vUv + d * vec2(-2.0,  2.0)).rgb;
+  vec3 b = texture(uTex, vUv + d * vec2( 0.0,  2.0)).rgb;
+  vec3 c = texture(uTex, vUv + d * vec2( 2.0,  2.0)).rgb;
+  vec3 dd= texture(uTex, vUv + d * vec2(-2.0,  0.0)).rgb;
+  vec3 e = texture(uTex, vUv).rgb;
+  vec3 f = texture(uTex, vUv + d * vec2( 2.0,  0.0)).rgb;
+  vec3 g = texture(uTex, vUv + d * vec2(-2.0, -2.0)).rgb;
+  vec3 h = texture(uTex, vUv + d * vec2( 0.0, -2.0)).rgb;
+  vec3 i = texture(uTex, vUv + d * vec2( 2.0, -2.0)).rgb;
+  vec3 j = texture(uTex, vUv + d * vec2(-1.0,  1.0)).rgb;
+  vec3 k = texture(uTex, vUv + d * vec2( 1.0,  1.0)).rgb;
+  vec3 l = texture(uTex, vUv + d * vec2(-1.0, -1.0)).rgb;
+  vec3 m = texture(uTex, vUv + d * vec2( 1.0, -1.0)).rgb;
+
+  vec3 res = e * 0.125;
+  res += (a + c + g + i) * 0.03125;
+  res += (b + dd + f + h) * 0.0625;
+  res += (j + k + l + m) * 0.125;
+  fragColor = vec4(res, 1.0);
+}
+`;
+
+// 3×3 Tent Upsample (accumulated onto target mip via additive ONE,ONE blend — trap 7.3!)
+const FS_BLOOM_UP = /* glsl */`#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uTex;
+uniform vec2 uTexel;
+void main() {
+  vec2 d = uTexel * 1.35;
+  vec3 c = texture(uTex, vUv).rgb * 4.0;
+  c += (texture(uTex, vUv + vec2(-d.x, 0.0)).rgb +
+        texture(uTex, vUv + vec2( d.x, 0.0)).rgb +
+        texture(uTex, vUv + vec2(0.0, -d.y)).rgb +
+        texture(uTex, vUv + vec2(0.0,  d.y)).rgb) * 2.0;
+  c += (texture(uTex, vUv + vec2(-d.x, -d.y)).rgb +
+        texture(uTex, vUv + vec2( d.x, -d.y)).rgb +
+        texture(uTex, vUv + vec2(-d.x,  d.y)).rgb +
+        texture(uTex, vUv + vec2( d.x,  d.y)).rgb);
+  fragColor = vec4(c * (0.72 / 16.0), 1.0);
+}
+`;
+
+// Final Composite: Chromatic Aberration -> Bloom -> Lens Flare -> Exposure -> ACES -> Gamma -> Vignette -> Grain
+const FS_COMPOSITE = /* glsl */`#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uScene;
+uniform sampler2D uBloom;
+uniform float uBloomStrength;
+uniform float uExposure;
+uniform vec2 uSunUV;
+uniform float uSunVis;
+uniform float uAspect;
+uniform float uTime;
+
+vec3 acesToneMap(vec3 x) {
+  const float a = 2.51;
+  const float b = 0.03;
+  const float c = 2.43;
+  const float d = 0.59;
+  const float e = 0.14;
+  return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+}
+
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+vec3 lensFlare(vec2 uv, vec2 sunUv, float vis) {
+  if (vis < 0.002) return vec3(0.0);
+  vec2 d = uv - sunUv;
+  d.x *= uAspect;
+  float dist = length(d);
+  float ang = atan(d.y, d.x);
+
+  // Restrained core glow
+  float glow = exp(-dist * 9.5) * 0.14 + exp(-dist * 2.6) * 0.025;
+  vec3 f = vec3(1.0, 0.84, 0.56) * glow;
+
+  // 6 diffraction spikes
+  float spike6 = pow(abs(cos(ang * 3.0 + 0.18)), 28.0) * exp(-dist * 5.2) * 0.11;
+  f += vec3(1.0, 0.88, 0.68) * spike6;
+
+  // Subtle horizontal anamorphic streak
+  float streak = exp(-abs(d.y) * 95.0) * exp(-abs(d.x) * 2.4) * 0.14;
+  f += vec3(0.50, 0.72, 1.0) * streak;
+
+  // 4 ghost spots along sun -> center line
+  vec2 ghostVec = vec2(0.5) - sunUv;
+  vec2 p0 = sunUv + ghostVec * 0.55;
+  vec2 p1 = sunUv + ghostVec * 1.15;
+  vec2 p2 = sunUv + ghostVec * 1.58;
+  vec2 p3 = sunUv + ghostVec * 2.08;
+
+  vec2 g;
+  g = (uv - p0) * vec2(uAspect, 1.0);
+  f += vec3(0.95, 0.68, 0.36) * exp(-dot(g, g) * 240.0) * 0.055;
+  g = (uv - p1) * vec2(uAspect, 1.0);
+  f += vec3(0.45, 0.72, 1.0) * exp(-dot(g, g) * 140.0) * 0.042;
+  g = (uv - p2) * vec2(uAspect, 1.0);
+  float r2 = length(g);
+  f += vec3(0.40, 0.90, 0.70) * (exp(-pow((r2 - 0.055) / 0.015, 2.0)) * 0.036 + exp(-r2 * r2 * 60.0) * 0.018);
+  g = (uv - p3) * vec2(uAspect, 1.0);
+  f += vec3(0.88, 0.45, 0.72) * exp(-dot(g, g) * 42.0) * 0.025;
+
+  return f * vis;
+}
+
+void main() {
+  // Subtle chromatic dispersion near screen edges
+  vec2 dir = vUv - 0.5;
+  float r2 = dot(dir, dir);
+  vec2 ca = dir * r2 * 0.0022;
+  vec3 col;
+  col.r = texture(uScene, vUv + ca).r;
+  col.g = texture(uScene, vUv).g;
+  col.b = texture(uScene, vUv - ca).b;
+
+  // Bloom
+  vec3 bloom = texture(uBloom, vUv).rgb;
+  col += bloom * uBloomStrength;
+
+  // Restrained lens flare
+  col += lensFlare(vUv, uSunUV, uSunVis);
+
+  // Exposure + ACES tone mapping + gamma 2.2
+  col = acesToneMap(col * uExposure);
+  col = pow(col, vec3(1.0 / 2.2));
+
+  // Subtle vignette
+  float vig = 1.0 - r2 * 0.42;
+  col *= clamp(vig, 0.65, 1.0);
+
+  // Ultra-fine dynamic film grain (dithers dark space bands smoothly!)
+  float g = (hash12(gl_FragCoord.xy + fract(uTime * 17.3) * 100.0) - 0.5) * 0.0085;
+  col = clamp(col + g, 0.0, 1.0);
+
+  fragColor = vec4(col, 1.0);
+}
+`;
+
+// Compile all programs
+const programs = {
+  bg: createProgram(VS_FULLSCREEN, FS_BG, 'bg'),
+  stars: createProgram(VS_STARS, FS_STARS, 'stars'),
+  sun: createProgram(VS_SPHERE, FS_SUN, 'sun'),
+  earth: createProgram(VS_SPHERE, FS_EARTH, 'earth'),
+  rocky: createProgram(VS_SPHERE, FS_ROCKY, 'rocky'),
+  mars: createProgram(VS_SPHERE, FS_MARS, 'mars'),
+  venus: createProgram(VS_SPHERE, FS_VENUS, 'venus'),
+  gas: createProgram(VS_SPHERE, FS_GAS, 'gas'),
+  ice: createProgram(VS_SPHERE, FS_ICE, 'ice'),
+  special: createProgram(VS_SPHERE, FS_SPECIAL_MOON, 'special'),
+  pluto: createProgram(VS_SPHERE, FS_PLUTO, 'pluto'),
+  atmo: createProgram(VS_ATMO, FS_ATMO, 'atmo'),
+  ring: createProgram(VS_RING, FS_RING, 'ring'),
+  orbit: createProgram(VS_ORBIT, FS_ORBIT, 'orbit'),
+  asteroid: createProgram(VS_ASTEROID, FS_ASTEROID, 'asteroid'),
+  corona: createProgram(VS_CORONA, FS_CORONA, 'corona'),
+  cometTail: createProgram(VS_COMET_TAIL, FS_COMET_TAIL, 'cometTail'),
+  coma: createProgram(VS_COMA, FS_COMA, 'coma'),
+  bloomExtract: createProgram(VS_FULLSCREEN, FS_BLOOM_EXTRACT, 'bloomExtract'),
+  bloomDown: createProgram(VS_FULLSCREEN, FS_BLOOM_DOWN, 'bloomDown'),
+  bloomUp: createProgram(VS_FULLSCREEN, FS_BLOOM_UP, 'bloomUp'),
+  composite: createProgram(VS_FULLSCREEN, FS_COMPOSITE, 'composite')
+};
+
+// ============================================================================
+// 7. Geometry Generation (Verified CCW outward winding, trap 7.12)
+// ============================================================================
+function createSphereVAO(latSegs, lonSegs) {
+  const verts = [];
+  const idx = [];
+  for (let r = 0; r <= latSegs; r++) {
+    const lat = -Math.PI * 0.5 + (r / latSegs) * Math.PI;
+    const y = Math.sin(lat);
+    const cr = Math.cos(lat);
+    for (let c = 0; c <= lonSegs; c++) {
+      const lon = (c / lonSegs) * TWO_PI;
+      verts.push(cr * Math.cos(lon), y, -cr * Math.sin(lon));
+    }
+  }
+  const stride = lonSegs + 1;
+  for (let r = 0; r < latSegs; r++) {
+    for (let c = 0; c < lonSegs; c++) {
+      const i00 = r * stride + c;
+      const i10 = i00 + 1;
+      const i01 = i00 + stride;
+      const i11 = i01 + 1;
+      // Verified outward CCW: (i10-i00) × (i11-i00) points outward
+      idx.push(i00, i10, i11, i00, i11, i01);
+    }
+  }
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  const ebo = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return { vao, count: idx.length };
+}
+
+function createRingVAO(innerR, outerR, segs) {
+  const verts = [];
+  for (let i = 0; i <= segs; i++) {
+    const a = (i / segs) * TWO_PI;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    verts.push(ca * innerR, sa * innerR);
+    verts.push(ca * outerR, sa * outerR);
+  }
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+  return { vao, count: (segs + 1) * 2 };
+}
+
+function createQuadVAO() {
+  const verts = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]);
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+  return vao;
+}
+
+const emptyVAO = gl.createVertexArray();
+const sphereHi = createSphereVAO(48, 64);
+const sphereLo = createSphereVAO(24, 32);
+const quadVAO = createQuadVAO();
+
+// Ring VAOs for planets with rings
+const ringVAOs = new Map();
+for (const p of planets) {
+  if (p.ring) {
+    ringVAOs.set(p.id, createRingVAO(p.ring.inner, p.ring.outer, p.ring.type === 0 ? 180 : 144));
+  }
+}
+
+// ============================================================================
+// 8. Starfield (11,500 stars clustered toward galactic plane)
+// ============================================================================
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function randn(rng) {
+  const u1 = Math.max(rng(), 1e-7);
+  const u2 = rng();
+  return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(TWO_PI * u2);
+}
+
+function buildStarfield() {
+  const rng = mulberry32(20261219);
+  const count = 11500;
+  const data = new Float32Array(count * 8); // dir(3), col(3), meta(2)
+  // 7-tier spectral palette (O/B blue -> A white -> F/G -> K orange -> M amber)
+  const palette = [
+    [0.58, 0.72, 1.00], // B
+    [0.74, 0.84, 1.00], // A0
+    [0.92, 0.94, 1.00], // A5
+    [1.00, 0.99, 0.94], // F
+    [1.00, 0.92, 0.78], // G
+    [1.00, 0.78, 0.56], // K
+    [1.00, 0.62, 0.40]  // M
+  ];
+  const cumWeights = [0.06, 0.16, 0.30, 0.50, 0.68, 0.86, 1.0];
+  const gn = GAL_NORTH_WORLD;
+
+  for (let i = 0; i < count; i++) {
+    // Rejection sample clustering toward galactic plane (~62% band-biased, 38% isotropic)
+    let x, y, z;
+    while (true) {
+      const u = rng() * 2 - 1;
+      const phi = rng() * TWO_PI;
+      const s = Math.sqrt(1 - u * u);
+      x = s * Math.cos(phi);
+      y = u;
+      z = s * Math.sin(phi);
+      const glat = Math.abs(x * gn[0] + y * gn[1] + z * gn[2]);
+      const pKeep = 0.24 + 0.76 * Math.exp(-glat * glat * 13.0);
+      if (rng() < pKeep) break;
+    }
+    const bright = Math.pow(rng(), 3.6);
+    const rr = rng();
+    let pIdx = 6;
+    for (let k = 0; k < 7; k++) {
+      if (rr <= cumWeights[k]) { pIdx = k; break; }
+    }
+    const c = palette[pIdx];
+    const off = i * 8;
+    data[off] = x; data[off+1] = y; data[off+2] = z;
+    data[off+3] = c[0]; data[off+4] = c[1]; data[off+5] = c[2];
+    data[off+6] = bright; data[off+7] = rng();
+  }
+
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 32, 12);
+  gl.enableVertexAttribArray(2);
+  gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 32, 24);
+  gl.bindVertexArray(null);
+  return { vao, count };
+}
+const starfield = buildStarfield();
+
+// ============================================================================
+// 9. Procedural Belts (Main 9000 + Hilda 900 + Trojans 2000 + Kuiper 6000)
+// ============================================================================
+function buildBelts() {
+  const rng = mulberry32(8848123);
+  const MAIN_N = 9000;
+  const HILDA_N = 900;
+  const TROJAN_N = 2000;
+  const KUIPER_N = 6000;
+  const total = MAIN_N + HILDA_N + TROJAN_N + KUIPER_N;
+  const data = new Float32Array(total * 11); // orb0(4), orb1(4), meta(3)
+  let ptr = 0;
+
+  const pushBody = (a, e, Ideg, OmDeg, omDeg, M0rad, nRadDay, size, temp, bandType, br) => {
+    data[ptr++] = a;
+    data[ptr++] = e;
+    data[ptr++] = Ideg * DEG2RAD;
+    data[ptr++] = OmDeg * DEG2RAD;
+    data[ptr++] = omDeg * DEG2RAD;
+    data[ptr++] = M0rad;
+    data[ptr++] = nRadDay;
+    data[ptr++] = size;
+    data[ptr++] = temp;
+    data[ptr++] = bandType;
+    data[ptr++] = br;
+  };
+
+  // Mean motion constant: 2π / (365.2568983 * a^1.5)
+  const K_GAUSS = TWO_PI / 365.2568983;
+
+  // 1) Main Asteroid Belt with Kirkwood gaps (rejection sampling)
+  const gaps = [
+    [2.502, 0.022, 0.93], // 3:1
+    [2.825, 0.016, 0.85], // 5:2
+    [2.958, 0.012, 0.70], // 7:3
+    [3.279, 0.020, 0.90], // 2:1
+    [2.065, 0.010, 0.60]
+  ];
+  for (let i = 0; i < MAIN_N; i++) {
+    let a = 2.7;
+    while (true) {
+      a = 2.06 + rng() * (3.28 - 2.06);
+      let keep = Math.exp(-Math.pow((a - 2.72) / 0.55, 2.0));
+      for (const g of gaps) {
+        keep *= (1.0 - g[2] * Math.exp(-Math.pow((a - g[0]) / g[1], 2.0)));
+      }
+      if (rng() < keep) break;
+    }
+    const e = Math.min(Math.abs(randn(rng)) * 0.14 * 1.253, 0.34);
+    const I = Math.min(Math.abs(randn(rng)) * 8.0 * 1.253, 28.0);
+    const Om = rng() * 360.0;
+    const om = rng() * 360.0;
+    const M0 = rng() * TWO_PI;
+    const n = K_GAUSS / Math.pow(a, 1.5);
+    pushBody(a, e, I, Om, om, M0, n, 0.58 + rng() * 0.62, rng(), 0.0, 0.35 + 0.65 * Math.pow(rng(), 1.4));
+  }
+
+  // 2) Hilda family (3:2 resonance with Jupiter)
+  for (let i = 0; i < HILDA_N; i++) {
+    const a = 3.90 + randn(rng) * 0.09;
+    const e = 0.10 + rng() * 0.20;
+    const I = Math.min(Math.abs(randn(rng)) * 7.5 * 1.253, 22.0);
+    const Om = rng() * 360.0;
+    const om = rng() * 360.0;
+    const M0 = rng() * TWO_PI;
+    const n = K_GAUSS / Math.pow(Math.max(a, 3.2), 1.5);
+    pushBody(a, e, I, Om, om, M0, n, 0.62 + rng() * 0.55, rng(), 1.0, 0.38 + 0.62 * rng());
+  }
+
+  // 3) Jupiter Trojans — mean longitude locked to Jupiter ±60° forever!
+  const jup = PLANET_DATA[4];
+  const jupN = (jup.dL * DEG2RAD) / 36525.0;
+  for (let i = 0; i < TROJAN_N; i++) {
+    const side = (i < TROJAN_N * 0.5) ? 60.0 : -60.0;
+    const a = 5.202 + randn(rng) * 0.13;
+    const e = Math.min(Math.abs(randn(rng)) * 0.065, 0.14);
+    const I = Math.min(Math.abs(randn(rng)) * 10.0 * 1.253, 30.0);
+    const Om = rng() * 360.0;
+    const om = rng() * 360.0;
+    // Clamp offset so L4 and L5 stay crisp clouds flanking Jupiter
+    const dL = Math.max(-39.0, Math.min(39.0, randn(rng) * 18.0));
+    const targetLon = jup.L + side + dL;
+    // Because λ = M + ω + Ω, subtract (ω + Ω) so particles truly lock at L4/L5!
+    const M0 = (targetLon - om - Om) * DEG2RAD;
+    pushBody(a, e, I, Om, om, M0, jupN, 0.72 + rng() * 0.78, rng(), 2.0, 0.45 + 0.55 * rng());
+  }
+
+  // 4) Kuiper Belt (22% Plutinos, 64% Classical, 14% Scattered disk)
+  for (let i = 0; i < KUIPER_N; i++) {
+    const r = rng();
+    let a, e, I;
+    if (r < 0.22) {
+      // Plutinos (3:2 with Neptune)
+      a = 39.45 + randn(rng) * 0.55;
+      e = 0.08 + rng() * 0.22;
+      I = Math.min(Math.abs(randn(rng)) * 14.0 * 1.253, 34.0);
+    } else if (r < 0.86) {
+      // Classical belt
+      a = 42.5 + rng() * (47.7 - 42.5);
+      e = rng() * 0.11;
+      I = Math.min(Math.abs(randn(rng)) * 7.0 * 1.253, 24.0);
+    } else {
+      // Scattered disk
+      a = 48.0 + rng() * 32.0;
+      e = 0.15 + rng() * 0.35;
+      I = Math.min(Math.abs(randn(rng)) * 22.0 * 1.253, 44.0);
+    }
+    const Om = rng() * 360.0;
+    const om = rng() * 360.0;
+    const M0 = rng() * TWO_PI;
+    const n = K_GAUSS / Math.pow(a, 1.5);
+    pushBody(a, e, I, Om, om, M0, n, 0.85 + rng() * 0.85, rng(), 3.0, 0.40 + 0.60 * Math.pow(rng(), 1.2));
+  }
+
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+  const stride = 11 * 4;
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 4, gl.FLOAT, false, stride, 0);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 4, gl.FLOAT, false, stride, 16);
+  gl.enableVertexAttribArray(2);
+  gl.vertexAttribPointer(2, 3, gl.FLOAT, false, stride, 32);
+  gl.bindVertexArray(null);
+  return { vao, count: total };
+}
+const belts = buildBelts();
+
+// ============================================================================
+// 10. Dynamic Orbit Ribbons & Comet Tail Buffers
+// ============================================================================
+function createOrbitBuffer(segs) {
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  // 2 vertices per sample (side=-1,+1), 11 floats per vertex: prev(3), curr(3), next(3), sideTrail(2)
+  const arr = new Float32Array((segs + 1) * 2 * 11);
+  gl.bufferData(gl.ARRAY_BUFFER, arr.byteLength, gl.DYNAMIC_DRAW);
+  const stride = 11 * 4;
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, stride, 0);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 3, gl.FLOAT, false, stride, 12);
+  gl.enableVertexAttribArray(2);
+  gl.vertexAttribPointer(2, 3, gl.FLOAT, false, stride, 24);
+  gl.enableVertexAttribArray(3);
+  gl.vertexAttribPointer(3, 2, gl.FLOAT, false, stride, 36);
+  gl.bindVertexArray(null);
+  return { vao, vbo, arr, segs, count: (segs + 1) * 2 };
+}
+
+for (const p of planets) {
+  p.orbitBuf = createOrbitBuffer(180);
+}
+for (const m of moons) {
+  m.orbitBuf = createOrbitBuffer(96);
+}
+halley.orbitBuf = createOrbitBuffer(260);
+
+function writeRibbonPts(buf, pts, trailStartIdx) {
+  const segs = buf.segs;
+  const arr = buf.arr;
+  let k = 0;
+  for (let i = 0; i <= segs; i++) {
+    const iCurr = i % segs;
+    const iPrev = (iCurr + segs - 1) % segs;
+    const iNext = (iCurr + 1) % segs;
+    const prev = pts[iPrev], curr = pts[iCurr], next = pts[iNext];
+    // trail = 0 at body position, grows backwards along orbit up to 1
+    let trail = (trailStartIdx - iCurr) / segs;
+    if (trail < 0) trail += 1.0;
+
+    for (let s = -1; s <= 1; s += 2) {
+      arr[k++] = prev[0]; arr[k++] = prev[1]; arr[k++] = prev[2];
+      arr[k++] = curr[0]; arr[k++] = curr[1]; arr[k++] = curr[2];
+      arr[k++] = next[0]; arr[k++] = next[1]; arr[k++] = next[2];
+      arr[k++] = s; arr[k++] = trail;
+    }
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf.vbo);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, arr);
+}
+
+const tmpPts = [];
+function rebuildPlanetOrbit(p, comp) {
+  const segs = p.orbitBuf.segs;
+  if (tmpPts.length !== segs) tmpPts.length = segs;
+  // Find body's eccentric anomaly to align brightest head of trail
+  const Ebody = solveKepler(p.curM, p.curE);
+  let startIdx = Math.round((((Ebody % TWO_PI) + TWO_PI) % TWO_PI) / TWO_PI * segs) % segs;
+  for (let i = 0; i < segs; i++) {
+    const E = (i / segs) * TWO_PI;
+    const ecl = orbitPlaneToEcliptic(p.curA, p.curE, p.curI, p.curOmega, p.curOm, E);
+    tmpPts[i] = eclToDisplayWorld(ecl, comp);
+  }
+  writeRibbonPts(p.orbitBuf, tmpPts, startIdx);
+}
+
+function rebuildHalleyOrbit(comp) {
+  const segs = halley.orbitBuf.segs;
+  if (tmpPts.length !== segs) tmpPts.length = segs;
+  const Ebody = solveKepler(halley.curM, halley.e);
+  const startIdx = Math.round((((Ebody % TWO_PI) + TWO_PI) % TWO_PI) / TWO_PI * segs) % segs;
+  const Ir = halley.I * DEG2RAD, omr = halley.omega * DEG2RAD, Omr = halley.Om * DEG2RAD;
+  for (let i = 0; i < segs; i++) {
+    // Uniform eccentric anomaly automatically packs high vertex density near perihelion!
+    const E = (i / segs) * TWO_PI;
+    const ecl = orbitPlaneToEcliptic(halley.a, halley.e, Ir, omr, Omr, E);
+    tmpPts[i] = eclToDisplayWorld(ecl, comp);
+  }
+  writeRibbonPts(halley.orbitBuf, tmpPts, startIdx);
+}
+
+function rebuildMoonOrbit(m) {
+  const segs = m.orbitBuf.segs;
+  if (tmpPts.length !== segs) tmpPts.length = segs;
+  const parent = m.parentObj;
+  const incEff = (m.period < 0 && m.inc > 90) ? (180 - m.inc) : m.inc;
+  const incRad = incEff * DEG2RAD;
+  const sI = Math.sin(incRad), cI = Math.cos(incRad);
+  const bx = parent.basis[0], by = parent.basis[1], bz = parent.basis[2];
+
+  // For retrograde moon, flip trail direction so brightest head leads the motion!
+  const sign = m.period < 0 ? -1 : 1;
+  const startIdx = Math.round((((m.theta * sign % TWO_PI) + TWO_PI) % TWO_PI) / TWO_PI * segs) % segs;
+  for (let i = 0; i < segs; i++) {
+    const th = (i / segs) * TWO_PI * sign;
+    const lx = Math.cos(th) * m.orbitDist;
+    const lz0 = -Math.sin(th) * m.orbitDist;
+    const ly = -lz0 * sI;
+    const lz = lz0 * cI;
+    if (m.ref === 'ecliptic') {
+      tmpPts[i] = [parent.worldPos[0] + lx, parent.worldPos[1] + ly, parent.worldPos[2] + lz];
+    } else {
+      tmpPts[i] = [
+        parent.worldPos[0] + bx[0]*lx + by[0]*ly + bz[0]*lz,
+        parent.worldPos[1] + bx[1]*lx + by[1]*ly + bz[1]*lz,
+        parent.worldPos[2] + bx[2]*lx + by[2]*ly + bz[2]*lz
+      ];
+    }
+  }
+  writeRibbonPts(m.orbitBuf, tmpPts, startIdx);
+}
+
+// Comet Tail Ribbon VAO (rebuilt every frame when r <= 6.5 AU)
+const TAIL_SEGS = 28;
+function createTailBuffer() {
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  const arr = new Float32Array((TAIL_SEGS + 1) * 2 * 5); // pos(3), uv(2)
+  gl.bufferData(gl.ARRAY_BUFFER, arr.byteLength, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 12);
+  gl.bindVertexArray(null);
+  return { vao, vbo, arr, count: (TAIL_SEGS + 1) * 2 };
+}
+const ionTailBuf = createTailBuffer();
+const dustTailBuf = createTailBuffer();
+
+function updateCometTailRibbon(buf, origin, p1, p2, wStart, wEnd, camPos) {
+  const arr = buf.arr;
+  let k = 0;
+  for (let i = 0; i <= TAIL_SEGS; i++) {
+    const t = i / TAIL_SEGS;
+    const it = 1 - t;
+    // Quadratic Bezier centerline
+    const cx = it*it*origin[0] + 2*it*t*p1[0] + t*t*p2[0];
+    const cy = it*it*origin[1] + 2*it*t*p1[1] + t*t*p2[1];
+    const cz = it*it*origin[2] + 2*it*t*p1[2] + t*t*p2[2];
+    // Derivative tangent
+    const tx = 2*it*(p1[0]-origin[0]) + 2*t*(p2[0]-p1[0]);
+    const ty = 2*it*(p1[1]-origin[1]) + 2*t*(p2[1]-p1[1]);
+    const tz = 2*it*(p1[2]-origin[2]) + 2*t*(p2[2]-p1[2]);
+    const toCam = vec3Sub(camPos, [cx, cy, cz]);
+    const side = vec3Norm(vec3Cross([tx, ty, tz], toCam));
+    const hw = (wStart + (wEnd - wStart) * Math.pow(t, 0.85)) * 0.5;
+    arr[k++] = cx - side[0]*hw; arr[k++] = cy - side[1]*hw; arr[k++] = cz - side[2]*hw; arr[k++] = -1; arr[k++] = t;
+    arr[k++] = cx + side[0]*hw; arr[k++] = cy + side[1]*hw; arr[k++] = cz + side[2]*hw; arr[k++] =  1; arr[k++] = t;
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf.vbo);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, arr);
+}
+
+// ============================================================================
+// 11. Framebuffers (MSAA HDR Scene + Resolve + 6-level Bloom Mip Chain)
+// ============================================================================
+let fboW = 0, fboH = 0;
+let msaaFBO = null, msaaColorRB = null, msaaDepthRB = null;
+let sceneFBO = null, sceneTex = null, sceneDepthRB = null;
+let bloomMips = []; // [{fbo, tex, w, h}]
+
+function destroyFBOs() {
+  if (msaaFBO) gl.deleteFramebuffer(msaaFBO);
+  if (msaaColorRB) gl.deleteRenderbuffer(msaaColorRB);
+  if (msaaDepthRB) gl.deleteRenderbuffer(msaaDepthRB);
+  if (sceneFBO) gl.deleteFramebuffer(sceneFBO);
+  if (sceneTex) gl.deleteTexture(sceneTex);
+  if (sceneDepthRB) gl.deleteRenderbuffer(sceneDepthRB);
+  for (const m of bloomMips) {
+    gl.deleteFramebuffer(m.fbo);
+    gl.deleteTexture(m.tex);
+  }
+  msaaFBO = msaaColorRB = msaaDepthRB = null;
+  sceneFBO = sceneTex = sceneDepthRB = null;
+  bloomMips = [];
+}
+
+function makeColorTex(w, h) {
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, hdrInternalFormat, w, h, 0, gl.RGBA, hdrType, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return tex;
+}
+
+function initFBOs(w, h) {
+  if (w === fboW && h === fboH && sceneFBO) return;
+  destroyFBOs();
+  fboW = Math.max(2, w);
+  fboH = Math.max(2, h);
+
+  // Single-sample HDR resolve target
+  sceneFBO = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFBO);
+  sceneTex = makeColorTex(fboW, fboH);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sceneTex, 0);
+  sceneDepthRB = gl.createRenderbuffer();
+  gl.bindRenderbuffer(gl.RENDERBUFFER, sceneDepthRB);
+  gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, fboW, fboH);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, sceneDepthRB);
+  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+    throw new Error('Scene FBO incomplete');
+  }
+
+  // Optional 4× MSAA renderbuffer FBO
+  if (msaaSamples > 0) {
+    msaaFBO = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaFBO);
+    msaaColorRB = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, msaaColorRB);
+    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, msaaSamples, hdrInternalFormat, fboW, fboH);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, msaaColorRB);
+
+    msaaDepthRB = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, msaaDepthRB);
+    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, msaaSamples, gl.DEPTH_COMPONENT24, fboW, fboH);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, msaaDepthRB);
+
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+      // Gracefully fall back to non-MSAA
+      gl.deleteFramebuffer(msaaFBO);
+      gl.deleteRenderbuffer(msaaColorRB);
+      gl.deleteRenderbuffer(msaaDepthRB);
+      msaaFBO = msaaColorRB = msaaDepthRB = null;
+      msaaSamples = 0;
+    }
+  }
+
+  // 6-level bloom mip chain starting at half resolution
+  let mw = Math.max(2, fboW >> 1);
+  let mh = Math.max(2, fboH >> 1);
+  for (let i = 0; i < 6; i++) {
+    const tex = makeColorTex(mw, mh);
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+      throw new Error(`Bloom FBO mip ${i} incomplete`);
+    }
+    bloomMips.push({ fbo, tex, w: mw, h: mh });
+    mw = Math.max(2, mw >> 1);
+    mh = Math.max(2, mh >> 1);
+  }
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+}
+
+// ============================================================================
+// 12. Application State, Camera & Interaction
+// ============================================================================
+const state = {
+  simJD: unixMsToJD(Date.now()),
+  playing: true,
+  speedSlider: 0, // [-100, 100], 0 => 1× real time
+  opts: {
+    orbits: true,
+    labels: true,
+    moons: true,
+    asteroids: true,
+    comet: true,
+    bloom: true,
+    realScale: false
+  },
+  compressCur: COMPRESS_COMPRESSED,
+  compressTarget: COMPRESS_COMPRESSED,
+  compressStart: COMPRESS_COMPRESSED,
+  compressAnimT: 1.0,
+  selectedId: 'sun',
+  uiHidden: false,
+  // Camera spherical coordinates
+  yaw: 0.62,
+  pitch: 0.56,
+  dist: 175.0,
+  targetPos: [0, 0, 0],
+  // Smooth focus transition
+  focusAnim: null // { startTime, duration, startDist, endDist, startOffset }
+};
+
+function speedDaysPerSec(sliderVal) {
+  const s = sliderVal < 0 ? -1 : 1;
+  const mag = Math.abs(sliderVal);
+  return s * 1.157407e-5 * Math.pow(10.0, (mag / 100.0) * 8.55);
+}
+
+function formatSpeed(daysPerSec) {
+  if (Math.abs(daysPerSec) < 1e-9) return '暂停';
+  const sign = daysPerSec < 0 ? '−' : '';
+  const secPerSec = Math.abs(daysPerSec) * 86400;
+  if (secPerSec < 1.5) return `${sign}${secPerSec.toFixed(secPerSec < 0.1 ? 2 : 1)}× 实时`;
+  if (secPerSec < 120) return `${sign}${secPerSec.toFixed(secPerSec < 10 ? 1 : 0)} 秒/秒`;
+  const minPerSec = secPerSec / 60;
+  if (minPerSec < 120) return `${sign}${minPerSec.toFixed(minPerSec < 10 ? 1 : 0)} 分/秒`;
+  const hrPerSec = minPerSec / 60;
+  if (hrPerSec < 48) return `${sign}${hrPerSec.toFixed(hrPerSec < 10 ? 1 : 0)} 小时/秒`;
+  const dPerSec = hrPerSec / 24;
+  if (dPerSec < 180) return `${sign}${dPerSec.toFixed(dPerSec < 10 ? 1 : 0)} 天/秒`;
+  const yrPerSec = dPerSec / 365.25;
+  return `${sign}${yrPerSec.toFixed(yrPerSec < 10 ? 2 : 1)} 年/秒`;
+}
+
+function getSelectedBody() {
+  return bodiesById.get(state.selectedId) || bodiesById.get('sun');
+}
+
+function recommendedFocusDist(body) {
+  if (body.isSun) return 110.0;
+  if (body.isComet) return 8.0;
+  if (body.ring) return body.displayRadius * 6.8;
+  if (body.isPlanet) {
+    return body.id === 'earth' ? body.displayRadius * 4.4 : body.displayRadius * 4.6;
+  }
+  return Math.max(body.displayRadius * 5.2, 1.0);
+}
+
+function getMinCamDist(body) {
+  if (body.isSun) return body.displayRadius * 1.65;
+  if (body.isComet) return 1.2;
+  const r = body.displayRadius;
+  const atmoOuter = body.atmo ? r * (1.0 + body.atmo.scaleH * 7.8) : r;
+  return Math.max(r * 1.48, atmoOuter * 1.05);
+}
+
+function focusBody(id, instant = false) {
+  const body = bodiesById.get(id);
+  if (!body) return;
+  state.selectedId = id;
+  updateActiveListItem();
+  updateStaticInfo(body);
+
+  // Frame planets/moons/comet at a dramatic sunlit 3/4 terminator angle
+  if (!instant && !body.isSun && vec3Len(body.worldPos) > 0.1) {
+    const toSunX = -body.worldPos[0];
+    const toSunZ = -body.worldPos[2];
+    const sunYaw = Math.atan2(toSunX, toSunZ);
+    state.yaw = sunYaw + (body.id === 'saturn' ? 0.62 : 0.72);
+    state.pitch = body.id === 'saturn' ? (body.ringSunElevDeg < -12 ? -0.40 : 0.24) : 0.20;
+  }
+
+  const endDist = recommendedFocusDist(body);
+  if (instant) {
+    state.targetPos = body.worldPos.slice();
+    state.dist = endDist;
+    state.focusAnim = null;
+  } else {
+    state.focusAnim = {
+      startTime: performance.now(),
+      duration: 950,
+      startTarget: state.targetPos.slice(),
+      startDist: state.dist,
+      endDist
+    };
+  }
+  updateLiveInfo(body);
+}
+
+// ============================================================================
+// 13. UI Construction & Updates
+// ============================================================================
+const labelsLayer = document.getElementById('labels-layer');
+const labelEls = new Map();
+const listScroll = document.getElementById('body-list-scroll');
+const listItemEls = new Map();
+
+function buildBodyListAndLabels() {
+  const addGroup = (title) => {
+    const el = document.createElement('div');
+    el.className = 'list-group-label';
+    el.textContent = title;
+    listScroll.appendChild(el);
+  };
+  const addItem = (body, isMoon = false) => {
+    const btn = document.createElement('button');
+    btn.className = 'list-item' + (isMoon ? ' moon' : '');
+    const shortCode = body.id === 'halley' ? '1P' : body.en.slice(0, 3);
+    btn.innerHTML = `<span class="list-swatch" style="background:${body.color}"></span><span>${body.name}</span><span class="list-en">${shortCode}</span>`;
+    btn.addEventListener('click', () => focusBody(body.id));
+    listScroll.appendChild(btn);
+    listItemEls.set(body.id, btn);
+
+    // Overlay label
+    const lbl = document.createElement('div');
+    lbl.className = 'body-label' + (isMoon ? ' moon' : '');
+    lbl.innerHTML = `<span class="dot" style="background:${body.color}"></span><span>${body.name}</span>`;
+    lbl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      focusBody(body.id);
+    });
+    labelsLayer.appendChild(lbl);
+    labelEls.set(body.id, lbl);
+  };
+
+  addGroup('恒星');
+  addItem(bodiesById.get('sun'));
+  addGroup('行星与卫星');
+  for (const p of planets) {
+    if (p.id === 'pluto') addGroup('矮行星与小天体');
+    addItem(p);
+    for (const m of p.moons) addItem(m, true);
+  }
+  addItem(halley);
+  updateActiveListItem();
+}
+
+function updateActiveListItem() {
+  for (const [id, el] of listItemEls) {
+    el.classList.toggle('active', id === state.selectedId);
+  }
+  for (const [id, el] of labelEls) {
+    el.classList.toggle('selected', id === state.selectedId);
+  }
+}
+
+const elInfoName = document.getElementById('info-name');
+const elInfoEn = document.getElementById('info-en');
+const elInfoKind = document.getElementById('info-kind');
+const elTelemetry = document.getElementById('info-telemetry');
+const elTable = document.getElementById('info-table');
+const elDesc = document.getElementById('info-desc');
+const elFootnote = document.getElementById('info-footnote');
+
+function fmtAU(au) {
+  if (au < 0.1) return `${(au * AU_KM).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} km`;
+  return `${au.toFixed(au < 10 ? 4 : 3)} AU`;
+}
+function fmtLightTime(sec) {
+  if (sec < 60) return `${sec.toFixed(1)} 秒`;
+  const m = sec / 60;
+  if (m < 60) return `${m.toFixed(2)} 分`;
+  const h = m / 60;
+  return `${h.toFixed(2)} 小时`;
+}
+
+function updateStaticInfo(body) {
+  elInfoName.textContent = body.name;
+  elInfoEn.textContent = body.en;
+  elInfoKind.textContent = body.kind;
+  elDesc.textContent = body.desc;
+
+  const rows = [];
+  if (body.isSun) {
+    rows.push(['平均半径', `${body.radiusKm.toLocaleString()} km`]);
+    rows.push(['质量', body.mass]);
+    rows.push(['光球温度', body.temp]);
+    rows.push(['组成', body.atm]);
+    rows.push(['赤道自转周期', '≈ 25.38 天']);
+    elFootnote.textContent = '坐标采用黄道历元 J2000.0；太阳表面米粒组织与黑子为程序化实时合成。';
+  } else if (body.isPlanet) {
+    rows.push(['平均半径', `${body.radiusKm.toLocaleString()} km`]);
+    rows.push(['质量', body.mass]);
+    rows.push(['公转周期', body.periodLabel]);
+    rows.push(['轨道偏心率', body.e.toFixed(5)]);
+    rows.push(['轨道倾角', `${body.I.toFixed(3)}°`]);
+    rows.push(['转轴倾角*', body.axialTiltNote]);
+    rows.push(['自转周期', `${Math.abs(body.rotH).toFixed(2)} 小时${body.rotH < 0 ? ' (逆行)' : ''}`]);
+    rows.push(['已知卫星数', body.moonCount]);
+    rows.push(['表面/云顶温度', body.temp]);
+    rows.push(['大气成分', body.atm]);
+    elFootnote.textContent = `*表格展示相对于自身轨道面的教科书倾角；三维渲染采用 IAU 极点换算的黄道倾角（${body.tilt.toFixed(2)}°），自转轴在惯性系固定。`;
+  } else if (body.isMoon) {
+    rows.push(['母行星', body.parentObj.name]);
+    rows.push(['平均半径', `${body.rKm.toLocaleString()} km`]);
+    rows.push(['质量', body.mass]);
+    rows.push(['轨道半径', `${body.aKm.toLocaleString()} km`]);
+    rows.push(['公转周期', `${Math.abs(body.period).toFixed(4)} 天${body.period < 0 ? ' (逆行)' : ''}`]);
+    rows.push(['轨道倾角', `${body.inc.toFixed(3)}°`]);
+    rows.push(['参考平面', body.ref === 'ecliptic' ? '黄道面' : '母行星赤道面']);
+    rows.push(['表面温度', body.temp]);
+    rows.push(['大气/外逸层', body.atm]);
+    elFootnote.textContent = '卫星采用真实周期与倾角做匀速圆周近似（木卫一/二/三呈现 1:2:4 拉普拉斯共振）；视觉距离已为避免环系碰撞做缩放。';
+  } else if (body.isComet) {
+    rows.push(['半长轴 a', `${body.a.toFixed(3)} AU`]);
+    rows.push(['偏心率 e', body.e.toFixed(5)]);
+    rows.push(['轨道倾角 I', `${body.I.toFixed(2)}°（逆行）`]);
+    rows.push(['回归周期', body.periodLabel]);
+    rows.push(['近日点时刻', '1986-02-09 (Tp)']);
+    rows.push(['下次近日点', '2061 年 7 月底']);
+    rows.push(['挥发成分', body.atm]);
+    elFootnote.textContent = '彗尾仅在日心距 < 6.5 AU 时显著展开；离子尾背向太阳，尘埃尾沿轨道弯曲滞后。';
+  }
+  elTable.innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+}
+
+function updateLiveInfo(body) {
+  const m = [];
+  if (body.isSun) {
+    const earth = bodiesById.get('earth');
+    m.push(['距地球距离', `${earth.rAU.toFixed(5)} AU`, true]);
+    m.push(['光行时', fmtLightTime(earth.rAU * LIGHT_SEC_PER_AU)]);
+    m.push(['日心坐标', '0, 0, 0 AU']);
+    m.push(['显示半径', '已按比例缩放']);
+  } else if (body.isMoon) {
+    const p = body.parentObj;
+    m.push(['母星日心距', `${p.rAU.toFixed(4)} AU`, true]);
+    m.push(['与地球距离', fmtAU(p.dEarthAU)]);
+    m.push(['轨道相位角', `${mod360(body.theta * RAD2DEG).toFixed(1)}°`]);
+    m.push(['母星轨道速度', `${p.speedKms.toFixed(2)} km/s`]);
+  } else {
+    const a = body.isComet ? body.a : body.curA;
+    const e = body.isComet ? body.e : body.curE;
+    const q = a * (1 - e);
+    const Q = a * (1 + e);
+    m.push(['日心距离', fmtAU(body.rAU), true]);
+    m.push(['当前轨道速度', `${body.speedKms.toFixed(2)} km/s`, true]);
+    m.push(['日心黄经 / 黄纬', `${body.lonDeg.toFixed(2)}° / ${body.latDeg >= 0 ? '+' : ''}${body.latDeg.toFixed(2)}°`]);
+    m.push(['与地球距离', body.id === 'earth' ? '0.0000 AU' : fmtAU(body.dEarthAU)]);
+    m.push(['单程光行时', body.id === 'earth' ? '0.0 秒' : fmtLightTime(body.dEarthAU * LIGHT_SEC_PER_AU)]);
+    m.push(['近日点 / 远日点', `${q.toFixed(2)} / ${Q.toFixed(2)} AU`]);
+    if (body.id === 'saturn') {
+      const sign = body.ringSunElevDeg >= 0 ? '+' : '';
+      const sideLabel = body.ringSunElevDeg >= 0 ? '北面受光' : '南面受光';
+      m.push(['环平面太阳高度角', `${sign}${body.ringSunElevDeg.toFixed(2)}° (${sideLabel})`, true]);
+    }
+  }
+  elTelemetry.innerHTML = m.map(([k, v, wide]) =>
+    `<div class="metric${wide ? ' wide' : ''}"><span class="metric-k">${k}</span><span class="metric-v${wide ? ' accent' : ''}">${v}</span></div>`
+  ).join('');
+}
+
+// Date formatting & controls
+const elDateBtn = document.getElementById('datetime-display');
+const elJD = document.getElementById('jd-display');
+const elExtrap = document.getElementById('extrap-warning');
+const elSpeedSlider = document.getElementById('speed-slider');
+const elSpeedReadout = document.getElementById('speed-readout');
+const elBtnPlay = document.getElementById('btn-play');
+const elDatePopover = document.getElementById('date-popover');
+const elDateInput = document.getElementById('date-input');
+const elScaleNote = document.getElementById('scale-note');
+
+function fmtUTC(ms) {
+  const d = new Date(ms);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+}
+function fmtInputUTC(ms) {
+  const d = new Date(ms);
+  const pad = (n) => String(n).padStart(2, '0');
+  const yr = d.getUTCFullYear();
+  if (yr < 1000 || yr > 9999) return '';
+  return `${yr}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+}
+function refreshTransportUI() {
+  const ms = jdToUnixMs(state.simJD);
+  elDateBtn.textContent = fmtUTC(ms);
+  elJD.textContent = `JD ${state.simJD.toFixed(3)} · UTC`;
+  const yr = new Date(ms).getUTCFullYear();
+  elExtrap.classList.toggle('visible', yr < 1800 || yr > 2050);
+  const dps = state.playing ? speedDaysPerSec(state.speedSlider) : 0;
+  elSpeedReadout.textContent = state.playing ? formatSpeed(dps) : '已暂停';
+  elBtnPlay.textContent = state.playing ? '❚❚' : '▶';
+  elBtnPlay.classList.toggle('active', state.playing);
+}
+
+elBtnPlay.addEventListener('click', () => {
+  state.playing = !state.playing;
+  refreshTransportUI();
+});
+document.getElementById('btn-now').addEventListener('click', () => {
+  state.simJD = unixMsToJD(Date.now());
+  state.speedSlider = 0;
+  elSpeedSlider.value = '0';
+  state.playing = true;
+  refreshTransportUI();
+});
+elSpeedSlider.addEventListener('input', () => {
+  state.speedSlider = parseFloat(elSpeedSlider.value);
+  if (!state.playing && Math.abs(state.speedSlider) > 0.1) state.playing = true;
+  refreshTransportUI();
+});
+elDateBtn.addEventListener('click', () => {
+  const open = elDatePopover.classList.toggle('open');
+  if (open) {
+    elDateInput.value = fmtInputUTC(jdToUnixMs(state.simJD));
+  }
+});
+elDateInput.addEventListener('change', () => {
+  if (!elDateInput.value) return;
+  const iso = elDateInput.value.endsWith('Z') ? elDateInput.value : elDateInput.value + 'Z';
+  const t = Date.parse(iso);
+  if (!Number.isNaN(t)) {
+    state.simJD = unixMsToJD(t);
+    updateEphemeris(state.simJD, 0, state.compressCur);
+    for (const p of planets) rebuildPlanetOrbit(p, state.compressCur);
+    rebuildHalleyOrbit(state.compressCur);
+    refreshTransportUI();
+    updateLiveInfo(getSelectedBody());
+  }
+});
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const t = Date.parse(btn.dataset.iso);
+    state.simJD = unixMsToJD(t);
+    elDateInput.value = fmtInputUTC(t);
+    updateEphemeris(state.simJD, 0, state.compressCur);
+    for (const p of planets) rebuildPlanetOrbit(p, state.compressCur);
+    rebuildHalleyOrbit(state.compressCur);
+    refreshTransportUI();
+    updateLiveInfo(getSelectedBody());
+    elDatePopover.classList.remove('open');
+  });
+});
+
+// Close popover on outside click
+document.addEventListener('pointerdown', (e) => {
+  if (elDatePopover.classList.contains('open') && !elDatePopover.contains(e.target) && e.target !== elDateBtn) {
+    elDatePopover.classList.remove('open');
+  }
+});
+
+// Toggle switches
+document.querySelectorAll('.toggle-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const opt = chip.dataset.opt;
+    state.opts[opt] = !state.opts[opt];
+    chip.classList.toggle('on', state.opts[opt]);
+    if (opt === 'realScale') {
+      state.compressStart = state.compressCur;
+      state.compressTarget = state.opts.realScale ? COMPRESS_REAL : COMPRESS_COMPRESSED;
+      state.compressAnimT = 0.0;
+      elScaleNote.textContent = state.opts.realScale ? '真实线性距离比例 (1:1)' : '径向幂律压缩，角位置精确';
+      elScaleNote.classList.toggle('real-scale', state.opts.realScale);
+    }
+    if (opt === 'labels') {
+      labelsLayer.style.opacity = state.opts.labels ? '1' : '0';
+    }
+  });
+});
+
+// Panel collapse
+document.getElementById('btn-collapse-list').addEventListener('click', (e) => {
+  const p = document.getElementById('body-list-panel');
+  const col = p.classList.toggle('collapsed');
+  e.target.textContent = col ? '+' : '−';
+});
+document.getElementById('btn-collapse-info').addEventListener('click', (e) => {
+  const p = document.getElementById('info-panel');
+  const col = p.classList.toggle('collapsed');
+  e.target.textContent = col ? '+' : '−';
+});
+
+// Keyboard shortcuts
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    state.playing = !state.playing;
+    refreshTransportUI();
+  } else if (e.code === 'ArrowRight') {
+    e.preventDefault();
+    state.speedSlider = Math.min(100, state.speedSlider + 5);
+    elSpeedSlider.value = String(state.speedSlider);
+    refreshTransportUI();
+  } else if (e.code === 'ArrowLeft') {
+    e.preventDefault();
+    state.speedSlider = Math.max(-100, state.speedSlider - 5);
+    elSpeedSlider.value = String(state.speedSlider);
+    refreshTransportUI();
+  } else if (e.key === 'h' || e.key === 'H') {
+    state.uiHidden = !state.uiHidden;
+    document.body.classList.toggle('ui-hidden', state.uiHidden);
+  }
+});
+
+// ============================================================================
+// 14. Camera Input (Orbit Drag, Wheel Zoom, Pinch Zoom, Screen-Space Picking)
+// ============================================================================
+const activePointers = new Map();
+let dragMoved = 0;
+let downPos = [0, 0];
+let lastPinchDist = null;
+let lastProjectedBodies = []; // for click picking
+
+canvas.addEventListener('pointerdown', (e) => {
+  canvas.setPointerCapture(e.pointerId);
+  activePointers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (activePointers.size === 1) {
+    dragMoved = 0;
+    downPos = [e.clientX, e.clientY];
+    canvas.classList.add('dragging');
+  } else if (activePointers.size === 2) {
+    const pts = Array.from(activePointers.values());
+    lastPinchDist = Math.hypot(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]);
+  }
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!activePointers.has(e.pointerId)) return;
+  const prev = activePointers.get(e.pointerId);
+  activePointers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (activePointers.size === 1) {
+    const dx = e.clientX - prev[0];
+    const dy = e.clientY - prev[1];
+    dragMoved += Math.hypot(dx, dy);
+    state.yaw -= dx * 0.0062;
+    state.pitch = Math.max(-1.53, Math.min(1.53, state.pitch + dy * 0.0062));
+  } else if (activePointers.size === 2) {
+    const pts = Array.from(activePointers.values());
+    const d = Math.hypot(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]);
+    if (lastPinchDist && d > 1) {
+      const factor = lastPinchDist / d;
+      const body = getSelectedBody();
+      state.dist = Math.max(getMinCamDist(body), Math.min(3400, state.dist * factor));
+      if (state.focusAnim) state.focusAnim.endDist = state.dist;
+    }
+    lastPinchDist = d;
+    dragMoved += 5;
+  }
+});
+const endPointer = (e) => {
+  if (!activePointers.has(e.pointerId)) return;
+  const wasSingle = activePointers.size === 1;
+  activePointers.delete(e.pointerId);
+  if (activePointers.size < 2) lastPinchDist = null;
+  if (activePointers.size === 0) canvas.classList.remove('dragging');
+  if (wasSingle && dragMoved < 6) {
+    pickBodyAt(downPos[0], downPos[1]);
+  }
+};
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const body = getSelectedBody();
+  const scale = Math.exp(e.deltaY * 0.00115);
+  state.dist = Math.max(getMinCamDist(body), Math.min(3600, state.dist * scale));
+  if (state.focusAnim) state.focusAnim = null;
+}, { passive: false });
+
+function pickBodyAt(clientX, clientY) {
+  let bestId = null;
+  let bestScore = Infinity;
+  for (const item of lastProjectedBodies) {
+    const distPx = Math.hypot(item.sx - clientX, item.sy - clientY);
+    const thresh = Math.max(18, item.radiusPx * 1.3 + 8);
+    if (distPx <= thresh && distPx < bestScore) {
+      bestScore = distPx;
+      bestId = item.id;
+    }
+  }
+  if (bestId) focusBody(bestId);
+}
+
+// ============================================================================
+// 15. Render Loop
+// ============================================================================
+const matView = mat4Create();
+const matProj = mat4Create();
+const matVP = mat4Create();
+const matVPNoTrans = mat4Create();
+const matInvVPNoTrans = mat4Create();
+const matModel = mat4Create();
+const matInvRot = new Float32Array(9);
+
+let cssW = 0, cssH = 0, dpr = 1;
+function resizeCanvas() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+  cssW = window.innerWidth;
+  cssH = window.innerHeight;
+  const pw = Math.max(2, Math.round(cssW * dpr));
+  const ph = Math.max(2, Math.round(cssH * dpr));
+  if (canvas.width !== pw || canvas.height !== ph) {
+    canvas.width = pw;
+    canvas.height = ph;
+  }
+  initFBOs(pw, ph);
+}
+window.addEventListener('resize', resizeCanvas);
+
+// Build initial state
+buildBodyListAndLabels();
+updateEphemeris(state.simJD, 0, state.compressCur);
+for (const p of planets) rebuildPlanetOrbit(p, state.compressCur);
+rebuildHalleyOrbit(state.compressCur);
+updateStaticInfo(getSelectedBody());
+updateLiveInfo(getSelectedBody());
+refreshTransportUI();
+resizeCanvas();
+
+let lastFrameMs = performance.now();
+let lastUiUpdateMs = 0;
+let lastOrbitRebuildComp = state.compressCur;
+let lastOrbitRebuildJD = state.simJD;
+let realTimeSec = 0;
+
+function computeSunVisibility(vp, sunWorldPos) {
+  const sp = projectPoint(vp, sunWorldPos);
+  if (sp[3] <= 0.0) return { uv: [0.5, 0.5], vis: 0.0 };
+  const ndcX = sp[0] / sp[3];
+  const ndcY = sp[1] / sp[3];
+  const uvX = ndcX * 0.5 + 0.5;
+  const uvY = ndcY * 0.5 + 0.5;
+  if (uvX < -0.25 || uvX > 1.25 || uvY < -0.25 || uvY > 1.25) {
+    return { uv: [uvX, uvY], vis: 0.0 };
+  }
+  // Edge fade
+  const ex = Math.min(Math.max(uvX, 0), 1), ey = Math.min(Math.max(uvY, 0), 1);
+  const off = Math.hypot(uvX - ex, uvY - ey);
+  let vis = Math.max(0, 1.0 - off / 0.25);
+
+  const sunDist = sp[3];
+  const halfVPx = cssW * 0.5, halfVPy = cssH * 0.5;
+  const sx = uvX * cssW, sy = (1.0 - uvY) * cssH;
+
+  // Check occlusion by planets (and moons) in front of the Sun
+  const checkOcc = (b) => {
+    const bp = projectPoint(vp, b.worldPos);
+    if (bp[3] <= 0.0 || bp[3] >= sunDist) return 1.0;
+    const bx = (bp[0] / bp[3] * 0.5 + 0.5) * cssW;
+    const by = (1.0 - (bp[1] / bp[3] * 0.5 + 0.5)) * cssH;
+    // Apparent screen radius in px
+    const fovScale = matProj[5] * halfVPy;
+    const rPx = (b.displayRadius * fovScale) / bp[3];
+    const dPx = Math.hypot(bx - sx, by - sy);
+    const t = Math.max(0, Math.min(1, (dPx - rPx * 0.85) / Math.max(rPx * 0.35 + 4.0, 4.0)));
+    return t * t * (3.0 - 2.0 * t);
+  };
+  for (const p of planets) vis *= checkOcc(p);
+  if (state.opts.moons) {
+    for (const m of moons) vis *= checkOcc(m);
+  }
+  return { uv: [uvX, uvY], vis };
+}
+
+function getSunIntensity(rAU) {
+  // Compressed inverse-power falloff so outer planets stay vivid (trap 7.8)
+  return Math.max(0.26, Math.min(2.1, 1.5 * Math.pow(1.0 / Math.max(rAU, 0.2), 0.40)));
+}
+
+function drawSphereBody(prog, body, sunPos, sunInt) {
+  gl.useProgram(prog.prog);
+  const sphere = body.isMoon ? sphereLo : sphereHi;
+  gl.bindVertexArray(sphere.vao);
+  mat4FromBody(matModel, body.worldPos, body.basis, body.spinPhase, body.displayRadius);
+  gl.uniformMatrix4fv(prog.u.uModel, false, matModel);
+  gl.uniformMatrix4fv(prog.u.uVP, false, matVP);
+  gl.uniform3fv(prog.u.uCamPos, camPos);
+  if (prog.u.uSunPos) gl.uniform3fv(prog.u.uSunPos, sunPos);
+  if (prog.u.uSunIntensity) gl.uniform1f(prog.u.uSunIntensity, sunInt);
+  if (prog.u.uTime) gl.uniform1f(prog.u.uTime, realTimeSec);
+  if (prog.u.uStyleId) gl.uniform1i(prog.u.uStyleId, body.styleId || 0);
+  if (prog.u.uRingType) {
+    if (body.ring) {
+      gl.uniform1i(prog.u.uRingType, body.ring.type);
+      gl.uniform1f(prog.u.uRingInner, body.ring.inner);
+      gl.uniform1f(prog.u.uRingOuter, body.ring.outer);
+      mat3InvFromBody(matInvRot, body.basis, body.spinPhase);
+      gl.uniformMatrix3fv(prog.u.uInvRot, false, matInvRot);
+    } else {
+      gl.uniform1i(prog.u.uRingType, -1);
+      gl.uniform1f(prog.u.uRingInner, 0.0);
+      gl.uniform1f(prog.u.uRingOuter, 0.0);
+    }
+  }
+  gl.drawElements(gl.TRIANGLES, sphere.count, gl.UNSIGNED_SHORT, 0);
+}
+
+let camPos = [0, 80, 150];
+
+function renderFrame(nowMs) {
+  const dtReal = Math.min(0.1, Math.max(0.0, (nowMs - lastFrameMs) * 0.001));
+  lastFrameMs = nowMs;
+  realTimeSec += dtReal;
+
+  // Resize guard
+  resizeCanvas();
+
+  // Animate compression ratio toggle (~0.40s smoothstep)
+  if (state.compressAnimT < 1.0) {
+    state.compressAnimT = Math.min(1.0, state.compressAnimT + dtReal / 0.42);
+    const t = state.compressAnimT;
+    const smooth = t * t * (3.0 - 2.0 * t);
+    state.compressCur = state.compressStart + (state.compressTarget - state.compressStart) * smooth;
+  }
+
+  // Advance simulation time
+  const dtDays = state.playing ? speedDaysPerSec(state.speedSlider) * dtReal : 0.0;
+  state.simJD += dtDays;
+
+  // Solve orbits
+  updateEphemeris(state.simJD, dtDays, state.compressCur);
+
+  // Rebuild orbit ribbons when compression changed OR simJD drifted meaningfully
+  const needRebuildOrbits =
+    Math.abs(state.compressCur - lastOrbitRebuildComp) > 1e-5 ||
+    Math.abs(state.simJD - lastOrbitRebuildJD) > 0.08;
+  if (needRebuildOrbits) {
+    for (const p of planets) rebuildPlanetOrbit(p, state.compressCur);
+    rebuildHalleyOrbit(state.compressCur);
+    lastOrbitRebuildComp = state.compressCur;
+    lastOrbitRebuildJD = state.simJD;
+  } else if (dtDays !== 0) {
+    // Still shift planet trail heads smoothly at real-time? Rebuilding only every ~0.1d keeps 60fps effortless.
+  }
+
+  // Update camera target (smooth focus transition tracking moving body!)
+  const selBody = getSelectedBody();
+  if (state.focusAnim) {
+    const t = Math.min(1.0, (nowMs - state.focusAnim.startTime) / state.focusAnim.duration);
+    const e = 1.0 - Math.pow(1.0 - t, 3.0);
+    state.targetPos = [
+      state.focusAnim.startTarget[0] + (selBody.worldPos[0] - state.focusAnim.startTarget[0]) * e,
+      state.focusAnim.startTarget[1] + (selBody.worldPos[1] - state.focusAnim.startTarget[1]) * e,
+      state.focusAnim.startTarget[2] + (selBody.worldPos[2] - state.focusAnim.startTarget[2]) * e
+    ];
+    state.dist = state.focusAnim.startDist + (state.focusAnim.endDist - state.focusAnim.startDist) * e;
+    if (t >= 1.0) state.focusAnim = null;
+  } else {
+    state.targetPos = selBody.worldPos.slice();
+  }
+
+  const cp = Math.cos(state.pitch);
+  camPos = [
+    state.targetPos[0] + Math.sin(state.yaw) * cp * state.dist,
+    state.targetPos[1] + Math.sin(state.pitch) * state.dist,
+    state.targetPos[2] + Math.cos(state.yaw) * cp * state.dist
+  ];
+
+  // Dynamic near/far planes (Section 4.4)
+  const near = Math.max(0.012, state.dist * 0.0035);
+  const far = Math.max(state.dist * 16.0, 6800.0);
+  const aspect = fboW / fboH;
+  mat4Perspective(matProj, 45 * DEG2RAD, aspect, near, far);
+  mat4LookAt(matView, camPos, state.targetPos, [0, 1, 0]);
+  mat4Mul(matVP, matProj, matView);
+
+  // Translation-free VP for background & stars (prevents precision drift!)
+  const viewNoTrans = new Float32Array(matView);
+  viewNoTrans[12] = viewNoTrans[13] = viewNoTrans[14] = 0;
+  mat4Mul(matVPNoTrans, matProj, viewNoTrans);
+  mat4Invert(matInvVPNoTrans, matVPNoTrans);
+
+  // Camera billboard vectors
+  const camRight = [matView[0], matView[4], matView[8]];
+  const camUp    = [matView[1], matView[5], matView[9]];
+  const sunWorld = [0, 0, 0];
+
+  // Bind Scene FBO (MSAA if available)
+  const targetFBO = msaaFBO || sceneFBO;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, targetFBO);
+  gl.viewport(0, 0, fboW, fboH);
+
+  // TRAP 7.1: ALWAYS enable depthMask(true) before clearing DEPTH_BUFFER_BIT!
+  gl.depthMask(true);
+  gl.clearColor(0.001, 0.0013, 0.0022, 1.0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+  // 1. Background Milky Way (depth off)
+  gl.disable(gl.DEPTH_TEST);
+  gl.depthMask(false);
+  gl.disable(gl.BLEND);
+  gl.disable(gl.CULL_FACE);
+  gl.useProgram(programs.bg.prog);
+  gl.bindVertexArray(emptyVAO);
+  gl.uniformMatrix4fv(programs.bg.u.uInvVPNoTrans, false, matInvVPNoTrans);
+  gl.uniform3fv(programs.bg.u.uGalNorth, GAL_NORTH_WORLD);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  // 2. Stars (depth off, additive)
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  gl.useProgram(programs.stars.prog);
+  gl.bindVertexArray(starfield.vao);
+  gl.uniformMatrix4fv(programs.stars.u.uVPNoTrans, false, matVPNoTrans);
+  gl.uniform1f(programs.stars.u.uTime, realTimeSec);
+  gl.uniform1f(programs.stars.u.uDPR, dpr);
+  gl.drawArrays(gl.POINTS, 0, starfield.count);
+
+  // 3. Sun Sphere (depth on, depth write on, backface cull)
+  gl.disable(gl.BLEND);
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthMask(true);
+  gl.enable(gl.CULL_FACE);
+  gl.cullFace(gl.BACK);
+
+  const sunObj = bodiesById.get('sun');
+  drawSphereBody(programs.sun, sunObj, sunWorld, 1.0);
+
+  // 4. Planets & Moons (+ Comet Nucleus)
+  for (const p of planets) {
+    const sInt = getSunIntensity(p.rAU);
+    drawSphereBody(programs[p.shaderType], p, sunWorld, sInt);
+  }
+  if (state.opts.moons) {
+    for (const m of moons) {
+      const sInt = getSunIntensity(m.parentObj.rAU);
+      drawSphereBody(programs[m.shaderType], m, sunWorld, sInt);
+    }
+  }
+  if (state.opts.comet) {
+    // Draw small icy nucleus using rocky shader
+    drawSphereBody(programs.rocky, halley, sunWorld, getSunIntensity(halley.rAU));
+  }
+
+  // 5. Orbit Ribbons (depth test on, depth write off, additive)
+  if (state.opts.orbits) {
+    gl.depthMask(false);
+    gl.disable(gl.CULL_FACE);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.useProgram(programs.orbit.prog);
+    gl.uniformMatrix4fv(programs.orbit.u.uView, false, matView);
+    gl.uniformMatrix4fv(programs.orbit.u.uProj, false, matProj);
+    gl.uniform2f(programs.orbit.u.uViewport, fboW, fboH);
+
+    const drawOrbit = (buf, color, hwPx, baseA, peakA, decay) => {
+      gl.bindVertexArray(buf.vao);
+      gl.uniform3fv(programs.orbit.u.uColor, color);
+      gl.uniform1f(programs.orbit.u.uHalfWidth, hwPx * Math.min(dpr, 1.6));
+      gl.uniform1f(programs.orbit.u.uBaseAlpha, baseA);
+      gl.uniform1f(programs.orbit.u.uPeakAlpha, peakA);
+      gl.uniform1f(programs.orbit.u.uDecay, decay);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, buf.count);
+    };
+
+    for (const p of planets) {
+      const isSel = p.id === state.selectedId;
+      // Gently attenuate focused planet's orbit line when zoomed close so it doesn't slice through rings
+      let closeFade = 1.0;
+      if (isSel) {
+        const dCam = vec3Len(vec3Sub(camPos, p.worldPos));
+        const rRef = p.ring ? p.displayRadius * 9.0 : p.displayRadius * 6.5;
+        closeFade = Math.max(0.14, Math.min(1.0, (dCam - rRef * 0.55) / (rRef * 1.45)));
+      }
+      drawOrbit(p.orbitBuf, p.orbitColor, isSel ? 1.7 : 1.25, (isSel ? 0.14 : 0.085) * closeFade, (isSel ? 0.52 : 0.42) * closeFade, 1.65);
+    }
+    if (state.opts.comet) {
+      const isSel = state.selectedId === 'halley';
+      drawOrbit(halley.orbitBuf, halley.orbitColor, isSel ? 1.6 : 1.05, 0.06, isSel ? 0.56 : 0.30, 1.8);
+    }
+    if (state.opts.moons) {
+      for (const m of moons) {
+        // Show moon orbits when zoomed near parent planet or moon selected
+        const pDist = vec3Len(vec3Sub(camPos, m.parentObj.worldPos));
+        const vis = Math.max(0, Math.min(1, 1.0 - (pDist - m.parentObj.displayRadius * 18) / (m.parentObj.displayRadius * 28)));
+        if (vis > 0.02 || m.id === state.selectedId || m.parent === state.selectedId) {
+          rebuildMoonOrbit(m);
+          const f = (m.id === state.selectedId || m.parent === state.selectedId) ? 1.0 : vis;
+          drawOrbit(m.orbitBuf, [0.58, 0.70, 0.88], 0.95, 0.06 * f, 0.32 * f, 1.6);
+        }
+      }
+    }
+  }
+
+  // 6. Asteroid / Kuiper / Hilda / Trojan Belts (GPU Kepler solver)
+  if (state.opts.asteroids) {
+    gl.depthMask(false);
+    gl.disable(gl.CULL_FACE);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    gl.useProgram(programs.asteroid.prog);
+    gl.bindVertexArray(belts.vao);
+    gl.uniformMatrix4fv(programs.asteroid.u.uVP, false, matVP);
+    gl.uniform3fv(programs.asteroid.u.uCamPos, camPos);
+    gl.uniform1f(programs.asteroid.u.uDaysSinceJ2000, state.simJD - J2000_JD);
+    gl.uniform1f(programs.asteroid.u.uCompress, state.compressCur);
+    gl.uniform1f(programs.asteroid.u.uScale, DIST_SCALE);
+    gl.uniform1f(programs.asteroid.u.uDPR, dpr);
+    gl.drawArrays(gl.POINTS, 0, belts.count);
+  }
+
+  // 7. Atmospheric Shells (depth test on, depth write off, additive, front faces)
+  gl.depthMask(false);
+  gl.enable(gl.CULL_FACE);
+  gl.cullFace(gl.BACK);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  gl.useProgram(programs.atmo.prog);
+  gl.bindVertexArray(sphereLo.vao);
+  gl.uniformMatrix4fv(programs.atmo.u.uVP, false, matVP);
+  gl.uniform3fv(programs.atmo.u.uCamPos, camPos);
+  gl.uniform3fv(programs.atmo.u.uSunPos, sunWorld);
+
+  const drawAtmo = (body) => {
+    if (!body.atmo) return;
+    const shellR = body.displayRadius * (1.0 + body.atmo.scaleH * 7.5);
+    mat4FromBody(matModel, body.worldPos, body.basis, 0, shellR);
+    gl.uniformMatrix4fv(programs.atmo.u.uModel, false, matModel);
+    gl.uniform3fv(programs.atmo.u.uPlanetPos, body.worldPos);
+    gl.uniform1f(programs.atmo.u.uPlanetRadius, body.displayRadius);
+    gl.uniform1f(programs.atmo.u.uSunIntensity, getSunIntensity(body.rAU));
+    gl.uniform3fv(programs.atmo.u.uAtmoColor, body.atmo.color);
+    gl.uniform1f(programs.atmo.u.uScaleH, body.atmo.scaleH);
+    gl.uniform1f(programs.atmo.u.uIntensity, body.atmo.intensity);
+    gl.drawElements(gl.TRIANGLES, sphereLo.count, gl.UNSIGNED_SHORT, 0);
+  };
+  for (const p of planets) drawAtmo(p);
+  if (state.opts.moons) for (const m of moons) drawAtmo(m);
+
+  // 8. Ring Systems (normal alpha blend, NO cull, depth test on, depth write off)
+  gl.disable(gl.CULL_FACE);
+  gl.depthMask(false);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.useProgram(programs.ring.prog);
+  gl.uniformMatrix4fv(programs.ring.u.uVP, false, matVP);
+  gl.uniform3fv(programs.ring.u.uCamPos, camPos);
+  gl.uniform3fv(programs.ring.u.uSunPos, sunWorld);
+  for (const p of planets) {
+    if (!p.ring) continue;
+    const rv = ringVAOs.get(p.id);
+    gl.bindVertexArray(rv.vao);
+    gl.uniform3fv(programs.ring.u.uPlanetPos, p.worldPos);
+    gl.uniform1f(programs.ring.u.uPlanetRadius, p.displayRadius);
+    gl.uniform3fv(programs.ring.u.uBasisX, p.basis[0]);
+    gl.uniform3fv(programs.ring.u.uBasisZ, p.basis[2]);
+    gl.uniform3fv(programs.ring.u.uRingNormal, p.axisWorld);
+    gl.uniform1f(programs.ring.u.uSunIntensity, getSunIntensity(p.rAU));
+    gl.uniform1i(programs.ring.u.uRingType, p.ring.type);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, rv.count);
+  }
+
+  // 9. Comet Tails & Coma (only when r <= 6.5 AU, additive)
+  if (state.opts.comet && halley.rAU < 6.5) {
+    gl.depthMask(false);
+    gl.disable(gl.CULL_FACE);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+
+    const rScale = Math.pow(3.0 / Math.max(halley.rAU, 0.52), 2.0);
+    const fadeEdge = Math.max(0, Math.min(1, (6.5 - halley.rAU) / 1.8));
+    const tailLen = Math.min(48.0, 2.2 * Math.pow(3.0 / Math.max(halley.rAU, 0.55), 1.35)) * fadeEdge;
+    const antiSun = vec3Norm(halley.worldPos);
+    const lagDir = vec3Norm(vec3Sub(vec3Scale(antiSun, 0.72), vec3Scale(halley.velWorld, 0.62)));
+    const origin = halley.worldPos;
+
+    // Ion tail (straight, anti-sun, blue)
+    const ionP1 = vec3Add(origin, vec3Scale(antiSun, tailLen * 0.5));
+    const ionP2 = vec3Add(origin, vec3Scale(antiSun, tailLen * 1.15));
+    updateCometTailRibbon(ionTailBuf, origin, ionP1, ionP2, 0.25, 2.2 * (0.4 + 0.6 * fadeEdge), camPos);
+
+    gl.useProgram(programs.cometTail.prog);
+    gl.uniformMatrix4fv(programs.cometTail.u.uVP, false, matVP);
+    gl.uniform1f(programs.cometTail.u.uTime, realTimeSec);
+
+    gl.bindVertexArray(ionTailBuf.vao);
+    gl.uniform3f(programs.cometTail.u.uColor, 0.28, 0.62, 1.30);
+    gl.uniform1f(programs.cometTail.u.uIntensity, Math.min(0.65, 0.08 * rScale) * fadeEdge);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, ionTailBuf.count);
+
+    // Dust tail (wider, curved lagging behind velocity, warm yellow)
+    const dP1 = vec3Add(origin, vec3Scale(antiSun, tailLen * 0.42));
+    const dP2 = vec3Add(origin, vec3Scale(lagDir, tailLen * 0.92));
+    updateCometTailRibbon(dustTailBuf, origin, dP1, dP2, 0.38, 4.6 * (0.4 + 0.6 * fadeEdge), camPos);
+    gl.bindVertexArray(dustTailBuf.vao);
+    gl.uniform3f(programs.cometTail.u.uColor, 1.10, 0.85, 0.52);
+    gl.uniform1f(programs.cometTail.u.uIntensity, Math.min(0.45, 0.055 * rScale) * fadeEdge);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, dustTailBuf.count);
+
+    // Coma billboard
+    gl.useProgram(programs.coma.prog);
+    gl.bindVertexArray(quadVAO);
+    gl.uniformMatrix4fv(programs.coma.u.uVP, false, matVP);
+    gl.uniform3fv(programs.coma.u.uCenter, origin);
+    gl.uniform3fv(programs.coma.u.uRight, camRight);
+    gl.uniform3fv(programs.coma.u.uUp, camUp);
+    gl.uniform1f(programs.coma.u.uSize, Math.min(3.2, 0.45 + 0.14 * rScale) * fadeEdge);
+    gl.uniform1f(programs.coma.u.uIntensity, Math.min(1.15, 0.18 + 0.07 * rScale) * fadeEdge);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  // 10. Solar Corona (two camera-facing additive billboards, depth test on)
+  gl.depthMask(false);
+  gl.disable(gl.CULL_FACE);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  gl.useProgram(programs.corona.prog);
+  gl.bindVertexArray(quadVAO);
+  gl.uniformMatrix4fv(programs.corona.u.uVP, false, matVP);
+  gl.uniform3fv(programs.corona.u.uRight, camRight);
+  gl.uniform3fv(programs.corona.u.uUp, camUp);
+  gl.uniform1f(programs.corona.u.uTime, realTimeSec);
+
+  gl.uniform1i(programs.corona.u.uLayer, 0);
+  gl.uniform1f(programs.corona.u.uSize, SUN_DISPLAY_RADIUS * 3.1);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+  gl.uniform1i(programs.corona.u.uLayer, 1);
+  gl.uniform1f(programs.corona.u.uSize, SUN_DISPLAY_RADIUS * 9.0);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+  // Resolve MSAA -> sceneFBO
+  if (msaaFBO) {
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, msaaFBO);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, sceneFBO);
+    gl.blitFramebuffer(0, 0, fboW, fboH, 0, 0, fboW, fboH, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+  }
+
+  // Bloom pipeline (6-level downsample + additive tent upsample, trap 7.3!)
+  gl.disable(gl.DEPTH_TEST);
+  gl.depthMask(false);
+  gl.bindVertexArray(emptyVAO);
+  if (state.opts.bloom) {
+    gl.disable(gl.BLEND);
+    // Extract bright -> mip[0]
+    gl.bindFramebuffer(gl.FRAMEBUFFER, bloomMips[0].fbo);
+    gl.viewport(0, 0, bloomMips[0].w, bloomMips[0].h);
+    gl.useProgram(programs.bloomExtract.prog);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+    gl.uniform1i(programs.bloomExtract.u.uTex, 0);
+    gl.uniform1f(programs.bloomExtract.u.uThreshold, useHDR ? 1.20 : 0.78);
+    gl.uniform1f(programs.bloomExtract.u.uKnee, useHDR ? 0.58 : 0.28);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // Downsample 0 -> 1 -> ... -> 5
+    gl.useProgram(programs.bloomDown.prog);
+    for (let i = 1; i < bloomMips.length; i++) {
+      const src = bloomMips[i - 1];
+      const dst = bloomMips[i];
+      gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fbo);
+      gl.viewport(0, 0, dst.w, dst.h);
+      gl.bindTexture(gl.TEXTURE_2D, src.tex);
+      gl.uniform1i(programs.bloomDown.u.uTex, 0);
+      gl.uniform2f(programs.bloomDown.u.uTexel, 1.0 / src.w, 1.0 / src.h);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    // Upsample 5 -> 4 -> ... -> 0 using additive ONE,ONE blend (NO feedback loop!)
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.useProgram(programs.bloomUp.prog);
+    for (let i = bloomMips.length - 1; i > 0; i--) {
+      const src = bloomMips[i];
+      const dst = bloomMips[i - 1];
+      gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fbo);
+      gl.viewport(0, 0, dst.w, dst.h);
+      gl.bindTexture(gl.TEXTURE_2D, src.tex);
+      gl.uniform1i(programs.bloomUp.u.uTex, 0);
+      gl.uniform2f(programs.bloomUp.u.uTexel, 1.0 / src.w, 1.0 / src.h);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+  } else {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, bloomMips[0].fbo);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+  }
+
+  // Final composite to default framebuffer
+  gl.disable(gl.BLEND);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, fboW, fboH);
+  gl.useProgram(programs.composite.prog);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+  gl.uniform1i(programs.composite.u.uScene, 0);
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, bloomMips[0].tex);
+  gl.uniform1i(programs.composite.u.uBloom, 1);
+
+  const sunVisInfo = computeSunVisibility(matVP, sunWorld);
+  gl.uniform1f(programs.composite.u.uBloomStrength, state.opts.bloom ? 0.34 : 0.0);
+  gl.uniform1f(programs.composite.u.uExposure, 1.12);
+  gl.uniform2f(programs.composite.u.uSunUV, sunVisInfo.uv[0], sunVisInfo.uv[1]);
+  gl.uniform1f(programs.composite.u.uSunVis, state.opts.bloom ? sunVisInfo.vis : 0.0);
+  gl.uniform1f(programs.composite.u.uAspect, aspect);
+  gl.uniform1f(programs.composite.u.uTime, realTimeSec);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  // Restore depthMask cleanly (belt-and-suspenders alongside trap 7.1)
+  gl.depthMask(true);
+
+  // Update HTML overlay labels & picking cache
+  updateLabelsAndPicking();
+
+  // Throttle HUD text updates to ~10 Hz so DOM stays silky at 60 fps
+  if (nowMs - lastUiUpdateMs > 100) {
+    lastUiUpdateMs = nowMs;
+    refreshTransportUI();
+    updateLiveInfo(selBody);
+  }
+
+  requestAnimationFrame(renderFrame);
+}
+
+function updateLabelsAndPicking() {
+  lastProjectedBodies = [];
+  const halfH = cssH * 0.5;
+  const fovScale = matProj[5] * halfH;
+
+  const projectOne = (body, visible) => {
+    const lbl = labelEls.get(body.id);
+    if (!visible) {
+      if (lbl) lbl.style.opacity = '0';
+      return;
+    }
+    const p = projectPoint(matVP, body.worldPos);
+    if (p[3] <= 0.1) {
+      if (lbl) lbl.style.opacity = '0';
+      return;
+    }
+    const sx = (p[0] / p[3] * 0.5 + 0.5) * cssW;
+    const sy = (1.0 - (p[1] / p[3] * 0.5 + 0.5)) * cssH;
+    const rPx = (body.displayRadius * fovScale) / p[3];
+
+    if (sx < -60 || sx > cssW + 60 || sy < -60 || sy > cssH + 60) {
+      if (lbl) lbl.style.opacity = '0';
+      return;
+    }
+    lastProjectedBodies.push({ id: body.id, sx, sy, radiusPx: rPx, depth: p[3] });
+
+    if (!lbl || !state.opts.labels || state.uiHidden) {
+      if (lbl) lbl.style.opacity = '0';
+      return;
+    }
+
+    // Fade labels nicely based on apparent size / closeness
+    let alpha = 1.0;
+    if (body.isMoon) {
+      const parentDist = vec3Len(vec3Sub(camPos, body.parentObj.worldPos));
+      const fade = 1.0 - Math.max(0, Math.min(1, (parentDist - body.parentObj.displayRadius * 16) / (body.parentObj.displayRadius * 26)));
+      alpha = (body.id === state.selectedId || body.parent === state.selectedId) ? 0.90 : fade * 0.85;
+      if (rPx > 95 && body.id === state.selectedId) alpha *= Math.max(0, 1.0 - (rPx - 95) / 60);
+    } else if (body.isPlanet) {
+      // Hide selected planet's floating label when zoomed right in (info card already titles it)
+      if (rPx > 60 && body.id === state.selectedId) alpha = Math.max(0, 1.0 - (rPx - 60) / 55);
+      else if (rPx > 140) alpha = 0.4;
+      else alpha = 0.90;
+    } else if (body.isSun) {
+      alpha = rPx > 140 ? Math.max(0, 1.0 - (rPx - 140) / 80) : 0.88;
+    } else if (body.isComet) {
+      alpha = (state.selectedId === 'halley' || halley.rAU < 18) ? 0.86 : 0.58;
+    }
+
+    lbl.style.opacity = alpha.toFixed(2);
+    lbl.style.pointerEvents = alpha > 0.15 ? 'auto' : 'none';
+    const offset = Math.min(Math.max(8, rPx * 0.72 + 8), 110);
+    lbl.style.transform = `translate(${(sx + offset).toFixed(1)}px, ${sy.toFixed(1)}px) translateY(-50%)`;
+  };
+
+  projectOne(bodiesById.get('sun'), true);
+  for (const p of planets) projectOne(p, true);
+  for (const m of moons) projectOne(m, state.opts.moons);
+  projectOne(halley, state.opts.comet);
+}
+
+// Expose tiny read-only inspection helper for verification/debugging
+window.__SOLAR_DEBUG__ = {
+  getState: () => ({
+    jd: state.simJD,
+    playing: state.playing,
+    compress: state.compressCur,
+    selectedId: state.selectedId,
+    useHDR,
+    msaaSamples,
+    glError: gl.getError(),
+    saturnRingSunElev: bodiesById.get('saturn').ringSunElevDeg,
+    earth: {
+      rAU: bodiesById.get('earth').rAU,
+      lonDeg: bodiesById.get('earth').lonDeg,
+      speedKms: bodiesById.get('earth').speedKms
+    },
+    saturn: {
+      rAU: bodiesById.get('saturn').rAU,
+      speedKms: bodiesById.get('saturn').speedKms
+    },
+    neptune: {
+      rAU: bodiesById.get('neptune').rAU
+    },
+    halley: {
+      rAU: halley.rAU,
+      speedKms: halley.speedKms
+    }
+  }),
+  setISO: (iso) => {
+    state.simJD = unixMsToJD(Date.parse(iso));
+    state.playing = false;
+    updateEphemeris(state.simJD, 0, state.compressCur);
+    for (const p of planets) rebuildPlanetOrbit(p, state.compressCur);
+    rebuildHalleyOrbit(state.compressCur);
+    refreshTransportUI();
+    updateLiveInfo(getSelectedBody());
+  },
+  focus: (id, dist, yaw, pitch) => {
+    focusBody(id, true);
+    if (typeof dist === 'number') state.dist = dist;
+    if (typeof yaw === 'number') state.yaw = yaw;
+    if (typeof pitch === 'number') state.pitch = pitch;
+  },
+  toggleOpt: (opt, val) => {
+    const chip = document.querySelector(`.toggle-chip[data-opt="${opt}"]`);
+    if (typeof val === 'boolean' && state.opts[opt] !== val && chip) chip.click();
+  },
+  getCamera: () => ({ yaw: state.yaw, pitch: state.pitch, dist: state.dist }),
+  setCamera: (yaw, pitch, dist) => { state.yaw = yaw; state.pitch = pitch; state.dist = dist; state.focusAnim = null; }
+};
+
+requestAnimationFrame(renderFrame);
+
+})();
+</script>
+</body>
+</html>

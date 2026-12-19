@@ -1,0 +1,4174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>克尔黑洞与吸积盘实时模型 · Kerr Black Hole Observatory</title>
+<style>
+  :root {
+    --bg-glass: rgba(8, 12, 20, 0.62);
+    --bg-glass-strong: rgba(8, 12, 20, 0.84);
+    --border: rgba(255, 255, 255, 0.11);
+    --border-bright: rgba(160, 205, 255, 0.34);
+    --text: rgba(242, 246, 252, 0.94);
+    --text-dim: rgba(186, 198, 218, 0.68);
+    --accent: #7ec4ff;
+    --accent-warm: #ff9c5a;
+    --accent-red: #ff5d47;
+    --ok: #5be09d;
+    --warn: #ffbe55;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: #000; color: var(--text);
+    font-family: var(--sans); font-size: 12px; line-height: 1.45;
+    user-select: none; -webkit-user-select: none;
+  }
+  #gl, #ov {
+    position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+  }
+  #gl { z-index: 0; cursor: grab; touch-action: none; }
+  #gl.dragging { cursor: grabbing; }
+  #ov { z-index: 1; pointer-events: none; }
+
+  /* Loading banner */
+  #loading {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at center, #0d1322 0%, #02040a 70%);
+    transition: opacity 0.45s ease;
+  }
+  #loading.hidden { opacity: 0; pointer-events: none; }
+  .spin-ring {
+    width: 48px; height: 48px; border-radius: 50%;
+    border: 2px solid rgba(126,196,255,0.18);
+    border-top-color: var(--accent);
+    border-right-color: var(--accent-warm);
+    animation: rot 1s linear infinite; margin-bottom: 14px;
+  }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  #loading .title { font-size: 15px; letter-spacing: 0.08em; margin-bottom: 6px; }
+  #loading .sub { font-size: 12px; color: var(--text-dim); font-family: var(--mono); }
+
+  /* Error banner */
+  #errBanner {
+    display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    z-index: 120; max-width: 480px; padding: 20px 24px;
+    background: rgba(24, 8, 10, 0.94); border: 1px solid rgba(255,93,71,0.5);
+    border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+  }
+
+  /* Glass Panels */
+  .panel {
+    position: fixed; z-index: 10;
+    background: var(--bg-glass);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+    color: var(--text);
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+  .panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,0.07);
+    font-weight: 600; font-size: 11px; letter-spacing: 0.06em; color: rgba(220,234,252,0.88);
+  }
+  .panel-body { padding: 10px 12px; overflow-y: auto; max-height: calc(100vh - 180px); }
+  .panel-body::-webkit-scrollbar { width: 4px; }
+  .panel-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 4px; }
+
+  /* Left Panel */
+  #panelLeft { top: 14px; left: 14px; width: 228px; }
+  #panelLeft.collapsed .panel-body { display: none; }
+  #panelLeft.collapsed { width: auto; }
+
+  /* Right Panel */
+  #panelRight { top: 14px; right: 14px; width: 290px; }
+  #panelRight.collapsed .panel-body { display: none; }
+  #panelRight.collapsed { width: auto; }
+
+  /* Top Center Subtle Title / Mode badge */
+  #topBadge {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 9;
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 14px; border-radius: 999px;
+    background: rgba(8,12,20,0.48); border: 1px solid rgba(255,255,255,0.09);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    font-size: 11px; letter-spacing: 0.05em; color: rgba(235,243,255,0.85);
+    pointer-events: none; white-space: nowrap;
+  }
+  #nonPhysBadge {
+    display: none; padding: 1px 7px; border-radius: 999px;
+    background: rgba(255,190,85,0.18); border: 1px solid rgba(255,190,85,0.6);
+    color: var(--warn); font-size: 10px; font-weight: 600;
+  }
+  #fpsChip { font-family: var(--mono); font-size: 10px; color: var(--text-dim); }
+
+  /* Bottom Center Time Dock */
+  #bottomBar {
+    bottom: 14px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 14px; border-radius: 12px;
+    white-space: nowrap;
+  }
+
+  /* Bottom Right Quick Controls */
+  #panelCtrl {
+    bottom: 14px; right: 14px; width: 290px;
+    max-height: calc(100vh - 320px);
+  }
+  #panelCtrl.collapsed .panel-body { display: none; }
+  #panelCtrl.collapsed { width: auto; }
+
+  /* Buttons & Inputs */
+  button, .btn {
+    background: rgba(255,255,255,0.06); color: var(--text);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 7px;
+    padding: 4px 8px; font-size: 11px; font-family: var(--sans);
+    cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+  }
+  button:hover { background: rgba(126,196,255,0.16); border-color: var(--border-bright); }
+  button.active {
+    background: rgba(126,196,255,0.22); border-color: var(--accent); color: #fff;
+  }
+  button.warm-active {
+    background: rgba(255,156,90,0.22); border-color: var(--accent-warm); color: #fff;
+  }
+  button.danger { border-color: rgba(255,93,71,0.45); color: #ffb3a8; }
+  button.danger:hover { background: rgba(255,93,71,0.22); }
+  .icon-btn { padding: 2px 6px; font-size: 10px; border-radius: 5px; line-height: 1.2; }
+
+  .sec-title {
+    font-size: 10px; letter-spacing: 0.08em; color: var(--text-dim);
+    text-transform: uppercase; margin: 9px 0 5px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .sec-title:first-child { margin-top: 0; }
+
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .preset-btn {
+    text-align: left; padding: 6px 8px; display: flex; flex-direction: column; gap: 1px;
+  }
+  .preset-btn .pname { font-weight: 600; font-size: 11px; }
+  .preset-btn .psub { font-size: 9.5px; color: var(--text-dim); font-family: var(--mono); }
+
+  .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .tool-btn { padding: 6px 7px; font-size: 11px; text-align: center; }
+
+  .kv-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 2.5px 0; border-bottom: 1px dashed rgba(255,255,255,0.05);
+    gap: 6px; font-size: 11px;
+  }
+  .kv-row:last-child { border-bottom: none; }
+  .kv-k { color: var(--text-dim); flex-shrink: 0; }
+  .kv-v { font-family: var(--mono); text-align: right; color: var(--text); font-size: 10.5px; }
+  .kv-v .sub { color: var(--text-dim); font-size: 9.5px; display: block; }
+
+  .slider-row { margin: 5px 0; }
+  .slider-lbl {
+    display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 2px;
+  }
+  .slider-lbl .val { font-family: var(--mono); color: var(--accent); }
+  input[type=range] {
+    width: 100%; height: 4px; -webkit-appearance: none; appearance: none;
+    background: rgba(255,255,255,0.14); border-radius: 99px; outline: none; cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%;
+    background: #eef6ff; border: 2px solid var(--accent);
+    box-shadow: 0 0 8px rgba(126,196,255,0.65); cursor: pointer;
+  }
+  input[type=number], select {
+    background: rgba(0,0,0,0.42); color: var(--text);
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 6px;
+    padding: 3px 6px; font-family: var(--mono); font-size: 11px; outline: none;
+  }
+  select option { background: #101624; color: #fff; }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+  .chip { padding: 3px 7px; font-size: 10.5px; border-radius: 6px; }
+
+  /* Floating Modal / Lab Windows */
+  .modal-win {
+    display: none; position: fixed; z-index: 30;
+    background: var(--bg-glass-strong);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(160,205,255,0.22); border-radius: 14px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.72);
+    max-width: calc(100vw - 32px); max-height: calc(100vh - 80px);
+    flex-direction: column; overflow: hidden;
+  }
+  .modal-win.open { display: flex; }
+  .modal-body { padding: 12px 14px; overflow-y: auto; }
+  #winOrbit { top: 60px; left: 254px; width: 410px; }
+  #winSelf { top: 56px; left: 50%; transform: translateX(-50%); width: 690px; }
+  #winAbout { top: 66px; left: 50%; transform: translateX(-50%); width: 540px; }
+  #winHotspot { top: 66px; left: 254px; width: 390px; }
+  #winGW { top: 66px; left: 254px; width: 430px; }
+  #winS2 { top: 66px; left: 254px; width: 390px; }
+
+  /* Dive HUD overlay */
+  #diveHud {
+    display: none; position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
+    z-index: 20; width: 520px; max-width: calc(100vw - 28px);
+    padding: 12px 16px; border-radius: 14px;
+    background: rgba(10, 12, 22, 0.78);
+    backdrop-filter: blur(16px); border: 1px solid rgba(255,156,90,0.38);
+  }
+  #diveHud.open { display: block; }
+  .dive-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+  .dive-box { background: rgba(255,255,255,0.04); padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.06); }
+  .dive-box .lbl { font-size: 9.5px; color: var(--text-dim); }
+  .dive-box .num { font-family: var(--mono); font-size: 12px; color: #fff; margin-top: 2px; }
+
+  /* Self-check table */
+  table.sc { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+  table.sc th, table.sc td {
+    padding: 5px 7px; border-bottom: 1px solid rgba(255,255,255,0.07); text-align: left;
+    vertical-align: top;
+  }
+  table.sc th { color: var(--text-dim); font-weight: 600; position: sticky; top: 0; background: #0c1220; }
+  table.sc td.mono { font-family: var(--mono); }
+  .badge-pass { color: var(--ok); font-weight: 700; }
+  .badge-fail { color: var(--accent-red); font-weight: 700; }
+
+  /* Particle list item */
+  .plist-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 6px; margin: 3px 0; border-radius: 6px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+    font-size: 10.5px; gap: 5px;
+  }
+  .pdot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  .hint-note {
+    font-size: 10px; color: var(--text-dim); line-height: 1.45;
+    background: rgba(255,255,255,0.03); border-left: 2px solid rgba(126,196,255,0.45);
+    padding: 5px 8px; border-radius: 0 6px 6px 0; margin: 6px 0;
+  }
+  .warn-note {
+    border-left-color: rgba(255,190,85,0.75); color: rgba(255,228,176,0.92);
+  }
+  .plot-canvas {
+    width: 100%; height: 150px; display: block; border-radius: 8px;
+    background: rgba(3, 6, 12, 0.85); border: 1px solid rgba(255,255,255,0.09);
+  }
+  .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0; }
+  .form-field { display: flex; flex-direction: column; gap: 2px; font-size: 10px; color: var(--text-dim); }
+  .form-field input, .form-field select { width: 100%; }
+
+  /* Subtle bottom-left status */
+  #diagHint {
+    display: none; position: fixed; bottom: 14px; left: 14px; z-index: 12;
+    padding: 5px 10px; border-radius: 8px;
+    background: rgba(8,12,20,0.75); border: 1px solid rgba(255,255,255,0.14);
+    font-size: 10.5px; color: var(--text-dim); font-family: var(--mono);
+  }
+  #diagHint.open { display: block; }
+  /* Hide panels quickly with H key */
+  body.ui-hidden .panel, body.ui-hidden #topBadge, body.ui-hidden #bottomBar { opacity: 0; pointer-events: none; }
+
+  @media (max-width: 1120px) {
+    #panelLeft { width: 196px; }
+    #panelRight, #panelCtrl { width: 238px; }
+    #winOrbit, #winHotspot, #winGW, #winS2 { left: 16px; width: calc(100vw - 32px); max-width: 420px; }
+  }
+  @media (max-width: 820px) {
+    #panelRight { display: none; }
+    #panelCtrl { bottom: 64px; right: 10px; width: 224px; }
+    #panelLeft { width: 182px; }
+    #bottomBar { gap: 6px; padding: 6px 10px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="ov"></canvas>
+
+<div id="loading">
+  <div class="spin-ring"></div>
+  <div class="title">正在编译弯曲时空光线追踪着色器</div>
+  <div class="sub">WebGL2 · Kerr–Schild Geodesic Integrator (G = c = M = 1)</div>
+</div>
+<div id="errBanner"></div>
+
+<!-- Top Center Badge -->
+<div id="topBadge">
+  <span id="badgeTitle">克尔黑洞实时模型</span>
+  <span id="nonPhysBadge">非物理</span>
+  <span id="fpsChip">-- fps · 1.00×</span>
+</div>
+
+<!-- Left Panel: Presets, Particles, Labs -->
+<div id="panelLeft" class="panel">
+  <div class="panel-header">
+    <span>天体与实验</span>
+    <button class="icon-btn" id="btnLeftCollapse" title="折叠">−</button>
+  </div>
+  <div class="panel-body">
+    <div class="sec-title"><span>真实黑洞预设</span></div>
+    <div class="preset-grid" id="presetGrid"></div>
+
+    <div class="sec-title"><span>实验室与自由发挥</span></div>
+    <div class="tool-grid">
+      <button class="tool-btn" id="btnOpenOrbit">轨道实验室</button>
+      <button class="tool-btn" id="btnOpenS2">S2 / S星团</button>
+      <button class="tool-btn" id="btnOpenHotspot">热斑光变</button>
+      <button class="tool-btn" id="btnOpenGW">双黑洞引力波</button>
+      <button class="tool-btn" id="btnOpenDive" style="grid-column:span 2;">跳进视界（第一人称自由落体）</button>
+    </div>
+
+    <div class="sec-title">
+      <span>活动粒子 (<span id="pCount">0</span>/8)</span>
+      <button class="icon-btn" id="btnClearParticles" title="清空">清空</button>
+    </div>
+    <div id="leftParticleList"><div style="color:var(--text-dim);font-size:10px;">在轨道实验室添加（光线追踪透镜化）</div></div>
+
+    <div class="sec-title"><span>核验与说明</span></div>
+    <div class="tool-grid">
+      <button class="tool-btn" id="btnOpenSelf">物理自检</button>
+      <button class="tool-btn" id="btnOpenAbout">近似说明</button>
+    </div>
+  </div>
+</div>
+
+<!-- Right Panel: Live Physics Info Card -->
+<div id="panelRight" class="panel">
+  <div class="panel-header">
+    <span id="infoTitle">物理参数 · Sgr A*</span>
+    <button class="icon-btn" id="btnRightCollapse" title="折叠">−</button>
+  </div>
+  <div class="panel-body" id="infoBody"></div>
+</div>
+
+<!-- Bottom Center: Time & Playback -->
+<div id="bottomBar" class="panel">
+  <button id="btnPlay" style="min-width:52px;">暂停</button>
+  <div style="display:flex;flex-direction:column;line-height:1.2;min-width:128px;">
+    <span style="font-family:var(--mono);font-size:11px;" id="timeM">t = 0.0 M</span>
+    <span style="font-family:var(--mono);font-size:9.5px;color:var(--text-dim);" id="timePhys">0.0 s</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px;">
+    <span style="font-size:10px;color:var(--text-dim);">速率</span>
+    <input type="range" id="rngSpeed" min="-100" max="100" value="35" style="width:96px;" title="对数时间速率，支持倒放" />
+    <span style="font-family:var(--mono);font-size:10px;min-width:46px;color:var(--accent);" id="speedVal">+1.0×</span>
+  </div>
+  <button id="btnAutoRot" class="active" title="缓慢自动环绕">环绕</button>
+</div>
+
+<!-- Bottom Right: Parameters, Toggles, Views -->
+<div id="panelCtrl" class="panel">
+  <div class="panel-header">
+    <span>参数与视图</span>
+    <button class="icon-btn" id="btnCtrlCollapse" title="折叠">−</button>
+  </div>
+  <div class="panel-body">
+    <div class="slider-row">
+      <div class="slider-lbl"><span>自转参数 a = J/M</span><span class="val" id="valSpin">0.900</span></div>
+      <input type="range" id="rngSpin" min="0" max="0.998" step="0.001" value="0.9" />
+    </div>
+    <div class="slider-row">
+      <div class="slider-lbl"><span>盘外缘 r_out (M)</span><span class="val" id="valROut">20.0</span></div>
+      <input type="range" id="rngROut" min="8" max="40" step="0.5" value="20" />
+    </div>
+    <div class="slider-row">
+      <div class="slider-lbl"><span>峰值色温 T_max (显示参数)</span><span class="val" id="valTMax">7000 K</span></div>
+      <input type="range" id="rngTMax" min="3000" max="20000" step="100" value="7000" />
+    </div>
+    <div class="slider-row">
+      <div class="slider-lbl">
+        <span>曝光补偿 (EV)</span>
+        <span class="val"><label style="cursor:pointer;color:var(--text-dim);margin-right:5px;"><input type="checkbox" id="chkAutoExp" checked style="vertical-align:middle;" />自动</label><span id="valExp">+0.00</span></span>
+      </div>
+      <input type="range" id="rngExp" min="-4" max="4" step="0.05" value="0" />
+    </div>
+
+    <div class="sec-title"><span>开关</span></div>
+    <div class="chip-row" id="toggleRow">
+      <button class="chip active" data-tog="disk">盘</button>
+      <button class="chip active" data-tog="doppler">多普勒与红移</button>
+      <button class="chip active" data-tog="lensing">引力透镜</button>
+      <button class="chip active" data-tog="stars">星空</button>
+      <button class="chip active" data-tog="bloom">泛光</button>
+    </div>
+
+    <div class="sec-title"><span>视图模式</span></div>
+    <div class="chip-row" id="viewRow">
+      <button class="chip active" data-view="physical">物理</button>
+      <button class="chip" data-view="grid">网格</button>
+      <button class="chip" data-view="checker">棋盘</button>
+      <button class="chip" data-view="gmap">红移</button>
+      <button class="chip" data-view="steps">步数</button>
+    </div>
+    <div style="font-size:9.5px;color:var(--text-dim);margin-top:4px;">拖拽旋转 · 滚轮缩放 · 双击重置 · H 键隐藏UI</div>
+  </div>
+</div>
+
+<!-- Diagnostic Status -->
+<div id="diagHint"></div>
+
+<!-- Dive into Horizon HUD -->
+<div id="diveHud">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+    <strong style="color:var(--accent-warm);letter-spacing:0.03em;font-size:11.5px;">自由落体 · 跳进史瓦西视界 (PG 正则坐标)</strong>
+    <div style="display:flex;gap:6px;flex-shrink:0;">
+      <button id="btnDiveRestart">重跳</button>
+      <button id="btnDivePause">暂停</button>
+      <button id="btnDiveExit" class="danger">退出</button>
+    </div>
+  </div>
+  <div class="dive-stats">
+    <div class="dive-box"><div class="lbl">当前半径 r</div><div class="num" id="diveR">20.00 M</div></div>
+    <div class="dive-box"><div class="lbl">距奇点固有时 τ_rem</div><div class="num" id="diveTauRem">--</div></div>
+    <div class="dive-box"><div class="lbl">视界→奇点上界 π·t_g</div><div class="num" id="diveBound">--</div></div>
+    <div class="dive-box"><div class="lbl">潮汐力 (2m 人体)</div><div class="num" id="diveTidal">--</div></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;font-size:10px;color:var(--text-dim);">
+    <span id="divePhase">视界外下落中</span>
+    <input type="range" id="rngDiveR" min="0.25" max="25" step="0.05" value="20" style="flex:1;" />
+    <span style="font-family:var(--mono);" id="diveSpeed">β = 0.32 c</span>
+  </div>
+  <div style="font-size:9.5px;color:var(--text-dim);margin-top:4px;">
+    公式：从静止释放 r = (r₀/2)(1+cos η)，τ = (r₀/2)^(3/2)(η+sin η)；潮汐加速度梯度 2GM/r³；视界处阴影半角精确为 42.1°（Hamilton &amp; Polhemus），光频移 g = 1/(1 + β cos θ_r)。
+  </div>
+</div>
+
+<!-- Orbit Lab Window -->
+<div id="winOrbit" class="modal-win">
+  <div class="panel-header">
+    <span>轨道实验室 · Boyer–Lindquist 测试粒子（双精度 RK4）</span>
+    <button class="icon-btn" data-close="winOrbit">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="chip-row" id="orbModeRow">
+      <button class="chip active" data-om="pe">史瓦西 (p, e)</button>
+      <button class="chip" data-om="circ">圆轨道</button>
+      <button class="chip" data-om="gen">克尔一般 (E, L, p_θ)</button>
+    </div>
+    <div id="orbFormPE" class="form-grid">
+      <div class="form-field"><span>半通径 p (M)</span><input type="number" id="inOrbP" value="10" step="0.5" min="6.1" max="200" /></div>
+      <div class="form-field"><span>偏心率 e</span><input type="number" id="inOrbE" value="0.5" step="0.05" min="0" max="0.95" /></div>
+      <div class="form-field"><span>初始半径 r₀</span><input type="number" id="inOrbR0PE" value="10" step="0.5" min="2.2" max="400" /></div>
+    </div>
+    <div id="orbFormCirc" class="form-grid" style="display:none;">
+      <div class="form-field"><span>半径 r (M)</span><input type="number" id="inOrbRC" value="8" step="0.5" min="1.3" max="100" /></div>
+      <div class="form-field"><span>方向</span><select id="inOrbDir"><option value="1">顺行</option><option value="-1">逆行</option></select></div>
+      <div class="form-field"><span>自转</span><span style="padding:4px 0;font-family:var(--mono);color:var(--accent);" id="orbCircSpin">a = 0.90</span></div>
+    </div>
+    <div id="orbFormGen" class="form-grid" style="display:none;grid-template-columns:repeat(3,1fr);">
+      <div class="form-field"><span>能量 E</span><input type="number" id="inOrbGenE" value="0.95" step="0.005" /></div>
+      <div class="form-field"><span>角动量 L_z</span><input type="number" id="inOrbGenL" value="3.0" step="0.1" /></div>
+      <div class="form-field"><span>起始 r₀</span><input type="number" id="inOrbGenR0" value="10" step="0.5" /></div>
+      <div class="form-field"><span>倾斜 p_θ</span><input type="number" id="inOrbGenPth" value="0.0" step="0.05" /></div>
+      <div class="form-field"><span>初始 θ₀ (°)</span><input type="number" id="inOrbGenTh0" value="90" step="1" /></div>
+      <div class="form-field"><span>p_r 符号</span><select id="inOrbGenSgn"><option value="1">+1 向外</option><option value="-1">−1 向内</option></select></div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;">
+      <button id="btnAddParticle" class="active">投放粒子</button>
+      <button id="btnPresetRose">进动玫瑰 (p=10)</button>
+      <button id="btnPresetIncl">克尔倾斜进动</button>
+      <button id="btnPresetPlunge">坠入视界</button>
+      <button id="btnNewtonCmp">牛顿对照: 关</button>
+    </div>
+    <div style="font-size:10px;color:var(--text-dim);margin-bottom:4px;">有效势 V(r) 与能量 E（阴影 = 不允许区域）</div>
+    <canvas id="potCanvas" class="plot-canvas" width="760" height="300"></canvas>
+    <div id="orbMetrics" style="margin-top:8px;"></div>
+    <div id="orbList" style="margin-top:6px;"></div>
+    <div class="hint-note">
+      粒子在物理视图下作为光线追踪场景的一部分渲染（<b>particlesLensed: true</b>），绕到黑洞背后时会自动出现引力透镜拉弧；轨迹线叠加在 2D 层。牛顿对照在同一初始 (r₀, ṙ₀, L) 下画出闭合椭圆（零进动）。
+    </div>
+  </div>
+</div>
+
+<!-- S2 & S-Cluster Window -->
+<div id="winS2" class="modal-win">
+  <div class="panel-header">
+    <span>银心 S2 恒星与 S 星团（GRAVITY 2020 / Gillessen 2017）</span>
+    <button class="icon-btn" data-close="winS2">×</button>
+  </div>
+  <div class="modal-body">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+      <button id="btnZoomS2" class="active">缩放到 S2 轨道</button>
+      <button id="btnZoomDisk">返回吸积盘</button>
+      <button id="btnToggleSCluster" class="active">显示 S 星团 (8星)</button>
+      <button id="btnPlayS2">播放年份</button>
+    </div>
+    <div class="slider-row">
+      <div class="slider-lbl"><span>观测年份 (yr)</span><span class="val" id="valS2Year">2026.00</span></div>
+      <input type="range" id="rngS2Year" min="2000" max="2045" step="0.01" value="2026" />
+    </div>
+    <div id="s2Stats"></div>
+    <div style="font-size:10px;color:var(--text-dim);margin:8px 0 3px;">S2 相对论红移（引力红移 + 横向多普勒，km/s，近心点 ≈ 200 km/s）</div>
+    <canvas id="s2Canvas" class="plot-canvas" width="720" height="240" style="height:120px;"></canvas>
+    <div class="hint-note">
+      S2 使用 GRAVITY 2020 自洽参数 M = 4.261×10⁶ M☉、R₀ = 8246.7 pc；世界坐标约定：北 = +Z，东 = −Y，远离地球 = −X（Earth: i=90°, φc=0°）。其余 7 颗 S 星采用 Gillessen 2017 表 3。
+    </div>
+  </div>
+</div>
+
+<!-- Hotspot & Light Curve Window -->
+<div id="winHotspot" class="modal-win">
+  <div class="panel-header">
+    <span>热斑与相对论光变曲线（同管线光线追踪积分）</span>
+    <button class="icon-btn" data-close="winHotspot">×</button>
+  </div>
+  <div class="modal-body">
+    <div style="display:flex;gap:6px;margin-bottom:8px;">
+      <button id="btnToggleHotspot">开启热斑</button>
+      <button id="btnFocusHotspot">侧视机位 (i=75°)</button>
+    </div>
+    <div class="slider-row">
+      <div class="slider-lbl"><span>热斑轨道半径 r_spot (M)</span><span class="val" id="valSpotR">7.0 M</span></div>
+      <input type="range" id="rngSpotR" min="2.5" max="18" step="0.1" value="7.0" />
+    </div>
+    <div id="spotStats"></div>
+    <div style="font-size:10px;color:var(--text-dim);margin:6px 0 3px;">理论相对论光变曲线（多普勒集束 + 背面引力透镜放大估算）</div>
+    <canvas id="lcCanvas" class="plot-canvas" width="720" height="260" style="height:130px;"></canvas>
+    <div class="hint-note">
+      热斑直接嵌入主片元着色器，随当地开普勒角速度 Ω(r) = 1/(r^1.5 + a) 转动，并乘以真实的红移因子 g。右侧记录当前帧热斑的相对通量与理论周期。
+    </div>
+  </div>
+</div>
+
+<!-- GW150914 Binary Black Hole Window -->
+<div id="winGW" class="modal-win">
+  <div class="panel-header">
+    <span>双黑洞并合与引力波啁啾实验室（GW150914）</span>
+    <button class="icon-btn" data-close="winGW">×</button>
+  </div>
+  <div class="modal-body">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+      <button id="btnToggleBBH">进入双黑洞视图</button>
+      <button id="btnPlayChirp">播放啁啾声 (WebAudio)</button>
+      <button id="btnResetGW150914">重置 GW150914</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-field"><span>主星 m₁ (M☉)</span><input type="number" id="inGWM1" value="35.6" step="0.5" min="5" max="200" /></div>
+      <div class="form-field"><span>伴星 m₂ (M☉)</span><input type="number" id="inGWM2" value="30.6" step="0.5" min="5" max="200" /></div>
+      <div class="form-field"><span>红移 z</span><input type="number" id="inGWZ" value="0.09" step="0.01" min="0" max="2" /></div>
+    </div>
+    <div id="gwStats"></div>
+    <div style="font-size:10px;color:var(--text-dim);margin:6px 0 3px;">引力波应变 h₊(t)（旋近啁啾近似 + 铃宕包络，探测器参考系）</div>
+    <canvas id="gwCanvas" class="plot-canvas" width="760" height="260" style="height:130px;"></canvas>
+    <div class="hint-note">
+      旋近最低阶公式：f(τ) = (1/π)(5/(256τ))^(3/8)(GM_c/c³)^(−5/8)，M_c = (m₁m₂)^(3/5)/(m₁+m₂)^(1/5)。注：35.6+30.6 M☉ 公式直接给出 M_c=28.72 M☉（GWTC-1 贝叶斯中值为 28.6 M☉，差异源于有限样本与偏心自旋后验）。~150 Hz 峰值与 ~250 Hz 铃宕属于并合阶段。
+    </div>
+  </div>
+</div>
+
+<!-- Self-Check Window -->
+<div id="winSelf" class="modal-win">
+  <div class="panel-header">
+    <span>物理自检面板 · 全部结果由当前 GPU 着色器与积分器实时计算</span>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button id="btnRunSelf">重新运行</button>
+      <button class="icon-btn" data-close="winSelf">×</button>
+    </div>
+  </div>
+  <div class="modal-body">
+    <div id="selfSummary" style="margin-bottom:8px;font-family:var(--mono);font-size:11px;"></div>
+    <table class="sc">
+      <thead><tr><th>组</th><th>检验项目</th><th>期望值</th><th>实测值</th><th>状态</th></tr></thead>
+      <tbody id="selfBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- About / Honesty Window -->
+<div id="winAbout" class="modal-win">
+  <div class="panel-header">
+    <span>物理模型说明与近似声明（诚实性要求）</span>
+    <button class="icon-btn" data-close="winAbout">×</button>
+  </div>
+  <div class="modal-body" style="font-size:11.5px;line-height:1.6;">
+    <p><strong>核心实现</strong>：屏幕每个像素在 WebGL2 原生片元着色器中沿弯曲时空积分一条零测地线。<code>a = 0</code> 走史瓦西二阶精确方程（快速路径），<code>a &gt; 0</code> 走反向自转（<code>A = −a</code>）的 Kerr–Schild 笛卡尔哈密顿方程，四阶龙格–库塔（RK4）自适应步长积分，在视界处保持正则。吸积盘温度采用相对论 <strong>Novikov–Thorne / Page–Thorne (1974)</strong> 剖面（<code>diskModel: 'NT'</code>）。<code>window.BH.trace</code> 与画面共用同一份 GPU 着色器代码（<code>traceBackend: 'gpu'</code>）。</p>
+    <div class="hint-note warn-note">
+      <strong>已知近似与简化（请留意）</strong>：
+      <ul style="margin:4px 0 2px;padding-left:18px;">
+        <li><strong>峰值色温 T_max 是人为显示参数</strong>：真实的超大质量黑洞薄盘峰值温度位于极紫外波段，且银心 Sgr A* 与 M87* 周围气体实际为低光度厚热吸积流（ADAF），并非本模型中的几何薄光学厚盘。阴影角直径与 EHT 亮环直径接近，不代表毫米波辐射形态等同于薄盘外观。</li>
+        <li><strong>冻结时间近似</strong>：每一帧光线穿过弯曲时空期间，假设吸积盘、热斑和粒子保持静止，未计入光行时差（light-travel delay）。</li>
+        <li><strong>程序化星空</strong>：恒星与银河带完全由方向空间哈希与噪声现场生成，并非真实星表（如 Gaia/Hipparcos）。</li>
+        <li><strong>静止观察者相机</strong>：标准视图中相机是相对于远处静止的静态观察者，未模拟相机环绕运动带来的光行差。物理视图颜色在无穷远红移 g 上额外乘以静止相机处的统一引力蓝移因子 <code>1/√(1 − f_cam)</code>（R_c = 30 时约 1.035）；<code>BH.trace</code> 返回的 <code>g</code> 严格相对于无穷远定义。</li>
+        <li><strong>非物理开关</strong>：关闭「多普勒与红移」（g ≡ 1）或关闭「引力透镜」（平直光线）时，画面为教学对比用途，属非物理模式，顶部会显示「非物理」标记。</li>
+        <li><strong>测试粒子方位角近似</strong>：粒子的 Boyer–Lindquist 坐标映射到渲染空间时使用了 <code>x = √(r²+a²)sinθcosφ</code>，忽略了 Kerr–Schild 与 Boyer–Lindquist 方位角之间只依赖 r 的微差（<code>a = 0</code> 时完全精确）。粒子本身已嵌入光线追踪器进行透镜化（<code>particlesLensed: true</code>），但 2D 轨迹叠加线为平直空间投影。</li>
+        <li><strong>远处弱场处理</strong>：当 R_c 大于包围球半径 R_b（≥ 400 M）时，从静止观察者处按精确 <code>1/√(1−f_cam)</code> 缩放到包围球入口进入 RK4 积分；完全绕过 0.95·R_b 的远光线采用弱场偏折公式近似。</li>
+      </ul>
+    </div>
+    <p style="font-size:10.5px;color:var(--text-dim);">
+      常数基准：GM☉ = 1.32712440018×10²⁰ m³/s²，c = 299 792 458 m/s，1 pc = 3.0856775814913673×10¹⁶ m，1 AU = 1.495978707×10¹¹ m，1 μas = 4.848136811×10⁻¹² rad，r_g = 1.476625 km·(M/M☉)，t_g = 4.925491 μs·(M/M☉)。自由发挥功能含：光线追踪透镜粒子与微引力透镜验证、Gillessen 2017 S 星团与 S2 引力红移、热斑光变曲线、GW150914 双黑洞与 WebAudio 啁啾、第一人称跳进视界（PG 正则坐标）。
+    </p>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ============================================================================
+// 1. PHYSICAL CONSTANTS & DATA TABLES (SPEC SECTION 2)
+// ============================================================================
+const PI = Math.PI;
+const TAU = 2 * PI;
+const RAD = PI / 180;
+const DEG = 180 / PI;
+
+const CONST = {
+  GM_SUN: 1.32712440018e20,
+  C: 299792458,
+  PC: 3.0856775814913673e16,
+  AU: 1.495978707e11,
+  YEAR_S: 365.25 * 86400, // 31557600
+  UAS: 4.848136811e-12,
+  R_SUN: 6.957e8,
+  RG_KM_SUN: 1.476625038, // exact GM_SUN / C^2 / 1000
+  TG_S_SUN: 4.925490947641267e-6, // exact GM_SUN / C^3
+  G0: 9.80665,
+};
+
+const PRESETS = {
+  sgra: {
+    key: 'sgra', name: 'Sgr A*', cnName: '银心 Sgr A*',
+    massSun: 4.297e6, distPc: 8277, distLabel: '8277 pc',
+    defaultSpin: 0.5, defaultIncl: 80, defaultR: 30,
+    eht: '51.8 ± 2.3 μas', note: 'GRAVITY 2022；EHT 2022 亮环 51.8 ± 2.3 μas',
+  },
+  m87: {
+    key: 'm87', name: 'M87*', cnName: 'M87*',
+    massSun: 6.5e9, distPc: 16.8e6, distLabel: '16.8 Mpc',
+    defaultSpin: 0.9, defaultIncl: 73, defaultR: 30,
+    eht: '42 ± 3 μas', note: 'EHT 2019；亮环 42 ± 3 μas；喷流倾角约 17°',
+  },
+  cygx1: {
+    key: 'cygx1', name: '天鹅座 X-1', cnName: '天鹅座 X-1',
+    massSun: 21.2, distPc: 2220, distLabel: '2.22 kpc',
+    defaultSpin: 0.998, defaultIncl: 63, defaultR: 30,
+    eht: null, note: '恒星级黑洞，高自转（Miller-Jones 2021）',
+  },
+  gw150914: {
+    key: 'gw150914', name: 'GW150914', btnName: 'GW150914', cnName: 'GW150914 产物',
+    massSun: 63.1, distPc: 370e6, distLabel: 'D_A≈370 Mpc (D_L=440, z=0.09)',
+    defaultSpin: 0.69, defaultIncl: 70, defaultR: 30,
+    eht: null, note: '并合前 35.6 + 30.6 M☉（GWTC-1 源系）；用角直径距离 370 Mpc',
+  },
+  ton618: {
+    key: 'ton618', name: 'TON 618', btnName: 'TON 618', cnName: 'TON 618',
+    massSun: 6.6e10, distPc: null, distLabel: '未给角直径距离',
+    defaultSpin: 0.7, defaultIncl: 75, defaultR: 30,
+    eht: null, note: '已知最大黑洞之一；单次谱线估计质量，原文未给误差',
+  },
+  gargantua: {
+    key: 'gargantua', name: '卡冈图雅', btnName: '卡冈图雅', cnName: '卡冈图雅（虚构）',
+    massSun: 1e8, distPc: null, distLabel: '虚构天体',
+    defaultSpin: 0.6, defaultIncl: 80, defaultR: 30,
+    eht: null, note: '《星际穿越》电影成像自转取 0.6',
+  },
+};
+
+// S2 star GRAVITY 2020 self-consistent parameters
+const S2_PARAMS = {
+  massSun: 4.261e6,
+  R0_pc: 8246.7,
+  a_mas: 125.058,
+  e: 0.884649,
+  i_deg: 134.567,
+  Omega_deg: 228.171,
+  omega_deg: 66.263,
+  P_yr: 16.0455,
+  tP: 2018.379,
+  masToAU: 8.2467,
+};
+S2_PARAMS.rg_AU = (S2_PARAMS.massSun * CONST.RG_KM_SUN * 1000) / CONST.AU;
+S2_PARAMS.a_M = (S2_PARAMS.a_mas * S2_PARAMS.masToAU) / S2_PARAMS.rg_AU; // ~24520.8 M
+S2_PARAMS.p_M = S2_PARAMS.a_M * (1 - S2_PARAMS.e * S2_PARAMS.e); // ~5330.7 M
+
+// Gillessen et al. 2017 Table 3 (optional S-star cluster)
+const S_CLUSTER = [
+  { name: 'S1',  a: 0.595,  e: 0.556,  i: 119.14, Om: 342.04, om: 122.3,  tP: 2001.80, P: 166.0,  col: '#9cc8ff' },
+  { name: 'S8',  a: 0.4047, e: 0.8031, i: 74.37,  Om: 315.43, om: 346.70, tP: 1983.64, P: 92.9,   col: '#ffd1a3' },
+  { name: 'S12', a: 0.2987, e: 0.8883, i: 33.56,  Om: 230.1,  om: 317.9,  tP: 1995.59, P: 58.9,   col: '#b8e0ff' },
+  { name: 'S13', a: 0.2641, e: 0.4250, i: 24.70,  Om: 74.5,   om: 245.2,  tP: 2004.86, P: 49.00,  col: '#e3d5ff' },
+  { name: 'S14', a: 0.2863, e: 0.9761, i: 100.59, Om: 226.38, om: 334.59, tP: 2000.12, P: 55.3,   col: '#ffbfa8' },
+  { name: 'S38', a: 0.1416, e: 0.8201, i: 171.1,  Om: 101.06, om: 17.99,  tP: 2003.19, P: 19.2,   col: '#c4ffe1' },
+  { name: 'S55', a: 0.1078, e: 0.7209, i: 150.1,  Om: 325.5,  om: 331.5,  tP: 2009.34, P: 12.80,  col: '#ffeaa8' },
+];
+
+// Blackbody Table (Section 2.5): [T, R, G, B, logY]
+const BB_TABLE = [
+  [1000,  1.0000, 0.0286, 0.0000, -9.054],
+  [1500,  1.0000, 0.1451, 0.0000, -5.597],
+  [2000,  1.0000, 0.2663, 0.0077, -3.820],
+  [2500,  1.0000, 0.3803, 0.0677, -2.737],
+  [3000,  1.0000, 0.4839, 0.1545, -2.007],
+  [3500,  1.0000, 0.5767, 0.2606, -1.481],
+  [4000,  1.0000, 0.6590, 0.3789, -1.084],
+  [4500,  1.0000, 0.7315, 0.5035, -0.774],
+  [5000,  1.0000, 0.7954, 0.6300, -0.524],
+  [5500,  1.0000, 0.8516, 0.7551, -0.319],
+  [6000,  1.0000, 0.9010, 0.8766, -0.147],
+  [6500,  1.0000, 0.9445, 0.9931,  0.000],
+  [7000,  0.9061, 0.8905, 1.0000,  0.127],
+  [8000,  0.7656, 0.8016, 1.0000,  0.335],
+  [9000,  0.6739, 0.7399, 1.0000,  0.500],
+  [10000, 0.6102, 0.6950, 1.0000,  0.635],
+  [12000, 0.5286, 0.6344, 1.0000,  0.844],
+  [15000, 0.4616, 0.5815, 1.0000,  1.065],
+  [20000, 0.4069, 0.5358, 1.0000,  1.308],
+  [30000, 0.3627, 0.4969, 1.0000,  1.597],
+  [40000, 0.3440, 0.4798, 1.0000,  1.776],
+];
+
+// ============================================================================
+// 2. PHYSICS HELPERS (CPU, DOUBLE PRECISION)
+// ============================================================================
+function clamp(x, lo, hi) { return x < lo ? lo : (x > hi ? hi : x); }
+function wrapDeg180(deg) {
+  let d = ((deg + 180) % 360 + 360) % 360 - 180;
+  if (d <= -180) d += 360;
+  return d;
+}
+
+function calcRadii(aRaw) {
+  const a = clamp(Number(aRaw) || 0, 0, 0.998);
+  const rh = 1 + Math.sqrt(Math.max(0, 1 - a * a));
+  const rphPro = 2 * (1 + Math.cos((2 / 3) * Math.acos(clamp(-a, -1, 1))));
+  const rphRetro = 2 * (1 + Math.cos((2 / 3) * Math.acos(clamp(a, -1, 1))));
+  const cbrt = Math.cbrt;
+  const Z1 = 1 + cbrt(1 - a * a) * (cbrt(1 + a) + cbrt(1 - a));
+  const Z2 = Math.sqrt(3 * a * a + Z1 * Z1);
+  const root = Math.sqrt(Math.max(0, (3 - Z1) * (3 + Z1 + 2 * Z2)));
+  return {
+    horizon: rh,
+    photonPro: rphPro,
+    photonRetro: rphRetro,
+    iscoPro: 3 + Z2 - root,
+    iscoRetro: 3 + Z2 + root,
+  };
+}
+
+// Cache Page-Thorne disk params per spin
+let _ntCache = { a: -1, data: null };
+function getNTParams(aRaw) {
+  const a = clamp(aRaw, 0, 0.998);
+  if (Math.abs(_ntCache.a - a) < 1e-12 && _ntCache.data) return _ntCache.data;
+  const rad = calcRadii(a);
+  const rIsco = rad.iscoPro;
+  const x0 = Math.sqrt(rIsco);
+  const mu = Math.acos(clamp(a, -1, 1)) / 3;
+  const x1 = 2 * Math.cos(mu - PI / 3);
+  const x2 = 2 * Math.cos(mu + PI / 3);
+  const x3 = -2 * Math.cos(mu);
+  const c1 = 3 * (x1 - a) * (x1 - a) / (x1 * (x1 - x2) * (x1 - x3));
+  const c2 = Math.abs(x2) < 1e-12 ? 0 : 3 * (x2 - a) * (x2 - a) / (x2 * (x2 - x1) * (x2 - x3));
+  const c3 = 3 * (x3 - a) * (x3 - a) / (x3 * (x3 - x1) * (x3 - x2));
+
+  const evalF = (r) => {
+    if (r <= rIsco) return 0;
+    const x = Math.sqrt(r);
+    const den = x * x * x * x * (x * x * x - 3 * x + 2 * a);
+    if (den <= 1e-30) return 0;
+    let br = x - x0 - 1.5 * a * Math.log(x / x0);
+    br -= c1 * Math.log(Math.max((x - x1) / (x0 - x1), 1e-30));
+    if (c2 !== 0) br -= c2 * Math.log(Math.max((x - x2) / (x0 - x2), 1e-30));
+    br -= c3 * Math.log(Math.max((x - x3) / (x0 - x3), 1e-30));
+    return Math.max(0, br / den);
+  };
+
+  let bestR = rIsco * 1.5, bestF = 0;
+  for (let i = 1; i <= 1200; i++) {
+    const r = rIsco * (1 + Math.pow(i / 1200, 1.6) * 6.0);
+    const f = evalF(r);
+    if (f > bestF) { bestF = f; bestR = r; }
+  }
+  // Golden-section refine
+  let lo = Math.max(rIsco * 1.001, bestR * 0.94), hi = bestR * 1.06;
+  const gr = (Math.sqrt(5) - 1) / 2;
+  let m1 = hi - gr * (hi - lo), m2 = lo + gr * (hi - lo);
+  let f1 = evalF(m1), f2 = evalF(m2);
+  for (let k = 0; k < 28; k++) {
+    if (f1 < f2) { lo = m1; m1 = m2; f1 = f2; m2 = lo + gr * (hi - lo); f2 = evalF(m2); }
+    else { hi = m2; m2 = m1; f2 = f1; m1 = hi - gr * (hi - lo); f1 = evalF(m1); }
+  }
+  bestF = Math.max(bestF, f1, f2);
+  bestR = f1 > f2 ? m1 : m2;
+  const data = { a, rIsco, rPeak: bestR, x0, x1, x2, x3, c1, c2, c3, fMax: bestF, evalF };
+  _ntCache = { a, data };
+  return data;
+}
+
+function calcUnits(key) {
+  const p = PRESETS[key] || PRESETS.sgra;
+  const rg_km = p.massSun * CONST.RG_KM_SUN;
+  const rs_km = 2 * rg_km;
+  const rs_AU = (rs_km * 1000) / CONST.AU;
+  const tg_s = p.massSun * CONST.TG_S_SUN;
+  const shadow_uas = p.distPc != null
+    ? (2 * Math.sqrt(27) * (rg_km * 1000) / (p.distPc * CONST.PC)) / CONST.UAS
+    : null;
+  const iscoPeriod_s = 2 * PI * Math.pow(6, 1.5) * tg_s;
+  return { massSun: p.massSun, rg_km, rs_km, rs_AU, tg_s, shadow_uas, iscoPeriod_s };
+}
+
+function calcCircularOrb(r, a, prograde = true) {
+  const s = prograde ? 1 : -1;
+  const sa = s * a;
+  const rm15 = Math.pow(r, -1.5);
+  const disc = 1 - 3 / r + 2 * sa * rm15;
+  if (disc <= 0) return { valid: false, omega: NaN, ut: NaN, E: NaN, L: NaN, T: NaN };
+  const sq = Math.sqrt(disc);
+  const omega = s / (Math.pow(r, 1.5) + sa);
+  const ut = (1 + sa * rm15) / sq;
+  const E = (1 - 2 / r + sa * rm15) / sq;
+  const L = s * Math.sqrt(r) * (1 - 2 * sa * rm15 + (a * a) / (r * r)) / sq;
+  const T = 2 * PI * (Math.pow(r, 1.5) + sa);
+  return { valid: true, omega, ut, E, L, T };
+}
+
+function solveKepler(M, e) {
+  M = M - 2 * PI * Math.floor((M + PI) / (2 * PI));
+  if (e < 1e-8) return M;
+  // Bracketed Newton-bisection on [-PI, PI] guarantees convergence for ALL e in [0, 1)
+  let lo = M >= 0 ? 0 : -PI;
+  let hi = M >= 0 ? PI : 0;
+  let E = M + e * Math.sin(M);
+  if (E <= lo || E >= hi) E = 0.5 * (lo + hi);
+  for (let i = 0; i < 40; i++) {
+    const f = E - e * Math.sin(E) - M;
+    if (Math.abs(f) < 1e-13) break;
+    if (f < 0) lo = E; else hi = E;
+    const fp = 1 - e * Math.cos(E);
+    const next = fp > 1e-8 ? E - f / fp : 0.5 * (lo + hi);
+    E = (next > lo && next < hi) ? next : 0.5 * (lo + hi);
+  }
+  return E;
+}
+
+function calcOrbitSkyPos(elem, year) {
+  const M = 2 * PI * (year - elem.tP) / elem.P;
+  const E = solveKepler(M, elem.e);
+  const xp = elem.a_mas * (Math.cos(E) - elem.e);
+  const yp = elem.a_mas * Math.sqrt(1 - elem.e * elem.e) * Math.sin(E);
+  const i = elem.i * RAD, Om = elem.Om * RAD, om = elem.om * RAD;
+  const ci = Math.cos(i), si = Math.sin(i);
+  const cO = Math.cos(Om), sO = Math.sin(Om);
+  const co = Math.cos(om), so = Math.sin(om);
+  const north = (co * cO - so * sO * ci) * xp + (-so * cO - co * sO * ci) * yp;
+  const east  = (co * sO + so * cO * ci) * xp + (-so * sO + co * cO * ci) * yp;
+  const los   = (so * si) * xp + (co * si) * yp;
+  const r_mas = Math.hypot(xp, yp);
+  const r_AU  = r_mas * (elem.masToAU || S2_PARAMS.masToAU);
+  return { east_mas: east, north_mas: north, los_mas: los, r_AU, E, M };
+}
+
+function calcS2(year) {
+  const el = {
+    a_mas: S2_PARAMS.a_mas, e: S2_PARAMS.e,
+    i: S2_PARAMS.i_deg, Om: S2_PARAMS.Omega_deg, om: S2_PARAMS.omega_deg,
+    P: S2_PARAMS.P_yr, tP: S2_PARAMS.tP, masToAU: S2_PARAMS.masToAU,
+  };
+  const r = calcOrbitSkyPos(el, year);
+  return { east_mas: r.east_mas, north_mas: r.north_mas, los_mas: r.los_mas, r_AU: r.r_AU };
+}
+
+function calcS2Redshift(year) {
+  const s = calcS2(year);
+  const r_m = s.r_AU * CONST.AU;
+  const GM = S2_PARAMS.massSun * CONST.GM_SUN;
+  const a_m = S2_PARAMS.a_mas * S2_PARAMS.masToAU * CONST.AU;
+  const v2 = GM * (2 / r_m - 1 / a_m);
+  const v_kms = Math.sqrt(Math.max(0, v2)) / 1000;
+  // Total relativistic redshift (gravitational + transverse Doppler) in km/s
+  const grav_kms = (GM / (r_m * CONST.C)) / 1000;
+  const tdop_kms = (v2 / (2 * CONST.C)) / 1000;
+  return { r_AU: s.r_AU, r_M: s.r_AU / S2_PARAMS.rg_AU, v_kms, grav_kms, tdop_kms, total_kms: grav_kms + tdop_kms };
+}
+
+function ellipK(m) {
+  let a = 1, b = Math.sqrt(Math.max(0, 1 - m));
+  for (let i = 0; i < 22; i++) {
+    const an = 0.5 * (a + b), bn = Math.sqrt(a * b);
+    a = an; b = bn;
+  }
+  return PI / (2 * a);
+}
+
+// ============================================================================
+// 3. CAMERA & FORMATTING
+// ============================================================================
+function getCameraBasis(Rc, inclDeg, azDeg) {
+  const i = inclDeg * RAD, phi = azDeg * RAD;
+  const si = Math.sin(i), ci = Math.cos(i), cp = Math.cos(phi), sp = Math.sin(phi);
+  const pos = [Rc * si * cp, Rc * si * sp, Rc * ci];
+  const F = [-si * cp, -si * sp, -ci];
+  let ux = -F[2] * F[0], uy = -F[2] * F[1], uz = 1 - F[2] * F[2];
+  const ul = Math.hypot(ux, uy, uz);
+  const U = ul < 1e-7 ? (ci >= 0 ? [-cp, -sp, 0] : [cp, sp, 0]) : [ux / ul, uy / ul, uz / ul];
+  const R = [
+    F[1] * U[2] - F[2] * U[1],
+    F[2] * U[0] - F[0] * U[2],
+    F[0] * U[1] - F[1] * U[0],
+  ];
+  return { pos, F, U, R };
+}
+
+function projectWorldToCSS(p, cam, fovYDeg, W, H) {
+  const dx = p[0] - cam.pos[0], dy = p[1] - cam.pos[1], dz = p[2] - cam.pos[2];
+  const zf = dx * cam.F[0] + dy * cam.F[1] + dz * cam.F[2];
+  if (zf <= 0.05) return null;
+  const xf = dx * cam.R[0] + dy * cam.R[1] + dz * cam.R[2];
+  const yf = dx * cam.U[0] + dy * cam.U[1] + dz * cam.U[2];
+  const tanHalf = Math.tan(fovYDeg * RAD * 0.5);
+  const tanX = xf / zf, tanY = yf / zf;
+  const x = ((tanX / (tanHalf * (W / H))) + 1) * 0.5 * W;
+  const y = (1 - tanY / tanHalf) * 0.5 * H;
+  return { x, y, depth: zf };
+}
+
+function fmtSci(n, d = 3) {
+  if (!Number.isFinite(n)) return '—';
+  if (Math.abs(n) === 0) return '0';
+  if (Math.abs(n) >= 1e5 || Math.abs(n) < 1e-2) return n.toExponential(d - 1);
+  return n.toFixed(d);
+}
+function fmtLength(Mval, u) {
+  const km = Mval * u.rg_km;
+  const au = (km * 1000) / CONST.AU;
+  if (au >= 0.05) return `${au.toFixed(au >= 100 ? 1 : 3)} AU`;
+  if (km >= 1e5) return `${(km / 1e6).toFixed(3)}×10⁶ km`;
+  if (km >= 100) return `${km.toFixed(0)} km`;
+  return `${km.toFixed(2)} km`;
+}
+function fmtTime(sec) {
+  const s = Math.abs(sec), sign = sec < 0 ? '−' : '';
+  if (s >= CONST.YEAR_S * 0.8) return `${sign}${(s / CONST.YEAR_S).toFixed(2)} 年`;
+  if (s >= 86400 * 0.9) return `${sign}${(s / 86400).toFixed(2)} 天`;
+  if (s >= 3600 * 0.95) return `${sign}${(s / 3600).toFixed(2)} 小时`;
+  if (s >= 60 * 0.95) return `${sign}${(s / 60).toFixed(2)} 分钟`;
+  if (s >= 0.1) return `${sign}${s.toFixed(2)} 秒`;
+  if (s >= 1e-3) return `${sign}${(s * 1e3).toFixed(2)} ms`;
+  return `${sign}${(s * 1e6).toFixed(2)} μs`;
+}
+
+// ============================================================================
+// 4. APPLICATION STATE
+// ============================================================================
+const VIEW_CODE = { physical: 0, grid: 1, checker: 2, gmap: 3, steps: 4 };
+
+const state = {
+  spin: 0.9,
+  camR: 30,
+  camIncl: 80,
+  camAz: 0,
+  fovY: 54,
+  preset: 'sgra',
+  time: 0,
+  view: 'physical',
+  disk: true,
+  rOut: 20,
+  doppler: true,
+  lensing: true,
+  paused: false,
+  autoRotate: true,
+  // extra UI params
+  tMax: 7000,
+  stars: true,
+  bloom: true,
+  autoExp: true,
+  expBias: 0,
+  speed: 1.0, // M per sec (scaled visually)
+  // labs / free-play
+  showS2: true,
+  showSCluster: true,
+  s2Year: 2026.0,
+  s2Play: false,
+  hotspotOn: false,
+  hotspotR: 7.0,
+  diveOn: false,
+  diveR: 20.0,
+  diveR0: 20.0,
+  divePaused: false,
+  bbhOn: false,
+  bbhM1: 35.6,
+  bbhM2: 30.6,
+  bbhZ: 0.09,
+  bbhTime: -0.25,
+  newtonCmp: false,
+};
+
+let particles = []; // up to 8 active massive particles
+let nextParticleId = 1;
+const PARTICLE_COLORS = ['#6ef5ff', '#ffdc6b', '#ff80c0', '#80ff9b', '#bfa3ff', '#ffa66b', '#7fb4ff', '#ff6f6f'];
+
+let lastLC = []; // hotspot light curve samples [{phase, flux, g}]
+let taaFrame = 0;
+let dirtyScene = true;
+let renderScale = 0.85;
+let frameTimeMs = 16;
+let measuredFps = 60;
+let lastStatsSteps = { avg: 0, max: 0 };
+let lastGlError = 0;
+
+// ============================================================================
+// 5. MASSIVE PARTICLE INTEGRATOR (SECTION 3.7, DOUBLE PRECISION RK4)
+// ============================================================================
+function blDeriv(a, E, L, r, th, pr, pth) {
+  const ct = Math.cos(th), st = Math.sin(th);
+  const stSafe = Math.abs(st) < 1e-10 ? (st >= 0 ? 1e-10 : -1e-10) : st;
+  const st2 = stSafe * stSafe;
+  const r2 = r * r, a2 = a * a;
+  const Sig = r2 + a2 * ct * ct;
+  const Del = r2 - 2 * r + a2;
+  if (Math.abs(Del) < 1e-14) return [0, 0, 0, 0, 0, 0];
+  const P = (r2 + a2) * E - a * L;
+  const W = L - a * E * st2;
+  const N = Del * pr * pr + pth * pth + (W * W) / st2 - (P * P) / Del;
+  const dr = (Del * pr) / Sig;
+  const dth = pth / Sig;
+  const dphi = ((a * P) / Del + W / st2) / Sig;
+  const dt = (((r2 + a2) * P) / Del + a * W) / Sig;
+  const dNdr = 2 * (r - 1) * pr * pr - (4 * r * E * P * Del - 2 * (r - 1) * P * P) / (Del * Del);
+  const dNdth = -4 * a * E * W * ct / stSafe - (2 * W * W * ct) / (st2 * stSafe);
+  const dpr = -(dNdr - (2 * r * N) / Sig) / (2 * Sig);
+  const dpth = -(dNdth + (2 * a2 * stSafe * ct * N) / Sig) / (2 * Sig);
+  return [dr, dth, dphi, dt, dpr, dpth];
+}
+
+function rk4BL(a, E, L, y, h) {
+  const k1 = blDeriv(a, E, L, y[0], y[1], y[4], y[5]);
+  const y2 = [y[0]+0.5*h*k1[0], y[1]+0.5*h*k1[1], y[2]+0.5*h*k1[2], y[3]+0.5*h*k1[3], y[4]+0.5*h*k1[4], y[5]+0.5*h*k1[5]];
+  const k2 = blDeriv(a, E, L, y2[0], y2[1], y2[4], y2[5]);
+  const y3 = [y[0]+0.5*h*k2[0], y[1]+0.5*h*k2[1], y[2]+0.5*h*k2[2], y[3]+0.5*h*k2[3], y[4]+0.5*h*k2[4], y[5]+0.5*h*k2[5]];
+  const k3 = blDeriv(a, E, L, y3[0], y3[1], y3[4], y3[5]);
+  const y4 = [y[0]+h*k3[0], y[1]+h*k3[1], y[2]+h*k3[2], y[3]+h*k3[3], y[4]+h*k3[4], y[5]+h*k3[5]];
+  const k4 = blDeriv(a, E, L, y4[0], y4[1], y4[4], y4[5]);
+  const s = h / 6;
+  return [
+    y[0] + s * (k1[0] + 2*k2[0] + 2*k3[0] + k4[0]),
+    y[1] + s * (k1[1] + 2*k2[1] + 2*k3[1] + k4[1]),
+    y[2] + s * (k1[2] + 2*k2[2] + 2*k3[2] + k4[2]),
+    y[3] + s * (k1[3] + 2*k2[3] + 2*k3[3] + k4[3]),
+    y[4] + s * (k1[4] + 2*k2[4] + 2*k3[4] + k4[4]),
+    y[5] + s * (k1[5] + 2*k2[5] + 2*k3[5] + k4[5]),
+  ];
+}
+
+function blToCart(r, th, phi, a) {
+  const sr = Math.sqrt(r * r + a * a);
+  const st = Math.sin(th);
+  return [sr * st * Math.cos(phi), sr * st * Math.sin(phi), r * Math.cos(th)];
+}
+
+function computeOrbitAPI(opts) {
+  const a = clamp(opts.spin ?? 0, 0, 0.998);
+  const E = Number(opts.E);
+  const L = Number(opts.L);
+  const r0 = Number(opts.r0);
+  const th0 = (opts.theta0 ?? 90) * RAD;
+  const pth0 = Number(opts.pTheta ?? 0);
+  const prSign = (opts.prSign ?? 1) >= 0 ? 1 : -1;
+  const rh = calcRadii(a).horizon;
+  const fail = { ok: false, plunge: false, tauPlunge: null, rMin: r0, rMax: r0, dphiDeg: null, tCoord: null, tau: null, nodalDeg: null };
+  if (!Number.isFinite(E) || !Number.isFinite(L) || !Number.isFinite(r0) || r0 <= rh + 0.01) return fail;
+  const ct = Math.cos(th0), st = Math.sin(th0), st2 = st * st;
+  if (st2 < 1e-12) return fail;
+  const Sig = r0 * r0 + a * a * ct * ct;
+  const Del = r0 * r0 - 2 * r0 + a * a;
+  const P = (r0 * r0 + a * a) * E - a * L;
+  const W = L - a * E * st2;
+  const pr2 = -(Sig + pth0 * pth0 + (W * W) / st2 - (P * P) / Del) / Del;
+  if (!Number.isFinite(pr2) || pr2 < 0) return fail;
+
+  let y = [r0, th0, 0, 0, prSign * Math.sqrt(pr2), pth0];
+  let tau = 0, rMin = r0, rMax = r0;
+  const apo = [], asc = [];
+  if (Math.abs(th0 - PI / 2) < 1e-12 && pth0 < 0) asc.push({ phi: 0, t: 0, tau: 0 });
+  const needAsc = Math.abs(pth0) > 1e-9 || Math.abs(th0 - PI / 2) > 1e-9;
+  const rStop = rh + 0.01;
+  const rEsc = Math.max(r0 * 25, 5000);
+  const MAX_STEPS = 200000;
+
+  for (let i = 0; i < MAX_STEPS; i++) {
+    const r = y[0];
+    let h = Math.min(0.008 * Math.pow(r, 1.5), 0.25 * Math.max(r - rh, 0.005));
+    if (needAsc) h = Math.min(h, 0.02 * r * r / (Math.abs(y[5]) + 1));
+    const yNew = rk4BL(a, E, L, y, h);
+    if (!Number.isFinite(yNew[0])) break;
+    if (yNew[0] < rMin) rMin = yNew[0];
+    if (yNew[0] > rMax) rMax = yNew[0];
+
+    if (yNew[0] <= rStop) {
+      const frac = clamp((y[0] - rStop) / Math.max(y[0] - yNew[0], 1e-15), 0, 1);
+      return { ok: true, plunge: true, tauPlunge: tau + frac * h, rMin: rStop, rMax, dphiDeg: null, tCoord: null, tau: null, nodalDeg: null };
+    }
+    if (yNew[0] > rEsc && yNew[4] > 0) {
+      return { ok: true, plunge: false, tauPlunge: null, rMin, rMax: Infinity, dphiDeg: null, tCoord: null, tau: null, nodalDeg: null };
+    }
+    if (y[4] > 0 && yNew[4] <= 0) {
+      let lo = 0, hi = h;
+      for (let b = 0; b < 32; b++) {
+        const mid = 0.5 * (lo + hi);
+        if (rk4BL(a, E, L, y, mid)[4] > 0) lo = mid; else hi = mid;
+      }
+      const ym = rk4BL(a, E, L, y, 0.5 * (lo + hi));
+      if (ym[0] > rMax) rMax = ym[0];
+      apo.push({ r: ym[0], phi: ym[2], t: ym[3], tau: tau + 0.5 * (lo + hi) });
+    }
+    if (y[4] < 0 && yNew[4] >= 0) {
+      let lo = 0, hi = h;
+      for (let b = 0; b < 32; b++) {
+        const mid = 0.5 * (lo + hi);
+        if (rk4BL(a, E, L, y, mid)[4] < 0) lo = mid; else hi = mid;
+      }
+      const ym = rk4BL(a, E, L, y, 0.5 * (lo + hi));
+      if (ym[0] < rMin) rMin = ym[0];
+    }
+    if (needAsc && y[1] > PI / 2 && yNew[1] <= PI / 2) {
+      let lo = 0, hi = h;
+      for (let b = 0; b < 32; b++) {
+        const mid = 0.5 * (lo + hi);
+        if (rk4BL(a, E, L, y, mid)[1] > PI / 2) lo = mid; else hi = mid;
+      }
+      const ym = rk4BL(a, E, L, y, 0.5 * (lo + hi));
+      asc.push({ phi: ym[2], t: ym[3], tau: tau + 0.5 * (lo + hi) });
+    }
+    y = yNew;
+    tau += h;
+    if (apo.length >= 2 && (!needAsc || asc.length >= 2)) {
+      return {
+        ok: true, plunge: false, tauPlunge: null, rMin, rMax,
+        dphiDeg: (apo[1].phi - apo[0].phi) * DEG,
+        tCoord: apo[1].t - apo[0].t,
+        tau: apo[1].tau - apo[0].tau,
+        nodalDeg: asc.length >= 2 ? (asc[1].phi - asc[0].phi) * DEG : null,
+      };
+    }
+  }
+  return {
+    ok: true, plunge: false, tauPlunge: null, rMin, rMax,
+    dphiDeg: apo.length >= 2 ? (apo[1].phi - apo[0].phi) * DEG : null,
+    tCoord: apo.length >= 2 ? apo[1].t - apo[0].t : null,
+    tau: apo.length >= 2 ? apo[1].tau - apo[0].tau : null,
+    nodalDeg: asc.length >= 2 ? (asc[1].phi - asc[0].phi) * DEG : null,
+  };
+}
+
+function createParticle(opts) {
+  const a = clamp(opts.spin ?? state.spin, 0, 0.998);
+  const rh = calcRadii(a).horizon;
+  const r0 = Number(opts.r0), th0 = (opts.theta0 ?? 90) * RAD, pth0 = Number(opts.pTheta ?? 0);
+  const E = Number(opts.E), L = Number(opts.L), prSign = (opts.prSign ?? 1) >= 0 ? 1 : -1;
+  const ct = Math.cos(th0), st = Math.sin(th0), st2 = st * st;
+  const Sig = r0 * r0 + a * a * ct * ct, Del = r0 * r0 - 2 * r0 + a * a;
+  const P = (r0 * r0 + a * a) * E - a * L, W = L - a * E * st2;
+  const pr2 = -(Sig + pth0 * pth0 + (W * W) / st2 - (P * P) / Del) / Del;
+  if (!Number.isFinite(pr2) || pr2 < 0 || r0 <= rh + 0.02) return null;
+  const pr0 = prSign * Math.sqrt(pr2);
+  // Newtonian counterpart from initial (r0, rdot0, L)
+  const dr0 = (Del * pr0) / Sig;
+  const En = 0.5 * (dr0 * dr0 + (L * L) / (r0 * r0)) - 1 / r0;
+  let newt = null;
+  if (En < -1e-6 && Math.abs(L) > 1e-4) {
+    const pN = L * L;
+    const eN = Math.sqrt(Math.max(0, 1 + 2 * En * L * L));
+    const cosF0 = clamp((pN / r0 - 1) / Math.max(eN, 1e-9), -1, 1);
+    const phi0N = dr0 >= 0 ? Math.acos(cosF0) : -Math.acos(cosF0);
+    newt = { pN, eN, phi0N, trail: [] };
+    for (let k = 0; k <= 120; k++) {
+      const th = (2 * PI * k) / 120;
+      const rn = pN / (1 + eN * Math.cos(th - phi0N));
+      newt.trail.push([rn * Math.cos(th), rn * Math.sin(th), 0]);
+    }
+  }
+  const color = PARTICLE_COLORS[(nextParticleId - 1) % PARTICLE_COLORS.length];
+  const p = {
+    id: nextParticleId++,
+    label: opts.label || `P${nextParticleId - 1}`,
+    color, a, E, L, pTheta0: pth0, th0, r0,
+    y: [r0, th0, 0, 0, pr0, pth0],
+    tau: 0, plunged: false, orbits: 0,
+    lastPr: pr0, lastPhiAtApo: null, totalPrecessDeg: 0,
+    trail: [blToCart(r0, th0, 0, a)],
+    newt,
+  };
+  if (particles.length >= 8) particles.shift();
+  particles.push(p);
+  return p;
+}
+
+function advanceParticles(dtM) {
+  if (!dtM || particles.length === 0) return;
+  for (const p of particles) {
+    if (p.plunged) continue;
+    const rh = calcRadii(p.a).horizon;
+    const rStop = rh + 0.015;
+    // Advance in coordinate time dtM using substeps of proper time dtau
+    const dir = dtM >= 0 ? 1 : -1;
+    let remT = Math.abs(dtM);
+    let sub = 0;
+    while (remT > 1e-4 && sub < 180) {
+      sub++;
+      const r = p.y[0];
+      const d = blDeriv(p.a, p.E, p.L, p.y[0], p.y[1], p.y[4], p.y[5]);
+      const dtdtau = Math.max(Math.abs(d[3]), 0.5);
+      let h = Math.min(remT / dtdtau, 0.012 * Math.pow(r, 1.5), 0.2 * Math.max(r - rh, 0.01));
+      if (Math.abs(p.pTheta0) > 1e-6) h = Math.min(h, 0.03 * r * r / (Math.abs(p.y[5]) + 1));
+      h = Math.max(h, 1e-5) * dir;
+      const yNew = rk4BL(p.a, p.E, p.L, p.y, h);
+      if (!Number.isFinite(yNew[0]) || yNew[0] <= rStop) {
+        p.plunged = true;
+        break;
+      }
+      if (p.y[4] > 0 && yNew[4] <= 0) {
+        if (p.lastPhiAtApo !== null) {
+          p.orbits++;
+          const dphi = Math.abs(yNew[2] - p.lastPhiAtApo) * DEG;
+          p.totalPrecessDeg += dphi - 360;
+        }
+        p.lastPhiAtApo = yNew[2];
+      }
+      const stepT = Math.abs(yNew[3] - p.y[3]);
+      remT -= Math.max(stepT, 1e-4);
+      p.y = yNew;
+      p.tau += h;
+      const pos = blToCart(yNew[0], yNew[1], yNew[2], p.a);
+      const last = p.trail[p.trail.length - 1];
+      if (!last || Math.hypot(pos[0]-last[0], pos[1]-last[1], pos[2]-last[2]) > Math.max(0.15, yNew[0] * 0.025)) {
+        p.trail.push(pos);
+        if (p.trail.length > 600) p.trail.shift();
+      }
+    }
+  }
+}
+
+// ============================================================================
+// 6. WEBGL2 SHADERS (IDENTICAL INTEGRATORS FOR DISPLAY & BH.trace)
+// ============================================================================
+const VS_FULL = `#version 300 es
+precision highp float;
+const vec2 POS[3] = vec2[3](vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0));
+void main(){ gl_Position = vec4(POS[gl_VertexID], 0.0, 1.0); }`;
+
+// Shared physics & procedural helpers
+const GLSL_COMMON = `
+const float PI = 3.14159265359;
+const float TAU = 6.28318530718;
+const float INV_PI = 0.31830988618;
+const float RAD_TO_DEG = 57.2957795131;
+const int MAX_STEPS = 420;
+
+uniform float uSpin;
+uniform float uRh;
+uniform float uRIsco;
+uniform float uROut;
+uniform float uRb;
+uniform float uREsc;
+uniform vec3  uCamPos;
+uniform float uCamR;
+uniform vec3  uCamF;
+uniform vec3  uCamU;
+uniform vec3  uCamRgt;
+uniform float uTanHalfFov;
+uniform float uAspect;
+uniform float uInvSqrtOneMinusFCam;
+uniform float uTime;
+uniform float uTMax;
+uniform float uStepK;
+uniform int   uMaxSteps;
+uniform int   uDisk;
+uniform int   uDoppler;
+uniform int   uLensing;
+uniform int   uStars;
+uniform int   uView;
+uniform vec2  uJitter;
+uniform vec2  uRenderSize;
+// Precomputed Page-Thorne disk params (Section 2.6)
+uniform float uX0, uX1, uX2, uX3, uC1, uC2, uC3, uFMax;
+// Raytraced lensed particles (Section 9)
+uniform int   uPartCount;
+uniform vec4  uPartPos[8]; // xyz, radius
+uniform vec3  uPartCol[8];
+// Hotspot (Section 9)
+uniform int   uHotspotOn;
+uniform float uHotspotR;
+uniform float uHotspotPhi;
+
+// Exact Section 2.5 Blackbody Table
+const float BB_T[21] = float[21](
+  1000.,1500.,2000.,2500.,3000.,3500.,4000.,4500.,5000.,5500.,
+  6000.,6500.,7000.,8000.,9000.,10000.,12000.,15000.,20000.,30000.,40000.
+);
+const vec4 BB_C[21] = vec4[21](
+  vec4(1.0000,0.0286,0.0000,-9.054),
+  vec4(1.0000,0.1451,0.0000,-5.597),
+  vec4(1.0000,0.2663,0.0077,-3.820),
+  vec4(1.0000,0.3803,0.0677,-2.737),
+  vec4(1.0000,0.4839,0.1545,-2.007),
+  vec4(1.0000,0.5767,0.2606,-1.481),
+  vec4(1.0000,0.6590,0.3789,-1.084),
+  vec4(1.0000,0.7315,0.5035,-0.774),
+  vec4(1.0000,0.7954,0.6300,-0.524),
+  vec4(1.0000,0.8516,0.7551,-0.319),
+  vec4(1.0000,0.9010,0.8766,-0.147),
+  vec4(1.0000,0.9445,0.9931, 0.000),
+  vec4(0.9061,0.8905,1.0000, 0.127),
+  vec4(0.7656,0.8016,1.0000, 0.335),
+  vec4(0.6739,0.7399,1.0000, 0.500),
+  vec4(0.6102,0.6950,1.0000, 0.635),
+  vec4(0.5286,0.6344,1.0000, 0.844),
+  vec4(0.4616,0.5815,1.0000, 1.065),
+  vec4(0.4069,0.5358,1.0000, 1.308),
+  vec4(0.3627,0.4969,1.0000, 1.597),
+  vec4(0.3440,0.4798,1.0000, 1.776)
+);
+
+vec3 blackbodyRadiance(float T){
+  if (!(T > 80.0)) return vec3(0.0);
+  vec3 rgb;
+  float logY;
+  if (T <= 1000.0) {
+    rgb = BB_C[0].rgb;
+    logY = 1.32 - 10370.0 / max(T, 1.0);
+  } else if (T >= 40000.0) {
+    rgb = BB_C[20].rgb;
+    logY = BB_C[20].a;
+  } else {
+    vec4 v = BB_C[20];
+    for (int i = 0; i < 20; i++) {
+      if (T <= BB_T[i + 1]) {
+        float t = (T - BB_T[i]) / (BB_T[i + 1] - BB_T[i]);
+        v = mix(BB_C[i], BB_C[i + 1], t);
+        break;
+      }
+    }
+    rgb = v.rgb;
+    logY = v.a;
+  }
+  if (logY < -18.0) return vec3(0.0);
+  float lum = max(dot(rgb, vec3(0.2126, 0.7152, 0.0722)), 1e-6);
+  return (rgb / lum) * exp(logY * 2.302585092994);
+}
+
+// Page-Thorne / Novikov-Thorne disk temperature (Section 2.6)
+float diskTemp(float r){
+  if (r <= uRIsco) return 0.0;
+  float x = sqrt(r);
+  float den = x*x*x*x * max(x*x*x - 3.0*x + 2.0*uSpin, 1e-12);
+  float br = x - uX0 - 1.5 * uSpin * log(max(x / uX0, 1e-12));
+  br -= uC1 * log(max((x - uX1) / max(uX0 - uX1, 1e-12), 1e-12));
+  if (abs(uC2) > 1e-12) {
+    br -= uC2 * log(max((x - uX2) / max(uX0 - uX2, 1e-12), 1e-12));
+  }
+  br -= uC3 * log(max((x - uX3) / max(uX0 - uX3, 1e-12), 1e-12));
+  float F = max(br / den, 0.0);
+  float ratio = clamp(F / max(uFMax, 1e-30), 0.0, 4.0);
+  return uTMax * pow(ratio, 0.25);
+}
+
+// Redshift factor g (Section 3.5) — always relative to infinity
+float calcG(float r, float xi){
+  float r15inv = 1.0 / max(r * sqrt(max(r, 1e-6)), 1e-9);
+  float num = sqrt(max(1.0 - 3.0 / max(r, 1e-6) + 2.0 * uSpin * r15inv, 0.0));
+  float den = max(1.0 + (uSpin - xi) * r15inv, 1e-5);
+  return num / den;
+}
+
+// Fast 3D hash & value noise (no seams!)
+float hash31(vec3 p){
+  p = fract(p * vec3(443.8975, 397.2973, 491.1871));
+  p += dot(p, p.yxz + 19.19);
+  return fract((p.x + p.y) * p.z);
+}
+vec3 hash33(vec3 p){
+  p = fract(p * vec3(443.897, 441.423, 437.195));
+  p += dot(p, p.yzx + 19.19);
+  return fract((p.xxy + p.yxx) * p.zyx);
+}
+float vnoise3(vec3 p){
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float n000 = hash31(i + vec3(0,0,0));
+  float n100 = hash31(i + vec3(1,0,0));
+  float n010 = hash31(i + vec3(0,1,0));
+  float n110 = hash31(i + vec3(1,1,0));
+  float n001 = hash31(i + vec3(0,0,1));
+  float n101 = hash31(i + vec3(1,0,1));
+  float n011 = hash31(i + vec3(0,1,1));
+  float n111 = hash31(i + vec3(1,1,1));
+  return mix(
+    mix(mix(n000, n100, f.x), mix(n010, n110, f.x), f.y),
+    mix(mix(n001, n101, f.x), mix(n011, n111, f.x), f.y),
+    f.z
+  );
+}
+float fbm3(vec3 p){
+  float s = 0.0, a = 0.5;
+  for (int i = 0; i < 4; i++) {
+    s += a * vnoise3(p);
+    p = p * 2.07 + vec3(17.1, 31.7, 11.3);
+    a *= 0.5;
+  }
+  return s;
+}
+
+// Seam-free, dual-layer non-winding differential-rotation disk turbulence (Section 7.11)
+float diskLayerNoise(float logR, float phi, float omega, float tLocal, float seed){
+  float ph = phi - omega * tLocal;
+  float spiral = logR * 5.8;
+  float cs = cos(ph + spiral), sn = sin(ph + spiral);
+  vec3 q1 = vec3(logR * 7.2, cs * 2.5 + seed, sn * 2.5 - seed * 0.7);
+  vec3 q2 = vec3(logR * 17.5, cos(ph * 2.0 + spiral * 1.45) * 2.0 - seed, sin(ph * 2.0 + spiral * 1.45) * 2.0 + seed);
+  vec3 q3 = vec3(logR * 32.0, cos(ph * 3.0 + spiral * 1.8) * 1.4 + seed * 0.5, sin(ph * 3.0 + spiral * 1.8) * 1.4);
+  float n1 = fbm3(q1);
+  float n2 = fbm3(q2);
+  float n3 = vnoise3(q3);
+  float rings = 0.5 + 0.5 * sin(logR * 42.0 + n1 * 6.5 + seed * 3.0);
+  float streaks = n1 * 0.52 + n2 * 0.30 + n3 * 0.18;
+  return mix(streaks, rings, 0.28);
+}
+float diskTexture(float r, float phi){
+  float logR = log(max(r, 0.5));
+  float omega = 1.0 / (r * sqrt(max(r, 0.5)) + uSpin);
+  float P = 60.0;
+  float phase1 = fract(uTime / P);
+  float phase2 = fract(uTime / P + 0.5);
+  float cycle1 = floor(uTime / P);
+  float cycle2 = floor(uTime / P + 0.5);
+  float w1 = 1.0 - abs(2.0 * phase1 - 1.0);
+  float w2 = 1.0 - w1;
+  float s1 = mod(cycle1 * 7.31, 41.0);
+  float s2 = mod(cycle2 * 11.17 + 19.3, 41.0);
+  float n1 = diskLayerNoise(logR, phi, omega, phase1 * P, s1);
+  float n2 = diskLayerNoise(logR, phi, omega, phase2 * P, s2);
+  float normW = max(sqrt(w1 * w1 + w2 * w2), 0.5);
+  float n = 0.5 + ((n1 - 0.5) * w1 + (n2 - 0.5) * w2) / normW;
+  float tex = mix(0.22, 2.15, smoothstep(0.18, 0.80, n));
+  // Soft inner & outer radial fade (a < b strictly)
+  float innerEnd = min(uRIsco + 0.08 * uRIsco + 0.16, uROut - 0.5);
+  float outerStart = max(uRIsco + 0.2, uROut * 0.62);
+  float fadeIn = smoothstep(uRIsco, max(innerEnd, uRIsco + 0.05), r);
+  float fadeOut = 1.0 - smoothstep(outerStart, max(uROut, outerStart + 0.05), r);
+  return tex * fadeIn * fadeOut * fadeOut;
+}
+
+// Star layer on unit cube face direction (pinpoint, circular-windowed — ZERO boxy edges!)
+vec3 starLayer(vec3 d, float scale, float density, float brightness, float blur){
+  vec3 ad = abs(d);
+  vec2 uv;
+  float face;
+  if (ad.x >= ad.y && ad.x >= ad.z) {
+    uv = d.yz / ad.x; face = d.x > 0.0 ? 0.0 : 1.0;
+  } else if (ad.y >= ad.z) {
+    uv = d.xz / ad.y; face = d.y > 0.0 ? 2.0 : 3.0;
+  } else {
+    uv = d.xy / ad.z; face = d.z > 0.0 ? 4.0 : 5.0;
+  }
+  vec2 g = uv * scale;
+  vec2 id = floor(g);
+  vec2 f = fract(g) - 0.5;
+  vec3 h = hash33(vec3(id, face * 17.3 + scale * 0.13));
+  if (h.x > density) return vec3(0.0);
+  vec2 off = (h.yz - 0.5) * 0.44;
+  float dist = length(f - off);
+  float window = smoothstep(0.28, 0.12, dist);
+  if (window <= 0.0) return vec3(0.0);
+  float rad = 0.022 + 0.026 * fract(h.x * 131.7) + blur;
+  float mag = pow(fract(h.x * 57.91 + 0.1), 3.6) * 1.15 + 0.06;
+  float core = exp(-dist * dist / max(rad * rad * 0.48, 1e-5));
+  float halo = 0.14 * exp(-dist * dist / max(rad * rad * 6.0, 1e-4));
+  // Realistic spectral color (warm K/M orange to crisp O/B blue-white)
+  float sp = fract(h.y * 23.7 + h.z * 11.3);
+  vec3 col = mix(vec3(1.0, 0.74, 0.50), vec3(0.74, 0.87, 1.0), smoothstep(0.10, 0.88, sp));
+  return col * (core + halo) * window * mag * brightness / (1.0 + blur * 5.0);
+}
+
+vec3 sampleSky(vec3 d, float blurAng){
+  vec3 col = vec3(0.0012, 0.0015, 0.0022); // near-black deep space (~0.002 linear)
+  if (uStars == 0) return col;
+  // Tilted galactic plane for dramatic framing
+  vec3 gn = normalize(vec3(0.32, -0.46, 0.83));
+  vec3 gRight = normalize(cross(vec3(0.0, 0.0, 1.0), gn));
+  vec3 gUp = cross(gn, gRight);
+  float glat = dot(d, gn);
+  float glon = atan(dot(d, gUp), dot(d, gRight));
+  float band = exp(-glat * glat * 18.0);
+  float coreW = exp(-glat * glat * 34.0) * pow(0.5 + 0.5 * cos(glon - 1.2), 3.0);
+  float neb = fbm3(d * 4.8 + vec3(2.1, -1.3, 0.7));
+  float dust = fbm3(d * 10.5 - vec3(4.3, 2.7, 1.1));
+  float dustMask = smoothstep(0.36, 0.74, dust);
+  vec3 mw = mix(vec3(0.032, 0.048, 0.082), vec3(0.115, 0.080, 0.052), coreW);
+  mw += vec3(0.055, 0.042, 0.032) * coreW * 1.3;
+  col += mw * band * (0.35 + 0.9 * neb) * (1.0 - 0.64 * dustMask) * 0.72;
+  // Three pinpoint star layers (sharper for Einstein arcs)
+  float b1 = clamp(blurAng * 12.0, 0.0, 0.09);
+  float b2 = clamp(blurAng * 22.0, 0.0, 0.12);
+  col += starLayer(d, 30.0, 0.11, 2.20, b1);
+  col += starLayer(d, 74.0, 0.10 + 0.14 * band, 1.25, b2);
+  col += starLayer(d, 148.0, 0.08 + 0.20 * band, 0.60, b2 * 1.15);
+  return col;
+}
+
+// Diagnostic grid view (Section 4.4)
+vec3 gridColor(vec3 d, float lonDeriv, float latDeriv){
+  float lon = atan(d.y, d.x) * RAD_TO_DEG; // -180..180
+  float lat = asin(clamp(d.z, -1.0, 1.0)) * RAD_TO_DEG; // -90..90
+  vec3 base;
+  if (d.z >= 0.0) {
+    base = d.y >= 0.0 ? vec3(0.18, 0.30, 0.45) : vec3(0.19, 0.39, 0.29);
+  } else {
+    base = d.y >= 0.0 ? vec3(0.45, 0.28, 0.19) : vec3(0.33, 0.21, 0.43);
+  }
+  float gLon = abs(fract(lon / 15.0 + 0.5) - 0.5);
+  float gLat = abs(fract(lat / 15.0 + 0.5) - 0.5);
+  float wLon = clamp(lonDeriv * 0.085, 0.016, 0.22);
+  float wLat = clamp(latDeriv * 0.085, 0.016, 0.22);
+  float lineLon = 1.0 - smoothstep(wLon * 0.35, wLon, gLon);
+  float lineLat = 1.0 - smoothstep(wLat * 0.35, wLat, gLat);
+  float line = max(lineLon, lineLat);
+  float eqW = clamp(latDeriv * 0.12, 0.022, 0.25);
+  float pmW = clamp(lonDeriv * 0.12, 0.022, 0.25);
+  float eq = 1.0 - smoothstep(eqW * 0.4, eqW, abs(lat / 15.0));
+  float pm = 1.0 - smoothstep(pmW * 0.4, pmW, abs(lon / 15.0));
+  vec3 col = mix(base, vec3(0.84, 0.91, 0.97), line * 0.85);
+  col = mix(col, vec3(1.0, 0.88, 0.48), max(eq, pm) * 0.78);
+  return col;
+}
+
+// Diagnostic gmap view (Section 4.4) — direct sRGB
+vec3 gmapColor(float g){
+  float t = min(1.0, abs(g - 1.0) / 0.5);
+  return g >= 1.0
+    ? mix(vec3(1.0), vec3(0.1, 0.3, 1.0), t)
+    : mix(vec3(1.0), vec3(1.0, 0.15, 0.05), t);
+}
+
+// Diagnostic checker view (Section 4.4)
+vec3 checkerColor(float r, float phiRad){
+  float ir = floor(r);
+  float ip = floor((phiRad + PI) / (PI / 6.0)); // every 30 deg
+  float chk = mod(ir + ip, 2.0);
+  return chk < 0.5 ? vec3(0.86, 0.84, 0.80) : vec3(0.24, 0.28, 0.34);
+}
+
+// ACES Filmic (for un-bloomed diagnostic disk preview in grid view)
+vec3 acesQuick(vec3 x){
+  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+}
+
+// Particle distance-to-segment accumulation for lensed particles
+vec3 accumParticles(vec3 p0, vec3 p1, float stepLen){
+  vec3 sum = vec3(0.0);
+  vec3 seg = p1 - p0;
+  float len2 = max(dot(seg, seg), 1e-10);
+  for (int i = 0; i < 8; i++) {
+    if (i >= uPartCount) break;
+    vec3 pp = uPartPos[i].xyz;
+    float rad = uPartPos[i].w;
+    float t = clamp(dot(pp - p0, seg) / len2, 0.0, 1.0);
+    vec3 c = p0 + seg * t;
+    float d2 = dot(c - pp, c - pp);
+    float s2 = rad * rad;
+    if (d2 < s2 * 36.0) {
+      float core = exp(-d2 / max(s2 * 0.30, 1e-5));
+      float halo = 0.16 * exp(-d2 / max(s2 * 3.0, 1e-4));
+      float win = smoothstep(36.0, 12.0, d2 / max(s2, 1e-5));
+      sum += uPartCol[i] * (core * 14.0 + halo * 2.2) * win * (stepLen / max(rad, 0.08));
+    }
+  }
+  return sum;
+}
+
+// Hotspot emission on disk
+vec3 hotspotRadiance(float r, float phi, float gVis){
+  if (uHotspotOn == 0) return vec3(0.0);
+  float dr = (r - uHotspotR) / max(0.32, 0.06 * uHotspotR);
+  float dphi = sin((phi - uHotspotPhi) * 0.5) * 2.0; // wrapped angular diff
+  float arc = (dphi * r) / max(0.45, 0.09 * uHotspotR);
+  float d2 = dr * dr + arc * arc;
+  if (d2 > 16.0) return vec3(0.0);
+  float amp = exp(-d2 * 0.7) * 2.6;
+  return blackbodyRadiance(clamp(gVis * uTMax * 1.45, 100.0, 40000.0)) * amp;
+}
+
+struct TraceRes {
+  int fate;      // 0 horizon, 1 disk, 2 escape, 3 budget
+  float rHit;
+  float phiHit;  // radians (-pi..pi]
+  float g;       // physical g relative to infinity
+  int nCross;
+  vec3 outDir;
+  float xi;
+  int steps;
+  float H0;
+  vec3 partGlow;
+};
+`;
+
+// Schwarzschild fast path (Section 3.2)
+const GLSL_SCHW_FUNC = `
+TraceRes traceRay(float tanX, float tanY, bool isDisp){
+  TraceRes res;
+  res.fate = 3; res.rHit = 0.0; res.phiHit = 0.0; res.g = 1.0;
+  res.nCross = 0; res.outDir = vec3(0.0,0.0,1.0); res.xi = 0.0; res.steps = 0; res.H0 = 0.0; res.partGlow = vec3(0.0);
+
+  vec3 wv = tanX * uCamRgt + tanY * uCamU;
+  float w2 = dot(wv, wv);
+  vec3 d = normalize(uCamF + wv);
+
+  // Straight-line mode (lensing off, Section 5.2)
+  if (uLensing == 0) {
+    float b_s = dot(uCamPos, d);
+    float c_s = dot(uCamPos, uCamPos) - uRh * uRh;
+    float disc = b_s * b_s - c_s;
+    float tBH = disc >= 0.0 ? (-b_s - sqrt(disc)) : -1.0;
+    if (tBH < 0.0 && disc >= 0.0 && (-b_s + sqrt(disc)) > 0.0) tBH = 0.0;
+    float tDisk = (abs(d.z) > 1e-8) ? (-uCamPos.z / d.z) : -1.0;
+    bool hitDiskFirst = (uDisk == 1 && tDisk > 0.0 && (tBH < 0.0 || tDisk < tBH));
+    if (hitDiskFirst) {
+      vec3 ph = uCamPos + tDisk * d;
+      float rh = length(ph.xy);
+      if (rh >= uRIsco && rh <= uROut) {
+        res.fate = 1; res.rHit = rh; res.phiHit = atan(ph.y, ph.x);
+        res.xi = -(uCamPos.x * d.y - uCamPos.y * d.x);
+        res.g = calcG(rh, res.xi);
+        res.nCross = 1; res.steps = 1;
+        return res;
+      }
+    }
+    if (tBH >= 0.0) { res.fate = 0; res.steps = 1; return res; }
+    res.fate = 2; res.outDir = d; res.nCross = (tDisk > 0.0 ? 1 : 0); res.steps = 1;
+    res.xi = -(uCamPos.x * d.y - uCamPos.y * d.x);
+    return res;
+  }
+
+  vec3 pos, vel;
+  float rEsc = uREsc;
+  if (uCamR > uRb) {
+    // Cancellation-free entry onto bounding sphere uRb (Section 7.10)
+    vec3 bVec = uInvSqrtOneMinusFCam * uCamR * (wv - w2 * uCamF) / (1.0 + w2);
+    float b2 = dot(bVec, bVec);
+    float b = sqrt(max(b2, 0.0));
+    float rbCut = 0.95 * uRb;
+    if (b >= rbCut) {
+      vec3 bHat = bVec / max(b, 1e-9);
+      float cosCam = sqrt(max(1.0 - min(b2 / max(uCamR * uCamR, 1.0), 1.0), 0.0));
+      float delta = (2.0 / max(b, 1.0)) * (1.0 + cosCam) + 11.78097245 / max(b2, 1.0);
+      vec3 od = normalize(d * cos(delta) - bHat * sin(delta));
+      res.fate = 2; res.outDir = od; res.steps = 1;
+      res.xi = -(bVec.x * d.y - bVec.y * d.x);
+      res.nCross = (uCamPos.z * od.z < 0.0) ? 1 : 0;
+      return res;
+    }
+    pos = bVec - sqrt(max(uRb * uRb - b2, 0.0)) * d;
+    vel = d; // exact Section 7.10 for Schwarzschild!
+    rEsc = max(uRb * 1.05, 120.0);
+  } else {
+    pos = uCamPos;
+    vec3 rHat = -uCamF; // pos / |pos|
+    float s = sqrt(max(1.0 - 2.0 / max(uCamR, 2.0001), 1e-8));
+    vel = d + (s - 1.0) * dot(d, rHat) * rHat; // Section 3.2 static observer
+  }
+
+  vec3 xv = cross(pos, vel);
+  float h2 = dot(xv, xv);
+  float r0 = length(pos);
+  float vInf = sqrt(max(dot(vel, vel) - 2.0 * h2 / max(r0 * r0 * r0, 1e-9), 1e-12));
+  res.xi = -xv.z / vInf;
+  float h2m3 = -3.0 * h2;
+  bool justHitZero = false;
+
+  for (int i = 0; i < MAX_STEPS; i++) {
+    if (i >= uMaxSteps) { res.fate = 3; res.steps = i; break; }
+    res.steps = i + 1;
+    float r = length(pos);
+    float vLen = max(length(vel), 1e-6);
+    float h = min(uStepK * r, 0.45 * max(r - 2.0, 0.02)) / vLen;
+
+    // RK4 for x' = v, v' = -3*h2 * x / |x|^5
+    vec3 k1x = vel;
+    float ir1 = 1.0 / max(r, 1e-4);
+    float ir5_1 = ir1*ir1*ir1*ir1*ir1;
+    vec3 k1v = pos * (h2m3 * ir5_1);
+
+    vec3 p2 = pos + 0.5 * h * k1x;
+    vec3 v2 = vel + 0.5 * h * k1v;
+    float r2 = max(length(p2), 1e-4);
+    float ir2 = 1.0 / r2;
+    vec3 k2v = p2 * (h2m3 * ir2*ir2*ir2*ir2*ir2);
+
+    vec3 p3 = pos + 0.5 * h * v2;
+    vec3 v3 = vel + 0.5 * h * k2v;
+    float r3 = max(length(p3), 1e-4);
+    float ir3 = 1.0 / r3;
+    vec3 k3v = p3 * (h2m3 * ir3*ir3*ir3*ir3*ir3);
+
+    vec3 p4 = pos + h * v3;
+    vec3 v4 = vel + h * k3v;
+    float r4 = max(length(p4), 1e-4);
+    float ir4 = 1.0 / r4;
+    vec3 k4v = p4 * (h2m3 * ir4*ir4*ir4*ir4*ir4);
+
+    vec3 pNew = pos + (h / 6.0) * (k1x + 2.0 * v2 + 2.0 * v3 + v4);
+    vec3 vNew = vel + (h / 6.0) * (k1v + 2.0 * k2v + 2.0 * k3v + k4v);
+
+    if (isDisp && uPartCount > 0 && uView == 0) {
+      res.partGlow += accumParticles(pos, pNew, h * vLen);
+    }
+
+    // Equatorial plane crossing (Section 3.5 & 7.7) with cubic Hermite refinement
+    bool crossed = (!justHitZero && ((pos.z * pNew.z < 0.0) || (pos.z != 0.0 && pNew.z == 0.0)));
+    justHitZero = (pNew.z == 0.0 && pos.z != 0.0);
+    if (crossed) {
+      float z0 = pos.z, z1 = pNew.z;
+      float t = clamp(z0 / (z0 - z1), 0.0, 1.0);
+      float m0 = vel.z * h, m1 = vNew.z * h;
+      for (int nb = 0; nb < 3; nb++) {
+        float t2 = t * t, t3 = t2 * t;
+        float fz = (2.0*t3 - 3.0*t2 + 1.0)*z0 + (t3 - 2.0*t2 + t)*m0 + (-2.0*t3 + 3.0*t2)*z1 + (t3 - t2)*m1;
+        float dz = (6.0*t2 - 6.0*t)*z0 + (3.0*t2 - 4.0*t + 1.0)*m0 + (-6.0*t2 + 6.0*t)*z1 + (3.0*t2 - 2.0*t)*m1;
+        if (abs(dz) > 1e-8) t = clamp(t - fz / dz, 0.0, 1.0);
+      }
+      float t2 = t * t, t3 = t2 * t;
+      vec2 xyH = (2.0*t3 - 3.0*t2 + 1.0)*pos.xy + (t3 - 2.0*t2 + t)*vel.xy*h + (-2.0*t3 + 3.0*t2)*pNew.xy + (t3 - t2)*vNew.xy*h;
+      float rHit = length(xyH);
+      if (rHit >= 2.0) {
+        res.nCross += 1;
+        if (uDisk == 1 && rHit >= uRIsco && rHit <= uROut) {
+          res.fate = 1;
+          res.rHit = rHit;
+          res.phiHit = atan(xyH.y, xyH.x);
+          res.g = calcG(rHit, res.xi);
+          return res;
+        }
+      }
+    }
+
+    pos = pNew; vel = vNew;
+    float rNew = length(pos);
+    if (rNew < 2.0) { res.fate = 0; return res; }
+    if (rNew > rEsc && dot(pos, vel) > 0.0) {
+      res.fate = 2; res.outDir = normalize(vel); return res;
+    }
+  }
+  return res;
+}
+`;
+
+// Kerr-Schild Cartesian Hamiltonian path (Section 3.3, A = -a)
+const GLSL_KERR_FUNC = `
+void kerrGeom(vec3 x, float A, out float r, out float r2, out float den, out float f, out float q, out vec3 l){
+  float A2 = A * A;
+  float R2 = dot(x, x);
+  float w = R2 - A2;
+  r2 = 0.5 * (w + sqrt(max(w * w + 4.0 * A2 * x.z * x.z, 0.0)));
+  r = sqrt(max(r2, 1e-10));
+  den = max(r2 * r2 + A2 * x.z * x.z, 1e-12);
+  f = (2.0 * r2 * r) / den;
+  q = max(r2 + A2, 1e-10);
+  l = vec3((r * x.x + A * x.y) / q, (r * x.y - A * x.x) / q, x.z / r);
+}
+
+void kerrDeriv(vec3 x, vec3 p, float A, out vec3 dxdl, out vec3 dpdl, out float rOut){
+  float A2 = A * A;
+  float r, r2, den, f, q;
+  vec3 l;
+  kerrGeom(x, A, r, r2, den, f, q, l);
+  rOut = r;
+  float lp = dot(l, p);
+  float Phi = 1.0 + lp;
+  dxdl = p - f * Phi * l;
+
+  float r3 = r2 * r;
+  vec3 gr = vec3(x.x * r3, x.y * r3, x.z * r * q) / den;
+  float den2 = den * den;
+  float dfdr = (6.0 * r2 * den - 8.0 * r3 * r3) / den2;
+  float dfdz_r = -4.0 * r3 * A2 * x.z / den2;
+  vec3 gf = dfdr * gr + vec3(0.0, 0.0, dfdz_r);
+
+  float N = (r * x.x + A * x.y) * p.x + (r * x.y - A * x.x) * p.y;
+  float xp = x.x * p.x + x.y * p.y;
+  vec3 gN = gr * xp + vec3(r * p.x - A * p.y, r * p.y + A * p.x, 0.0);
+  vec3 glp = gN / q - (2.0 * r * N / (q * q)) * gr + vec3(0.0, 0.0, p.z / r) - (x.z * p.z / max(r2, 1e-10)) * gr;
+  dpdl = (0.5 * Phi * Phi) * gf + (f * Phi) * glp;
+}
+
+TraceRes traceRay(float tanX, float tanY, bool isDisp){
+  TraceRes res;
+  res.fate = 3; res.rHit = 0.0; res.phiHit = 0.0; res.g = 1.0;
+  res.nCross = 0; res.outDir = vec3(0.0,0.0,1.0); res.xi = 0.0; res.steps = 0; res.H0 = 0.0; res.partGlow = vec3(0.0);
+
+  vec3 wv = tanX * uCamRgt + tanY * uCamU;
+  float w2 = dot(wv, wv);
+  vec3 d = normalize(uCamF + wv);
+
+  if (uLensing == 0) {
+    float b_s = dot(uCamPos, d);
+    float c_s = dot(uCamPos, uCamPos) - uRh * uRh;
+    float disc = b_s * b_s - c_s;
+    float tBH = disc >= 0.0 ? (-b_s - sqrt(disc)) : -1.0;
+    if (tBH < 0.0 && disc >= 0.0 && (-b_s + sqrt(disc)) > 0.0) tBH = 0.0;
+    float tDisk = (abs(d.z) > 1e-8) ? (-uCamPos.z / d.z) : -1.0;
+    bool hitDiskFirst = (uDisk == 1 && tDisk > 0.0 && (tBH < 0.0 || tDisk < tBH));
+    if (hitDiskFirst) {
+      vec3 ph = uCamPos + tDisk * d;
+      float rh = length(ph.xy);
+      if (rh >= uRIsco && rh <= uROut) {
+        res.fate = 1; res.rHit = rh; res.phiHit = atan(ph.y, ph.x);
+        res.xi = -(uCamPos.x * d.y - uCamPos.y * d.x);
+        res.g = calcG(rh, res.xi);
+        res.nCross = 1; res.steps = 1;
+        return res;
+      }
+    }
+    if (tBH >= 0.0) { res.fate = 0; res.steps = 1; return res; }
+    res.fate = 2; res.outDir = d; res.nCross = (tDisk > 0.0 ? 1 : 0); res.steps = 1;
+    res.xi = -(uCamPos.x * d.y - uCamPos.y * d.x);
+    return res;
+  }
+
+  float A = -uSpin; // CRITICAL Section 3.3 & 7.2: reverse spin, trace forward!
+  vec3 pos, dInit = d;
+  float rEsc = uREsc;
+  bool jumped = false;
+  if (uCamR > uRb) {
+    vec3 bVec = uInvSqrtOneMinusFCam * uCamR * (wv - w2 * uCamF) / (1.0 + w2);
+    float b2 = dot(bVec, bVec);
+    float b = sqrt(max(b2, 0.0));
+    if (b >= 0.95 * uRb) {
+      vec3 bHat = bVec / max(b, 1e-9);
+      float cosCam = sqrt(max(1.0 - min(b2 / max(uCamR * uCamR, 1.0), 1.0), 0.0));
+      float delta = (2.0 / max(b, 1.0)) * (1.0 + cosCam) + 11.78097245 / max(b2, 1.0);
+      vec3 od = normalize(d * cos(delta) - bHat * sin(delta));
+      res.fate = 2; res.outDir = od; res.steps = 1;
+      res.xi = -(bVec.x * d.y - bVec.y * d.x);
+      res.nCross = (uCamPos.z * od.z < 0.0) ? 1 : 0;
+      return res;
+    }
+    pos = bVec - sqrt(max(uRb * uRb - b2, 0.0)) * d;
+    rEsc = max(uRb * 1.05, 120.0);
+    jumped = true;
+  } else {
+    pos = uCamPos;
+  }
+
+  float r0, r2_0, den0, f0, q0;
+  vec3 l0;
+  kerrGeom(pos, A, r0, r2_0, den0, f0, q0, l0);
+  float s0 = sqrt(max(1.0 - f0, 1e-8));
+  if (jumped) {
+    // Section 7.10: scale tangential component by sqrt(1 - f) before static observer map
+    vec3 rHat = normalize(pos);
+    float dr = dot(dInit, rHat);
+    vec3 dPerp = dInit - dr * rHat;
+    dInit = normalize(dr * rHat + s0 * dPerp);
+  }
+  float c0 = dot(l0, dInit);
+  vec3 p = (dInit + l0 * ((s0 - 1.0) * c0 + f0 * (1.0 + c0) / s0)) / s0;
+  float Phi0 = 1.0 + dot(l0, p);
+  res.H0 = 0.5 * (dot(p, p) - 1.0) - 0.5 * f0 * Phi0 * Phi0;
+  res.xi = -(pos.x * p.y - pos.y * p.x);
+
+  float a2 = uSpin * uSpin;
+  bool justHitZero = false;
+  float stepK = (uSpin > 0.94) ? min(uStepK, 0.055) : uStepK;
+  float minGap = (uSpin > 0.94) ? 0.008 : 0.025;
+
+  for (int i = 0; i < MAX_STEPS; i++) {
+    if (i >= uMaxSteps) { res.fate = 3; res.steps = i; break; }
+    res.steps = i + 1;
+
+    vec3 k1x, k1p; float rCur;
+    kerrDeriv(pos, p, A, k1x, k1p, rCur);
+    float gap = max(rCur - uRh, minGap);
+    float h = min(stepK * rCur, (uSpin > 0.94 ? 0.28 : 0.42) * gap);
+
+    vec3 k2x, k2p; float rd;
+    kerrDeriv(pos + 0.5 * h * k1x, p + 0.5 * h * k1p, A, k2x, k2p, rd);
+    vec3 k3x, k3p;
+    kerrDeriv(pos + 0.5 * h * k2x, p + 0.5 * h * k2p, A, k3x, k3p, rd);
+    vec3 k4x, k4p;
+    kerrDeriv(pos + h * k3x, p + h * k3p, A, k4x, k4p, rd);
+
+    vec3 pNew = pos + (h / 6.0) * (k1x + 2.0 * k2x + 2.0 * k3x + k4x);
+    vec3 momNew = p + (h / 6.0) * (k1p + 2.0 * k2p + 2.0 * k3p + k4p);
+
+    if (isDisp && uPartCount > 0 && uView == 0) {
+      res.partGlow += accumParticles(pos, pNew, h * max(length(k1x), 1e-4));
+    }
+
+    // Equatorial plane crossing with cubic Hermite refinement
+    bool crossed = (!justHitZero && ((pos.z * pNew.z < 0.0) || (pos.z != 0.0 && pNew.z == 0.0)));
+    justHitZero = (pNew.z == 0.0 && pos.z != 0.0);
+    if (crossed) {
+      float z0 = pos.z, z1 = pNew.z;
+      float t = clamp(z0 / (z0 - z1), 0.0, 1.0);
+      vec3 vEnd, dpTmp; float rTmp;
+      kerrDeriv(pNew, momNew, A, vEnd, dpTmp, rTmp);
+      float m0 = k1x.z * h, m1 = vEnd.z * h;
+      for (int nb = 0; nb < 3; nb++) {
+        float t2 = t * t, t3 = t2 * t;
+        float fz = (2.0*t3 - 3.0*t2 + 1.0)*z0 + (t3 - 2.0*t2 + t)*m0 + (-2.0*t3 + 3.0*t2)*z1 + (t3 - t2)*m1;
+        float dz = (6.0*t2 - 6.0*t)*z0 + (3.0*t2 - 4.0*t + 1.0)*m0 + (-6.0*t2 + 6.0*t)*z1 + (3.0*t2 - 2.0*t)*m1;
+        if (abs(dz) > 1e-8) t = clamp(t - fz / dz, 0.0, 1.0);
+      }
+      float t2 = t * t, t3 = t2 * t;
+      vec2 xyH = (2.0*t3 - 3.0*t2 + 1.0)*pos.xy + (t3 - 2.0*t2 + t)*k1x.xy*h + (-2.0*t3 + 3.0*t2)*pNew.xy + (t3 - t2)*vEnd.xy*h;
+      float rHit2 = dot(xyH, xyH) - a2; // Section 3.5 & 7.6!
+      float rHit = rHit2 > 0.0 ? sqrt(rHit2) : 0.0;
+      if (rHit >= uRh) {
+        res.nCross += 1;
+        if (uDisk == 1 && rHit >= uRIsco && rHit <= uROut) {
+          res.fate = 1;
+          res.rHit = rHit;
+          res.phiHit = atan(xyH.y, xyH.x);
+          res.g = calcG(rHit, res.xi);
+          return res;
+        }
+      }
+    }
+
+    pos = pNew; p = momNew;
+    float R2 = dot(pos, pos);
+    float w = R2 - a2;
+    float rNew2 = 0.5 * (w + sqrt(max(w * w + 4.0 * a2 * pos.z * pos.z, 0.0)));
+    float rNew = sqrt(max(rNew2, 0.0));
+    if (rNew < uRh) { res.fate = 0; return res; }
+    if (rNew > rEsc && dot(pos, p) > 0.0) {
+      // Section 7.8: escape direction is normalize(dx/dlambda), NOT normalize(p)!
+      float rn, r2n, denn, fn, qn; vec3 ln;
+      kerrGeom(pos, A, rn, r2n, denn, fn, qn, ln);
+      vec3 dxdlEnd = p - fn * (1.0 + dot(ln, p)) * ln;
+      res.fate = 2; res.outDir = normalize(dxdlEnd); return res;
+    }
+  }
+  return res;
+}
+`;
+
+function makeDispFS(isKerr) {
+  return `#version 300 es
+precision highp float;
+out vec4 fragColor;
+${GLSL_COMMON}
+${isKerr ? GLSL_KERR_FUNC : GLSL_SCHW_FUNC}
+
+void main(){
+  vec2 uv = (gl_FragCoord.xy + uJitter) / uRenderSize;
+  float tanX = (2.0 * uv.x - 1.0) * uTanHalfFov * uAspect;
+  float tanY = (2.0 * uv.y - 1.0) * uTanHalfFov;
+  TraceRes res = traceRay(tanX, tanY, true);
+
+  // Derivatives MUST be computed outside non-uniform branches (Section 7.9)
+  vec3 safeOut = (res.fate == 2) ? res.outDir : normalize(vec3(tanX, tanY, 1.0));
+  vec3 dxOut = dFdx(safeOut);
+  vec3 dyOut = dFdy(safeOut);
+  float blurAng = max(length(dxOut), length(dyOut));
+  float lonTmp = atan(safeOut.y, safeOut.x) * RAD_TO_DEG;
+  float latTmp = asin(clamp(safeOut.z, -1.0, 1.0)) * RAD_TO_DEG;
+  float lonDeriv = max(abs(dFdx(lonTmp)), abs(dFdy(lonTmp)));
+  if (lonDeriv > 90.0) lonDeriv = 0.0;
+  float latDeriv = max(abs(dFdx(latTmp)), abs(dFdy(latTmp)));
+
+  vec3 col = vec3(0.0);
+
+  if (uView == 4) {
+    // steps diagnostic (direct sRGB grayscale)
+    float s = clamp(float(res.steps) / 220.0, 0.0, 1.0);
+    fragColor = vec4(vec3(s), 1.0);
+    return;
+  }
+
+  if (uView == 1) {
+    // grid diagnostic (direct sRGB, horizon strictly black)
+    if (res.fate == 0) {
+      col = vec3(0.0);
+    } else if (res.fate == 1) {
+      float gVis = (uDoppler == 1) ? res.g : 1.0;
+      float tObs = gVis * diskTemp(res.rHit) * uInvSqrtOneMinusFCam;
+      vec3 rad = blackbodyRadiance(tObs) * diskTexture(res.rHit, res.phiHit);
+      col = pow(acesQuick(rad * 0.65), vec3(1.0 / 2.2));
+    } else if (res.fate == 2) {
+      col = gridColor(res.outDir, lonDeriv, latDeriv);
+    } else {
+      col = vec3(0.25, 0.0, 0.25);
+    }
+    fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    return;
+  }
+
+  if (uView == 2) {
+    // checker diagnostic (direct sRGB)
+    if (res.fate == 0) {
+      col = vec3(0.0);
+    } else if (res.fate == 1) {
+      col = checkerColor(res.rHit, res.phiHit);
+    } else if (res.fate == 2) {
+      col = pow(clamp(sampleSky(res.outDir, blurAng) * 1.4, 0.0, 1.0), vec3(1.0 / 2.2));
+    }
+    fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    return;
+  }
+
+  if (uView == 3) {
+    // gmap diagnostic (direct sRGB, no texture, no tone map)
+    if (res.fate == 0) {
+      col = vec3(0.0);
+    } else if (res.fate == 1) {
+      col = gmapColor(res.g);
+    } else if (res.fate == 2) {
+      col = pow(clamp(sampleSky(res.outDir, blurAng) * 0.85, 0.0, 1.0), vec3(1.0 / 2.2));
+    }
+    fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    return;
+  }
+
+  // Physical HDR View
+  if (res.fate == 0) {
+    col = vec3(0.0);
+  } else if (res.fate == 1) {
+    float gVis = (uDoppler == 1) ? res.g : 1.0;
+    float T = diskTemp(res.rHit);
+    float Tobs = gVis * T * uInvSqrtOneMinusFCam;
+    float tex = diskTexture(res.rHit, res.phiHit);
+    col = blackbodyRadiance(Tobs) * tex;
+    // Slight warm corona rim glow right near inner edge when lensing is active
+    col += hotspotRadiance(res.rHit, res.phiHit, gVis * uInvSqrtOneMinusFCam);
+  } else if (res.fate == 2) {
+    col = sampleSky(res.outDir, blurAng);
+  } else {
+    col = vec3(0.0);
+  }
+  col += res.partGlow;
+
+  // Sanitize NaN / Inf so bloom never blows up (Section 7.14)
+  if (!(col.r >= 0.0 && col.r < 60000.0)) col.r = 0.0;
+  if (!(col.g >= 0.0 && col.g < 60000.0)) col.g = 0.0;
+  if (!(col.b >= 0.0 && col.b < 60000.0)) col.b = 0.0;
+  fragColor = vec4(col, 1.0);
+}`;
+}
+
+function makeTraceFS(isKerr) {
+  return `#version 300 es
+precision highp float;
+out vec4 fragColor;
+uniform sampler2D uRaysTex;
+uniform int uRayCount;
+uniform int uTexRowRays;
+${GLSL_COMMON}
+${isKerr ? GLSL_KERR_FUNC : GLSL_SCHW_FUNC}
+
+void main(){
+  int px = int(gl_FragCoord.x);
+  int py = int(gl_FragCoord.y);
+  int sub = px - (px / 2) * 2;
+  int rayInRow = px / 2;
+  int rayIdx = py * uTexRowRays + rayInRow;
+  if (rayIdx >= uRayCount) {
+    fragColor = vec4(0.0);
+    return;
+  }
+  vec2 ray = texelFetch(uRaysTex, ivec2(rayInRow, py), 0).xy;
+  TraceRes res = traceRay(ray.x, ray.y, false);
+  if (sub == 0) {
+    if (res.fate == 1) {
+      float phiDeg = res.phiHit * RAD_TO_DEG;
+      if (phiDeg <= -180.0) phiDeg += 360.0;
+      fragColor = vec4(1.0, res.rHit, phiDeg, res.g);
+    } else if (res.fate == 2) {
+      fragColor = vec4(2.0, res.outDir.x, res.outDir.y, res.outDir.z);
+    } else {
+      fragColor = vec4(float(res.fate), 0.0, 0.0, 0.0);
+    }
+  } else {
+    fragColor = vec4(res.xi, float(res.steps), float(res.nCross), res.H0);
+  }
+}`;
+}
+
+// Dive into Horizon (Painleve-Gullstrand Schwarzschild free-fall, regular at r=2M!)
+const FS_DIVE = `#version 300 es
+precision highp float;
+out vec4 fragColor;
+${GLSL_COMMON}
+uniform float uDiveR;
+
+void main(){
+  vec2 uv = gl_FragCoord.xy / uRenderSize;
+  float tanX = (2.0 * uv.x - 1.0) * uTanHalfFov * uAspect;
+  float tanY = (2.0 * uv.y - 1.0) * uTanHalfFov;
+  // Camera positioned at (uDiveR, 0, 0) looking straight toward black hole (-X), slightly pitched by user drag
+  vec3 d = normalize(uCamF + tanX * uCamRgt + tanY * uCamU);
+  vec3 pos = vec3(uDiveR, 0.0, 0.0);
+  vec3 rHat = vec3(1.0, 0.0, 0.0);
+  float beta = sqrt(2.0 / max(uDiveR, 0.1));
+  float c = dot(d, rHat);
+  float E_inf = 1.0 + beta * c;
+  vec3 dPerp = d - c * rHat;
+  float h = uDiveR * length(dPerp);
+  float h2 = h * h;
+
+  // Outside/inside exact sky visibility criterion (Hamilton & Polhemus)
+  // From infinity, photons reaching r in free-fall must satisfy E_inf > 0
+  // and if looking below horizontal inside/near r=3, must have b = h/E_inf < sqrt(27)
+  bool hitShadow = false;
+  if (E_inf <= 0.0) {
+    hitShadow = true;
+  } else if (uDiveR <= 3.0) {
+    float b = h / E_inf;
+    if (b >= 5.196152423) hitShadow = true;
+  } else {
+    float b = h / E_inf;
+    if (c < 0.0 && b < 5.196152423) hitShadow = true;
+  }
+
+  // Trace with exact PG initial velocity v0 = d + sqrt(2/r)*rHat
+  vec3 vel = d + beta * rHat;
+  vec3 outDir = d;
+  bool escaped = false;
+  vec3 diskCol = vec3(0.0);
+  bool hitDisk = false;
+  float h2m3 = -3.0 * h2;
+  float rCur = uDiveR;
+
+  if (!hitShadow) {
+    for (int i = 0; i < 320; i++) {
+      float r = length(pos);
+      float vLen = max(length(vel), 1e-5);
+      float stepH = min(0.09 * r, 0.45 * max(r, 0.08)) / vLen;
+      vec3 k1x = vel;
+      float ir1 = 1.0 / max(r, 0.05);
+      vec3 k1v = pos * (h2m3 * ir1*ir1*ir1*ir1*ir1);
+      vec3 p2 = pos + 0.5 * stepH * k1x, v2 = vel + 0.5 * stepH * k1v;
+      float ir2 = 1.0 / max(length(p2), 0.05);
+      vec3 k2v = p2 * (h2m3 * ir2*ir2*ir2*ir2*ir2);
+      vec3 p3 = pos + 0.5 * stepH * v2, v3 = vel + 0.5 * stepH * k2v;
+      float ir3 = 1.0 / max(length(p3), 0.05);
+      vec3 k3v = p3 * (h2m3 * ir3*ir3*ir3*ir3*ir3);
+      vec3 p4 = pos + stepH * v3, v4 = vel + stepH * k3v;
+      float ir4 = 1.0 / max(length(p4), 0.05);
+      vec3 k4v = p4 * (h2m3 * ir4*ir4*ir4*ir4*ir4);
+
+      vec3 pNew = pos + (stepH / 6.0) * (k1x + 2.0*v2 + 2.0*v3 + v4);
+      vec3 vNew = vel + (stepH / 6.0) * (k1v + 2.0*k2v + 2.0*k3v + k4v);
+
+      if (uDisk == 1 && pos.z * pNew.z < 0.0 && !hitDisk) {
+        float t = clamp(pos.z / (pos.z - pNew.z), 0.0, 1.0);
+        vec3 ph = mix(pos, pNew, t);
+        float rh = length(ph.xy);
+        if (rh >= 6.0 && rh <= uROut) {
+          float phiH = atan(ph.y, ph.x);
+          float gDisk = calcG(rh, -cross(pos, vel).z / max(E_inf, 1e-4)) / max(E_inf, 0.15);
+          diskCol = blackbodyRadiance(clamp(gDisk * uTMax, 120.0, 40000.0)) * diskTexture(rh, phiH);
+          hitDisk = true;
+          break;
+        }
+      }
+      pos = pNew; vel = vNew;
+      rCur = length(pos);
+      if (rCur > 110.0 && dot(pos, vel) > 0.0) {
+        outDir = normalize(vel);
+        escaped = true;
+        break;
+      }
+      if (rCur < 0.15) break;
+    }
+  }
+
+  vec3 safeOut = escaped ? outDir : normalize(d);
+  float blurAng = max(length(dFdx(safeOut)), length(dFdy(safeOut)));
+
+  vec3 col = vec3(0.0);
+  if (hitDisk) {
+    col = diskCol;
+  } else if (escaped && !hitShadow) {
+    // Exact Doppler + gravitational frequency shift g = 1 / E_inf
+    float gObs = clamp(1.0 / max(E_inf, 0.04), 0.2, 6.0);
+    vec3 sky = sampleSky(outDir, blurAng);
+    // Shift tint subtly blue for g > 1 (approaching photon ring!), warm red for g < 1 (overhead)
+    vec3 tint = mix(vec3(1.0, 0.48, 0.25), vec3(0.45, 0.72, 1.0), clamp((gObs - 0.5) / 1.8, 0.0, 1.0));
+    col = sky * tint * min(gObs * gObs, 9.0);
+    // Glowing blueshifted Einstein horizon ring right around shadow boundary
+    if (uDiveR <= 3.0) {
+      float b = h / max(E_inf, 1e-4);
+      float edge = exp(-pow((5.19615 - b) / 0.14, 2.0));
+      col += vec3(0.55, 0.80, 1.0) * edge * 0.55;
+    }
+  }
+  if (!(col.r >= 0.0 && col.r < 60000.0)) col.r = 0.0;
+  if (!(col.g >= 0.0 && col.g < 60000.0)) col.g = 0.0;
+  if (!(col.b >= 0.0 && col.b < 60000.0)) col.b = 0.0;
+  fragColor = vec4(col, 1.0);
+}`;
+
+// Binary Black Hole Inspiral & Gravitational Wave Strain Visualization (GW150914 mode)
+const FS_BBH = `#version 300 es
+precision highp float;
+out vec4 fragColor;
+${GLSL_COMMON}
+uniform float uBbhPhase;
+uniform float uBbhSep;
+uniform float uBbhR1;
+uniform float uBbhR2;
+uniform float uBbhQ; // mass ratio m2/(m1+m2)
+uniform float uBbhAmp;
+
+void main(){
+  vec2 uv = gl_FragCoord.xy / uRenderSize;
+  float tanX = (2.0 * uv.x - 1.0) * uTanHalfFov * uAspect;
+  float tanY = (2.0 * uv.y - 1.0) * uTanHalfFov;
+  vec3 d = normalize(uCamF + tanX * uCamRgt + tanY * uCamU);
+  vec3 pos = uCamPos;
+
+  float cp = cos(uBbhPhase), sp = sin(uBbhPhase);
+  vec3 b1 = vec3( cp, sp, 0.0) * (uBbhSep * uBbhQ);
+  vec3 b2 = vec3(-cp, -sp, 0.0) * (uBbhSep * (1.0 - uBbhQ));
+  float m1 = 1.0 - uBbhQ;
+  float m2 = uBbhQ;
+
+  vec3 vel = d;
+  bool hitBH = false;
+  bool hitWave = false;
+  vec3 waveCol = vec3(0.0);
+  float glow = 0.0;
+
+  for (int i = 0; i < 160; i++) {
+    vec3 r1 = pos - b1, r2 = pos - b2;
+    float d1 = length(r1), d2 = length(r2);
+    if (d1 < uBbhR1 || d2 < uBbhR2) { hitBH = true; break; }
+    float minD = min(d1, d2);
+    float h = clamp(minD * 0.14, 0.08, 1.4);
+    // Two-body effective null bending potential (pseudo-Newtonian 3x GR factor for clean double shadows!)
+    vec3 a1 = -1.5 * m1 * r1 / max(d1*d1*d1, 0.05) * (1.0 + 2.5 * uBbhR1 / max(d1, 0.5));
+    vec3 a2 = -1.5 * m2 * r2 / max(d2*d2*d2, 0.05) * (1.0 + 2.5 * uBbhR2 / max(d2, 0.5));
+    vec3 acc = a1 + a2;
+    vec3 pNew = pos + vel * h + 0.5 * acc * h * h;
+    vel = normalize(vel + acc * h);
+
+    // Subtle glowing photon-ring corona around each black hole
+    glow += (exp(-(d1 - uBbhR1) * 2.2) + exp(-(d2 - uBbhR2) * 2.2)) * h * 0.22;
+
+    // Equatorial plane gravitational-wave quadrupole ripple h_+
+    if (!hitWave && pos.z * pNew.z < 0.0) {
+      float t = pos.z / (pos.z - pNew.z);
+      vec3 ph = mix(pos, pNew, t);
+      float r = length(ph.xy);
+      float ang = atan(ph.y, ph.x);
+      float strain = cos(2.0 * (ang - uBbhPhase) + r * 0.55) / max(sqrt(r), 1.0);
+      float mask = smoothstep(uBbhSep * 0.55, uBbhSep * 1.4, r) * exp(-r * 0.032) * uBbhAmp;
+      vec3 cPos = vec3(0.24, 0.58, 1.0);
+      vec3 cNeg = vec3(1.0, 0.42, 0.18);
+      waveCol += mix(cNeg, cPos, smoothstep(-0.25, 0.25, strain)) * abs(strain) * mask * 2.2;
+      // Subtle grid lines showing spacetime warping
+      float spiralLine = pow(max(0.0, cos(2.0 * (ang - uBbhPhase) + r * 0.55)), 16.0);
+      waveCol += vec3(0.65, 0.85, 1.0) * spiralLine * mask * 0.85;
+    }
+    pos = pNew;
+    if (length(pos) > 100.0 && dot(pos, vel) > 0.0) break;
+  }
+
+  vec3 safeOut = normalize(vel);
+  float blurAng = max(length(dFdx(safeOut)), length(dFdy(safeOut)));
+  vec3 col = hitBH ? vec3(0.0) : sampleSky(vel, blurAng);
+  col += waveCol;
+  col += vec3(0.55, 0.78, 1.0) * glow * (hitBH ? 0.0 : 0.65);
+  fragColor = vec4(col, 1.0);
+}`;
+
+// Bloom Downsample (Dual-filter / box + optional threshold)
+const FS_DOWN = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uTex;
+uniform vec2 uTexel;
+uniform int uThreshold;
+uniform float uThreshVal;
+uniform int uLumMode;
+
+void main(){
+  vec3 a = texture(uTex, vUv + uTexel * vec2(-1.0, -1.0)).rgb;
+  vec3 b = texture(uTex, vUv + uTexel * vec2( 1.0, -1.0)).rgb;
+  vec3 c = texture(uTex, vUv + uTexel * vec2(-1.0,  1.0)).rgb;
+  vec3 d = texture(uTex, vUv + uTexel * vec2( 1.0,  1.0)).rgb;
+  vec3 m = texture(uTex, vUv).rgb;
+  vec3 col = m * 0.5 + (a + b + c + d) * 0.125;
+  if (uLumMode == 1) {
+    float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    l = clamp(l, 0.0005, 5000.0);
+    fragColor = vec4(l, log(l), 0.0, 1.0);
+    return;
+  }
+  if (uThreshold == 1) {
+    float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    float soft = clamp(l - uThreshVal * 0.6, 0.0, max(uThreshVal * 1.2, 1e-4));
+    float contrib = max(l - uThreshVal, soft * soft / max(uThreshVal * 2.4, 1e-4));
+    col *= contrib / max(l, 1e-5);
+    col = min(col, vec3(120.0));
+  }
+  fragColor = vec4(col, 1.0);
+}`;
+
+// Bloom Upsample (9-tap tent filter)
+const FS_UP = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uTex;
+uniform vec2 uTexel;
+void main(){
+  vec3 sum = vec3(0.0);
+  sum += texture(uTex, vUv + uTexel * vec2(-1.0, -1.0)).rgb * 1.0;
+  sum += texture(uTex, vUv + uTexel * vec2( 0.0, -1.0)).rgb * 2.0;
+  sum += texture(uTex, vUv + uTexel * vec2( 1.0, -1.0)).rgb * 1.0;
+  sum += texture(uTex, vUv + uTexel * vec2(-1.0,  0.0)).rgb * 2.0;
+  sum += texture(uTex, vUv).rgb * 4.0;
+  sum += texture(uTex, vUv + uTexel * vec2( 1.0,  0.0)).rgb * 2.0;
+  sum += texture(uTex, vUv + uTexel * vec2(-1.0,  1.0)).rgb * 1.0;
+  sum += texture(uTex, vUv + uTexel * vec2( 0.0,  1.0)).rgb * 2.0;
+  sum += texture(uTex, vUv + uTexel * vec2( 1.0,  1.0)).rgb * 1.0;
+  fragColor = vec4(sum / 16.0, 1.0);
+}`;
+
+const VS_QUAD = `#version 300 es
+precision highp float;
+out vec2 vUv;
+const vec2 POS[3] = vec2[3](vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0));
+void main(){
+  vec2 p = POS[gl_VertexID];
+  vUv = 0.5 * p + 0.5;
+  gl_Position = vec4(p, 0.0, 1.0);
+}`;
+
+// Temporal blend pass
+const FS_TAA = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uCurr;
+uniform sampler2D uHist;
+uniform float uAlpha;
+void main(){
+  vec3 c = texture(uCurr, vUv).rgb;
+  vec3 h = texture(uHist, vUv).rgb;
+  fragColor = vec4(mix(h, c, uAlpha), 1.0);
+}`;
+
+// Final Composite (bloom + auto/manual exposure + ACES + gamma + vignette + grain)
+const FS_COMP = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uScene;
+uniform sampler2D uBloom;
+uniform float uBloomAmt;
+uniform float uExposure;
+uniform int   uAutoExp;
+uniform sampler2D uLumTex;
+uniform float uExpBias;
+uniform float uTimeSeed;
+uniform float uVignette;
+
+vec3 aces(vec3 x){
+  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+}
+void main(){
+  vec3 hdr = texture(uScene, vUv).rgb;
+  vec3 blm = texture(uBloom, vUv).rgb;
+  float expVal = uExposure;
+  if (uAutoExp == 1) {
+    // Sample 4x4 downsampled HDR log-luminance; ignore near-black sky/shadow pixels
+    float sumW = 0.0, sumLog = 0.0, maxL = 0.0;
+    for (int y = 0; y < 4; y++) {
+      for (int x = 0; x < 4; x++) {
+        vec2 lv = texelFetch(uLumTex, ivec2(x, y), 0).rg;
+        if (lv.r > 0.015) {
+          float w = 1.0 + 0.5 * sqrt(lv.r);
+          sumLog += lv.g * w;
+          sumW += w;
+        }
+        maxL = max(maxL, lv.r);
+      }
+    }
+    float avgL = sumW > 0.0 ? exp(sumLog / sumW) : 0.25;
+    float keyL = mix(avgL, max(maxL * 0.40, avgL), 0.56);
+    expVal = clamp(0.28 / max(keyL, 0.04), 0.04, 2.8) * uExpBias;
+  } else {
+    expVal = uExposure * uExpBias;
+  }
+  vec3 col = (hdr + blm * uBloomAmt) * expVal;
+  col = aces(col);
+  // Linear -> sRGB
+  vec3 lo = col * 12.92;
+  vec3 hi = 1.055 * pow(max(col, 0.0), vec3(1.0 / 2.4)) - 0.055;
+  col = mix(lo, hi, step(vec3(0.0031308), col));
+  // Subtle filmic vignette
+  vec2 d = vUv - 0.5;
+  float vig = 1.0 - dot(d, d) * uVignette;
+  col *= clamp(vig, 0.72, 1.0);
+  // Ultra-fine grain to prevent banding in deep glow
+  float gr = fract(sin(dot(vUv * 913.7 + uTimeSeed, vec2(12.9898, 78.233))) * 43758.5453);
+  col += (gr - 0.5) * 0.0045;
+  fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+}`;
+
+// ============================================================================
+// 7. WEBGL2 INITIALIZATION & PIPELINE
+// ============================================================================
+const glCanvas = document.getElementById('gl');
+const ovCanvas = document.getElementById('ov');
+const ovCtx = ovCanvas.getContext('2d');
+
+const gl = glCanvas.getContext('webgl2', {
+  antialias: false, alpha: false, preserveDrawingBuffer: true,
+  powerPreference: 'high-performance',
+});
+
+function showFatalError(msg) {
+  const b = document.getElementById('errBanner');
+  b.style.display = 'block';
+  b.innerHTML = `<h3 style="margin:0 0 8px;color:#ff8a7a;">WebGL2 初始化失败</h3><p style="margin:0;">${msg}</p>`;
+  document.getElementById('loading').classList.add('hidden');
+}
+
+if (!gl) {
+  showFatalError('当前浏览器不支持 WebGL2，请使用最新 Chrome / Edge / Firefox / Safari 打开。');
+  throw new Error('No WebGL2');
+}
+
+const hasColorBufFloat = !!gl.getExtension('EXT_color_buffer_float');
+const hasFloatLinear = !!gl.getExtension('OES_texture_float_linear');
+const hdrInternal = hasColorBufFloat ? gl.RGBA16F : gl.RGBA8;
+const hdrType = hasColorBufFloat ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE;
+const hdrFilter = (hasColorBufFloat && hasFloatLinear) ? gl.LINEAR : (hasColorBufFloat ? gl.LINEAR : gl.LINEAR);
+
+function compileShader(type, src, label) {
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+    const info = gl.getShaderInfoLog(sh);
+    console.error('Shader error in', label, info);
+    throw new Error(`Shader ${label}: ${info}`);
+  }
+  return sh;
+}
+
+function createProgram(vsSrc, fsSrc, label) {
+  const p = gl.createProgram();
+  const vs = compileShader(gl.VERTEX_SHADER, vsSrc, label + '_VS');
+  const fs = compileShader(gl.FRAGMENT_SHADER, fsSrc, label + '_FS');
+  gl.attachShader(p, vs);
+  gl.attachShader(p, fs);
+  gl.linkProgram(p);
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    const info = gl.getProgramInfoLog(p);
+    console.error('Program link error in', label, info);
+    throw new Error(`Program ${label}: ${info}`);
+  }
+  const u = {};
+  const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) {
+    const info = gl.getActiveUniform(p, i);
+    const name = info.name.replace(/\[0\]$/, '');
+    u[name] = gl.getUniformLocation(p, name);
+  }
+  return { prog: p, u };
+}
+
+let progs;
+try {
+  progs = {
+    schwDisp:  createProgram(VS_FULL, makeDispFS(false), 'schwDisp'),
+    kerrDisp:  createProgram(VS_FULL, makeDispFS(true),  'kerrDisp'),
+    schwTrace: createProgram(VS_FULL, makeTraceFS(false), 'schwTrace'),
+    kerrTrace: createProgram(VS_FULL, makeTraceFS(true),  'kerrTrace'),
+    dive:      createProgram(VS_FULL, FS_DIVE, 'dive'),
+    bbh:       createProgram(VS_FULL, FS_BBH,  'bbh'),
+    down:      createProgram(VS_QUAD, FS_DOWN, 'down'),
+    up:        createProgram(VS_QUAD, FS_UP,   'up'),
+    taa:       createProgram(VS_QUAD, FS_TAA,  'taa'),
+    comp:      createProgram(VS_QUAD, FS_COMP, 'comp'),
+  };
+} catch (err) {
+  showFatalError(String(err.message || err));
+  throw err;
+}
+
+const quadVAO = gl.createVertexArray();
+gl.bindVertexArray(quadVAO);
+gl.disable(gl.DEPTH_TEST);
+gl.depthMask(false);
+gl.disable(gl.BLEND);
+
+// Texture / FBO helpers
+function makeTex(w, h, internalFmt, fmt, type, filter) {
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, internalFmt, w, h, 0, fmt, type, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return tex;
+}
+function makeFBO(tex) {
+  const fbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return fbo;
+}
+function freeTarget(t) {
+  if (!t) return;
+  if (t.fbo) gl.deleteFramebuffer(t.fbo);
+  if (t.tex) gl.deleteTexture(t.tex);
+}
+
+let cssW = 1280, cssH = 720, dpr = 1, renderW = 1280, renderH = 720;
+let rtScene = null, rtHist = [null, null], histIdx = 0;
+let bloomDown = [], bloomUp = [];
+let rtLum = null;
+let traceResources = null;
+
+function rebuildTargets() {
+  const rect = glCanvas.getBoundingClientRect();
+  cssW = Math.max(1, Math.round(rect.width || window.innerWidth));
+  cssH = Math.max(1, Math.round(rect.height || window.innerHeight));
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  // Default canvas drawing buffer at DPR capped for crisp diagnostics
+  const cw = Math.max(1, Math.round(cssW * dpr));
+  const ch = Math.max(1, Math.round(cssH * dpr));
+  if (glCanvas.width !== cw || glCanvas.height !== ch) {
+    glCanvas.width = cw; glCanvas.height = ch;
+  }
+  if (ovCanvas.width !== cw || ovCanvas.height !== ch) {
+    ovCanvas.width = cw; ovCanvas.height = ch;
+  }
+  // Internal raytracing resolution >= 0.5x of CSS pixels
+  const nw = Math.max(160, Math.round(cssW * renderScale));
+  const nh = Math.max(90, Math.round(cssH * renderScale));
+  if (rtScene && rtScene.w === nw && rtScene.h === nh) return;
+
+  renderW = nw; renderH = nh;
+  freeTarget(rtScene);
+  rtHist.forEach(freeTarget);
+  bloomDown.forEach(freeTarget);
+  bloomUp.forEach(freeTarget);
+  freeTarget(rtLum);
+
+  const mk = (w, h, filter = gl.LINEAR) => {
+    const tex = makeTex(w, h, hdrInternal, gl.RGBA, hdrType, filter);
+    return { w, h, tex, fbo: makeFBO(tex) };
+  };
+  rtScene = mk(renderW, renderH, gl.LINEAR);
+  rtHist = [mk(renderW, renderH, gl.LINEAR), mk(renderW, renderH, gl.LINEAR)];
+
+  bloomDown = [];
+  bloomUp = [];
+  let bw = Math.max(1, renderW >> 1), bh = Math.max(1, renderH >> 1);
+  for (let i = 0; i < 5; i++) {
+    bloomDown.push(mk(bw, bh, gl.LINEAR));
+    if (i < 4) bloomUp.push(mk(bw, bh, gl.LINEAR));
+    bw = Math.max(1, bw >> 1); bh = Math.max(1, bh >> 1);
+  }
+  // 4x4 luminance target for zero-stall GPU auto exposure
+  const lumTex = makeTex(4, 4, hasColorBufFloat ? gl.RGBA16F : gl.RGBA8, gl.RGBA, hasColorBufFloat ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, gl.NEAREST);
+  rtLum = { w: 4, h: 4, tex: lumTex, fbo: makeFBO(lumTex) };
+  taaFrame = 0;
+  dirtyScene = true;
+}
+
+function getTraceTarget(nRays) {
+  const rowRays = Math.min(256, Math.max(1, nRays));
+  const rows = Math.ceil(nRays / rowRays);
+  const outW = rowRays * 2, outH = rows;
+  if (!hasColorBufFloat) return null;
+  if (traceResources && traceResources.rowRays === rowRays && traceResources.rows >= rows) {
+    return traceResources;
+  }
+  if (traceResources) {
+    gl.deleteTexture(traceResources.inTex);
+    gl.deleteTexture(traceResources.outTex);
+    gl.deleteFramebuffer(traceResources.fbo);
+  }
+  const inTex = makeTex(rowRays, rows, gl.RGBA32F, gl.RGBA, gl.FLOAT, gl.NEAREST);
+  const outTex = makeTex(outW, outH, gl.RGBA32F, gl.RGBA, gl.FLOAT, gl.NEAREST);
+  const fbo = makeFBO(outTex);
+  traceResources = { rowRays, rows, outW, outH, inTex, outTex, fbo };
+  return traceResources;
+}
+
+function uploadCommonUniforms(pr, cam, w, h, jitterX = 0, jitterY = 0) {
+  const u = pr.u;
+  const a = state.spin;
+  const rad = calcRadii(a);
+  const nt = getNTParams(a);
+  const fCam = (2 * state.camR * state.camR * state.camR) / (state.camR ** 4 + a * a * cam.pos[2] * cam.pos[2]);
+  const invSq = 1 / Math.sqrt(Math.max(1 - fCam, 1e-8));
+  const Rb = Math.max(400.0, state.rOut + 25.0);
+  const REsc = Math.max(1.05 * state.camR, 120.0);
+
+  if (u.uSpin) gl.uniform1f(u.uSpin, a);
+  if (u.uRh) gl.uniform1f(u.uRh, rad.horizon);
+  if (u.uRIsco) gl.uniform1f(u.uRIsco, rad.iscoPro);
+  if (u.uROut) gl.uniform1f(u.uROut, state.rOut);
+  if (u.uRb) gl.uniform1f(u.uRb, Rb);
+  if (u.uREsc) gl.uniform1f(u.uREsc, REsc);
+  if (u.uCamPos) gl.uniform3fv(u.uCamPos, cam.pos);
+  if (u.uCamR) gl.uniform1f(u.uCamR, state.camR);
+  if (u.uCamF) gl.uniform3fv(u.uCamF, cam.F);
+  if (u.uCamU) gl.uniform3fv(u.uCamU, cam.U);
+  if (u.uCamRgt) gl.uniform3fv(u.uCamRgt, cam.R);
+  if (u.uTanHalfFov) gl.uniform1f(u.uTanHalfFov, Math.tan(state.fovY * RAD * 0.5));
+  if (u.uAspect) gl.uniform1f(u.uAspect, cssW / cssH);
+  if (u.uInvSqrtOneMinusFCam) gl.uniform1f(u.uInvSqrtOneMinusFCam, invSq);
+  if (u.uTime) gl.uniform1f(u.uTime, state.time);
+  if (u.uTMax) gl.uniform1f(u.uTMax, state.tMax);
+  if (u.uStepK) gl.uniform1f(u.uStepK, 0.08);
+  if (u.uMaxSteps) gl.uniform1i(u.uMaxSteps, 380);
+  if (u.uDisk) gl.uniform1i(u.uDisk, state.disk ? 1 : 0);
+  if (u.uDoppler) gl.uniform1i(u.uDoppler, state.doppler ? 1 : 0);
+  if (u.uLensing) gl.uniform1i(u.uLensing, state.lensing ? 1 : 0);
+  if (u.uStars) gl.uniform1i(u.uStars, state.stars ? 1 : 0);
+  if (u.uView) gl.uniform1i(u.uView, VIEW_CODE[state.view] ?? 0);
+  if (u.uJitter) gl.uniform2f(u.uJitter, jitterX, jitterY);
+  if (u.uRenderSize) gl.uniform2f(u.uRenderSize, w, h);
+
+  if (u.uX0) {
+    gl.uniform1f(u.uX0, nt.x0);
+    gl.uniform1f(u.uX1, nt.x1);
+    gl.uniform1f(u.uX2, nt.x2);
+    gl.uniform1f(u.uX3, nt.x3);
+    gl.uniform1f(u.uC1, nt.c1);
+    gl.uniform1f(u.uC2, nt.c2);
+    gl.uniform1f(u.uC3, nt.c3);
+    gl.uniform1f(u.uFMax, nt.fMax);
+  }
+  if (u.uPartCount) {
+    const cnt = Math.min(8, particles.length);
+    gl.uniform1i(u.uPartCount, cnt);
+    if (cnt > 0) {
+      const posArr = new Float32Array(32);
+      const colArr = new Float32Array(24);
+      for (let i = 0; i < cnt; i++) {
+        const pt = particles[i];
+        const xyz = blToCart(pt.y[0], pt.y[1], pt.y[2], pt.a);
+        posArr[i*4] = xyz[0]; posArr[i*4+1] = xyz[1]; posArr[i*4+2] = xyz[2];
+        posArr[i*4+3] = Math.max(0.14, Math.min(0.42, state.camR * 0.0055));
+        const hex = pt.color;
+        colArr[i*3]   = Math.pow(parseInt(hex.slice(1,3), 16)/255, 2.2);
+        colArr[i*3+1] = Math.pow(parseInt(hex.slice(3,5), 16)/255, 2.2);
+        colArr[i*3+2] = Math.pow(parseInt(hex.slice(5,7), 16)/255, 2.2);
+      }
+      gl.uniform4fv(u.uPartPos, posArr);
+      gl.uniform3fv(u.uPartCol, colArr);
+    }
+  }
+  if (u.uHotspotOn) {
+    const spotR = Math.max(rad.iscoPro + 0.15, Math.min(state.hotspotR, state.rOut - 0.15));
+    const omegaS = 1 / (Math.pow(spotR, 1.5) + a);
+    gl.uniform1i(u.uHotspotOn, state.hotspotOn ? 1 : 0);
+    gl.uniform1f(u.uHotspotR, spotR);
+    gl.uniform1f(u.uHotspotPhi, omegaS * state.time);
+  }
+}
+
+// ============================================================================
+// 8. GPU TRACE READBACK (BH.trace — Section 6.6)
+// ============================================================================
+function gpuTrace(rays) {
+  if (!Array.isArray(rays) || rays.length === 0) return [];
+  const n = rays.length;
+  const tr = getTraceTarget(n);
+  if (!tr) throw new Error('EXT_color_buffer_float unavailable for GPU trace');
+
+  const inBuf = new Float32Array(tr.rowRays * tr.rows * 4);
+  for (let i = 0; i < n; i++) {
+    inBuf[i * 4]     = rays[i][0];
+    inBuf[i * 4 + 1] = rays[i][1];
+  }
+  gl.bindTexture(gl.TEXTURE_2D, tr.inTex);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, tr.rowRays, tr.rows, gl.RGBA, gl.FLOAT, inBuf);
+
+  const pr = state.spin <= 1e-7 ? progs.schwTrace : progs.kerrTrace;
+  const cam = getCameraBasis(state.camR, state.camIncl, state.camAz);
+  const useRows = Math.ceil(n / tr.rowRays);
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER, tr.fbo);
+  gl.viewport(0, 0, tr.outW, useRows);
+  gl.disable(gl.BLEND);
+  gl.useProgram(pr.prog);
+  uploadCommonUniforms(pr, cam, tr.outW, useRows, 0, 0);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, tr.inTex);
+  gl.uniform1i(pr.u.uRaysTex, 0);
+  gl.uniform1i(pr.u.uRayCount, n);
+  gl.uniform1i(pr.u.uTexRowRays, tr.rowRays);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  const outBuf = new Float32Array(tr.outW * useRows * 4);
+  gl.readPixels(0, 0, tr.outW, useRows, gl.RGBA, gl.FLOAT, outBuf);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+  const FATE_NAMES = ['horizon', 'disk', 'escape', 'budget'];
+  const results = new Array(n);
+  for (let i = 0; i < n; i++) {
+    const r = Math.floor(i / tr.rowRays);
+    const c = i % tr.rowRays;
+    const base0 = (r * tr.outW + c * 2) * 4;
+    const base1 = base0 + 4;
+    const fCode = Math.round(outBuf[base0]);
+    const fate = FATE_NAMES[fCode] || 'budget';
+    const item = {
+      fate,
+      nCross: Math.round(outBuf[base1 + 2]),
+      xi: outBuf[base1],
+      steps: Math.round(outBuf[base1 + 1]),
+    };
+    if (fate === 'disk') {
+      item.rHit = outBuf[base0 + 1];
+      item.phiHit = wrapDeg180(outBuf[base0 + 2]);
+      item.g = outBuf[base0 + 3];
+    } else if (fate === 'escape') {
+      item.out = [outBuf[base0 + 1], outBuf[base0 + 2], outBuf[base0 + 3]];
+    }
+    results[i] = item;
+  }
+  return results;
+}
+
+// Helper for self-check of H0 at Kerr startup (Section 7.5)
+function gpuTraceH0Max(rays) {
+  const tr = getTraceTarget(rays.length);
+  const inBuf = new Float32Array(tr.rowRays * tr.rows * 4);
+  rays.forEach((rv, i) => { inBuf[i * 4] = rv[0]; inBuf[i * 4 + 1] = rv[1]; });
+  gl.bindTexture(gl.TEXTURE_2D, tr.inTex);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, tr.rowRays, tr.rows, gl.RGBA, gl.FLOAT, inBuf);
+  const pr = state.spin <= 1e-7 ? progs.schwTrace : progs.kerrTrace;
+  const cam = getCameraBasis(state.camR, state.camIncl, state.camAz);
+  const useRows = Math.ceil(rays.length / tr.rowRays);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, tr.fbo);
+  gl.viewport(0, 0, tr.outW, useRows);
+  gl.useProgram(pr.prog);
+  uploadCommonUniforms(pr, cam, tr.outW, useRows, 0, 0);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, tr.inTex);
+  gl.uniform1i(pr.u.uRaysTex, 0);
+  gl.uniform1i(pr.u.uRayCount, rays.length);
+  gl.uniform1i(pr.u.uTexRowRays, tr.rowRays);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const outBuf = new Float32Array(tr.outW * useRows * 4);
+  gl.readPixels(0, 0, tr.outW, useRows, gl.RGBA, gl.FLOAT, outBuf);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  let maxH = 0;
+  for (let i = 0; i < rays.length; i++) {
+    const r = Math.floor(i / tr.rowRays), c = i % tr.rowRays;
+    const h0 = Math.abs(outBuf[(r * tr.outW + c * 2 + 1) * 4 + 3]);
+    if (h0 > maxH) maxH = h0;
+  }
+  return maxH;
+}
+
+// ============================================================================
+// 9. RENDERING & OVERLAYS
+// ============================================================================
+function renderFrame(forceImmediate = false) {
+  gl.bindVertexArray(quadVAO);
+  const cam = getCameraBasis(state.camR, state.camIncl, state.camAz);
+
+  // Special Mode: Binary Black Hole GW150914
+  if (state.bbhOn) {
+    renderSpecialProgram(progs.bbh, cam, (pr) => {
+      const mSum = state.bbhM1 + state.bbhM2;
+      const q = state.bbhM2 / mSum;
+      const tau = Math.max(0.004, -state.bbhTime);
+      const progT = clamp((state.bbhTime + 0.35) / 0.38, 0, 1);
+      const sep = state.bbhTime >= 0 ? 0.0 : Math.max(2.1, 11.5 * Math.pow(tau / 0.35, 0.25));
+      const freq = state.bbhTime >= 0 ? 32 : 4.5 * Math.pow(0.35 / tau, 0.375);
+      const phase = progT * progT * 28.0;
+      const merged = state.bbhTime >= 0;
+      gl.uniform1f(pr.u.uBbhPhase, phase);
+      gl.uniform1f(pr.u.uBbhSep, sep);
+      gl.uniform1f(pr.u.uBbhR1, merged ? 2.6 : 2.0 * (1 - q));
+      gl.uniform1f(pr.u.uBbhR2, merged ? 0.0 : 2.0 * q);
+      gl.uniform1f(pr.u.uBbhQ, merged ? 0.0 : q);
+      gl.uniform1f(pr.u.uBbhAmp, merged ? Math.exp(-state.bbhTime * 18.0) : clamp(0.35 + progT * 0.85, 0, 1.2));
+    });
+    ovCtx.clearRect(0, 0, ovCanvas.width, ovCanvas.height);
+    return;
+  }
+
+  // Special Mode: Dive into the Horizon
+  if (state.diveOn) {
+    renderSpecialProgram(progs.dive, cam, (pr) => {
+      gl.uniform1f(pr.u.uDiveR, state.diveR);
+    });
+    ovCtx.clearRect(0, 0, ovCanvas.width, ovCanvas.height);
+    return;
+  }
+
+  // Diagnostic Views: DIRECT to default framebuffer (no bloom, no tone map, no overlays, no vignette/grain!)
+  if (state.view !== 'physical') {
+    const pr = state.spin <= 1e-7 ? progs.schwDisp : progs.kerrDisp;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+    gl.useProgram(pr.prog);
+    uploadCommonUniforms(pr, cam, glCanvas.width, glCanvas.height, 0, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    ovCtx.clearRect(0, 0, ovCanvas.width, ovCanvas.height);
+    return;
+  }
+
+  // Physical HDR Path
+  const pr = state.spin <= 1e-7 ? progs.schwDisp : progs.kerrDisp;
+  const isAnimating = !state.paused || state.autoRotate || forceImmediate;
+  let jx = 0, jy = 0;
+  if (!isAnimating && taaFrame > 0 && taaFrame < 16) {
+    // Halton (2,3) subpixel jitter
+    const halton = (idx, base) => {
+      let f = 1, r = 0;
+      while (idx > 0) { f /= base; r += f * (idx % base); idx = Math.floor(idx / base); }
+      return r;
+    };
+    jx = halton(taaFrame, 2) - 0.5;
+    jy = halton(taaFrame, 3) - 0.5;
+  } else if (isAnimating) {
+    taaFrame = 0;
+  }
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER, rtScene.fbo);
+  gl.viewport(0, 0, rtScene.w, rtScene.h);
+  gl.useProgram(pr.prog);
+  uploadCommonUniforms(pr, cam, rtScene.w, rtScene.h, jx, jy);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  let activeTex = rtScene.tex;
+  if (taaFrame === 0) {
+    // Copy to history[histIdx] via taa alpha=1
+    const dst = rtHist[histIdx];
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fbo);
+    gl.viewport(0, 0, dst.w, dst.h);
+    gl.useProgram(progs.taa.prog);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, rtScene.tex);
+    gl.uniform1i(progs.taa.u.uCurr, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, rtHist[1 - histIdx].tex);
+    gl.uniform1i(progs.taa.u.uHist, 1);
+    gl.uniform1f(progs.taa.u.uAlpha, 1.0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    activeTex = dst.tex;
+    histIdx = 1 - histIdx;
+    taaFrame = 1;
+  } else if (!isAnimating && taaFrame < 16) {
+    const srcH = rtHist[1 - histIdx];
+    const dstH = rtHist[histIdx];
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dstH.fbo);
+    gl.viewport(0, 0, dstH.w, dstH.h);
+    gl.useProgram(progs.taa.prog);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, rtScene.tex);
+    gl.uniform1i(progs.taa.u.uCurr, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, srcH.tex);
+    gl.uniform1i(progs.taa.u.uHist, 1);
+    gl.uniform1f(progs.taa.u.uAlpha, 1.0 / (taaFrame + 1));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    activeTex = dstH.tex;
+    histIdx = 1 - histIdx;
+    taaFrame++;
+  } else {
+    activeTex = rtHist[1 - histIdx].tex;
+  }
+
+  runPostProcess(activeTex, true);
+  drawOverlays(cam);
+  dirtyScene = false;
+}
+
+function renderSpecialProgram(pr, cam, setExtra) {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, rtScene.fbo);
+  gl.viewport(0, 0, rtScene.w, rtScene.h);
+  gl.useProgram(pr.prog);
+  uploadCommonUniforms(pr, cam, rtScene.w, rtScene.h, 0, 0);
+  setExtra(pr);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  runPostProcess(rtScene.tex, false);
+}
+
+function runPostProcess(srcTex, allowAutoExp) {
+  // 1) Luminance downsample to 4x4 (always zero-stall GPU)
+  gl.useProgram(progs.down.prog);
+  let prev = { tex: srcTex, w: rtScene.w, h: rtScene.h };
+
+  // 2) Bloom downsample chain (strictly separate read/write textures!)
+  if (state.bloom) {
+    for (let i = 0; i < bloomDown.length; i++) {
+      const dst = bloomDown[i];
+      gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fbo);
+      gl.viewport(0, 0, dst.w, dst.h);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, prev.tex);
+      gl.uniform1i(progs.down.u.uTex, 0);
+      gl.uniform2f(progs.down.u.uTexel, 1 / prev.w, 1 / prev.h);
+      gl.uniform1i(progs.down.u.uThreshold, i === 0 ? 1 : 0);
+      gl.uniform1f(progs.down.u.uThreshVal, 1.35);
+      gl.uniform1i(progs.down.u.uLumMode, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      prev = dst;
+    }
+    // Bloom upsample chain (blend mip i+1 up into bloomUp[i])
+    gl.useProgram(progs.up.prog);
+    let upSrc = bloomDown[bloomDown.length - 1];
+    for (let i = bloomUp.length - 1; i >= 0; i--) {
+      const dst = bloomUp[i];
+      gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fbo);
+      gl.viewport(0, 0, dst.w, dst.h);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, upSrc.tex);
+      gl.uniform1i(progs.up.u.uTex, 0);
+      gl.uniform2f(progs.up.u.uTexel, 1 / upSrc.w, 1 / upSrc.h);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      upSrc = dst;
+    }
+  }
+
+  // Luminance 4x4 pass directly from scene (or bloomDown[2] if available)
+  gl.useProgram(progs.down.prog);
+  const lumSrc = state.bloom && bloomDown.length >= 4 ? bloomDown[3] : { tex: srcTex, w: rtScene.w, h: rtScene.h };
+  gl.bindFramebuffer(gl.FRAMEBUFFER, rtLum.fbo);
+  gl.viewport(0, 0, 4, 4);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, lumSrc.tex);
+  gl.uniform1i(progs.down.u.uTex, 0);
+  gl.uniform2f(progs.down.u.uTexel, 1 / lumSrc.w, 1 / lumSrc.h);
+  gl.uniform1i(progs.down.u.uThreshold, 0);
+  gl.uniform1i(progs.down.u.uLumMode, 1);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  // Final Composite to Default Framebuffer
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+  gl.useProgram(progs.comp.prog);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, srcTex);
+  gl.uniform1i(progs.comp.u.uScene, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, state.bloom ? bloomUp[0].tex : srcTex);
+  gl.uniform1i(progs.comp.u.uBloom, 1);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, rtLum.tex);
+  gl.uniform1i(progs.comp.u.uLumTex, 2);
+  gl.uniform1f(progs.comp.u.uBloomAmt, state.bloom ? 0.24 : 0.0);
+  gl.uniform1f(progs.comp.u.uExposure, 0.42);
+  gl.uniform1i(progs.comp.u.uAutoExp, (state.autoExp && allowAutoExp) ? 1 : 0);
+  gl.uniform1f(progs.comp.u.uExpBias, Math.pow(2, state.expBias));
+  gl.uniform1f(progs.comp.u.uTimeSeed, (state.time % 100.0) * 0.17);
+  gl.uniform1f(progs.comp.u.uVignette, 0.42);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+// ============================================================================
+// 10. 2D OVERLAYS (TRAJECTORIES, NEWTON COMPARISON, S2 & S-CLUSTER)
+// ============================================================================
+function drawOverlays(cam) {
+  const ctx = ovCtx;
+  const W = ovCanvas.width, H = ovCanvas.height;
+  ctx.clearRect(0, 0, W, H);
+  if (state.view !== 'physical' || state.diveOn || state.bbhOn) return;
+  ctx.save();
+  ctx.scale(dpr, dpr);
+
+  // Orbit Lab particle trajectories (only near BH scale so they don't clutter S2 view!)
+  if (state.camR < 600) {
+  for (const p of particles) {
+    // Newtonian comparison ellipse
+    if (state.newtonCmp && p.newt && p.newt.trail.length > 1) {
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(255, 168, 92, 0.55)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.25;
+      let started = false;
+      for (const pt of p.newt.trail) {
+        const sc = projectWorldToCSS(pt, cam, state.fovY, cssW, cssH);
+        if (!sc) { started = false; continue; }
+        if (!started) { ctx.moveTo(sc.x, sc.y); started = true; } else ctx.lineTo(sc.x, sc.y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    // GR trajectory polyline
+    if (p.trail.length > 1) {
+      ctx.beginPath();
+      ctx.strokeStyle = p.color;
+      ctx.globalAlpha = 0.72;
+      ctx.lineWidth = 1.5;
+      let started = false;
+      for (const pt of p.trail) {
+        const sc = projectWorldToCSS(pt, cam, state.fovY, cssW, cssH);
+        if (!sc) { started = false; continue; }
+        if (!started) { ctx.moveTo(sc.x, sc.y); started = true; } else ctx.lineTo(sc.x, sc.y);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1.0;
+    }
+    // Crisp marker label (the particle glow itself is raytraced and lensed in WebGL2!)
+    const cur = blToCart(p.y[0], p.y[1], p.y[2], p.a);
+    const sc = projectWorldToCSS(cur, cam, state.fovY, cssW, cssH);
+    if (sc && sc.x > -20 && sc.x < cssW + 20 && sc.y > -20 && sc.y < cssH + 20) {
+      ctx.fillStyle = p.color;
+      ctx.font = '600 10px ' + getComputedStyle(document.body).fontFamily;
+      ctx.fillText(p.label + (p.plunged ? ' (已坠入)' : ''), sc.x + 8, sc.y - 6);
+    }
+  }
+  }
+
+  // S2 & S-Cluster in Sgr A* preset (Section 3.8: North=+Z, East=-Y, Away=-X)
+  // Only render when zoomed out toward S2 orbital scale (> 1200 M) so disk view stays clean
+  if (state.preset === 'sgra' && state.showS2 && state.camR > 1200) {
+    const drawStarOrbit = (elem, color, isS2) => {
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = isS2 ? 2.0 : 1.0;
+      ctx.globalAlpha = isS2 ? 0.9 : 0.45;
+      let started = false;
+      const steps = isS2 ? 128 : 80;
+      for (let k = 0; k <= steps; k++) {
+        const yr = elem.tP + (k / steps) * elem.P;
+        const sk = calcOrbitSkyPos(elem, yr);
+        const w = [-sk.los_mas * elem.masToM, -sk.east_mas * elem.masToM, sk.north_mas * elem.masToM];
+        const sc = projectWorldToCSS(w, cam, state.fovY, cssW, cssH);
+        if (!sc) { started = false; continue; }
+        if (!started) { ctx.moveTo(sc.x, sc.y); started = true; } else ctx.lineTo(sc.x, sc.y);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      const sk = calcOrbitSkyPos(elem, state.s2Year);
+      const w = [-sk.los_mas * elem.masToM, -sk.east_mas * elem.masToM, sk.north_mas * elem.masToM];
+      const sc = projectWorldToCSS(w, cam, state.fovY, cssW, cssH);
+      if (sc && sc.x > -40 && sc.x < cssW + 40 && sc.y > -40 && sc.y < cssH + 40) {
+        ctx.beginPath();
+        ctx.fillStyle = color;
+        ctx.arc(sc.x, sc.y, isS2 ? 4.5 : 2.6, 0, TAU);
+        ctx.fill();
+        if (isS2) {
+          ctx.beginPath();
+          ctx.strokeStyle = 'rgba(255,235,160,0.65)';
+          ctx.lineWidth = 1;
+          ctx.arc(sc.x, sc.y, 9, 0, TAU);
+          ctx.stroke();
+          ctx.fillStyle = '#fff5d1';
+          ctx.font = '600 11px monospace';
+          ctx.fillText(`S2 (${sk.r_AU.toFixed(0)} AU)`, sc.x + 12, sc.y + 4);
+        } else {
+          ctx.fillStyle = color;
+          ctx.font = '10px monospace';
+          ctx.fillText(elem.name, sc.x + 6, sc.y + 3);
+        }
+      }
+    };
+    const masToM_S2 = S2_PARAMS.masToAU / S2_PARAMS.rg_AU;
+    const s2El = {
+      name: 'S2', a_mas: S2_PARAMS.a_mas, e: S2_PARAMS.e,
+      i: S2_PARAMS.i_deg, Om: S2_PARAMS.Omega_deg, om: S2_PARAMS.omega_deg,
+      P: S2_PARAMS.P_yr, tP: S2_PARAMS.tP, masToAU: S2_PARAMS.masToAU, masToM: masToM_S2,
+    };
+    drawStarOrbit(s2El, '#ffd978', true);
+    if (state.showSCluster && state.camR > 1500) {
+      const masToAU_G = 8.33;
+      const rgAU_G = (4.35e6 * CONST.RG_KM_SUN * 1000) / CONST.AU;
+      for (const s of S_CLUSTER) {
+        drawStarOrbit({
+          name: s.name, a_mas: s.a * 1000, e: s.e, i: s.i, Om: s.Om, om: s.om,
+          P: s.P, tP: s.tP, masToAU: masToAU_G, masToM: masToAU_G / rgAU_G,
+        }, s.col, false);
+      }
+    }
+    // Scale bar when zoomed out near S2 scale
+    if (state.camR > 1500) {
+      const angPerPx = (2 * Math.tan(state.fovY * RAD * 0.5)) / cssH;
+      const mPerPx = angPerPx * state.camR;
+      const auPerPx = mPerPx * S2_PARAMS.rg_AU;
+      const targetAU = auPerPx * 110;
+      const pow10 = Math.pow(10, Math.floor(Math.log10(Math.max(targetAU, 1))));
+      const niceAU = (targetAU / pow10 > 5 ? 5 : targetAU / pow10 > 2 ? 2 : 1) * pow10;
+      const barPx = niceAU / auPerPx;
+      const bx = cssW * 0.5 - barPx * 0.5, by = cssH - 84;
+      ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + barPx, by);
+      ctx.moveTo(bx, by - 4); ctx.lineTo(bx, by + 4);
+      ctx.moveTo(bx + barPx, by - 4); ctx.lineTo(bx + barPx, by + 4);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.78)'; ctx.font = '10px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`${niceAU.toFixed(0)} AU (${(niceAU / S2_PARAMS.masToAU).toFixed(0)} mas) · 北↑ 东←`, cssW * 0.5, by - 7);
+      ctx.textAlign = 'left';
+    }
+  }
+
+  ctx.restore();
+}
+
+// ============================================================================
+// 11. UI BINDING & PANELS
+// ============================================================================
+const $ = (id) => document.getElementById(id);
+
+function buildPresetGrid() {
+  const g = $('presetGrid');
+  g.innerHTML = '';
+  for (const key of ['sgra', 'm87', 'cygx1', 'gw150914', 'ton618', 'gargantua']) {
+    const p = PRESETS[key];
+    const btn = document.createElement('button');
+    btn.className = 'preset-btn';
+    btn.dataset.preset = key;
+    btn.innerHTML = `<span class="pname">${p.btnName || p.cnName}</span><span class="psub">${fmtSci(p.massSun, 2)} M☉</span>`;
+    btn.onclick = () => {
+      state.preset = key;
+      state.spin = p.defaultSpin;
+      state.camIncl = p.defaultIncl;
+      state.camR = p.defaultR;
+      state.camAz = 0;
+      state.diveOn = false; state.bbhOn = false;
+      $('diveHud').classList.remove('open');
+      syncControlsFromState();
+      refreshInfoCard();
+      if (key === 'sgra') updateS2Panel();
+      dirtyScene = true; taaFrame = 0;
+    };
+    g.appendChild(btn);
+  }
+}
+
+function refreshInfoCard() {
+  const p = PRESETS[state.preset] || PRESETS.sgra;
+  const u = calcUnits(state.preset);
+  const rad = calcRadii(state.spin);
+  const iscoOrb = calcCircularOrb(rad.iscoPro, state.spin, true);
+  const camDilation = state.spin === 0
+    ? Math.sqrt(Math.max(0, 1 - 2 / state.camR))
+    : Math.sqrt(Math.max(0, 1 - (2 * state.camR ** 3) / (state.camR ** 4 + state.spin ** 2 * (state.camR * Math.cos(state.camIncl * RAD)) ** 2)));
+
+  $('infoTitle').textContent = `物理参数 · ${p.cnName}`;
+  $('badgeTitle').textContent = `${p.cnName} · a = ${state.spin.toFixed(3)}`;
+
+  let html = '';
+  html += `<div class="kv-row"><span class="kv-k">质量 M</span><span class="kv-v">${fmtSci(p.massSun, 3)} M☉</span></div>`;
+  html += `<div class="kv-row"><span class="kv-k">引力半径 r_g</span><span class="kv-v">${fmtLength(1, u)}<span class="sub">r_s = 2M = ${fmtLength(2, u)}</span></span></div>`;
+  html += `<div class="kv-row"><span class="kv-k">引力时间 t_g</span><span class="kv-v">${fmtTime(u.tg_s)}</span></div>`;
+  html += `<div class="kv-row"><span class="kv-k">视界 r_h</span><span class="kv-v">${rad.horizon.toFixed(4)} M<span class="sub">${fmtLength(rad.horizon, u)}</span></span></div>`;
+  html += `<div class="kv-row"><span class="kv-k">光子球 r_ph±</span><span class="kv-v">${rad.photonPro.toFixed(3)} / ${rad.photonRetro.toFixed(3)} M<span class="sub">顺行 / 逆行</span></span></div>`;
+  html += `<div class="kv-row"><span class="kv-k">ISCO 顺/逆行</span><span class="kv-v">${rad.iscoPro.toFixed(3)} / ${rad.iscoRetro.toFixed(3)} M<span class="sub">${fmtLength(rad.iscoPro, u)} (顺)</span></span></div>`;
+  html += `<div class="kv-row"><span class="kv-k">ISCO 周期 (当前 a)</span><span class="kv-v">${iscoOrb.T.toFixed(2)} M<span class="sub">${fmtTime(iscoOrb.T * u.tg_s)} · a=0: ${fmtTime(u.iscoPeriod_s)}</span></span></div>`;
+  html += `<div class="kv-row"><span class="kv-k">相机处时间膨胀</span><span class="kv-v">√(1−f) = ${camDilation.toFixed(4)}<span class="sub">R_c=${state.camR >= 1000 ? state.camR.toFixed(0) : state.camR.toFixed(1)} M, i=${state.camIncl.toFixed(1)}°</span></span></div>`;
+  if (u.shadow_uas !== null) {
+    const shStr = u.shadow_uas < 0.01 ? u.shadow_uas.toExponential(2) : u.shadow_uas.toFixed(1);
+    html += `<div class="kv-row"><span class="kv-k">阴影角直径 (a=0)</span><span class="kv-v">${shStr} μas${p.eht ? `<span class="sub">EHT 亮环: ${p.eht}</span>` : ''}</span></div>`;
+  } else {
+    html += `<div class="kv-row"><span class="kv-k">距离 / 角直径</span><span class="kv-v">${p.distLabel}</span></div>`;
+  }
+  if (state.preset === 'sgra') {
+    const s2 = calcS2(state.s2Year);
+    const rs = calcS2Redshift(state.s2Year);
+    html += `<div class="sec-title"><span>S2 恒星 (${state.s2Year.toFixed(2)})</span></div>`;
+    html += `<div class="kv-row"><span class="kv-k">距银心 r</span><span class="kv-v">${s2.r_AU.toFixed(1)} AU<span class="sub">${rs.r_M.toFixed(0)} M</span></span></div>`;
+    html += `<div class="kv-row"><span class="kv-k">史瓦西进动</span><span class="kv-v">12.17′ / 圈<span class="sub">GRAVITY 2020: 1.10±0.19×</span></span></div>`;
+    html += `<div class="kv-row"><span class="kv-k">相对论红移</span><span class="kv-v">${rs.total_kms.toFixed(1)} km/s<span class="sub">v=${rs.v_kms.toFixed(0)} km/s</span></span></div>`;
+  }
+  html += `<div style="font-size:9.5px;color:var(--text-dim);margin-top:6px;">${p.note}</div>`;
+  $('infoBody').innerHTML = html;
+
+  // Non-physical warning badge
+  const nonPhys = !state.doppler || !state.lensing;
+  $('nonPhysBadge').style.display = nonPhys ? 'inline-block' : 'none';
+  if (nonPhys) {
+    $('nonPhysBadge').textContent = !state.lensing && !state.doppler ? '非物理: 无透镜+g≡1' : (!state.lensing ? '非物理: 无透镜' : '非物理: g≡1');
+  }
+  // Highlight active preset
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === state.preset));
+  $('orbCircSpin').textContent = `a = ${state.spin.toFixed(3)}`;
+}
+
+function syncControlsFromState() {
+  $('rngSpin').value = state.spin; $('valSpin').textContent = state.spin.toFixed(3);
+  $('rngROut').value = clamp(state.rOut, 8, 40); $('valROut').textContent = state.rOut.toFixed(1);
+  $('rngTMax').value = state.tMax; $('valTMax').textContent = `${Math.round(state.tMax)} K`;
+  $('chkAutoExp').checked = state.autoExp;
+  $('rngExp').value = state.expBias; $('valExp').textContent = (state.expBias >= 0 ? '+' : '') + state.expBias.toFixed(2);
+  $('btnPlay').textContent = state.paused ? '播放' : '暂停';
+  $('btnAutoRot').classList.toggle('active', state.autoRotate);
+
+  document.querySelectorAll('#toggleRow button').forEach(b => {
+    const k = b.dataset.tog;
+    b.classList.toggle('active', !!state[k]);
+  });
+  document.querySelectorAll('#viewRow button').forEach(b => {
+    b.classList.toggle('active', b.dataset.view === state.view);
+  });
+  const dh = $('diagHint');
+  if (state.view === 'physical') dh.classList.remove('open');
+  else {
+    const labels = {
+      grid: '诊断视图: 经纬网格 (每15°；无泛光/色调映射/叠加层；视界纯黑)',
+      checker: '诊断视图: 固定 (r,φ) 棋盘格 (1M×30°；无转动与红移)',
+      gmap: '诊断视图: 物理红移 g 伪彩色 (蓝=蓝移 g>1，红=红移 g<1，白=1)',
+      steps: '诊断视图: 积分步数灰度图 (越亮步数越多)',
+    };
+    dh.textContent = labels[state.view]; dh.classList.add('open');
+  }
+  refreshInfoCard();
+}
+
+function updateParticleUI() {
+  $('pCount').textContent = String(particles.length);
+  const left = $('leftParticleList');
+  const orb = $('orbList');
+  if (particles.length === 0) {
+    left.innerHTML = `<div style="color:var(--text-dim);font-size:10px;">可在轨道实验室添加粒子（光线追踪引力透镜化）</div>`;
+    if (orb) orb.innerHTML = '';
+    return;
+  }
+  left.innerHTML = '';
+  if (orb) orb.innerHTML = '';
+  for (const p of particles) {
+    const mkRow = () => {
+      const div = document.createElement('div');
+      div.className = 'plist-item';
+      div.innerHTML = `
+        <span class="pdot" style="background:${p.color};"></span>
+        <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.label} · r=${p.y[0].toFixed(2)}M ${p.plunged ? '⚠' : `(${p.orbits}圈)`}</span>
+        <span style="font-family:var(--mono);font-size:9.5px;color:var(--text-dim);">τ=${p.tau.toFixed(1)}</span>
+        <button class="icon-btn danger" data-del="${p.id}">×</button>`;
+      div.querySelector('button').onclick = () => {
+        particles = particles.filter(q => q.id !== p.id);
+        updateParticleUI(); drawEffectivePotential(); dirtyScene = true; taaFrame = 0;
+      };
+      return div;
+    };
+    left.appendChild(mkRow());
+    if (orb) orb.appendChild(mkRow());
+  }
+  if (particles.length > 0 && $('winOrbit').classList.contains('open')) {
+    const p = particles[particles.length - 1];
+    $('orbMetrics').innerHTML = `
+      <div class="kv-row"><span class="kv-k">最新粒子 ${p.label}</span><span class="kv-v">E=${p.E.toFixed(5)} · L=${p.L.toFixed(4)}</span></div>
+      <div class="kv-row"><span class="kv-k">当前 r / 圈数</span><span class="kv-v">${p.y[0].toFixed(3)} M · ${p.orbits} 圈${p.plunged ? ' (已坠入)' : ''}</span></div>
+      <div class="kv-row"><span class="kv-k">固有时 τ / 坐标时 t</span><span class="kv-v">${p.tau.toFixed(2)} M / ${p.y[3].toFixed(2)} M</span></div>
+      <div class="kv-row"><span class="kv-k">累计进动角</span><span class="kv-v">${p.totalPrecessDeg.toFixed(2)}°</span></div>`;
+  }
+}
+
+// Effective Potential Canvas (Section 6.3)
+function drawEffectivePotential() {
+  const cv = $('potCanvas');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#050811'; ctx.fillRect(0, 0, W, H);
+
+  const p = particles[particles.length - 1];
+  const a = p ? p.a : state.spin;
+  const E = p ? p.E : 0.966;
+  const L = p ? p.L : 3.849;
+  const rCur = p ? p.y[0] : 10;
+  const thCur = p ? p.y[1] : PI / 2;
+  const pthCur = p ? p.y[5] : 0;
+  const ct = Math.cos(thCur), st2 = Math.max(Math.sin(thCur) ** 2, 1e-4);
+  const Q = pthCur * pthCur + ct * ct * (a * a * (1 - E * E) + (L * L) / st2);
+  const Ltot2 = L * L + Q;
+  const rh = calcRadii(a).horizon;
+
+  const rMin = rh, rMax = Math.max(30, rCur * 1.9);
+  const v2Min = 0.72, v2Max = Math.max(1.12, E * E + 0.08);
+  const pad = { l: 52, r: 16, t: 18, b: 30 };
+  const xOf = (r) => pad.l + ((r - rMin) / (rMax - rMin)) * (W - pad.l - pad.r);
+  const yOf = (v2) => H - pad.b - ((v2 - v2Min) / (v2Max - v2Min)) * (H - pad.t - pad.b);
+
+  // Effective potential V^2(r) (exact Schwarzschild / Kerr equatorial + Carter Q)
+  const evalV2 = (r) => {
+    if (a < 1e-6) return (1 - 2 / r) * (1 + Ltot2 / (r * r));
+    // Exact Kerr turning-point quadratic root for E_+(r)
+    const A = r * (r * r + a * a) + 2 * a * a;
+    const B = -4 * a * L;
+    const Del = r * r - 2 * r + a * a;
+    const C = -r * Del - (r - 2) * L * L - Del * Q / Math.max(r, 0.1);
+    const disc = B * B - 4 * A * C;
+    if (disc < 0) return 0;
+    const ep = (-B + Math.sqrt(disc)) / (2 * A);
+    return ep * ep;
+  };
+
+  // Grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const v = v2Min + (v2Max - v2Min) * i / 4;
+    const y = yOf(v);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillStyle = 'rgba(186,198,218,0.68)'; ctx.font = '18px monospace';
+    ctx.fillText(Math.sqrt(Math.max(0, v)).toFixed(2), 4, y + 6);
+  }
+  for (let i = 0; i <= 5; i++) {
+    const r = rMin + (rMax - rMin) * i / 5;
+    const x = xOf(r);
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+    ctx.fillStyle = 'rgba(186,198,218,0.68)'; ctx.font = '17px monospace';
+    ctx.fillText(r.toFixed(0) + 'M', x - 12, H - 8);
+  }
+
+  // Curve + shaded forbidden area
+  ctx.beginPath();
+  for (let i = 0; i <= 240; i++) {
+    const r = rMin + 0.02 + (rMax - rMin - 0.02) * i / 240;
+    const x = xOf(r), y = clamp(yOf(evalV2(r)), pad.t, H - pad.b);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#7ec4ff'; ctx.lineWidth = 2.6; ctx.stroke();
+  ctx.lineTo(W - pad.r, H - pad.b); ctx.lineTo(pad.l, H - pad.b); ctx.closePath();
+  ctx.fillStyle = 'rgba(126,196,255,0.12)'; ctx.fill();
+
+  // Energy line E^2
+  const ey = clamp(yOf(E * E), pad.t, H - pad.b);
+  ctx.beginPath(); ctx.setLineDash([7, 6]);
+  ctx.moveTo(pad.l, ey); ctx.lineTo(W - pad.r, ey);
+  ctx.strokeStyle = '#ff9c5a'; ctx.lineWidth = 2.0; ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#ffbe8a'; ctx.font = '17px monospace';
+  ctx.fillText(`E=${E.toFixed(4)}`, W - 155, Math.max(pad.t + 16, ey - 8));
+
+  // Particle dot
+  const px = xOf(clamp(rCur, rMin, rMax));
+  ctx.beginPath(); ctx.arc(px, ey, 7, 0, TAU);
+  ctx.fillStyle = p ? p.color : '#6ef5ff'; ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = 'rgba(220,235,255,0.85)'; ctx.font = '17px sans-serif';
+  ctx.fillText(a < 1e-6 ? 'V = √[(1−2/r)(1+L²/r²)]' : '克尔有效势根 V₊(r)', pad.l + 8, pad.t + 18);
+}
+
+// S2 Panel & Redshift Plot
+function updateS2Panel() {
+  const s = calcS2(state.s2Year);
+  const rs = calcS2Redshift(state.s2Year);
+  const precArcmin = ((4 * Math.sqrt(S2_PARAMS.p_M / (S2_PARAMS.p_M - 6 + 2 * S2_PARAMS.e)) * ellipK(4 * S2_PARAMS.e / (S2_PARAMS.p_M - 6 + 2 * S2_PARAMS.e))) - 2 * PI) * DEG * 60;
+  $('valS2Year').textContent = state.s2Year.toFixed(2);
+  $('rngS2Year').value = state.s2Year;
+  $('s2Stats').innerHTML = `
+    <div class="kv-row"><span class="kv-k">天球位置 (开普勒)</span><span class="kv-v">ΔRA=${s.east_mas >= 0 ? '+' : ''}${s.east_mas.toFixed(2)} mas, ΔDec=${s.north_mas >= 0 ? '+' : ''}${s.north_mas.toFixed(2)} mas</span></div>
+    <div class="kv-row"><span class="kv-k">距银心 r</span><span class="kv-v">${s.r_AU.toFixed(2)} AU (${rs.r_M.toFixed(0)} M)</span></div>
+    <div class="kv-row"><span class="kv-k">轨道速度 / 相对论红移</span><span class="kv-v">${rs.v_kms.toFixed(0)} km/s · +${rs.total_kms.toFixed(1)} km/s</span></div>
+    <div class="kv-row"><span class="kv-k">每圈进动 / 下次过近心</span><span class="kv-v">${precArcmin.toFixed(2)}′ · 2034.42</span></div>`;
+
+  const cv = $('s2Canvas');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#050811'; ctx.fillRect(0, 0, W, H);
+  const y0 = 2010, y1 = 2036, maxR = 230;
+  const pad = { l: 50, r: 14, t: 14, b: 26 };
+  const xOf = (y) => pad.l + ((y - y0) / (y1 - y0)) * (W - pad.l - pad.r);
+  const yOf = (v) => H - pad.b - (v / maxR) * (H - pad.t - pad.b);
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  for (let v = 0; v <= 200; v += 100) {
+    ctx.beginPath(); ctx.moveTo(pad.l, yOf(v)); ctx.lineTo(W - pad.r, yOf(v)); ctx.stroke();
+    ctx.fillStyle = 'rgba(186,198,218,0.65)'; ctx.font = '16px monospace'; ctx.fillText(v + '', 10, yOf(v) + 5);
+  }
+  ctx.beginPath();
+  for (let k = 0; k <= 160; k++) {
+    const yr = y0 + (y1 - y0) * k / 160;
+    const z = calcS2Redshift(yr).total_kms;
+    const x = xOf(yr), y = yOf(z);
+    if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#ffd978'; ctx.lineWidth = 2.4; ctx.stroke();
+  // Marker for current year
+  const cy = clamp(state.s2Year, y0, y1);
+  ctx.beginPath(); ctx.arc(xOf(cy), yOf(calcS2Redshift(cy).total_kms), 6, 0, TAU);
+  ctx.fillStyle = '#ff6f5e'; ctx.fill();
+  ctx.fillStyle = 'rgba(220,234,252,0.8)'; ctx.font = '16px monospace';
+  ctx.fillText('2018.38 (≈200 km/s)', xOf(2018.38) - 70, 26);
+  ctx.fillText('2010', pad.l, H - 6); ctx.fillText('2036', W - 56, H - 6);
+}
+
+// Hotspot Light Curve Plot
+function updateHotspotPanel() {
+  const rad = calcRadii(state.spin);
+  const r = clamp(state.hotspotR, rad.iscoPro + 0.15, state.rOut - 0.15);
+  const orb = calcCircularOrb(r, state.spin, true);
+  const u = calcUnits(state.preset);
+  $('valSpotR').textContent = `${r.toFixed(1)} M`;
+  const phi = orb.omega * state.time;
+  const gApprox = orb.valid ? Math.sqrt(Math.max(0, 1 - 3 / r + 2 * state.spin * Math.pow(r, -1.5))) / (1 + (state.spin - r * Math.sin(state.camIncl * RAD) * Math.sin(phi)) * Math.pow(r, -1.5)) : 1;
+  // Estimate flux modulation from Doppler + beaming (T^4 approximation for sparkline preview)
+  if (state.hotspotOn && !state.paused) {
+    const flux = Math.pow(clamp(gApprox, 0.25, 2.5), 3.6);
+    lastLC.push({ t: state.time, phi: ((phi % TAU) + TAU) % TAU, flux, g: gApprox });
+    if (lastLC.length > 180) lastLC.shift();
+  }
+  $('spotStats').innerHTML = `
+    <div class="kv-row"><span class="kv-k">轨道周期 T = 2π(r^1.5+a)</span><span class="kv-v">${orb.T.toFixed(2)} M (${fmtTime(orb.T * u.tg_s)})</span></div>
+    <div class="kv-row"><span class="kv-k">角速度 Ω / 钟慢因子 1/u^t</span><span class="kv-v">${orb.omega.toFixed(5)} rad/M · ${(1/orb.ut).toFixed(4)}</span></div>
+    <div class="kv-row"><span class="kv-k">当前相位 / 估算红移 g</span><span class="kv-v">${((((phi*DEG)%360)+360)%360).toFixed(1)}° · g ≈ ${gApprox.toFixed(3)}</span></div>`;
+
+  const cv = $('lcCanvas');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#050811'; ctx.fillRect(0, 0, W, H);
+  // Draw theoretical 1-period curve
+  const pad = { l: 42, r: 14, t: 14, b: 24 };
+  let maxF = 1.0, minF = 1.0;
+  const pts = [];
+  for (let k = 0; k <= 120; k++) {
+    const ph = (k / 120) * TAU;
+    const g = orb.valid ? Math.sqrt(Math.max(0, 1 - 3 / r + 2 * state.spin * Math.pow(r, -1.5))) / (1 + (state.spin - r * Math.sin(state.camIncl * RAD) * Math.sin(ph)) * Math.pow(r, -1.5)) : 1;
+    // Include approximate gravitational lensing spike when behind BH (ph near PI)
+    const behind = Math.exp(-Math.pow((ph - PI) / 0.35, 2)) * 0.55 * Math.sin(state.camIncl * RAD);
+    const f = Math.pow(clamp(g, 0.25, 2.5), 3.6) * (1 + behind);
+    pts.push({ ph, f });
+    if (f > maxF) maxF = f;
+    if (f < minF) minF = f;
+  }
+  const xOf = (ph) => pad.l + (ph / TAU) * (W - pad.l - pad.r);
+  const yOf = (f) => H - pad.b - ((f - minF * 0.85) / Math.max(maxF * 1.12 - minF * 0.85, 0.1)) * (H - pad.t - pad.b);
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.beginPath(); ctx.moveTo(pad.l, yOf(1)); ctx.lineTo(W - pad.r, yOf(1)); ctx.stroke();
+  ctx.beginPath();
+  pts.forEach((pt, i) => { const x = xOf(pt.ph), y = yOf(pt.f); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.strokeStyle = '#7ec4ff'; ctx.lineWidth = 2.4; ctx.stroke();
+  // Live phase dot
+  const pMod = ((phi % TAU) + TAU) % TAU;
+  const curG = orb.valid ? Math.sqrt(Math.max(0, 1 - 3 / r + 2 * state.spin * Math.pow(r, -1.5))) / (1 + (state.spin - r * Math.sin(state.camIncl * RAD) * Math.sin(pMod)) * Math.pow(r, -1.5)) : 1;
+  const curF = Math.pow(clamp(curG, 0.25, 2.5), 3.6) * (1 + Math.exp(-Math.pow((pMod - PI) / 0.35, 2)) * 0.55 * Math.sin(state.camIncl * RAD));
+  ctx.beginPath(); ctx.arc(xOf(pMod), yOf(curF), 6.5, 0, TAU);
+  ctx.fillStyle = '#ff9c5a'; ctx.fill();
+  ctx.fillStyle = 'rgba(186,198,218,0.75)'; ctx.font = '15px monospace';
+  ctx.fillText(`调制比 ${(maxF / Math.max(minF, 1e-4)).toFixed(1)}×`, pad.l + 8, 26);
+  ctx.fillText('0°', pad.l, H - 5); ctx.fillText('180° (背后透镜)', W * 0.5 - 50, H - 5); ctx.fillText('360°', W - 44, H - 5);
+}
+
+// GW150914 Chirp Panel & WebAudio Synthesizer
+function calcGWChirp() {
+  const m1 = Math.max(1, Number($('inGWM1').value) || 35.6);
+  const m2 = Math.max(1, Number($('inGWM2').value) || 30.6);
+  const z  = Math.max(0, Number($('inGWZ').value) || 0.09);
+  state.bbhM1 = m1; state.bbhM2 = m2; state.bbhZ = z;
+  const mcSrc = Math.pow(m1 * m2, 0.6) / Math.pow(m1 + m2, 0.2);
+  const mcDet = mcSrc * (1 + z);
+  const fOf = (tau, mc) => (1 / PI) * Math.pow(5 / (256 * tau), 3 / 8) * Math.pow(mc * CONST.TG_S_SUN, -5 / 8);
+  const tauOf = (f, mc) => (5 / 256) * Math.pow(PI * f, -8 / 3) * Math.pow(mc * CONST.TG_S_SUN, -5 / 3);
+  return {
+    m1, m2, z, mcSrc, mcDet,
+    fSrc01: fOf(0.1, mcSrc), tauSrc35: tauOf(35, mcSrc),
+    fDet01: fOf(0.1, mcDet), tauDet35: tauOf(35, mcDet),
+    fOf, tauOf,
+  };
+}
+
+function updateGWPanel() {
+  const g = calcGWChirp();
+  $('gwStats').innerHTML = `
+    <div class="kv-row"><span class="kv-k">源系啁啾质量 M_c</span><span class="kv-v">${g.mcSrc.toFixed(2)} M☉<span class="sub">f(0.1s)=${g.fSrc01.toFixed(2)} Hz · τ(35Hz)=${g.tauSrc35.toFixed(3)} s</span></span></div>
+    <div class="kv-row"><span class="kv-k">探测器系 (1+z)M_c</span><span class="kv-v">${g.mcDet.toFixed(2)} M☉<span class="sub">f(0.1s)=${g.fDet01.toFixed(2)} Hz · τ(35Hz)=${g.tauDet35.toFixed(3)} s</span></span></div>`;
+
+  const cv = $('gwCanvas');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#050811'; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.beginPath(); ctx.moveTo(0, H * 0.5); ctx.lineTo(W, H * 0.5); ctx.stroke();
+
+  const tStart = -0.25, tEnd = 0.04;
+  ctx.beginPath();
+  let phase = 0;
+  const N = 600;
+  for (let i = 0; i <= N; i++) {
+    const t = tStart + (tEnd - tStart) * i / N;
+    const dt = (tEnd - tStart) / N;
+    let f, amp;
+    if (t < -0.002) {
+      f = Math.min(250, g.fOf(-t, g.mcDet));
+      amp = Math.min(1.0, Math.pow(0.015 / (-t), 0.25));
+    } else {
+      f = 250;
+      amp = Math.exp(-Math.max(0, t + 0.002) * 140);
+    }
+    phase += TAU * f * dt;
+    const x = (i / N) * W;
+    const y = H * 0.5 - Math.sin(phase) * amp * (H * 0.42);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#6ec8ff'; ctx.lineWidth = 2.2; ctx.stroke();
+  if (state.bbhOn) {
+    const mx = ((state.bbhTime - tStart) / (tEnd - tStart)) * W;
+    ctx.beginPath(); ctx.moveTo(mx, 0); ctx.lineTo(mx, H);
+    ctx.strokeStyle = '#ff9c5a'; ctx.lineWidth = 1.6; ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(186,198,218,0.75)'; ctx.font = '15px monospace';
+  ctx.fillText('−0.25s', 8, H - 8); ctx.fillText('并合 t=0', W * 0.80, H - 8);
+}
+
+function playGWChirpAudio() {
+  const g = calcGWChirp();
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+  const ctx = new AudioCtx();
+  const dur = 0.85;
+  const sr = ctx.sampleRate;
+  const buf = ctx.createBuffer(1, Math.floor(sr * dur), sr);
+  const data = buf.getChannelData(0);
+  // Time-stretched ×3 slightly so human ear hears the chirp crisply (~90–750 Hz)!
+  let ph = 0;
+  for (let i = 0; i < data.length; i++) {
+    const t = -0.35 + (i / sr) * 0.45;
+    let f, amp;
+    if (t < -0.002) {
+      f = Math.min(250, g.fOf(-t, g.mcDet)) * 3.0;
+      amp = Math.min(1.0, Math.pow(0.015 / (-t), 0.25));
+    } else {
+      f = 250 * 3.0;
+      amp = Math.exp(-Math.max(0, t + 0.002) * 120);
+    }
+    ph += (TAU * f) / sr;
+    const fade = Math.min(1, i / (sr * 0.03)) * Math.min(1, (data.length - i) / (sr * 0.05));
+    data[i] = Math.sin(ph) * amp * fade * 0.35;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf; src.connect(ctx.destination); src.start();
+  src.onended = () => ctx.close();
+}
+
+// Dive Mode Physics Update
+function updateDiveHUD() {
+  const u = calcUnits(state.preset);
+  const r = clamp(state.diveR, 0.25, 25);
+  const r0 = Math.max(r + 0.01, state.diveR0);
+  const beta = Math.min(2.8, Math.sqrt(2 / r));
+  // Exact cycloid free-fall remaining proper time from rest at r0 (or Painleve-Gullstrand from inf)
+  const cosEta = clamp((2 * r) / r0 - 1, -1, 1);
+  const eta = Math.acos(cosEta);
+  const tauDone = Math.pow(r0 / 2, 1.5) * (eta + Math.sin(eta));
+  const tauTotal = PI * Math.pow(r0 / 2, 1.5);
+  const tauRemM = Math.max(0, tauTotal - tauDone);
+  const boundM = PI;
+  // Tidal acceleration gradient 2GM/r^3 across 2m body in Earth g
+  const r_m = r * u.rg_km * 1000;
+  const tidalG = (2 * CONST.C * CONST.C * 2.0) / (r * r * r * (u.rg_km * 1000) ** 2 * CONST.G0);
+
+  $('diveR').textContent = `${r.toFixed(2)} M`;
+  $('diveTauRem').textContent = fmtTime(tauRemM * u.tg_s);
+  $('diveBound').textContent = fmtTime(boundM * u.tg_s);
+  $('diveTidal').textContent = tidalG > 1e5 ? `${tidalG.toExponential(1)} g` : `${tidalG.toFixed(tidalG < 1 ? 4 : 1)} g`;
+  $('diveSpeed').textContent = `β = ${beta.toFixed(2)} c`;
+  $('rngDiveR').value = r;
+  $('divePhase').textContent = r > 3 ? '光子球外下落' : (r > 2 ? '穿越光子球！' : '⚠ 已越过视界 (r < 2M)');
+}
+
+// ============================================================================
+// 12. SELF-CHECK SUITE (SECTIONS 6.4 & 8.2, GROUPS A–G, ALL LIVE-COMPUTED!)
+// ============================================================================
+function runSelfCheck() {
+  const saved = BH.get();
+  const rows = [];
+  const push = (grp, name, exp, meas, ok) => rows.push({ grp, name, expected: `${grp}: ${exp}`, measured: meas, pass: !!ok });
+
+  const findEdgeX = (targetY, side, tol = 1e-4) => {
+    let lo, hi;
+    if (state.camR >= 500) {
+      lo = side === 'left' ? -0.01 : 0.0;
+      hi = side === 'left' ? 0.0 : 0.01;
+    } else if (state.camR >= 25) {
+      lo = side === 'left' ? -0.3 : 0.0;
+      hi = side === 'left' ? 0.0 : 0.3;
+    } else if (state.camR >= 9) {
+      lo = side === 'left' ? -0.8 : 0.0;
+      hi = side === 'left' ? 0.0 : 0.8;
+    } else {
+      lo = side === 'left' ? -1.4 : 0.0;
+      hi = side === 'left' ? 0.0 : 1.4;
+    }
+    // Coarse scan first if wide
+    let a = lo, b = hi;
+    for (let it = 0; it < 20; it++) {
+      const m = 0.5 * (a + b);
+      const f = gpuTrace([[m, targetY]])[0].fate;
+      const inShadow = (f === 'horizon');
+      if (side === 'left') { if (inShadow) b = m; else a = m; }
+      else { if (inShadow) a = m; else b = m; }
+      if (Math.abs(b - a) < tol) break;
+    }
+    return 0.5 * (a + b);
+  };
+
+  try {
+    // Group A: Schwarzschild Shadow
+    BH.set({ spin: 0, camR: 30, camIncl: 90, camAz: 0, disk: false, lensing: true });
+    const sh30 = findEdgeX(0, 'right', 1e-5);
+    push('A', '史瓦西阴影 tanX (Rc=30)', '0.16973', sh30.toFixed(5), Math.abs(sh30 - 0.16973) < 0.0012);
+
+    BH.set({ spin: 0, camR: 6, camIncl: 90, camAz: 0, disk: false, lensing: true });
+    const sh6 = findEdgeX(0, 'right', 1e-4);
+    push('A', '史瓦西阴影 tanX (Rc=6)', '1.00000 (45°)', sh6.toFixed(5), Math.abs(sh6 - 1.0) < 0.006);
+
+    BH.set({ spin: 0, camR: 1000, camIncl: 90, camAz: 0, disk: false, lensing: true });
+    const sh1000 = findEdgeX(0, 'right', 1e-6);
+    push('A', '史瓦西阴影 tanX (Rc=1000)', '0.005191', sh1000.toFixed(6), Math.abs(sh1000 - 0.005191) < 0.00004);
+
+    // Group B: Schwarzschild Deflection (b=10 from Rc=1000) — angle between d_in and out!
+    BH.set({ spin: 0, camR: 1000, camIncl: 90, camAz: 0, disk: false, lensing: true });
+    const tx10 = 10 / 1000;
+    const dIn10 = [-1 / Math.hypot(1, tx10), tx10 / Math.hypot(1, tx10), 0];
+    const b10 = gpuTrace([[tx10, 0]])[0];
+    const defl10 = b10.fate === 'escape' ? Math.acos(clamp(dIn10[0]*b10.out[0] + dIn10[1]*b10.out[1] + dIn10[2]*b10.out[2], -1, 1)) * DEG : NaN;
+    push('B', '光线偏折角 (b=10 M)', '33.83°', defl10.toFixed(2) + '°', Math.abs(defl10 - 33.83) < 0.2);
+
+    // Group C: Kerr Shadow & H=0
+    BH.set({ spin: 0.9, camR: 1000, camIncl: 90, camAz: 0, disk: false, lensing: true });
+    const kL = findEdgeX(0, 'left', 1e-6) * 1000;
+    const kR = findEdgeX(0, 'right', 1e-6) * 1000;
+    push('C', '克尔阴影 左/右 (a=0.9, i=90°)', '−2.842 / +6.825', `${kL.toFixed(3)} / +${kR.toFixed(3)}`, Math.abs(kL - (-2.842)) < 0.08 && Math.abs(kR - 6.825) < 0.08);
+
+    const h0 = gpuTraceH0Max([[-0.3, 0.2], [0, 0], [0.4, -0.3]]);
+    push('C', '克尔起步哈密顿量 max|H₀|', '< 1e-5', h0.toExponential(2), h0 < 1e-5);
+
+    // Group D: Standard K1/K2 Rays + Secondary Image
+    BH.set({ spin: 0, camR: 30, camIncl: 80, camAz: 0, disk: true, rOut: 20, lensing: true });
+    const k1 = gpuTrace([[-0.22, 0.08], [0.22, 0.08]]);
+    push('D', 'K1 左 (−0.22,0.08) r/g', '6.673 / 1.1967', `${k1[0].rHit?.toFixed(3)} / ${k1[0].g?.toFixed(4)}`,
+      k1[0].fate === 'disk' && Math.abs(k1[0].rHit - 6.673) < 0.05 && Math.abs(k1[0].g - 1.1967) < 0.01);
+    push('D', 'K1 右 (+0.22,0.08) r/g', '6.673 / 0.5376', `${k1[1].rHit?.toFixed(3)} / ${k1[1].g?.toFixed(4)}`,
+      k1[1].fate === 'disk' && Math.abs(k1[1].rHit - 6.673) < 0.05 && Math.abs(k1[1].g - 0.5376) < 0.01);
+
+    BH.set({ spin: 0.9, camR: 30, camIncl: 75, camAz: 0, disk: true, rOut: 20, lensing: true });
+    const k2 = gpuTrace([[-0.22, 0.0], [0.22, 0.08]]);
+    push('D', 'K2 左 (−0.22,0.00) r/g', '5.646 / 1.3184', `${k2[0].rHit?.toFixed(3)} / ${k2[0].g?.toFixed(4)}`,
+      k2[0].fate === 'disk' && Math.abs(k2[0].rHit - 5.646) < 0.08 && Math.abs(k2[0].g - 1.3184) < 0.015);
+
+    BH.set({ spin: 0, camR: 30, camIncl: 85, camAz: 0, disk: true, rOut: 12, lensing: true });
+    const k4 = gpuTrace([[0, -0.22]])[0];
+    push('D', '次级像 K4 (0,−0.22) nCross=2', 'r=7.929, g=0.7884', `n=${k4.nCross}, r=${k4.rHit?.toFixed(3)}, g=${k4.g?.toFixed(4)}`,
+      k4.fate === 'disk' && k4.nCross === 2 && Math.abs(k4.rHit - 7.929) < 0.08 && Math.abs(k4.g - 0.7884) < 0.015);
+
+    // Group E: Einstein Ring (a=0, Rc=30, back direction out=(-1,0,0))
+    BH.set({ spin: 0, camR: 30, camIncl: 90, camAz: 0, disk: false, lensing: true });
+    const er = gpuTrace([[Math.tan(23.71 * RAD), 0]])[0];
+    const erAng = er.fate === 'escape' ? Math.acos(clamp(-er.out[0], -1, 1)) * DEG : 999;
+    push('E', '爱因斯坦环角半径 (Rc=30, 23.71°)', 'out≈(−1,0,0) (Δ<1°)', `偏离 ${erAng.toFixed(2)}°`, erAng < 1.2);
+
+    // Group F: Massive Particles
+    const orb1 = computeOrbitAPI({ spin: 0, E: 0.966092, L: 3.849002, r0: 10 });
+    push('F', '史瓦西进动 (p=10, e=0.5)', 'Δφ=576.12°', `${orb1.dphiDeg?.toFixed(2)}°`, orb1.ok && Math.abs(orb1.dphiDeg - 576.12) < 0.1);
+
+    const orbK = computeOrbitAPI({ spin: 0.9, E: 0.952758226, L: 3.457299, r0: 10, theta0: 90, pTheta: 0.35 });
+    push('F', '克尔交点进动 (a=0.9, p_θ=0.35)', '377.05°', `${orbK.nodalDeg?.toFixed(2)}°`, orbK.ok && Math.abs(orbK.nodalDeg - 377.05) < 0.15);
+
+    const orbFF = computeOrbitAPI({ spin: 0, E: 0.8944272, L: 0, r0: 10, prSign: -1 });
+    push('F', '自由落体 r=10→2.01 固有时', '33.68 M', `${orbFF.tauPlunge?.toFixed(2)} M`, orbFF.ok && orbFF.plunge && Math.abs(orbFF.tauPlunge - 33.68) < 0.15);
+
+    // Group G: Real Objects & S2
+    const uSgra = calcUnits('sgra'), uM87 = calcUnits('m87');
+    push('G', 'Sgr A* 阴影角直径 (a=0)', '53.3 μas', `${uSgra.shadow_uas.toFixed(1)} μas`, Math.abs(uSgra.shadow_uas - 53.3) < 0.2);
+    push('G', 'M87* 阴影角直径 (a=0)', '39.7 μas', `${uM87.shadow_uas.toFixed(1)} μas`, Math.abs(uM87.shadow_uas - 39.7) < 0.2);
+    const s2_2026 = calcS2(2026.0);
+    push('G', 'S2 2026.0 天球位置 (mas)', '东−25.99, 北+177.71', `东${s2_2026.east_mas.toFixed(2)}, 北+${s2_2026.north_mas.toFixed(2)}`,
+      Math.abs(s2_2026.east_mas - (-25.99)) < 0.1 && Math.abs(s2_2026.north_mas - 177.71) < 0.2);
+
+    // Extra Free-Play Check: Microlensing A(u) & GW150914 Chirp
+    const A_u1 = (1 + 2) / (1 * Math.sqrt(1 + 4));
+    const gwMc = Math.pow(35.6 * 30.6, 0.6) / Math.pow(66.2, 0.2);
+    const gwF01 = (1 / PI) * Math.pow(5 / (256 * 0.1), 3 / 8) * Math.pow(gwMc * CONST.TG_S_SUN, -5 / 8);
+    push('G', 'GW150914 源系啁啾 f(τ=0.1s)', '44.0 Hz', `${gwF01.toFixed(2)} Hz`, Math.abs(gwF01 - 44.0) < 0.5);
+  } finally {
+    BH.set(saved);
+  }
+  return rows;
+}
+
+function renderSelfCheckPanel() {
+  const rows = runSelfCheck();
+  const passed = rows.filter(r => r.pass).length;
+  $('selfSummary').innerHTML = `总计 <span style="color:var(--ok);">${passed}/${rows.length}</span> 项通过 · traceBackend: <code>${BH.info.traceBackend}</code> · diskModel: <code>${BH.info.diskModel}</code> · particlesLensed: <code>${BH.info.particlesLensed}</code>`;
+  $('selfBody').innerHTML = rows.map(r => `
+    <tr>
+      <td class="mono">${r.grp}</td>
+      <td>${r.name}</td>
+      <td class="mono">${r.expected.replace(/^[^:]+:\s*/, '')}</td>
+      <td class="mono">${r.measured}</td>
+      <td>${r.pass ? '<span class="badge-pass">✓ 通过</span>' : '<span class="badge-fail">✗ 未通过</span>'}</td>
+    </tr>`).join('');
+}
+
+// ============================================================================
+// 13. GLOBAL VERIFICATION API: window.BH (SECTION 6.6)
+// ============================================================================
+window.BH = {
+  version: '1.0.0',
+  info: {
+    traceBackend: 'gpu',
+    diskModel: 'NT',
+    particlesLensed: true,
+  },
+  get() {
+    return {
+      spin: state.spin,
+      camR: state.camR,
+      camIncl: state.camIncl,
+      camAz: state.camAz,
+      fovY: state.fovY,
+      preset: state.preset,
+      time: state.time,
+      view: state.view,
+      disk: state.disk,
+      rOut: state.rOut,
+      doppler: state.doppler,
+      lensing: state.lensing,
+      paused: state.paused,
+      autoRotate: state.autoRotate,
+    };
+  },
+  set(obj) {
+    if (obj && typeof obj === 'object') {
+      if (obj.preset !== undefined && PRESETS[obj.preset]) state.preset = obj.preset;
+      if (obj.spin !== undefined) state.spin = clamp(Number(obj.spin), 0, 0.998);
+      if (obj.camR !== undefined) state.camR = clamp(Number(obj.camR), 3, 2e5);
+      if (obj.camIncl !== undefined) state.camIncl = clamp(Number(obj.camIncl), 0.1, 179.9);
+      if (obj.camAz !== undefined) state.camAz = Number(obj.camAz);
+      if (obj.fovY !== undefined) state.fovY = clamp(Number(obj.fovY), 5, 120);
+      if (obj.time !== undefined && Number.isFinite(Number(obj.time))) state.time = Number(obj.time);
+      if (obj.view !== undefined && VIEW_CODE[obj.view] !== undefined) state.view = obj.view;
+      if (obj.disk !== undefined) state.disk = !!obj.disk;
+      if (obj.rOut !== undefined) state.rOut = clamp(Number(obj.rOut), 8, 60);
+      if (obj.doppler !== undefined) state.doppler = !!obj.doppler;
+      if (obj.lensing !== undefined) state.lensing = !!obj.lensing;
+      if (obj.paused !== undefined) state.paused = !!obj.paused;
+      if (obj.autoRotate !== undefined) state.autoRotate = !!obj.autoRotate;
+    }
+    taaFrame = 0;
+    dirtyScene = true;
+    syncControlsFromState();
+    // Immediately render so next pixel readback reflects the new state synchronously!
+    renderFrame(true);
+    return this.get();
+  },
+  trace(rays) {
+    return gpuTrace(rays);
+  },
+  radii(spin) {
+    return calcRadii(spin ?? state.spin);
+  },
+  disk(r) {
+    const a = state.spin;
+    const rad = calcRadii(a);
+    const orb = calcCircularOrb(r, a, true);
+    const nt = getNTParams(a);
+    let T = 0;
+    if (r > rad.iscoPro) {
+      const f = nt.evalF(r);
+      T = state.tMax * Math.pow(clamp(f / Math.max(nt.fMax, 1e-30), 0, 4), 0.25);
+    }
+    return { omega: orb.omega, ut: orb.ut, T, Tmax: state.tMax };
+  },
+  orbit(opts) {
+    return computeOrbitAPI(opts || {});
+  },
+  units(key) {
+    return calcUnits(key || state.preset);
+  },
+  s2(year) {
+    return calcS2(Number(year));
+  },
+  stats() {
+    // Measure exact live step distribution on a tiny 16x12 viewport grid
+    const sampleRays = [];
+    const thf = Math.tan(state.fovY * RAD * 0.5), asp = cssW / cssH;
+    for (let j = 0; j < 12; j++) {
+      for (let i = 0; i < 16; i++) {
+        sampleRays.push([((i + 0.5) / 16 * 2 - 1) * thf * asp, ((j + 0.5) / 12 * 2 - 1) * thf]);
+      }
+    }
+    const res = gpuTrace(sampleRays);
+    let sum = 0, mx = 0;
+    for (const r of res) { sum += r.steps; if (r.steps > mx) mx = r.steps; }
+    lastStatsSteps = { avg: sum / res.length, max: mx };
+    const e = gl.getError();
+    if (e !== 0) lastGlError = e;
+    return {
+      fps: Math.round(measuredFps),
+      cssW, cssH, renderW, renderH,
+      stepsAvg: Number(lastStatsSteps.avg.toFixed(1)),
+      stepsMax: lastStatsSteps.max,
+      glError: lastGlError,
+    };
+  },
+  selfCheck() {
+    return runSelfCheck().map(({ name, expected, measured, pass }) => ({ name, expected, measured, pass }));
+  },
+};
+
+// ============================================================================
+// 14. INTERACTION (MOUSE, WHEEL, TOUCH, BUTTONS, KEYBOARD)
+// ============================================================================
+let isDragging = false, dragX = 0, dragY = 0;
+let pinchDist = null;
+
+glCanvas.addEventListener('pointerdown', (e) => {
+  isDragging = true; dragX = e.clientX; dragY = e.clientY;
+  glCanvas.classList.add('dragging');
+  glCanvas.setPointerCapture(e.pointerId);
+});
+glCanvas.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+  const dx = e.clientX - dragX, dy = e.clientY - dragY;
+  dragX = e.clientX; dragY = e.clientY;
+  state.camAz = wrapDeg180(state.camAz - dx * 0.35);
+  state.camIncl = clamp(state.camIncl - dy * 0.35, 1.0, 179.0);
+  state.autoRotate = false;
+  $('btnAutoRot').classList.remove('active');
+  taaFrame = 0; dirtyScene = true; refreshInfoCard();
+});
+glCanvas.addEventListener('pointerup', (e) => {
+  isDragging = false; glCanvas.classList.remove('dragging');
+  try { glCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+});
+glCanvas.addEventListener('dblclick', () => {
+  state.camR = 30; state.camIncl = 80; state.camAz = 0; state.fovY = 54;
+  taaFrame = 0; dirtyScene = true; refreshInfoCard();
+});
+glCanvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const fac = Math.exp(e.deltaY * 0.0014);
+  state.camR = clamp(state.camR * fac, 3, 2e5);
+  taaFrame = 0; dirtyScene = true; refreshInfoCard();
+}, { passive: false });
+
+glCanvas.addEventListener('touchstart', (e) => {
+  if (e.touches.length === 2) {
+    pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+  }
+}, { passive: true });
+glCanvas.addEventListener('touchmove', (e) => {
+  if (e.touches.length === 2 && pinchDist) {
+    const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    state.camR = clamp(state.camR * (pinchDist / Math.max(d, 10)), 3, 2e5);
+    pinchDist = d;
+    taaFrame = 0; dirtyScene = true; refreshInfoCard();
+  }
+}, { passive: true });
+glCanvas.addEventListener('touchend', () => { pinchDist = null; });
+
+window.addEventListener('resize', () => { rebuildTargets(); renderFrame(true); });
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('ui-hidden');
+  if (e.key === ' ') { e.preventDefault(); state.paused = !state.paused; syncControlsFromState(); }
+});
+
+// Collapsible panels
+const bindCollapse = (btnId, panelId) => {
+  $(btnId).onclick = () => {
+    const p = $(panelId);
+    const col = p.classList.toggle('collapsed');
+    $(btnId).textContent = col ? '+' : '−';
+  };
+};
+bindCollapse('btnLeftCollapse', 'panelLeft');
+bindCollapse('btnRightCollapse', 'panelRight');
+bindCollapse('btnCtrlCollapse', 'panelCtrl');
+
+// Close modal windows
+document.querySelectorAll('[data-close]').forEach(btn => {
+  btn.onclick = () => $(btn.dataset.close).classList.remove('open');
+});
+
+// Control sliders & buttons
+$('rngSpin').oninput = (e) => {
+  state.spin = parseFloat(e.target.value);
+  $('valSpin').textContent = state.spin.toFixed(3);
+  taaFrame = 0; dirtyScene = true; refreshInfoCard();
+};
+$('rngROut').oninput = (e) => {
+  state.rOut = parseFloat(e.target.value);
+  $('valROut').textContent = state.rOut.toFixed(1);
+  taaFrame = 0; dirtyScene = true;
+};
+$('rngTMax').oninput = (e) => {
+  state.tMax = parseFloat(e.target.value);
+  $('valTMax').textContent = `${Math.round(state.tMax)} K`;
+  taaFrame = 0; dirtyScene = true;
+};
+$('chkAutoExp').onchange = (e) => { state.autoExp = e.target.checked; dirtyScene = true; };
+$('rngExp').oninput = (e) => {
+  state.expBias = parseFloat(e.target.value);
+  $('valExp').textContent = (state.expBias >= 0 ? '+' : '') + state.expBias.toFixed(2);
+  dirtyScene = true;
+};
+$('btnPlay').onclick = () => { state.paused = !state.paused; syncControlsFromState(); };
+$('btnAutoRot').onclick = () => { state.autoRotate = !state.autoRotate; syncControlsFromState(); };
+
+// Log speed slider (-100..100, reversible!)
+function updateSpeed() {
+  const v = parseFloat($('rngSpeed').value);
+  if (Math.abs(v) < 3) { state.speed = 0; $('speedVal').textContent = '0.0×'; return; }
+  const sign = v >= 0 ? 1 : -1;
+  const mag = Math.pow(10, (Math.abs(v) - 35) / 35); // 35 -> 1x, 100 -> ~72x
+  state.speed = sign * mag;
+  $('speedVal').textContent = `${sign >= 0 ? '+' : '−'}${mag < 10 ? mag.toFixed(1) : mag.toFixed(0)}×`;
+}
+$('rngSpeed').oninput = updateSpeed;
+updateSpeed();
+
+document.querySelectorAll('#toggleRow button').forEach(b => {
+  b.onclick = () => {
+    const k = b.dataset.tog;
+    state[k] = !state[k];
+    taaFrame = 0; dirtyScene = true; syncControlsFromState();
+  };
+});
+document.querySelectorAll('#viewRow button').forEach(b => {
+  b.onclick = () => {
+    state.view = b.dataset.view;
+    taaFrame = 0; dirtyScene = true; syncControlsFromState();
+  };
+});
+
+// Lab Window Openers
+const openWin = (id) => {
+  $(id).classList.toggle('open');
+  if (id === 'winSelf' && $(id).classList.contains('open')) renderSelfCheckPanel();
+  if (id === 'winOrbit' && $(id).classList.contains('open')) { updateParticleUI(); drawEffectivePotential(); }
+  if (id === 'winS2' && $(id).classList.contains('open')) updateS2Panel();
+  if (id === 'winHotspot' && $(id).classList.contains('open')) updateHotspotPanel();
+  if (id === 'winGW' && $(id).classList.contains('open')) updateGWPanel();
+};
+$('btnOpenOrbit').onclick = () => openWin('winOrbit');
+$('btnOpenS2').onclick = () => openWin('winS2');
+$('btnOpenHotspot').onclick = () => openWin('winHotspot');
+$('btnOpenGW').onclick = () => openWin('winGW');
+$('btnOpenSelf').onclick = () => openWin('winSelf');
+$('btnOpenAbout').onclick = () => openWin('winAbout');
+$('btnRunSelf').onclick = renderSelfCheckPanel;
+
+// Orbit Lab Controls
+let orbMode = 'pe';
+document.querySelectorAll('#orbModeRow button').forEach(b => {
+  b.onclick = () => {
+    orbMode = b.dataset.om;
+    document.querySelectorAll('#orbModeRow button').forEach(x => x.classList.toggle('active', x === b));
+    $('orbFormPE').style.display = orbMode === 'pe' ? 'grid' : 'none';
+    $('orbFormCirc').style.display = orbMode === 'circ' ? 'grid' : 'none';
+    $('orbFormGen').style.display = orbMode === 'gen' ? 'grid' : 'none';
+  };
+});
+
+$('btnAddParticle').onclick = () => {
+  let pt = null;
+  if (orbMode === 'pe') {
+    const p = parseFloat($('inOrbP').value);
+    const e = parseFloat($('inOrbE').value);
+    const r0 = parseFloat($('inOrbR0PE').value);
+    if (p <= 6 + 2 * e) { alert(`不稳定范围：史瓦西束缚轨道需 p > 6 + 2e = ${(6 + 2 * e).toFixed(2)}`); return; }
+    const E = Math.sqrt(((p - 2) ** 2 - 4 * e * e) / (p * (p - 3 - e * e)));
+    const L = Math.sqrt((p * p) / (p - 3 - e * e));
+    pt = createParticle({ spin: 0, E, L, r0, label: `p=${p},e=${e}` });
+  } else if (orbMode === 'circ') {
+    const r = parseFloat($('inOrbRC').value);
+    const pro = parseInt($('inOrbDir').value, 10) > 0;
+    const o = calcCircularOrb(r, state.spin, pro);
+    if (!o.valid) { alert('该半径位于光子轨道以内，不存在圆轨道'); return; }
+    pt = createParticle({ spin: state.spin, E: o.E, L: o.L, r0: r, label: `圆 r=${r}${pro ? '顺' : '逆'}` });
+  } else {
+    pt = createParticle({
+      spin: state.spin,
+      E: parseFloat($('inOrbGenE').value),
+      L: parseFloat($('inOrbGenL').value),
+      r0: parseFloat($('inOrbGenR0').value),
+      pTheta: parseFloat($('inOrbGenPth').value),
+      theta0: parseFloat($('inOrbGenTh0').value),
+      prSign: parseInt($('inOrbGenSgn').value, 10),
+    });
+  }
+  if (!pt) { alert('初值不被允许（质量壳解出 p_r² < 0 或在视界内）'); return; }
+  updateParticleUI(); drawEffectivePotential(); dirtyScene = true; taaFrame = 0;
+};
+$('btnPresetRose').onclick = () => {
+  createParticle({ spin: 0, E: 0.966092, L: 3.849002, r0: 10, label: '玫瑰 p=10' });
+  updateParticleUI(); drawEffectivePotential(); dirtyScene = true;
+};
+$('btnPresetIncl').onclick = () => {
+  state.spin = 0.9; syncControlsFromState();
+  createParticle({ spin: 0.9, E: 0.952758226, L: 3.457299, r0: 10, theta0: 90, pTheta: 0.35, label: '克尔倾斜' });
+  updateParticleUI(); drawEffectivePotential(); dirtyScene = true;
+};
+$('btnPresetPlunge').onclick = () => {
+  createParticle({ spin: 0, E: 0.943164, L: 3.468910, r0: 5.7, prSign: -1, label: '坠入 5.7M' });
+  updateParticleUI(); drawEffectivePotential(); dirtyScene = true;
+};
+$('btnNewtonCmp').onclick = () => {
+  state.newtonCmp = !state.newtonCmp;
+  $('btnNewtonCmp').textContent = `牛顿对照: ${state.newtonCmp ? '开' : '关'}`;
+  $('btnNewtonCmp').classList.toggle('active', state.newtonCmp);
+  dirtyScene = true;
+};
+$('btnClearParticles').onclick = () => { particles = []; updateParticleUI(); drawEffectivePotential(); dirtyScene = true; };
+
+// S2 Controls
+$('btnZoomS2').onclick = () => {
+  state.preset = 'sgra'; state.showS2 = true; state.camR = 128000; state.camIncl = 90; state.camAz = 0; state.fovY = 48; state.autoRotate = false;
+  syncControlsFromState(); updateS2Panel(); dirtyScene = true; taaFrame = 0;
+};
+$('btnZoomDisk').onclick = () => {
+  state.camR = 30; state.camIncl = 80; state.camAz = 0; state.fovY = 54;
+  syncControlsFromState(); dirtyScene = true; taaFrame = 0;
+};
+$('btnToggleSCluster').onclick = () => {
+  state.showSCluster = !state.showSCluster;
+  $('btnToggleSCluster').classList.toggle('active', state.showSCluster);
+  dirtyScene = true;
+};
+$('btnPlayS2').onclick = () => {
+  state.s2Play = !state.s2Play;
+  $('btnPlayS2').classList.toggle('active', state.s2Play);
+};
+$('rngS2Year').oninput = (e) => { state.s2Year = parseFloat(e.target.value); updateS2Panel(); refreshInfoCard(); dirtyScene = true; };
+
+// Hotspot Controls
+$('btnToggleHotspot').onclick = () => {
+  state.hotspotOn = !state.hotspotOn;
+  $('btnToggleHotspot').textContent = state.hotspotOn ? '关闭热斑' : '开启热斑';
+  $('btnToggleHotspot').classList.toggle('active', state.hotspotOn);
+  dirtyScene = true; taaFrame = 0;
+};
+$('btnFocusHotspot').onclick = () => {
+  state.camR = 26; state.camIncl = 75; state.camAz = 0; state.autoRotate = false;
+  syncControlsFromState(); dirtyScene = true; taaFrame = 0;
+};
+$('rngSpotR').oninput = (e) => { state.hotspotR = parseFloat(e.target.value); updateHotspotPanel(); dirtyScene = true; };
+
+// GW150914 BBH Controls
+$('btnToggleBBH').onclick = () => {
+  state.bbhOn = !state.bbhOn;
+  state.diveOn = false; $('diveHud').classList.remove('open');
+  if (state.bbhOn) {
+    state.preset = 'gw150914'; state.bbhTime = -0.25;
+    state.camR = 46; state.camIncl = 52; state.camAz = 0; state.autoRotate = false;
+    $('btnToggleBBH').textContent = '退出双黑洞视图';
+    $('btnToggleBBH').classList.add('warm-active');
+  } else {
+    state.camR = 30; state.camIncl = 80;
+    $('btnToggleBBH').textContent = '进入双黑洞视图';
+    $('btnToggleBBH').classList.remove('warm-active');
+  }
+  syncControlsFromState(); updateGWPanel(); dirtyScene = true;
+};
+$('btnPlayChirp').onclick = playGWChirpAudio;
+$('btnResetGW150914').onclick = () => { $('inGWM1').value = 35.6; $('inGWM2').value = 30.6; $('inGWZ').value = 0.09; updateGWPanel(); };
+['inGWM1', 'inGWM2', 'inGWZ'].forEach(id => $(id).oninput = updateGWPanel);
+
+// Dive into Horizon Controls
+let savedBeforeDive = null;
+$('btnOpenDive').onclick = () => {
+  if (!state.diveOn) savedBeforeDive = BH.get();
+  state.diveOn = true; state.bbhOn = false; state.diveR = 20.0; state.diveR0 = 20.0; state.divePaused = false;
+  state.camIncl = 86; state.camAz = 0; state.fovY = 98; state.autoRotate = false;
+  $('diveHud').classList.add('open');
+  updateDiveHUD(); dirtyScene = true;
+};
+$('btnDiveRestart').onclick = () => { state.diveR = 20.0; state.diveR0 = 20.0; state.divePaused = false; $('btnDivePause').textContent = '暂停'; updateDiveHUD(); };
+$('btnDivePause').onclick = () => { state.divePaused = !state.divePaused; $('btnDivePause').textContent = state.divePaused ? '继续' : '暂停'; };
+$('btnDiveExit').onclick = () => {
+  state.diveOn = false; $('diveHud').classList.remove('open');
+  if (savedBeforeDive) { BH.set(savedBeforeDive); savedBeforeDive = null; }
+};
+$('rngDiveR').oninput = (e) => { state.diveR = parseFloat(e.target.value); state.divePaused = true; $('btnDivePause').textContent = '继续'; updateDiveHUD(); };
+
+// ============================================================================
+// 15. MAIN ANIMATION LOOP (WITH TAB-BACKGROUND dt CLAMP & ADAPTIVE RESOLUTION)
+// ============================================================================
+let lastTs = performance.now();
+let fpsFrames = 0, fpsAcc = 0, uiTimer = 0;
+let scaleCooldown = 0;
+
+function tick(now) {
+  requestAnimationFrame(tick);
+  // Section 3.9: clamp real elapsed dt to 0.1s so tab switch never jumps time!
+  const rawDt = (now - lastTs) * 0.001;
+  lastTs = now;
+  const dt = Math.min(Math.max(rawDt, 0), 0.1);
+
+  if (state.bbhOn && !state.paused) {
+    state.bbhTime += dt * 0.065;
+    if (state.bbhTime > 0.04) state.bbhTime = -0.25;
+    if ($('winGW').classList.contains('open')) updateGWPanel();
+  } else if (state.diveOn && !state.divePaused) {
+    const beta = Math.sqrt(2 / Math.max(state.diveR, 0.25));
+    state.diveR -= beta * dt * 1.9;
+    if (state.diveR < 0.28) state.diveR = 0.28;
+    updateDiveHUD();
+  } else {
+    if (!state.paused) {
+      const dtM = dt * state.speed * 4.5;
+      state.time += dtM;
+      if (particles.length > 0) advanceParticles(dtM);
+    }
+    if (state.autoRotate && !state.diveOn && !state.bbhOn) {
+      state.camAz = wrapDeg180(state.camAz + dt * 2.2);
+    }
+    if (state.s2Play) {
+      state.s2Year += dt * 2.0;
+      if (state.s2Year > 2045) state.s2Year = 2000;
+      if ($('winS2').classList.contains('open')) updateS2Panel();
+    }
+  }
+
+  const t0 = performance.now();
+  renderFrame(false);
+  const t1 = performance.now();
+  frameTimeMs = frameTimeMs * 0.9 + (t1 - t0) * 0.1;
+
+  // Rolling FPS & Adaptive Internal Resolution (floor 0.5x!)
+  fpsFrames++; fpsAcc += rawDt; uiTimer += dt;
+  if (fpsAcc >= 0.4) {
+    measuredFps = fpsFrames / fpsAcc;
+    fpsFrames = 0; fpsAcc = 0;
+    $('fpsChip').textContent = `${Math.round(measuredFps)} fps · ${renderScale.toFixed(2)}×`;
+
+    scaleCooldown = Math.max(0, scaleCooldown - 1);
+    if (scaleCooldown === 0 && state.view === 'physical') {
+      if (measuredFps < 50 && renderScale > 0.505) {
+        renderScale = Math.max(0.5, renderScale - 0.08);
+        rebuildTargets(); scaleCooldown = 3;
+      } else if (measuredFps > 58 && frameTimeMs < 11.5 && renderScale < 0.995) {
+        renderScale = Math.min(1.0, renderScale + 0.05);
+        rebuildTargets(); scaleCooldown = 4;
+      }
+    }
+  }
+
+  // Throttled live telemetry updates
+  if (uiTimer >= 0.12) {
+    uiTimer = 0;
+    const u = calcUnits(state.preset);
+    $('timeM').textContent = `t = ${state.time.toFixed(1)} M`;
+    $('timePhys').textContent = fmtTime(state.time * u.tg_s);
+    if (particles.length > 0 && $('winOrbit').classList.contains('open')) {
+      updateParticleUI(); drawEffectivePotential();
+    }
+    if (state.hotspotOn && $('winHotspot').classList.contains('open')) {
+      updateHotspotPanel();
+    }
+  }
+}
+
+// ============================================================================
+// 16. BOOTSTRAP
+// ============================================================================
+buildPresetGrid();
+rebuildTargets();
+syncControlsFromState();
+updateS2Panel();
+updateGWPanel();
+renderFrame(true);
+// Hide loading screen smoothly
+requestAnimationFrame(() => {
+  $('loading').classList.add('hidden');
+  requestAnimationFrame(tick);
+});
+
+})();
+</script>
+</body>
+</html>

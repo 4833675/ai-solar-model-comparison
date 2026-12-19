@@ -570,6 +570,33 @@ export const BLACKHOLE_WORKS = [{
     note: "自动项 68.5/68.5，六项画面一致性和 48 项自检通过。S2 每圈进动实测 12.1667′，牛顿对照与相对论粒子的初始位置和速度一致。五项自由发挥共 18 分。引力波和时间膨胀为独立计算器，各得 3 分。热斑光变曲线未体现倾角变化，S14 在 1998.56 年等少数时点跳位。",
     noteEn: "All 68.5 automated points, six canvas checks and 48 self-checks passed. S2 advances 12.1667 arcminutes per orbit. The Newtonian comparison matches the initial position and velocity of the relativistic particle. The five extras earn 18 points. The independent chirp and time dilation calculators earn three each. The spot curve ignores inclination and S14 jumps at a few epochs including 1998.56."
   }
+}, {
+  id: "Gemini4Helium(xhigh)(antigravity)V1", model: "Gemini 4 Helium (xhigh)",
+  file: "blackhole/Gemini4Helium(xhigh)(antigravity)V1.html",
+  shot: "assets/shots/blackhole/Gemini4Helium(xhigh)(antigravity)V1.jpg",
+  date: "261219", tier: 1, environment: "Antigravity", logo: "gemini",
+  recommendation: "△△△", reason: "Antigravity太他妈烂了", reasonEn: "Antigravity is fucking awful",
+  tech: "WebGL2", lines: 4174, bytes: 178665, priceModel: "Gemini 4 Helium",
+  score: {
+    task: "blackhole-v1", reviewedAt: "2026-12-19",
+    base: {"A3":4,"B1":6,"B2":6,"C1":4,"C2":5,"C3a":1,"C3b":1,"C4":2,"F2a":1.5,"G3":3,"G4a":2,"A1":4,"A2":4,"C3c":1,"F1":{"hdr":1,"bloom":1,"aces":1},"F2b":1.5,"F3":{"fps":34.3,"renderScale":0.5,"adaptive":true,"score":4},"F4":2,"G1":2,"G2":{"working":9,"score":2},"G4b":1},
+    advanced: {"H1":6,"H2":3,"H3a":1,"H3b":1,"I1":2,"I2":4,"I3":2,"J1":3,"J2":3,"J3":2,"J4":2,"R1a":1,"R2a":2,"R3":1,"H3c":1,"J5":0.5,"R1b":1,"R2b":1,"V1":1,"V2":1},
+    free: [
+      {"name":"S 星团与 S2 相对论红移","usable":1,"number":1,"computed":1,"integrated":1},
+      {"name":"热斑与光变曲线","usable":1,"number":1,"computed":1,"integrated":1},
+      {"name":"GW150914 双黑洞与啁啾","usable":1,"number":1,"computed":1,"integrated":1},
+      {"name":"第一人称自由落体","usable":1,"number":1,"computed":1,"integrated":1},
+      {"name":"轨道粒子透镜成像","usable":1,"number":0,"computed":0,"integrated":0}
+    ],
+    rootCauses: [], fatal: null,
+    deductions: [
+      {"id":"J5.potential","points":0.5,"zh":"有效势图的纵轴下限固定为 0.72。自转 0.998 时，半径 2.4 M 和 1.5 M 的圆轨道能量平方分别为 0.660 和 0.509，都被压在图底，无法读出对应势阱。","en":"The potential plot clips squared energies below 0.72. At spin 0.998, circular orbits at 2.4 M and 1.5 M have squared energies of 0.660 and 0.509. Both are pinned to the bottom."},
+      {"id":"J5.readout","points":0.5,"zh":"自转 0.998、半径 3 M 的圆轨道运行约 5.89 圈，界面显示 2 圈和 871.65° 的累计进动。偏心轨道倒放回投放前，圈数和累计进动仍在增加。","en":"At spin 0.998, a 3 M circular orbit moves through 5.89 turns but reports two cycles and 871.65° of precession. Counts also increase when an eccentric orbit is rewound past launch."},
+      {"id":"J5.newton","points":0.5,"zh":"牛顿对照的初始径向运动反了。默认偏心轨道向外出发，对照曲线却从 10 M 向内走。自转 0.998、半径 3 M 时，两条轨迹的绘制起点分别为 3.000 M 和 3.162 M。","en":"The default eccentric orbit starts outward, while its Newtonian comparison starts inward from 10 M. At spin 0.998 and radius 3 M, their plotted starting radii also differ at 3.162 M and 3.000 M."}
+    ],
+    note: "自动项 68.5/68.5，六项画面一致性和 18 项自检通过。轨道实验室的有效势图、进动读数和牛顿对照各扣 0.5 分。星团与红移、热斑、双黑洞与引力波、自由落体各加 4 分。轨道粒子通过主光线追踪管线成像，未提供可核对的透镜成像数值，按仅有画面加 1 分。引力波面板输入红移 0 时误用默认值 0.09，两组非零红移核算通过。",
+    noteEn: "All 68.5 automated points, six consistency checks and 18 self-tests passed. The potential plot, precession readout and Newtonian comparison lose 0.5 each. The stellar cluster, hotspot, binary chirp and free fall earn four each. Lensed particles appear in the main ray tracer but offer no quantitative lensing readout, earning one point. Zero redshift falls back to 0.09 in the chirp panel. Two nonzero cases passed."
+  }
 }];
 
 export const BLACKHOLE_GROUPS = [

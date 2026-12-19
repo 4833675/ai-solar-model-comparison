@@ -3,6 +3,248 @@
   'use strict';
 
   window.SCORES = {
+"Gemini4Helium(xhigh)V1":{
+  "reference": false,
+  "featureMap": {
+    "rings": 1,
+    "belt": 1,
+    "bloom": 1,
+    "aces": 1,
+    "atmo": 0.4
+  },
+  "orbitModel": {
+    "geometry": 1,
+    "kepler": 1,
+    "elements": 1,
+    "orientation": 1,
+    "epoch": 1
+  },
+  "orbitRuntime": {
+    "pathFit": 0.5,
+    "stability": 1
+  },
+  "moons": 11,
+  "hasEarthMoon": true,
+  "earthMoonValid": true,
+  "moonEvidence": [
+    {
+      "id": "moon",
+      "parent": "earth",
+      "quality": 1,
+      "actualInclinationDeg": 5.254549,
+      "reference": "ecliptic",
+      "reason": "相对黄道顺行，实测约 5.255°。"
+    },
+    {
+      "id": "phobos",
+      "parent": "mars",
+      "quality": 0,
+      "actualInclinationDeg": 178.910001,
+      "reference": "parent equator",
+      "reason": "默认和真实距离模式相对母星赤道逆行，应为顺行。1:1 模式又把根数直接应用到黄道。"
+    },
+    {
+      "id": "deimos",
+      "parent": "mars",
+      "quality": 0,
+      "actualInclinationDeg": 179.070001,
+      "reference": "parent equator",
+      "reason": "默认和真实距离模式相对母星赤道逆行，应为顺行。1:1 模式又把根数直接应用到黄道。"
+    },
+    {
+      "id": "io",
+      "parent": "jupiter",
+      "quality": 0,
+      "actualInclinationDeg": 179.95,
+      "reference": "parent equator",
+      "reason": "默认和真实距离模式相对母星赤道逆行，应为顺行。1:1 模式又把根数直接应用到黄道。"
+    },
+    {
+      "id": "europa",
+      "parent": "jupiter",
+      "quality": 0,
+      "actualInclinationDeg": 179.53,
+      "reference": "parent equator",
+      "reason": "默认和真实距离模式相对母星赤道逆行，应为顺行。1:1 模式又把根数直接应用到黄道。"
+    },
+    {
+      "id": "ganymede",
+      "parent": "jupiter",
+      "quality": 0,
+      "actualInclinationDeg": 179.8,
+      "reference": "parent equator",
+      "reason": "默认和真实距离模式相对母星赤道逆行，应为顺行。1:1 模式又把根数直接应用到黄道。"
+    },
+    {
+      "id": "callisto",
+      "parent": "jupiter",
+      "quality": 0,
+      "actualInclinationDeg": 179.81,
+      "reference": "parent equator",
+      "reason": "默认和真实距离模式相对母星赤道逆行，应为顺行。1:1 模式又把根数直接应用到黄道。"
+    },
+    {
+      "id": "enceladus",
+      "parent": "saturn",
+      "quality": 0,
+      "actualInclinationDeg": 179.980001,
+      "reference": "parent equator",
+      "reason": "默认和真实距离模式相对母星赤道逆行，应为顺行。1:1 模式又把根数直接应用到黄道。"
+    },
+    {
+      "id": "titan",
+      "parent": "saturn",
+      "quality": 0,
+      "actualInclinationDeg": 179.650001,
+      "reference": "parent equator",
+      "reason": "默认和真实距离模式相对母星赤道逆行，应为顺行。1:1 模式又把根数直接应用到黄道。"
+    },
+    {
+      "id": "triton",
+      "parent": "neptune",
+      "quality": 1,
+      "actualInclinationDeg": 156.885,
+      "reference": "parent equator",
+      "reason": "相对海王星赤道逆行，实测 156.885°。"
+    },
+    {
+      "id": "charon",
+      "parent": "pluto",
+      "quality": 0,
+      "actualInclinationDeg": 179.92,
+      "reference": "parent equator",
+      "reason": "默认和真实距离模式相对母星赤道逆行，应为顺行。1:1 模式又把根数直接应用到黄道。"
+    }
+  ],
+  "halley": true,
+  "otherComets": 1,
+  "correctness": {
+    "runtime": 5,
+    "data": 3,
+    "integrity": 5
+  },
+  "visualBase": null,
+  "interaction": {
+    "drag": 1,
+    "zoom": 0.5,
+    "focus": 1,
+    "follow": 0.5,
+    "pauseReset": 0.5
+  },
+  "fatal": null,
+  "note": "原生离线 WebGL2。九个历元的行星位置符合 J2000 根数。双向环影、5,600 颗运动小天体、四级泛光和末端 ACES 有效，大气为边缘光。1:1 下哈雷轨道折线与彗核明显分离。11 颗卫星中月球、海卫一有效，其余 9 颗在默认和真实距离模式均反向。金星、天王星和冥王星自转方向反了。新月照亮率显示为 100%，满月为 0%。哈雷以 162.26° 逆行，近日距 0.586 AU，按模型周期于 2061 年 6 月 5 日过近日点，面板却写 7 月 28 日。海尔–波普彗星独立运动加 1 分。高速跟随地球时，正放和倒放各 55 帧中分别有 45 帧和 46 帧地心在画外。1:1 全景能缩进太阳，此刻只恢复实时走时。",
+  "reviewedAt": "2026-12-19",
+  "reviewVersion": "V3-20261219"
+},
+"Gemini4Helium(xhigh)V1-TasksAssignedByOpus5":{
+  "reference": false,
+  "featureMap": {
+    "rings": 1,
+    "belt": 1,
+    "bloom": 1,
+    "aces": 1,
+    "atmo": 1
+  },
+  "orbitModel": {
+    "geometry": 1,
+    "kepler": 1,
+    "elements": 1,
+    "orientation": 1,
+    "epoch": 1
+  },
+  "orbitRuntime": {
+    "pathFit": 1,
+    "stability": 1
+  },
+  "moons": 8,
+  "hasEarthMoon": true,
+  "earthMoonValid": true,
+  "moonEvidence": [
+    {
+      "id": "moon",
+      "parent": "earth",
+      "quality": 1,
+      "actualInclinationDeg": 5.145,
+      "reference": "ecliptic",
+      "reason": "相对黄道顺行，实测约 5.145°。"
+    },
+    {
+      "id": "io",
+      "parent": "jupiter",
+      "quality": 1,
+      "actualInclinationDeg": 0.05,
+      "reference": "parent equator",
+      "reason": "相对母星赤道顺行，周期与任务表相符。"
+    },
+    {
+      "id": "europa",
+      "parent": "jupiter",
+      "quality": 1,
+      "actualInclinationDeg": 0.47,
+      "reference": "parent equator",
+      "reason": "相对母星赤道顺行，周期与任务表相符。"
+    },
+    {
+      "id": "ganymede",
+      "parent": "jupiter",
+      "quality": 1,
+      "actualInclinationDeg": 0.2,
+      "reference": "parent equator",
+      "reason": "相对母星赤道顺行，周期与任务表相符。"
+    },
+    {
+      "id": "callisto",
+      "parent": "jupiter",
+      "quality": 1,
+      "actualInclinationDeg": 0.19,
+      "reference": "parent equator",
+      "reason": "相对母星赤道顺行，周期与任务表相符。"
+    },
+    {
+      "id": "titan",
+      "parent": "saturn",
+      "quality": 1,
+      "actualInclinationDeg": 0.350001,
+      "reference": "parent equator",
+      "reason": "相对母星赤道顺行，周期与任务表相符。"
+    },
+    {
+      "id": "triton",
+      "parent": "neptune",
+      "quality": 1,
+      "actualInclinationDeg": 156.9,
+      "reference": "parent equator",
+      "reason": "相对海王星赤道逆行，实测 156.900°。"
+    },
+    {
+      "id": "charon",
+      "parent": "pluto",
+      "quality": 1,
+      "actualInclinationDeg": 0.08,
+      "reference": "parent equator",
+      "reason": "相对母星赤道顺行，周期与任务表相符。"
+    }
+  ],
+  "halley": true,
+  "otherComets": 0,
+  "correctness": {
+    "runtime": 5,
+    "data": 4.5,
+    "integrity": 5
+  },
+  "visualBase": null,
+  "interaction": {
+    "drag": 1,
+    "zoom": 1,
+    "focus": 1,
+    "follow": 1,
+    "pauseReset": 1
+  },
+  "fatal": null,
+  "note": "原生离线 WebGL2。九个历元的行星位置符合任务根数。两档距离下轨道贴合，8 颗卫星的周期、方向和参考面均正确，海卫一相对母星赤道为 156.9°。哈雷以 162.26° 逆行，近日距 0.586 AU。双向环影、17,900 颗运动小天体、六级泛光、末端 ACES 和视线密度大气有效。18 个非太阳目标均能聚焦，快速正倒放跟随、缩放、暂停和此刻通过。卫星信息卡用母星的距地距离代替卫星自身距离，导致月球距地显示 0 km，数据正确性 4.5/5。",
+  "reviewedAt": "2026-12-19",
+  "reviewVersion": "V3-20261219"
+},
 "安天澜砥N2.7(Max)V2":{
   "reference": false,
   "featureMap": {
