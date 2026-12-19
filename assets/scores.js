@@ -3,6 +3,115 @@
   'use strict';
 
   window.SCORES = {
+"安天澜砥N2.7(Max)V3":{
+  "reference": false,
+  "featureMap": {
+    "rings": 0.4,
+    "belt": 1,
+    "bloom": 1,
+    "aces": 1,
+    "atmo": 1
+  },
+  "orbitModel": {
+    "geometry": 1,
+    "kepler": 1,
+    "elements": 1,
+    "orientation": 1,
+    "epoch": 1
+  },
+  "orbitRuntime": {
+    "pathFit": 0.5,
+    "stability": 1
+  },
+  "moons": 8,
+  "hasEarthMoon": true,
+  "earthMoonValid": false,
+  "moonEvidence": [
+    {
+      "id": "moon",
+      "parent": "earth",
+      "quality": 0,
+      "actualInclinationDeg": 174.855,
+      "reference": "ecliptic",
+      "reason": "月球相对黄道的有向倾角为 174.855°，周期正确，但公转方向反了。"
+    },
+    {
+      "id": "io",
+      "parent": "jupiter",
+      "quality": 0,
+      "actualInclinationDeg": 179.95,
+      "reference": "parent equator",
+      "reason": "木卫一相对母星赤道的有向倾角为 179.95°，周期正确，但公转方向反了。"
+    },
+    {
+      "id": "europa",
+      "parent": "jupiter",
+      "quality": 0,
+      "actualInclinationDeg": 179.53,
+      "reference": "parent equator",
+      "reason": "木卫二相对母星赤道的有向倾角为 179.53°，周期正确，但公转方向反了。"
+    },
+    {
+      "id": "ganymede",
+      "parent": "jupiter",
+      "quality": 0,
+      "actualInclinationDeg": 179.8,
+      "reference": "parent equator",
+      "reason": "木卫三相对母星赤道的有向倾角为 179.8°，周期正确，但公转方向反了。"
+    },
+    {
+      "id": "callisto",
+      "parent": "jupiter",
+      "quality": 0,
+      "actualInclinationDeg": 179.81,
+      "reference": "parent equator",
+      "reason": "木卫四相对母星赤道的有向倾角为 179.81°，周期正确，但公转方向反了。"
+    },
+    {
+      "id": "titan",
+      "parent": "saturn",
+      "quality": 0,
+      "actualInclinationDeg": 179.650001,
+      "reference": "parent equator",
+      "reason": "土卫六相对母星赤道的有向倾角为 179.65°，周期正确，但公转方向反了。"
+    },
+    {
+      "id": "triton",
+      "parent": "neptune",
+      "quality": 1,
+      "actualInclinationDeg": 156.899999,
+      "reference": "parent equator",
+      "reason": "海卫一相对母星赤道的有向倾角为 156.9°，逆行方向和周期正确。"
+    },
+    {
+      "id": "charon",
+      "parent": "pluto",
+      "quality": 0,
+      "actualInclinationDeg": 179.92,
+      "reference": "parent equator",
+      "reason": "冥卫一相对母星赤道的有向倾角为 179.92°，周期正确，但公转方向反了。"
+    }
+  ],
+  "halley": true,
+  "otherComets": 0,
+  "correctness": {
+    "runtime": 5,
+    "data": 1.5,
+    "integrity": 3.5
+  },
+  "visualBase": null,
+  "interaction": {
+    "drag": 1,
+    "zoom": 0.5,
+    "focus": 1,
+    "follow": 0.5,
+    "pauseReset": 0.5
+  },
+  "fatal": null,
+  "note": "原生离线 WebGL2。九个历元的行星位置符合模型采用的 J2000 根数及光行差修正。轨道线在近日点缺一段，真实距离下冥王星离线约 28.7 个自身半径。8 颗卫星仅海卫一方向正确，月球相对黄道为 174.855°，潮汐锁定失效。八大行星和冥王星自转速度为标称值的两倍，金星、天王星和冥王星的自转方向也反了。地球面板的太阳黄经算反。哈雷以 162.26° 逆行，近日距 0.586 AU，离子尾朝向太阳，尘埃尾坐标无效。17,900 颗运动小天体、六级泛光、末端 ACES 和大气有效。土星环影混用坐标，球面剔除方向错误，显示的是背面。拖拽、聚焦、暂停和常速跟随有效。最高速跟随地球时，80 帧中地心均在画外。缩放能进入土星，此刻只重置日期。",
+  "reviewedAt": "2026-12-19",
+  "reviewVersion": "V3-20261219"
+},
 "Gemini4Helium(xhigh)V1":{
   "reference": false,
   "featureMap": {
