@@ -3,6 +3,393 @@
   'use strict';
 
   window.SCORES = {
+"kimik3.2flash(Max)V1":{
+  "reference": false,
+  "featureMap": {
+    "rings": 1,
+    "belt": 1,
+    "bloom": 1,
+    "aces": 1,
+    "atmo": 1
+  },
+  "orbitModel": {
+    "geometry": 1,
+    "kepler": 1,
+    "elements": 1,
+    "orientation": 1,
+    "epoch": 1
+  },
+  "orbitRuntime": {
+    "pathFit": 0.5,
+    "stability": 1
+  },
+  "moons": 25,
+  "hasEarthMoon": true,
+  "earthMoonValid": true,
+  "moonEvidence": [
+    {
+      "id": "moon",
+      "parent": "earth",
+      "quality": 1,
+      "reference": "ecliptic",
+      "actualInclinationDeg": 5.145,
+      "expectedInclinationDeg": 5.145,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "phobos",
+      "parent": "mars",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 1.08,
+      "expectedInclinationDeg": 1.08,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "deimos",
+      "parent": "mars",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 1.79,
+      "expectedInclinationDeg": 1.79,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "io",
+      "parent": "jupiter",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 0.05,
+      "expectedInclinationDeg": 0.05,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "europa",
+      "parent": "jupiter",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 0.47,
+      "expectedInclinationDeg": 0.47,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "ganymede",
+      "parent": "jupiter",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 0.2,
+      "expectedInclinationDeg": 0.2,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "callisto",
+      "parent": "jupiter",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 0.28,
+      "expectedInclinationDeg": 0.28,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "mimas",
+      "parent": "saturn",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 1.57,
+      "expectedInclinationDeg": 1.57,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "enceladus",
+      "parent": "saturn",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 0.01,
+      "expectedInclinationDeg": 0.01,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "tethys",
+      "parent": "saturn",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 1.12,
+      "expectedInclinationDeg": 1.12,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "dione",
+      "parent": "saturn",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 0.02,
+      "expectedInclinationDeg": 0.02,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "rhea",
+      "parent": "saturn",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 0.35,
+      "expectedInclinationDeg": 0.35,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "titan",
+      "parent": "saturn",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 0.35,
+      "expectedInclinationDeg": 0.35,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "iapetus",
+      "parent": "saturn",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 15.47,
+      "expectedInclinationDeg": 15.47,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "miranda",
+      "parent": "uranus",
+      "quality": 0,
+      "reference": "parent equator",
+      "actualInclinationDeg": 175.77,
+      "expectedInclinationDeg": 4.23,
+      "reason": "天王星的 IAU 北极与自转角动量反向。轨道绕北极正转，实际相对母星自转逆行。"
+    },
+    {
+      "id": "ariel",
+      "parent": "uranus",
+      "quality": 0,
+      "reference": "parent equator",
+      "actualInclinationDeg": 179.74,
+      "expectedInclinationDeg": 0.26,
+      "reason": "天王星的 IAU 北极与自转角动量反向。轨道绕北极正转，实际相对母星自转逆行。"
+    },
+    {
+      "id": "umbriel",
+      "parent": "uranus",
+      "quality": 0,
+      "reference": "parent equator",
+      "actualInclinationDeg": 179.79,
+      "expectedInclinationDeg": 0.21,
+      "reason": "天王星的 IAU 北极与自转角动量反向。轨道绕北极正转，实际相对母星自转逆行。"
+    },
+    {
+      "id": "titania",
+      "parent": "uranus",
+      "quality": 0,
+      "reference": "parent equator",
+      "actualInclinationDeg": 179.66,
+      "expectedInclinationDeg": 0.34,
+      "reason": "天王星的 IAU 北极与自转角动量反向。轨道绕北极正转，实际相对母星自转逆行。"
+    },
+    {
+      "id": "oberon",
+      "parent": "uranus",
+      "quality": 0,
+      "reference": "parent equator",
+      "actualInclinationDeg": 179.9,
+      "expectedInclinationDeg": 0.1,
+      "reason": "天王星的 IAU 北极与自转角动量反向。轨道绕北极正转，实际相对母星自转逆行。"
+    },
+    {
+      "id": "proteus",
+      "parent": "neptune",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 0.52,
+      "expectedInclinationDeg": 0.52,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "triton",
+      "parent": "neptune",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 156.865,
+      "expectedInclinationDeg": 156.865,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "nereid",
+      "parent": "neptune",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 7.09,
+      "expectedInclinationDeg": 7.09,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "charon",
+      "parent": "pluto",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 0.06,
+      "expectedInclinationDeg": 0.06,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "nix",
+      "parent": "pluto",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 0.13,
+      "expectedInclinationDeg": 0.13,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "hydra",
+      "parent": "pluto",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 0.24,
+      "expectedInclinationDeg": 0.24,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    }
+  ],
+  "halley": true,
+  "otherComets": 0,
+  "correctness": {
+    "runtime": 4.5,
+    "data": 4.5,
+    "integrity": 5
+  },
+  "visualBase": null,
+  "interaction": {
+    "drag": 1,
+    "zoom": 0.5,
+    "focus": 1,
+    "follow": 0.5,
+    "pauseReset": 1
+  },
+  "fatal": null,
+  "note": "单文件内置 Three.js。25 颗卫星中，天王星的 5 颗公转方向反了，其余 20 颗计满卫星基础与奖励。冥王星自转方向反了，真实比例下近看球面破碎，冥王星和哈雷的轨道折线偏离实体，月球轨道线也未随日期更新。先锁定再加速可跟随，1 年/秒时重新点选地球则追丢，正放、倒放各 40 帧中分别有 23、21 帧球心在画外。全景缩放可进入太阳。",
+  "reviewedAt": "2026-12-22",
+  "reviewVersion": "V3-20261222"
+},
+"kimik3.2flash(Max)V1-TasksAssignedByOpus5":{
+  "reference": false,
+  "featureMap": {
+    "rings": 1,
+    "belt": 1,
+    "bloom": 1,
+    "aces": 1,
+    "atmo": 1
+  },
+  "orbitModel": {
+    "geometry": 1,
+    "kepler": 1,
+    "elements": 1,
+    "orientation": 1,
+    "epoch": 1
+  },
+  "orbitRuntime": {
+    "pathFit": 1,
+    "stability": 1
+  },
+  "moons": 8,
+  "hasEarthMoon": true,
+  "earthMoonValid": true,
+  "moonEvidence": [
+    {
+      "id": "moon",
+      "parent": "earth",
+      "quality": 1,
+      "reference": "ecliptic",
+      "actualInclinationDeg": 5.145,
+      "expectedInclinationDeg": 5.145,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "io",
+      "parent": "jupiter",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 0.05,
+      "expectedInclinationDeg": 0.05,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "europa",
+      "parent": "jupiter",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 0.47,
+      "expectedInclinationDeg": 0.47,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "ganymede",
+      "parent": "jupiter",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 0.2,
+      "expectedInclinationDeg": 0.2,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "callisto",
+      "parent": "jupiter",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 0.19,
+      "expectedInclinationDeg": 0.19,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "titan",
+      "parent": "saturn",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 0.35,
+      "expectedInclinationDeg": 0.35,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "triton",
+      "parent": "neptune",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 156.9,
+      "expectedInclinationDeg": 156.9,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    },
+    {
+      "id": "charon",
+      "parent": "pluto",
+      "quality": 1,
+      "reference": "parent equator",
+      "actualInclinationDeg": 0.08,
+      "expectedInclinationDeg": 0.08,
+      "reason": "两档距离下核对母体、相对位置、角动量方向、周期及轨道线通过。"
+    }
+  ],
+  "halley": true,
+  "otherComets": 0,
+  "correctness": {
+    "runtime": 5,
+    "data": 5,
+    "integrity": 4.5
+  },
+  "visualBase": null,
+  "interaction": {
+    "drag": 1,
+    "zoom": 0.5,
+    "focus": 1,
+    "follow": 1,
+    "pauseReset": 1
+  },
+  "fatal": null,
+  "note": "原生离线 WebGL2。两档距离下行星与哈雷轨道贴合，8 颗卫星方向和周期正确，海卫一倾角 156.9°。全景最近可到距日心 0.8，进入半径 4.6 的太阳。左侧目录漏列冥卫一，仍能从画面点选聚焦。按任务第 6 节公式，零档标为实时却停走，「此刻」能回到当前日期，沿用同类任务口径未另扣分。哈雷按给定参数于 2061 年 6 月 8 日过近日点。",
+  "reviewedAt": "2026-12-22",
+  "reviewVersion": "V3-20261222"
+},
 "安天澜砥N2.7(Max)V3":{
   "reference": false,
   "featureMap": {
