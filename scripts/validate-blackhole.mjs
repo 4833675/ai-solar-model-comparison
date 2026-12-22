@@ -5,7 +5,7 @@ import {BLACKHOLE_WORKS,BLACKHOLE_GROUPS,blackholeScore,blackholeRows,blackholeT
 
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
-assert.equal(BLACKHOLE_WORKS.length,23,'One pinned example and twenty-two published submissions');
+assert.equal(BLACKHOLE_WORKS.length,24,'One pinned example and twenty-three published submissions');
 const w=BLACKHOLE_WORKS[0];
 assert.equal(w.id,'Fable5.2(Max)(Claude Code)');assert.equal(w.example,true);assert.ok(!w.reference);
 assert.equal(w.tier,1);assert.equal(w.recommendation,'△△△△△');assert.equal(w.reason,'示例、未按任务文档执行、任务发布者');assert.equal(w.environment,'Claude Code');
@@ -294,6 +294,27 @@ assert.equal(hash(await readFile(opus56.shot)), 'bb3cb909fa811de8c69f0e963ce816f
 assert.equal(opus56File.length, opus56.bytes);
 assert.equal(opus56File.toString().split('\n').length - 1, opus56.lines);
 
+const kimi32 = BLACKHOLE_WORKS.find(work => work.id === 'kimik3.2flash(Max)(ZCode)V1');
+assert.deepEqual(
+  [kimi32.model, kimi32.date, kimi32.tier, kimi32.environment, kimi32.recommendation, kimi32.reason, kimi32.reasonEn, kimi32.logo, kimi32.priceModel],
+  ['Kimi K3.2 Flash (Max)', '261222', 1, 'ZCode', '△△△△', '', '', 'kimi', null]
+);
+const kimi32Score = blackholeScore(kimi32);
+assert.deepEqual(
+  [kimi32Score.base, kimi32Score.advanced, kimi32Score.free, kimi32Score.adjustment, kimi32Score.performanceDeduction, kimi32Score.exact, kimi32Score.total],
+  [56.9, 39.5, 17, 0, 0, 113.4, 113]
+);
+assert.deepEqual(kimi32.score.deductions.map(d => [d.id, d.points]), [
+  ['A2', 1], ['C3b', 1], ['F1.aces', 0.6], ['G4b', 0.5], ['J5.readout', 0.5], ['free', 3]
+]);
+assert.match(kimi32.score.note, /快进.*卡死/);
+assert.match(kimi32.score.noteEn, /fast-forward.*freezes/);
+const kimi32File = await readFile(kimi32.file);
+assert.equal(hash(kimi32File), '60b9f267ea5dedfbaddc34dffdfdf1f706cadd982b8a64fdff310b2c4ee4367a');
+assert.equal(hash(await readFile(kimi32.shot)), 'ab0b50e6946e1ec5b378328c5973f5d0ee13a0d823a74bab867d1902f80e52b2');
+assert.equal(kimi32File.length, kimi32.bytes);
+assert.equal(kimi32File.toString().split('\n').length - 1, kimi32.lines);
+
 const n27 = BLACKHOLE_WORKS.find(work => work.id === '安天澜砥N2.7(Max)V1(AVLCode)V1');
 assert.deepEqual(
   [n27.model, n27.date, n27.tier, n27.environment, n27.recommendation, n27.reason, n27.reasonEn, n27.logo, n27.priceModel],
@@ -331,10 +352,10 @@ assert.equal(hash(await readFile(m4.shot)), 'b8f466907d94c17f919cdc247ad8b2e289e
 assert.equal((await readFile(m4.file)).length, m4.bytes);
 assert.equal((await readFile(m4.file, 'utf8')).split('\n').length - 1, m4.lines);
 
-assert.deepEqual(blackholeRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,astra63High.id,astra63.id,sonnet.id,opus56.id,neon.id,haiku.id,carbon.id,helium.id,astraV2.id,n27.id,hydrogen.id,astraId,argon.id,sol.id,sol62Id,hy.id,d.id,flash1214.id,m4.id,kimiId,m.id]);
-assert.deepEqual(blackholeRows(BLACKHOLE_WORKS,'score',1).map(w=>w.id),[w.id,m.id,kimiId,m4.id,d.id,flash1214.id,hy.id,sol.id,sol62Id,argon.id,astraId,hydrogen.id,n27.id,helium.id,astraV2.id,carbon.id,neon.id,haiku.id,opus56.id,astra63High.id,astra63.id,sonnet.id,o.id]);
+assert.deepEqual(blackholeRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,astra63High.id,astra63.id,sonnet.id,opus56.id,neon.id,haiku.id,carbon.id,helium.id,astraV2.id,n27.id,kimi32.id,hydrogen.id,astraId,argon.id,sol.id,sol62Id,hy.id,d.id,flash1214.id,m4.id,kimiId,m.id]);
+assert.deepEqual(blackholeRows(BLACKHOLE_WORKS,'score',1).map(w=>w.id),[w.id,m.id,kimiId,m4.id,d.id,flash1214.id,hy.id,sol.id,sol62Id,argon.id,astraId,hydrogen.id,kimi32.id,n27.id,helium.id,astraV2.id,carbon.id,neon.id,haiku.id,opus56.id,astra63High.id,astra63.id,sonnet.id,o.id]);
 assert.deepEqual(BLACKHOLE_WORKS.filter(work=>work.archived),[d,m,sol,argon],'Keep archived submissions accessible by direct URL and out of the table');
-assert.deepEqual(blackholeTableRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,astra63.id,sonnet.id,opus56.id,neon.id,haiku.id,carbon.id,helium.id,astraV2.id,n27.id,hydrogen.id,sol62Id,hy.id,flash1214.id,m4.id,kimiId]);
+assert.deepEqual(blackholeTableRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,astra63.id,sonnet.id,opus56.id,neon.id,haiku.id,carbon.id,helium.id,astraV2.id,n27.id,kimi32.id,hydrogen.id,sol62Id,hy.id,flash1214.id,m4.id,kimiId]);
 for(const key of ['score','tier','model','date','recommendation','lines','environment','tech'])for(const direction of [-1,1]){
  const other=structuredClone(flash1214);other.id='sort-fixture';other.model='A';other.date='250101';other.tier=3;
  assert.equal(blackholeRows([other,d,w],key,direction)[0].id,w.id,'Example stays pinned outside every sort');

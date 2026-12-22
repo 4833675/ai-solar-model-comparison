@@ -623,6 +623,36 @@ export const BLACKHOLE_WORKS = [{
     note: "自动项 68.5/68.5，六项画面一致性检查和 35 项自检全部通过。热斑光变、自由下落、双黑洞并合、微引力透镜和 S 星团各加 4 分，已达五项上限。另有 EHT 演示。",
     noteEn: "The entry earned all 68.5 automated points and passed all six image checks and 35 self-tests. Hotspot variability, free fall, binary merger, microlensing and the S-star cluster each earned four points. The additional EHT demo exceeds the five-entry limit."
   }
+}, {
+  id: "kimik3.2flash(Max)(ZCode)V1", model: "Kimi K3.2 Flash (Max)",
+  file: "blackhole/kimik3.2flash(Max)(ZCode)V1.html",
+  shot: "assets/shots/blackhole/kimik3.2flash(Max)(ZCode)V1.jpg",
+  date: "261222", tier: 1, environment: "ZCode", logo: "kimi",
+  recommendation: "△△△△", reason: "", reasonEn: "",
+  tech: "WebGL2", lines: 5004, bytes: 245572, priceModel: null,
+  score: {
+    task: "blackhole-v1", reviewedAt: "2026-12-22",
+    base: {"A3":4,"B1":6,"B2":6,"C1":4,"C2":5,"C3a":1,"C3b":0,"C4":2,"F2a":1.5,"G3":3,"G4a":2,"A1":4,"A2":3,"C3c":1,"F1":{"hdr":1,"bloom":1,"aces":0.4},"F2b":1.5,"F3":{"fps":17.4,"renderScale":0.5,"adaptive":true,"score":4},"F4":2,"G1":2,"G2":{"working":9,"score":2},"G4b":0.5},
+    advanced: {"H1":6,"H2":3,"H3a":1,"H3b":1,"I1":2,"I2":4,"I3":2,"J1":3,"J2":3,"J3":2,"J4":2,"R1a":1,"R2a":2,"R3":1,"H3c":1,"J5":1.5,"R1b":1,"R2b":1,"V1":1,"V2":1},
+    free: [
+      {"name":"双黑洞并合与引力波","usable":1,"number":1,"computed":1,"integrated":1},
+      {"name":"潮汐瓦解","usable":1,"number":1,"computed":1,"integrated":1},
+      {"name":"微引力透镜","usable":1,"number":1,"computed":1,"integrated":1},
+      {"name":"热斑光变","usable":1,"number":1,"computed":1,"integrated":1},
+      {"name":"S 星团轨道叠加","usable":1,"number":0,"computed":0,"integrated":0}
+    ],
+    rootCauses: [], fatal: null,
+    deductions: [
+      {"id":"A2","points":1,"zh":"自动切换分辨率时，刚画完的画布被清空，下一帧才重画。三个窗口尺寸下各捕获 4 次单帧黑屏。","en":"Resizing the drawing buffer after rendering clears a frame. Four black frames were recorded at each of three viewport sizes."},
+      {"id":"C3b","points":1,"zh":"开启多普勒后，两次测得左右亮度比分别为 1.390 和 1.394，未超过 1.5。关闭后约为 0.99。","en":"With Doppler enabled, left-to-right brightness ratios of 1.390 and 1.394 fell below the 1.5 threshold. With it off, the ratio was about 0.99."},
+      {"id":"F1.aces","points":0.6,"zh":"ACES 只处理天空等像素，盘面使用另一条亮度曲线，泛光在色调映射后叠加。","en":"ACES applies to the sky and other non-disk pixels. The disk uses a separate luminance curve and bloom is added after tone mapping."},
+      {"id":"G4b","points":0.5,"zh":"顺逆行光子轨道和逆行 ISCO 的半径只列 M。机位张角换算也有误，19.265° 被标为约 1.72 微角秒。","en":"The two photon orbit radii and retrograde ISCO radius lack physical units. The local angular diameter of 19.265 degrees is also mislabeled as about 1.72 microarcseconds."},
+      {"id":"J5.readout","points":0.5,"zh":"倒放跨过近心点又正放，累计进动重复记账。同一时刻 t = 1100 M、同一半径 6.9687 M，读数从 432.24° 变成 864.47°。","en":"Rewinding through periapsis and replaying counts precession twice. At t = 1100 M and r = 6.9687 M the readout changes from 432.24° to 864.47°."},
+      {"id":"free","points":3,"zh":"「跳进视界」正常下落能完成，但「快进到视界附近」会让整个页面卡死，无法退出，按可用性规则计 0。第五项改取只有画面的 S 星团，得 1 分。","en":"Free fall completes normally, but the fast-forward button freezes the page and prevents exiting. The demo fails the usability requirement. The S-star overlay earns one point in the fifth slot."}
+    ],
+    note: "两轮自动项均为 67.5/68.5，六项画面一致性和 68 项自检通过。双黑洞、潮汐瓦解、微透镜、热斑各加 4 分，S 星团加 1 分。请避开「跳进视界」中的快进按钮，点击后页面会卡死，需要重新加载。",
+    noteEn: "Both audits scored 67.5/68.5. All six pixel comparisons and 68 self-checks passed. Binary merger, tidal disruption, microlensing and hotspot variability earn four points each. The S-star overlay earns one. Avoid the free-fall fast-forward button, which freezes the page until reload."
+  }
 }];
 
 export const BLACKHOLE_GROUPS = [
