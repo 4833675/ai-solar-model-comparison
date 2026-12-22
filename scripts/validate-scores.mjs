@@ -63,7 +63,7 @@ const N27_A2 = "安天澜砥N2.7(Max)V2";
 const N27_A3 = "安天澜砥N2.7(Max)V3";
 const N27_B = "安天澜砥N2.7(Max)V1-TasksAssignedByOpus5";
 const RECENT_SOLAR_IDS = new Set([N27_A, N27_A2, N27_A3, N27_B, FLASH1214_A, FLASH1214_B, ...GEMINI4_IDS, ...CLAUDE55_HIGH_IDS, MINIMAX_M4_ID, ASTRA63_ID, ASTRA63_LIGHT_ID, ASTRA63_HIGH_A, ASTRA63_LIGHT_A]);
-const RECENT_PRICE_FAMILIES = new Set(["Gemini 4 Helium", "DeepSeek V4.1 Flash 1214", "GPT-6.3 Astra", "MiniMax M4", "Gemini 4 Carbon","Gemini 4 Neon","Gemini 4 Hydrogen","Gemini 4 Argon"]);
+const RECENT_PRICE_FAMILIES = new Set(["Claude Opus 5.6", "Gemini 4 Helium", "DeepSeek V4.1 Flash 1214", "GPT-6.3 Astra", "MiniMax M4", "Gemini 4 Carbon","Gemini 4 Neon","Gemini 4 Hydrogen","Gemini 4 Argon"]);
 const GPT62_PRICE_FAMILIES = new Set(["GPT-6.2 Astra","GPT-6.2 Sol"]);
 const GPT62_SPEC_IDS = new Set(["GPT6.2Astra(light)V1-TasksAssignedByOpus5","GPT6.2Sol(Max)V1-TasksAssignedByOpus5"]);
 const GPT62_SOLAR_IDS = new Set(["GPT6.2Astra(Max)V1","GPT6.2Sol(Max)V1",...GPT62_SPEC_IDS]);
@@ -1909,6 +1909,7 @@ const expectedPrices = {
     25,
     0.5
   ],
+  "Claude Opus 5.6": [4, 20, 0.2],
   "Claude Opus 5.5": [
     4,
     20,
@@ -2096,6 +2097,8 @@ for (const [model, values] of Object.entries(expectedPrices)) {
   const actual = context.window.MODEL_PRICES[model];
   ['input','output','cache'].forEach((key,i)=>close(actual[key],values[i],model+' '+key));
 }
+const opus56Price = context.window.MODEL_PRICES['Claude Opus 5.6'];
+check(opus56Price.source === 'https://platform.claude.com/docs/en/models/opus-5-6/overview' && opus56Price.date === '2026-12-22', 'Opus 5.6 official price source and verification date');
 const expectedContextPrices = {
   'GPT-6 Luna': { threshold: 272000, short: [.1, .5, .01], long: [.2, .75, .02], source: 'https://developers.openai.com/api/docs/models/gpt-6-luna' },
   'Claude Haiku 5.5': { threshold: 100000, short: [.1, .5, .01], long: [.5, 2.5, .05], source: 'https://platform.claude.com/docs/en/about-claude/pricing' },

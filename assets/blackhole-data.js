@@ -597,6 +597,32 @@ export const BLACKHOLE_WORKS = [{
     note: "自动项 68.5/68.5，六项画面一致性和 18 项自检通过。轨道实验室的有效势图、进动读数和牛顿对照各扣 0.5 分。星团与红移、热斑、双黑洞与引力波、自由落体各加 4 分。轨道粒子通过主光线追踪管线成像，未提供可核对的透镜成像数值，按仅有画面加 1 分。引力波面板输入红移 0 时误用默认值 0.09，两组非零红移核算通过。",
     noteEn: "All 68.5 automated points, six consistency checks and 18 self-tests passed. The potential plot, precession readout and Newtonian comparison lose 0.5 each. The stellar cluster, hotspot, binary chirp and free fall earn four each. Lensed particles appear in the main ray tracer but offer no quantitative lensing readout, earning one point. Zero redshift falls back to 0.09 in the chirp panel. Two nonzero cases passed."
   }
+}, {
+  id: "Opus5.6(xhigh)(ClaudeCode)V1", model: "Claude Opus 5.6 (xhigh)",
+  file: "blackhole/Opus5.6(xhigh)(ClaudeCode)V1.html",
+  shot: "assets/shots/blackhole/Opus5.6(xhigh)(ClaudeCode)V1.jpg",
+  date: "261222", tier: 0, environment: "Claude Code", logo: "anthropic",
+  recommendation: "△△△△△", reason: "当前最优选择", reasonEn: "The best choice right now",
+  tech: "WebGL2", lines: 1911, bytes: 180968, priceModel: "Claude Opus 5.6",
+  score: {
+    task: "blackhole-v1", reviewedAt: "2026-12-22",
+    base: {"A3":4,"B1":6,"B2":6,"C1":4,"C2":5,"C3a":1,"C3b":1,"C4":2,"F2a":1.5,"G3":3,"G4a":2,"A1":4,"A2":4,"C3c":1,"F1":{"hdr":1,"bloom":1,"aces":1},"F2b":1.5,"F3":{"fps":60.2,"renderScale":1,"adaptive":true,"score":4},"F4":2,"G1":2,"G2":{"working":9,"score":2},"G4b":1},
+    advanced: {"H1":6,"H2":3,"H3a":1,"H3b":1,"I1":2,"I2":4,"I3":2,"J1":3,"J2":3,"J3":2,"J4":2,"R1a":1,"R2a":2,"R3":1,"H3c":1,"J5":1,"R1b":1,"R2b":1,"V1":1,"V2":1},
+    free: [
+      {"name":"热斑光变","usable":1,"number":1,"computed":1,"integrated":1},
+      {"name":"跃入视界","usable":1,"number":1,"computed":1,"integrated":1},
+      {"name":"双黑洞并合","usable":1,"number":1,"computed":1,"integrated":1},
+      {"name":"微引力透镜","usable":1,"number":1,"computed":1,"integrated":1},
+      {"name":"S 星团","usable":1,"number":1,"computed":1,"integrated":1}
+    ],
+    rootCauses: [], fatal: null,
+    deductions: [
+      {"id":"J5.potential","points":0.5,"zh":"有效势图没有随粒子外移扩展横轴。粒子从 30 M 移到 49.86 M 时，横轴仍止于 37.5 M，当前位置标记消失，重新选中粒子才恢复。","en":"The potential plot stops at 37.5 M as the particle travels from 30 to 49.86 M. Its marker disappears until the particle is selected again."},
+      {"id":"J5.readout","points":0.5,"zh":"把「玫瑰花结」倒放到投放之前再正放，起始远心点被重复计入。在同一坐标时刻 t = 1000 M，累计进动从正确的 432.2° 变为 72.2°。","en":"Rewinding the rosette past launch and playing forward counts the starting apoapsis twice. At t = 1000 M the cumulative precession drops from the correct 432.2° to 72.2°."}
+    ],
+    note: "自动项 68.5/68.5，六项画面一致性检查和 35 项自检全部通过。热斑光变、自由下落、双黑洞并合、微引力透镜和 S 星团各加 4 分，已达五项上限。另有 EHT 演示。",
+    noteEn: "The entry earned all 68.5 automated points and passed all six image checks and 35 self-tests. Hotspot variability, free fall, binary merger, microlensing and the S-star cluster each earned four points. The additional EHT demo exceeds the five-entry limit."
+  }
 }];
 
 export const BLACKHOLE_GROUPS = [

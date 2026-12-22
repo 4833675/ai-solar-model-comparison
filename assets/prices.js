@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   const sources = {
+    opus56: "https://platform.claude.com/docs/en/models/opus-5-6/overview",
     astra63: "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
     minimax4: "https://code.minimax.io/tools/minimax-m4",
     gemini4helium: "https://aistudio.google.com/docs/pricing#gemini-helium",
@@ -55,6 +56,7 @@
 ["DeepSeek V4.1 Flash 1017",0.3,1.2,0.006,"deepseek",null,"2026-10-17"],
 
     ['Claude Fable 5.1', 10, 50, .25, 'claude'],
+    ['Claude Opus 5.6', 4, 20, .2, 'opus56', null, '2026-12-22'],
     ['Claude Opus 5.5', 4, 20, .2, 'claude', null, '2026-09-27'],
     ['Claude Opus 5', 5, 25, .5, 'claude'],
     ['Claude Opus 4.8', 5, 25, .5, 'claude'],
