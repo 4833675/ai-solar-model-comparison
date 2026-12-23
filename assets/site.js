@@ -23,15 +23,24 @@
     return LEGACY_FATAL_NOTE_REWRITES[note] || note;
   };
   const tierLabel = tier => t(`tier.${tier}`);
-  // Build once from each complete leaderboard so filters and sort order cannot change tiers.
-  const rankedTiers = new Map();
-  const workTier = work => (window.SCORES || {})[work.id]?.fatal ? 4 : rankedTiers.get(work.id) ?? work.tier;
+  // Only the detailed-spec board uses rank quotas.
+  const specTiers = new Map();
+  const workTier = work => {
+    const record = window.SCORES?.[work.id];
+    if (record?.fatal) return 4;
+    if (work.group === 'A' && record && !isPendingReview(work)) return oneLineTier(scoreFor(work).exact);
+    return specTiers.get(work.id) ?? work.tier;
+  };
   const hiddenWorkIds = new Set(window.HIDDEN_WORK_IDS || []);
   const isArchivedWork = work => !!work && hiddenWorkIds.has(work.id);
   const isVisibleWork = work => !!work && !hiddenWorkIds.has(work.id);
   const visibleWorks = () => (window.WORKS || []).filter(isVisibleWork);
   const isPendingReview = work => isArchivedWork(work) && (work.group !== 'A' || !window.SOLAR_V41?.samples[work.id]);
   const archivedWorks = () => (window.WORKS || []).filter(isArchivedWork);
+  const benchmark = (window.WORKS || []).find(w => w.group === 'A' && window.SCORES?.[w.id]?.reference);
+  // Include the benchmark in both tables without duplicating the work or its statistics.
+  const tableScope = (works, group, status) => works.filter(w => w.group === group &&
+    (status === 'offline' ? isArchivedWork(w) || w.id === benchmark?.id : isVisibleWork(w)));
   const byId = id => (window.WORKS || []).find(work => work.id === id);
   const modelSearchKey = value => String(value == null ? '' : value)
     .normalize('NFKC').toLocaleLowerCase().replace(/[\s()[\]{}·._/\\-]+/g, '');
@@ -814,6 +823,9 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
       sample, quantity, precision, capabilities, exact, total, fatalCap: null };
   }
 
+  const benchmarkExact = benchmark ? scoreFor(benchmark).exact : Infinity;
+  const oneLineTier = exact => exact >= 130 ? 0 : exact > benchmarkExact ? 1 : exact > 85 ? 2 : 3;
+
   // Folded variants receive a tier at their own score without consuming a leaderboard slot.
   function assignRankedTiers(works) {
     const leaders = collapseTableVariants(works).filter(w => !window.SCORES?.[w.id]?.fatal);
@@ -821,14 +833,11 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
     for (const work of works) {
       const place = leaders.filter(row => scores.get(row.id) > scores.get(work.id) ||
         (scores.get(row.id) === scores.get(work.id) && entryOrder(row, work) < 0)).length + 1;
-      rankedTiers.set(work.id, place <= 5 ? 0 : place <= 15 ? 1 : place <= 25 ? 2 : 3);
+      specTiers.set(work.id, place <= 5 ? 0 : place <= 15 ? 1 : place <= 25 ? 2 : 3);
     }
   }
 
-  if (window.SCORES) {
-    for (const group of ['A', 'B']) assignRankedTiers(visibleWorks().filter(w => w.group === group));
-    assignRankedTiers(archivedWorks().filter(w => !isPendingReview(w)));
-  }
+  if (window.SCORES) assignRankedTiers(visibleWorks().filter(w => w.group === 'B'));
 
   function scoreOrder(a, b, direction = -1) {
     const sa = scoreFor(a), sb = scoreFor(b);
@@ -846,9 +855,8 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
     const part = (label, key, max) => `<div><span>${label}</span><b>${scoreNum(s.parts[key])}<i>/${max}</i></b></div>`;
     const extra = s.sample ? Object.entries(s.sample.levels).map(([id, level]) =>
       esc(window.SOLAR_V41[I18N.en ? 'en' : 'zh'][id - 1]) + ' ' + level).join(' · ') : '';
-    const high = !s.reference && s.total >= 96;
     const interaction = INTERACTION_KEYS.map(key => `<div><span>${t(`score.interaction.${key}`)}</span><b>${scoreNum(s.interaction[key])}</b></div>`).join('');
-    return `<div class="score-tip-head${s.reference ? ' is-reference' : ''}${high ? ' is-high' : ''}">
+    return `<div class="score-tip-head${s.reference ? ' is-reference' : ''}">
         <div><span>${t('score.breakdownHead')}</span><strong>${esc(w.model)}</strong></div>
         <b>${s.exact.toFixed(2)}</b>
       </div>
@@ -890,8 +898,7 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
       <span>⚑ ${t('benchmark.badge')}</span><b>${display}</b>
     </button>`;
     const label = t('score.evidenceAria', { name: w.model, score: display });
-    const high = s.total >= 96;
-    return `<button type="button" class="score-trigger score-pill${high ? ' is-high' : ''}"
+    return `<button type="button" class="score-trigger score-pill"
       data-score-id="${esc(w.id)}" aria-label="${esc(label)}" aria-expanded="false">
       <b>${display}</b>
     </button>`;
@@ -1275,7 +1282,7 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
   window.SITE = {
     tieredGallery, pairCollection,
     $, $$, kb, esc, t, page, workText, scoreNote, tierLabel, CAP, detect, renderProbe, workRisk, card, pairBlock, pairTitle, chips, techChip, link,
-    environmentTag, environmentName, personalRecommendationFor, recommendationSymbols, modelLogoFor, modelCell, codeSizeCell, priceFor, priceCell, tableRows, tableDisplayRows, tableDisplayRowCount, installTableVariantPopovers, scoreFor, scoreOrder, scoreCell, scoreTipHtml, installScoreTooltip, scoreStats, workTier, visibleWorks, isVisibleWork, archivedWorks, isArchivedWork, modelMatches, isDomesticModel,
+    environmentTag, environmentName, personalRecommendationFor, recommendationSymbols, modelLogoFor, modelCell, codeSizeCell, priceFor, priceCell, tableScope, tableRows, tableDisplayRows, tableDisplayRowCount, installTableVariantPopovers, scoreFor, scoreOrder, scoreCell, scoreTipHtml, installScoreTooltip, scoreStats, oneLineTier, workTier, visibleWorks, isVisibleWork, archivedWorks, isArchivedWork, modelMatches, isDomesticModel,
     modelGapComparisons, modelGapMatches, modelGapBlock,
     lunaHaikuComparisons, lunaHaikuMatches, lunaHaikuBlock, lunaHaikuPriceBlock, contextPriceFor,
     effortComparisonWorks, effortDocumentWorks, effortComparisonMatches, effortComparisonBlock,
