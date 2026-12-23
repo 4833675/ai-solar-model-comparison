@@ -3,7 +3,15 @@
   'use strict';
 
   window.SCORES = {
-    "Opus5.6(xhigh·Ultracode)V1": { "unrated": true },
+    "Opus5.6(xhigh·Ultracode)V1": {
+      reference: false,
+      featureMap: { rings: 1, belt: 1, bloom: 1, aces: 1, atmo: 1 },
+      orbitModel: { geometry: 1, kepler: 1, elements: 1, orientation: 1, epoch: 1 },
+      orbitRuntime: { pathFit: 1, stability: 1 }, moons: 22, hasEarthMoon: true, halley: true, otherComets: 8,
+      correctness: { runtime: 5, data: 5, integrity: 5 }, visualBase: null,
+      interaction: { drag: 1, zoom: 1, focus: 1, follow: 1, pauseReset: 0.5 }, fatal: null,
+      note: 'AgX 在泛光合成后生效。暂停、正倒放与跟随通过，回到现在后焦点仍留在土星，复位项计一半。'
+    },
 "kimik3.2flash(Max)V1":{
   "reference": false,
   "featureMap": {
@@ -1083,7 +1091,7 @@
     "rings": 1,
     "belt": 1,
     "bloom": 0,
-    "aces": 0,
+    "aces": 0.4,
     "atmo": 0.4
   },
   "orbitModel": {
@@ -1126,7 +1134,7 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "离线单文件内嵌 Three.js 和 Astronomy Engine。八大行星与月球使用近似星历，月球绕地顺行。土星与环相互投影，13,732 颗主带粒子随时间运动。未实现哈雷、其他彗星、Bloom 或 ACES，大气仅做边缘增亮。示意比例下轨道贴合。真实比例下，720 段折线在近看时偏离外行星。2006 年 5 月 21 日海王星球心到轨道线的距离约为自身半径的 1.72 倍。拖拽、缩放、聚焦、正倒放跟随和暂停通过。恢复视角和回到当前日期需分别操作，未完整恢复初始状态。",
+  "note": "离线单文件内嵌 Three.js 和 Astronomy Engine。八大行星与月球使用近似星历，月球绕地顺行。土星与环相互投影，13,732 颗主带粒子随时间运动。未实现哈雷、其他彗星或 Bloom。行星局部色调映射通过灰阶复测，大气仅做边缘增亮。示意比例下轨道贴合。真实比例下，720 段折线在近看时偏离外行星。2006 年 5 月 21 日海王星球心到轨道线的距离约为自身半径的 1.72 倍。拖拽、缩放、聚焦、正倒放跟随和暂停通过。恢复视角和回到当前日期需分别操作，未完整恢复初始状态。",
   "reviewedAt": "2026-12-12",
   "reviewVersion": "V3-20261212"
 },
@@ -3647,7 +3655,15 @@
   "note": "离线原生WebGL2，JPL世纪根数/J2000/Kepler、动态双带、双层Bloom和最终ACES有效，环单向影/大气rim各.4。Moon独立Meeus有效；五颗普通卫星理想共面缺真实inc各.5，Triton实际180°而非156.9°无效，共3.5有效。观赏模式同源线贴合，真实比例Moon简化线和稀疏彗星引导线明显偏离实体，pathFit部分。彗星的实际黄道角动量为正，与行星同向，且a3.6AU/e.86/I12°/P6.8年不符合哈雷逆行轨道及根数；按作者指出的哈雷错误实现验收，哈雷0、不转计其他彗星奖励，不在定向或data重复扣同一问题。Moon信息卡正确用distKm，不误扣未使用rAU=0；Titan锁定姿态用世界Y使母向在体固系摆动51.876°，data4.5。安全性缺陷为Sun缩放可进入内部；暂停/Today/聚焦和默认月球跟随20/20有效，总览非完整reset，pauseReset部分。所有实际程序/几何/draw及RGBA8回退正常，无fatal。"
 },
 
-"Fable5.2(Max)V1": { "unrated": true },
+"Fable5.2(Max)V1": {
+      reference: false,
+      featureMap: { rings: 1, belt: 1, bloom: 1, aces: 1, atmo: 1 },
+      orbitModel: { geometry: 1, kepler: 1, elements: 1, orientation: 1, epoch: 1 },
+      orbitRuntime: { pathFit: 1, stability: 1 }, moons: 26, hasEarthMoon: true, halley: true, otherComets: 6,
+      correctness: { runtime: 5, data: 5, integrity: 5 }, visualBase: null,
+      interaction: { drag: 1, zoom: 1, focus: 1, follow: 1, pauseReset: 1 }, fatal: null,
+      note: '最终画面采用 ACES。按系统验证 26 颗卫星。Home 可恢复时间、视角、图层与实验状态。'
+    },
 
 "Fable5.2(Low)V1-TasksAssignedByOpus5":{
   "reference": false,
@@ -7045,7 +7061,7 @@
   "moons": 67,
   "hasEarthMoon": true,
   "halley": true,
-  "otherComets": 3,
+  "otherComets": 53,
   "correctness": {
     "runtime": 5,
     "data": 4.5,
@@ -18993,10 +19009,10 @@
       reference: false,
       featureMap: { rings: 1, belt: 1, bloom: 1, aces: 1, atmo: 1 },
       orbitModel: { geometry: 1, kepler: 1, elements: 1, orientation: 1, epoch: 1 },
-      orbitRuntime: { pathFit: 1, stability: 1 }, moons: 18, hasEarthMoon: true, halley: true, otherComets: 3,
+      orbitRuntime: { pathFit: 1, stability: 1 }, moons: 31, hasEarthMoon: true, halley: true, otherComets: 17,
       correctness: { runtime: 5, data: 5, integrity: 5 }, visualBase: null,
       interaction: { drag: 1, zoom: 1, focus: 1, follow: 1, pauseReset: 1 }, fatal: null,
-      note: "基础 106 分，T0 额外加 3 分，总分 109。"
+      note: "复核确认 31 颗有效卫星和 17 颗独立运动的非哈雷彗星。"
     },
     'MiniMaxM3.1FlashPreview(Max)V1': {
   "reference": false,
@@ -19373,5 +19389,55 @@
     }
   ]
 }
+  };
+
+  // V4.1. IDs are one-based. Each row records the maximum relative error
+  // over the 192 scored positions and the verified levels of its capabilities.
+  window.SOLAR_V41 = {
+    zh: ["日食", "月食", "内行星凌日", "二分二至", "远近日点", "月相推算", "行星视运动", "地表观测", "日出日落求时", "探测器轨迹与飞掠", "引力沙盒", "新增运动引力源", "光与引力传播", "点燃木星", "太阳演化", "水星相对论进动", "多参考系轨迹", "希尔球估计", "行星环投影", "独立自由飞行", "流星雨", "轨道音乐", "可运行的科学自检", "霍曼转移规划", "等时扫掠面积"],
+    en: ["Eclipses of the Sun", "Lunar eclipses", "Inner planet transits", "Equinoxes and solstices", "Apsides", "Lunar phases", "Apparent motion", "Surface observation", "Sunrise and sunset", "Spacecraft flybys", "Gravity sandbox", "Incoming masses", "Signal propagation", "Jupiter ignition", "Solar evolution", "Relativistic precession", "Reference frames", "Hill spheres", "Ring shadows", "Free flight", "Meteor showers", "Orbital music", "Live scientific diagnostics", "Hohmann transfers", "Equal areas"],
+    groups: [[1, 2, 3, 4, 5, 6, 7], [8, 9, 21], [10], [11, 12], [13], [14, 15], [16], [17], [18], [19], [20], [22], [23], [24], [25]],
+    samples: {
+      "Opus5.6(xhigh·Ultracode)V1": { error: 4.044313105934967e-06, levels: {"1": 1, "2": 1, "3": 1, "8": 1, "10": 5, "11": 5, "12": 5, "13": 5, "14": 3, "15": 3, "17": 5, "19": 1, "22": 1} },
+      "kimik3.2flash(Max)V1": { error: 0.0027590591911429117, levels: {"1": 1, "2": 1, "3": 1, "4": 1, "5": 1, "6": 1, "8": 1, "19": 1, "25": 5} },
+      "安天澜砥N2.7(Max)V3": { error: 0.002853286489913185, levels: {} },
+      "Gemini4Helium(xhigh)V1": { error: 0.002759059191143093, levels: {"1": 1, "2": 1, "3": 1, "10": 1, "19": 1} },
+      "安天澜砥N2.7(Max)V2": { error: 0.002759059191143093, levels: {} },
+      "安天澜砥N2.7(Max)V1": { error: 0.0027590591911426333, levels: {"3": 1, "19": 1} },
+      "GPT6.3Astra(high)V1": { error: 9.605418430298936e-05, levels: {"1": 1, "3": 1, "6": 1, "19": 1} },
+      "GPT6.3Astra(light)V1": { error: 0.00275905919114296, levels: {} },
+      "DeepSeekFlash1214(Max)V1": { error: 0.002759059191143262, levels: {"19": 1} },
+      "GPT6.3Astra(Max)V1": { error: 1.4366136911236263e-06, levels: {"1": 1, "2": 1, "3": 1, "19": 1} },
+      "MiniMaxM4(Max)V1": { error: 0.002759059191143262, levels: {"1": 1, "3": 1, "19": 1} },
+      "ClaudeOpus5.5(high)V1": { error: 0.0027590591911430444, levels: {"1": 1, "2": 1, "3": 1, "5": 1, "6": 1, "19": 1} },
+      "ClaudeSonnet5.5(high)V1": { error: 0.0027590591911429117, levels: {"1": 1, "2": 1, "3": 1, "13": 5, "19": 1} },
+      "Gemini4Carbon(high)V1": { error: 0.002759059191143093, levels: {"3": 1, "13": 5, "24": 5, "25": 1} },
+      "Gemini4Neon(xhigh)V1": { error: 0.01880451609933402, levels: {"1": 1, "2": 1, "3": 1, "10": 1, "13": 5, "19": 1} },
+      "Gemini4Hydrogen(xhigh)V1": { error: 0.01880451609933402, levels: {"1": 1, "2": 1, "3": 1, "11": 5, "12": 5, "13": 1, "19": 1, "25": 1} },
+      "GPT6.2Sol(Max)V1": { error: 2.444374588201169e-10, levels: {"1": 1, "2": 1, "3": 1, "19": 1} },
+      "Hy4flash(high)V1": { error: 2.092285816520618, levels: {} },
+      "Qwen4Max(xhigh)V1": { error: 0.0027590591911426333, levels: {"1": 1, "3": 1} },
+      "Fable5.2(Max)V1": { error: 1.4360371928894328e-06, levels: {"1": 5, "2": 5, "3": 5, "4": 5, "5": 5, "8": 5, "10": 1, "11": 5, "16": 1, "19": 1, "23": 1} },
+      "Hy4(high)V1": { error: 0.010361335349192865, levels: {} },
+      "GPT6.1Terra(Ultra)V1": { error: 0.002759059191143262, levels: {} },
+      "GPT6.1Terra(Ultra)V2": { error: 0.002759059191143262, levels: {} },
+      "KimiK3.1Pro(Max)V1": { error: 0.0027590591911427786, levels: {"1": 1, "3": 1} },
+      "GLM5.3Flash(Max)V2": { error: 0.032729912432401885, levels: {} },
+      "GLM5.3Flash(Max)V1": { error: 0.002759059224604, levels: {} },
+      "DeepSeek-V4-Pro-0813-V1": { error: 2.0009953521175716, levels: {} },
+      "DeepSeekV4Pro0813(Max)V2": { error: 0.05573560259709252, levels: {} },
+      "GLM5.3(Max)V1": { error: 0.0027590591911429117, levels: {"19": 1} },
+      "GLM5.3(Max)V2": { error: 0.0027590591911427664, levels: {} },
+      "GLM5.3(Max)V3": { error: 0.0027590591911431776, levels: {} },
+      "Opus5Ultra-WebGL2": { error: 0.0027590591911427786, levels: {"19": 1} },
+      "MiMo2.6Flash(Unknown)V1": { error: 0.006353954901384185, levels: {} },
+      "MiMo2.6Pro(Unknown)V1": { error: 0.006348178751056138, levels: {} },
+      "Grok4.7(xhigh)V1": { error: 0.005400887996101368, levels: {"1": 1, "2": 1, "3": 1, "6": 1, "19": 1} },
+      "Opus5.5(Max)V1": { error: 1.4365968015840196e-06, levels: {"1": 5, "2": 5, "3": 1, "6": 5, "7": 5, "10": 5, "16": 1, "17": 5, "18": 3, "19": 1, "23": 1} },
+      "Sonnet5.5(Max)V1": { error: 1.4059781590312342e-06, levels: {"1": 5, "2": 5, "3": 5, "4": 5, "5": 5, "6": 5, "7": 5, "8": 5, "9": 5, "10": 5, "19": 1, "20": 1, "21": 1, "23": 1} },
+      "GPT6Luna(Max)V1": { error: 0.0027590591911431776, levels: {} },
+      "Haiku5.5(Ultracode)V1": { error: 0.018804516099336144, levels: {} },
+      "Haiku5.5(Ultracode·Max)V1": { error: 0.002759059191143093, levels: {"1": 1, "3": 1, "6": 1, "17": 5, "19": 1} },
+    }
   };
 })();

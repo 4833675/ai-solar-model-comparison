@@ -23,7 +23,9 @@
     return LEGACY_FATAL_NOTE_REWRITES[note] || note;
   };
   const tierLabel = tier => t(`tier.${tier}`);
-  const workTier = work => (window.SCORES || {})[work && work.id]?.fatal ? 4 : work.tier;
+  // Build once from each complete leaderboard so filters and sort order cannot change tiers.
+  const rankedTiers = new Map();
+  const workTier = work => (window.SCORES || {})[work.id]?.fatal ? 4 : rankedTiers.get(work.id) ?? work.tier;
   const hiddenWorkIds = new Set(window.HIDDEN_WORK_IDS || []);
   const isArchivedWork = work => !!work && hiddenWorkIds.has(work.id);
   const isVisibleWork = work => !!work && !hiddenWorkIds.has(work.id);
@@ -396,16 +398,11 @@
       const score = scoreFor(work), personal = personalRecommendationFor(work), price = priceFor(work);
       return Object.assign({}, work, { tier: workTier(work), environment: environmentName(work), testDate: testDateFor(work), personal,
         recommendation: personal ? personal.sortValue : 0,
-        score: score ? score.total : null,
+        score: score && !isArchivedWork(work) ? score.total : null,
         priceInput: price ? price.input : null, priceOutput: price ? price.output : null, priceCache: price ? price.cache : null });
     });
-  const displayPriority = (a, b) => (a.rank < 0 || b.rank < 0) ? (a.rank || 0) - (b.rank || 0) : 0;
   const sortTableRows = (rows, key, direction, locale) => rows.sort((a, b) => {
       const x = a[key], y = b[key];
-      if (key === 'tier' && direction === 1 && x === y) {
-        const priority = displayPriority(a, b);
-        if (priority) return priority;
-      }
       if (key === 'score' && (x == null || y == null)) return x == null && y == null ? scoreOrder(a, b, direction) : x == null ? 1 : -1;
       if (PRICE_KEYS.includes(key)) {
         if (x == null || y == null) return x == null && y == null ? a.model.localeCompare(b.model, locale) : x == null ? 1 : -1;
@@ -772,14 +769,14 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
   const ORBIT_RUNTIME_WEIGHTS = { pathFit: 4, stability: 3 };
   const INTERACTION_KEYS = ['drag', 'zoom', 'focus', 'follow', 'pauseReset'];
   const INTERACTION_WEIGHTS = { drag: 2.5, zoom: 2.5, focus: 3, follow: 3, pauseReset: 2 };
-  const scoreNum = n => Number.isInteger(n) ? String(n) : Number(n).toFixed(1);
+  const scoreNum = n => Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2)));
   const weighted = (values, weights) => Object.keys(weights)
     .reduce((sum, key) => sum + values[key] * weights[key], 0);
   const summed = (values, keys) => keys.reduce((sum, key) => sum + values[key], 0);
 
   function scoreFor(w) {
     const r = (window.SCORES || {})[w.id];
-    if (!r || r.unrated) return null;
+    if (!r) return null;
     const effectiveMoons = Array.isArray(r.moonEvidence)
       ? r.moonEvidence.reduce((sum, moon) => sum + moon.quality, 0)
       : r.moons * (r.moonQuality ?? 1);
@@ -800,40 +797,63 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
       interaction: weighted(r.interaction, INTERACTION_WEIGHTS),
     };
     const evidenceBase = Object.values(parts).reduce((sum, value) => sum + value, 0);
-    const tier = workTier(w);
-    const manualAdjustment = r.reference ? 0 : tier === 0 ? 3 : tier === 2 ? -3 : tier === 3 ? -6 : 0;
-    const scoreCeiling = tier === 0 ? 109 : 106;
-    const preCap = Math.max(0, Math.min(scoreCeiling, evidenceBase + manualAdjustment));
-    const fatalCap = null;
-    const exact = preCap;
-    const total = Math.round(exact);
-    return Object.assign({}, r, { parts, effectiveMoons, earthMoonValid, independenceMode, evidenceBase, manualAdjustment, scoreCeiling, preCap, fatalCap, exact, adjusted: exact, total });
+    const v41 = window.SOLAR_V41;
+    const sample = w.group === 'A' && v41?.samples[w.id];
+    const quantity = sample ? Math.log2(Math.max(1, effectiveMoons / 12)) + Math.log2(Math.max(1, r.otherComets / 3)) : 0;
+    const precision = sample ? 2 * Math.max(0, Math.log10(.01 / Math.max(1e-8, sample.error))) : 0;
+    const capabilities = sample ? v41.groups.reduce((sum, group) => {
+      const levels = group.map(id => sample.levels[id] || 0);
+      const highest = Math.max(...levels);
+      const rest = levels.reduce((a, b) => a + b, 0) - highest;
+      return sum + highest + Math.log2(1 + rest / 5);
+    }, 0) : 0;
+    const exact = evidenceBase + quantity + precision + capabilities;
+    const total = Number(exact.toFixed(2));
+    return { ...r, parts, effectiveMoons, earthMoonValid, independenceMode, evidenceBase,
+      sample, quantity, precision, capabilities, exact, total, fatalCap: null };
+  }
+
+  // Folded variants receive a tier at their own score without consuming a leaderboard slot.
+  if (window.SCORES) for (const group of ['A', 'B']) {
+    const works = visibleWorks().filter(w => w.group === group);
+    const leaders = collapseTableVariants(works).filter(w => !window.SCORES?.[w.id]?.fatal);
+    const scores = new Map(works.map(w => [w.id, scoreFor(w)?.exact ?? -1]));
+    for (const work of works) {
+      const place = leaders.filter(row => scores.get(row.id) > scores.get(work.id) ||
+        (scores.get(row.id) === scores.get(work.id) && entryOrder(row, work) < 0)).length + 1;
+      rankedTiers.set(work.id, place <= 5 ? 0 : place <= 15 ? 1 : place <= 25 ? 2 : 3);
+    }
   }
 
   function scoreOrder(a, b, direction = -1) {
     const sa = scoreFor(a), sb = scoreFor(b);
-    const totalDiff = (sa ? sa.total : -1) - (sb ? sb.total : -1);
     const exactDiff = (sa ? sa.exact : -1) - (sb ? sb.exact : -1);
-    const uncappedDiff = (sa ? sa.preCap : -1) - (sb ? sb.preCap : -1);
-    return totalDiff * direction || exactDiff * direction ||
-      uncappedDiff * direction ||
-      (a.rank ?? Number.MAX_SAFE_INTEGER) - (b.rank ?? Number.MAX_SAFE_INTEGER) ||
+    return exactDiff * direction || entryOrder(a, b);
+  }
+
+  function entryOrder(a, b) {
+    return (a.rank ?? Number.MAX_SAFE_INTEGER) - (b.rank ?? Number.MAX_SAFE_INTEGER) ||
       String(a.id).localeCompare(String(b.id));
   }
 
   function scoreTipHtml(w, s) {
-    if (!s) return '';
+    if (!s || isArchivedWork(w)) return '';
     const part = (label, key, max) => `<div><span>${label}</span><b>${scoreNum(s.parts[key])}<i>/${max}</i></b></div>`;
-    const tier = tierLabel(workTier(w));
+    const extra = s.sample ? Object.entries(s.sample.levels).map(([id, level]) =>
+      esc(window.SOLAR_V41[I18N.en ? 'en' : 'zh'][id - 1]) + ' ' + level).join(' · ') : '';
     const high = !s.reference && s.total >= 96;
     const interaction = INTERACTION_KEYS.map(key => `<div><span>${t(`score.interaction.${key}`)}</span><b>${scoreNum(s.interaction[key])}</b></div>`).join('');
     return `<div class="score-tip-head${s.reference ? ' is-reference' : ''}${high ? ' is-high' : ''}">
         <div><span>${t('score.breakdownHead')}</span><strong>${esc(w.model)}</strong></div>
-        <b>${scoreNum(s.total)}<i>/${s.scoreCeiling}</i></b>
+        <b>${s.exact.toFixed(2)}</b>
       </div>
-      <p class="score-tip-meta">${s.manualAdjustment
-          ? t('score.adjustedMeta', { base: scoreNum(s.evidenceBase), adjusted: scoreNum(s.preCap) })
-          : t('score.baseMeta', { base: scoreNum(s.evidenceBase) })}</p>
+      <p class="score-tip-meta">${t('score.baseMeta', { base: s.evidenceBase.toFixed(2) })}${s.sample ? ' · V4.1' : ''}</p>
+      ${s.sample ? `<div class="score-tip-grid">
+        <div><span>${t('score.quantity')}</span><b>+${s.quantity.toFixed(2)}</b></div>
+        <div><span>${t('score.precision')}</span><b>+${s.precision.toFixed(2)}</b></div>
+        <div><span>${t('score.capabilities')}</span><b>+${s.capabilities.toFixed(2)}</b></div>
+        <div><span>${t('score.comets')}</span><b>${s.otherComets}</b></div>
+      </div><p class="score-tip-meta">${t('score.error')} ${(100 * s.sample.error).toPrecision(4)}%${extra ? '<br>' + extra : ''}</p>` : ''}
       ${s.reviewedAt ? `<p class="score-tip-review">${esc(t('score.reviewedAt', { date: s.reviewedAt }))}</p>` : ''}
       <div class="score-tip-grid">
         ${part(t('score.features'), 'features', 12)}
@@ -850,7 +870,6 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
       <div class="score-tip-detail"><span>${t('score.independenceMode')}</span><b>${t(`score.independence.${s.independenceMode}`)}</b></div>
       <div class="score-tip-subtitle">${t('score.correctnessEvidence')}</div><div class="score-tip-subgrid">${['runtime', 'data', 'integrity'].map(key => `<div><span>${t(`score.correctness.${key}`)}</span><b>${scoreNum(s.correctness[key])}</b></div>`).join('')}</div>
       <div class="score-tip-subtitle">${t('score.interactionEvidence')}</div><div class="score-tip-subgrid">${interaction}</div>
-      <div class="score-tip-adjustment"><span>${workTier(w) === 0 ? t('score.tier0Bonus') : t('score.manualAdjustment', { tier: esc(tier) })}</span><b>${s.manualAdjustment > 0 ? '+' : ''}${scoreNum(s.manualAdjustment)}</b></div>
       ${s.fatal ? `<div class="score-tip-fatal"><span>${t('score.fatalLevel', { level: s.fatal })}</span><b>${t('score.fatalUncapped')}</b></div>
         <p class="score-tip-fatal-reason"><b>${t('score.fatalReason')}</b>${esc(I18N.en ? (s.fatalReasonEn || t('score.fatalReasonFallback')) : (s.fatalReason || ''))}</p>` : ''}
       ${s.note ? `<p class="score-tip-note">${esc(scoreNote(w, s.note))}</p>` : ''}`;
@@ -858,16 +877,18 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
 
   function scoreCell(w) {
     const s = scoreFor(w);
-    if (!s) return `<span class="score-empty">${(window.SCORES || {})[w.id]?.unrated ? esc(t('score.unrated')) : '—'}</span>`;
+    if (isArchivedWork(w)) return `<span class="score-empty">${esc(t('score.pending'))}</span>`;
+    if (!s) return '<span class="score-empty">—</span>';
+    const display = s.exact.toFixed(2);
     if (s.reference) return `<button type="button" class="score-trigger score-benchmark" data-score-id="${esc(w.id)}"
-      aria-label="${esc(t('score.referenceAria', { name: w.model, score: s.total }))}" aria-expanded="false">
-      <span aria-hidden="true">⚑</span><b>${t('benchmark.badge')}</b>
+      aria-label="${esc(t('score.referenceAria', { name: w.model, score: display }))}" aria-expanded="false">
+      <span>⚑ ${t('benchmark.badge')}</span><b>${display}</b>
     </button>`;
-    const label = t('score.evidenceAria', { name: w.model, score: s.total });
+    const label = t('score.evidenceAria', { name: w.model, score: display });
     const high = s.total >= 96;
     return `<button type="button" class="score-trigger score-pill${high ? ' is-high' : ''}"
       data-score-id="${esc(w.id)}" aria-label="${esc(label)}" aria-expanded="false">
-      <b>${scoreNum(s.total)}</b>
+      <b>${display}</b>
     </button>`;
   }
 
@@ -1023,7 +1044,7 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
         <p>${esc(t('table.testDate', { date: testDateFor(work) }))} · <span class="tier-cell-${workTier(work)}">${esc(compactTierLabel(work))}</span> · ${esc(environmentName(work))} · ${esc(renderer)}</p></div>${scoreCell(work)}</header>
       <a class="lh-shot" href="${link(work)}" aria-label="${esc(t('card.openAria', { name: work.model }))}">
         <img loading="lazy" src="${work.shot}" width="1440" height="900" alt="${esc(t('card.screenshotAlt', { name: work.model }))}"><span>${t('gap.open')}</span></a>
-      <div class="lh-score-meta">${t('lh.baseScore', { base: score.evidenceBase.toFixed(2), adjustment: (score.manualAdjustment > 0 ? '+' : '') + score.manualAdjustment })}</div>
+      <div class="lh-score-meta">${t('lh.baseScore', { base: score.evidenceBase.toFixed(2), extra: (score.exact - score.evidenceBase).toFixed(2) })}</div>
       <p class="lh-evidence">${t('lh.' + work.group + '.' + role)}</p>
       <p class="lh-recommend">${recommendationSymbols(recommendation)} <span class="lh-reason">${esc(recommendation && recommendation.reason)}</span></p>
     </div>`;
@@ -1037,7 +1058,7 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
         <a class="btn" href="${page('compare.html')}?c=luna-haiku&amp;g=${row.group}">${t('lh.run')} ↗</a></header>
       <div class="lh-sides">${lunaHaikuSide(row.luna, 'luna')}${lunaHaikuSide(row.haiku, 'haiku')}</div>
       <footer class="lh-delta"><strong>${t('lh.delta', { delta: signed(haiku.exact - luna.exact) })}</strong>
-        <span>${t('lh.deltaParts', { base: signed(haiku.evidenceBase - luna.evidenceBase), adjustment: signed(haiku.manualAdjustment - luna.manualAdjustment) })}</span></footer>
+        <span>${t('lh.deltaParts', { base: signed(haiku.evidenceBase - luna.evidenceBase), extra: signed((haiku.exact - haiku.evidenceBase) - (luna.exact - luna.evidenceBase)) })}</span></footer>
     </article>`;
   }
 
@@ -1107,7 +1128,7 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
     const a = w.a, b = w.b;
     const featured = a.pair === 'opus5';
     const aScore = scoreFor(a), bScore = scoreFor(b);
-    const gain = aScore && bScore ? bScore.exact - aScore.exact : null;
+    const gain = aScore && bScore ? bScore.evidenceBase - aScore.evidenceBase : null;
     const af = a.feats.length;
     const bf = b.feats.length;
     const fmtDiff = (label, va, vb) => I18N.en
@@ -1117,7 +1138,7 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
       <div class="pair-head">
         <span class="seq">${String(i + 1).padStart(2, '0')}</span>
         <h3>${esc(pairTitle(w))}</h3>
-        ${gain != null ? `<span class="pair-score-gain">${t('pair.scoreGain', { delta: scoreNum(gain) })}</span>` : ''}
+        ${gain != null ? `<span class="pair-score-gain">${t('pair.scoreGain', { delta: gain.toFixed(2) })}</span>` : ''}
         ${featured ? `<span class="pair-featured-badge"><span aria-hidden="true">⚑</span> ${t('pair.featuredBadge')}</span>` : ''}
       </div>
       <div class="pair-body">
@@ -1165,7 +1186,7 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
 
   function displayPairs() {
     return scorePairs().map((pair, order) => ({ pair, order,
-      gain: scoreFor(pair.b).exact - scoreFor(pair.a).exact }))
+      gain: scoreFor(pair.b).evidenceBase - scoreFor(pair.a).evidenceBase }))
       .filter(row => row.gain > 0)
       .sort((a, b) => b.gain - a.gain || a.order - b.order)
       .slice(0, 6)
@@ -1209,7 +1230,7 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
       b: summarize(population(row => row.work.group === 'B' && (!excludeReferences || !row.score.reference) && (!excludeTier4 || workTier(row.work) !== 4))),
     });
     return {
-      maxima: { coverage: 70, execution: 36, total: 106, final: 109 },
+      maxima: { coverage: 70, execution: 36, total: 106, final: null },
       paired,
       pairedSummary,
       wholeGroup: {
@@ -1226,8 +1247,8 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
     const byTier = {};
     works.forEach(w => (byTier[workTier(w)] = byTier[workTier(w)] || []).push(w));
     const tierBlock = tier => {
-      const list = byTier[tier].sort((a, b) => displayPriority(a, b) || scoreOrder(a, b));
-      const benchmarkTier = tier === '1' && list[0] && list[0].group === 'A';
+      const list = byTier[tier].sort((a, b) => scoreOrder(a, b));
+      const benchmarkTier = list.some(work => scoreFor(work)?.reference);
       return `<div class="tier tier-${tier}${tier === '4' ? ' t-fail' : ''}${benchmarkTier ? ' t-benchmark' : ''}">
           <div class="tier-hd"><span>${esc(tierLabel(tier) || tier)}</span>${benchmarkTier
             ? `<b class="tier-recommend"><span aria-hidden="true">⚑</span> ${t('benchmark.recommend')}</b>` : ''}<i>${t('unit.works', { count: list.length })}</i></div>
