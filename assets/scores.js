@@ -3,6 +3,7 @@
   'use strict';
 
   window.SCORES = {
+    "Opus5.6(xhigh·Ultracode)V1": { "unrated": true },
 "kimik3.2flash(Max)V1":{
   "reference": false,
   "featureMap": {

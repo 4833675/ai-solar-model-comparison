@@ -566,6 +566,7 @@
   };
 
   const WORK_TEXT_EN = {
+    "Opus5.6(xhigh·Ultracode)V1": { "title": "Solar System Orrery" },
 "kimik3.2flash(Max)V1":{
   "title": "HELIOS · Solar System Dynamics",
   "note": "Bundled Three.js. Five Uranian moons orbit backwards. The other 20 earn all moon points. Pluto spins backwards and breaks into triangles at true scale. Its path and Halley’s miss the bodies at that scale, and the lunar path goes stale. Tracking works when locked before speeding up, but selecting Earth during fast playback loses it. Overview zoom can enter the Sun."
