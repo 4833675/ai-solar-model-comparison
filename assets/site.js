@@ -30,6 +30,7 @@
   const isArchivedWork = work => !!work && hiddenWorkIds.has(work.id);
   const isVisibleWork = work => !!work && !hiddenWorkIds.has(work.id);
   const visibleWorks = () => (window.WORKS || []).filter(isVisibleWork);
+  const isPendingReview = work => isArchivedWork(work) && (work.group !== 'A' || !window.SOLAR_V41?.samples[work.id]);
   const archivedWorks = () => (window.WORKS || []).filter(isArchivedWork);
   const byId = id => (window.WORKS || []).find(work => work.id === id);
   const modelSearchKey = value => String(value == null ? '' : value)
@@ -398,7 +399,7 @@
       const score = scoreFor(work), personal = personalRecommendationFor(work), price = priceFor(work);
       return Object.assign({}, work, { tier: workTier(work), environment: environmentName(work), testDate: testDateFor(work), personal,
         recommendation: personal ? personal.sortValue : 0,
-        score: score && !isArchivedWork(work) ? score.total : null,
+        score: score && !isPendingReview(work) ? score.total : null,
         priceInput: price ? price.input : null, priceOutput: price ? price.output : null, priceCache: price ? price.cache : null });
     });
   const sortTableRows = (rows, key, direction, locale) => rows.sort((a, b) => {
@@ -800,7 +801,7 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
     const v41 = window.SOLAR_V41;
     const sample = w.group === 'A' && v41?.samples[w.id];
     const quantity = sample ? Math.log2(Math.max(1, effectiveMoons / 12)) + Math.log2(Math.max(1, r.otherComets / 3)) : 0;
-    const precision = sample ? 2 * Math.max(0, Math.log10(.01 / Math.max(1e-8, sample.error))) : 0;
+    const precision = Number.isFinite(sample?.error) ? 2 * Math.max(0, Math.log10(.01 / Math.max(1e-8, sample.error))) : 0;
     const capabilities = sample ? v41.groups.reduce((sum, group) => {
       const levels = group.map(id => sample.levels[id] || 0);
       const highest = Math.max(...levels);
@@ -814,8 +815,7 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
   }
 
   // Folded variants receive a tier at their own score without consuming a leaderboard slot.
-  if (window.SCORES) for (const group of ['A', 'B']) {
-    const works = visibleWorks().filter(w => w.group === group);
+  function assignRankedTiers(works) {
     const leaders = collapseTableVariants(works).filter(w => !window.SCORES?.[w.id]?.fatal);
     const scores = new Map(works.map(w => [w.id, scoreFor(w)?.exact ?? -1]));
     for (const work of works) {
@@ -823,6 +823,11 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
         (scores.get(row.id) === scores.get(work.id) && entryOrder(row, work) < 0)).length + 1;
       rankedTiers.set(work.id, place <= 5 ? 0 : place <= 15 ? 1 : place <= 25 ? 2 : 3);
     }
+  }
+
+  if (window.SCORES) {
+    for (const group of ['A', 'B']) assignRankedTiers(visibleWorks().filter(w => w.group === group));
+    assignRankedTiers(archivedWorks().filter(w => !isPendingReview(w)));
   }
 
   function scoreOrder(a, b, direction = -1) {
@@ -837,7 +842,7 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
   }
 
   function scoreTipHtml(w, s) {
-    if (!s || isArchivedWork(w)) return '';
+    if (!s || isPendingReview(w)) return '';
     const part = (label, key, max) => `<div><span>${label}</span><b>${scoreNum(s.parts[key])}<i>/${max}</i></b></div>`;
     const extra = s.sample ? Object.entries(s.sample.levels).map(([id, level]) =>
       esc(window.SOLAR_V41[I18N.en ? 'en' : 'zh'][id - 1]) + ' ' + level).join(' · ') : '';
@@ -853,7 +858,7 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
         <div><span>${t('score.precision')}</span><b>+${s.precision.toFixed(2)}</b></div>
         <div><span>${t('score.capabilities')}</span><b>+${s.capabilities.toFixed(2)}</b></div>
         <div><span>${t('score.comets')}</span><b>${s.otherComets}</b></div>
-      </div><p class="score-tip-meta">${t('score.error')} ${(100 * s.sample.error).toPrecision(4)}%${extra ? '<br>' + extra : ''}</p>` : ''}
+      </div><p class="score-tip-meta">${Number.isFinite(s.sample.error) ? t('score.error') + ' ' + (100 * s.sample.error).toPrecision(4) + '%' : t('score.unsupported')}${extra ? '<br>' + extra : ''}</p>` : ''}
       ${s.reviewedAt ? `<p class="score-tip-review">${esc(t('score.reviewedAt', { date: s.reviewedAt }))}</p>` : ''}
       <div class="score-tip-grid">
         ${part(t('score.features'), 'features', 12)}
@@ -877,7 +882,7 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
 
   function scoreCell(w) {
     const s = scoreFor(w);
-    if (isArchivedWork(w)) return `<span class="score-empty">${esc(t('score.pending'))}</span>`;
+    if (isPendingReview(w)) return `<span class="score-empty">${esc(t('score.pending'))}</span>`;
     if (!s) return '<span class="score-empty">—</span>';
     const display = s.exact.toFixed(2);
     if (s.reference) return `<button type="button" class="score-trigger score-benchmark" data-score-id="${esc(w.id)}"

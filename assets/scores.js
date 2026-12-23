@@ -2323,9 +2323,9 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "八大行星采用 JPL 短期根数，切换真实距离后轨道线重新生成，行星仍贴合轨道。泛光合成后走完整 ACES，土星环只有单向环影，大气为边缘散射近似。11 颗卫星中 9 颗有效。月球额外继承地球倾斜，实际相对黄道为 18.299°，海卫一因负周期叠加高倾角成为顺行。哈雷的近日点幅角和逆行方向正确，非收敛的求解器仍可令它在一天内跳过 35.58 AU，因此哈雷项计 0 分。金星、天王星、冥王星叠加负自转周期与逆向倾角后均成顺行。滚轮可进入地球内部，最快时间档跟随会丢失目标，实时同步时按暂停仍继续走时。",
-  "reviewedAt": "2026-11-23",
-  "reviewVersion": "V3-20261123"
+  "note": "八大行星采用 JPL 短期根数，29日实测最大相对误差 0.2759%，切换真实距离后轨道线重新生成，行星仍贴合轨道。泛光合成后经 OutputPass 走完整 ACES 并通过九档 FBO 验证；土星环仅单向环影，大气为边缘散射近似。11 颗卫星中 9 颗有效，月球因继承地球轴倾角偏至 18.299°，海卫一因负周期叠加高倾角成为顺行。哈雷高偏心率求解不收敛（实测单日跳变 35.56 AU）计 0 分。金星、天王星、冥王星自转反向；缩放可入地球内部，高速跟随丢目标，实时同步下暂停不冻结。霍曼转移规划与开普勒等时扫掠面积各通过演示档（1）。",
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223"
 },
 "Gemini4Neon(xhigh)V1":{
   "reference": false,
@@ -2786,9 +2786,9 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "八大行星用 JPL 短期根数，默认轨道线贴合。切换真实距离后天体已经改用新尺度，轨道线却沿用旧比例；点击此刻并重建才恢复。14 颗卫星中，只有地球月球的参考面和方向成立，其余没有使用各自的母星赤道，海卫一还因负周期叠加高倾角而变成顺行。哈雷的近日点幅角成了 52.91°，并且高偏心率求解器反复不收敛，现行日期前后可在一天内跳过约 35 AU。哈雷 0 分，异常不在通用行星开普勒项重复扣除。金星、天王星、冥王星的自转方向也反了。土星只有单向环影，大气是简化辉光，Three r160 的默认泛光组合只部分做 ACES。滚轮可把相机推进太阳内。默认主视图和八大行星均可运行。",
-  "reviewedAt": "2026-11-22",
-  "reviewVersion": "V3-20261122"
+  "note": "八大行星采用 JPL 短期根数，29日实测最大相对误差 0.2759%，默认轨道线贴合；切换真实距离后轨道线沿用旧比例直至重建。14 颗卫星仅地球月球有效，其余缺母赤道参考面且海卫一反成顺行。哈雷近日点幅角误作 52.91°且高偏心率求解不收敛（单日跳变 35.56 AU）计 0 分；金星、天王星、冥王星自转反向。土星仅单向环影，大气简化辉光，Three r160 缺 OutputPass 仅部分 ACES；缩放可入太阳内部。光速脉冲从太阳光球层出发并按瞬时日距匹配八大行星到达（5 档），霍曼转移无同体拒绝提示且缺海王星选项给演示档（1）。",
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223"
 },
 "GPT6.2Astra(light)V1-TasksAssignedByOpus5":{
   "reference": false,
@@ -3099,9 +3099,9 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "reviewedAt": "2026-11-18",
-  "reviewVersion": "V3-20261118",
-  "note": "原生 WebGL 1 离线运行。八颗行星使用 Astronomy Engine 星历，轨道、方向与当前时刻经 JPL DE442s 抽样校验。地月和木星近景展示月球、Io、Europa、Ganymede、Callisto 五颗有效卫星。土星双向环影、1366 颗模拟小行星和北美日食回放实际绘制。日冕是渐变与贴图合成，Bloom 和 ACES 缺项。大气为简化边缘辉光。未实现哈雷或其他彗星。192 段密切椭圆在真实比例下会偏离实体，样本最大为海王星约 23.5 个半径。拖拽、正交缩放、聚焦、快进跟随、物理暂停和倒放均有效，复位视角保留日期及近景。无致命错误。"
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223",
+  "note": "原生 WebGL 1 离线运行。八大行星采用内嵌 Astronomy Engine 星历，29日实测最大相对误差 0.0096%（9.60×10⁻⁵）。地月与木星近景包含月球及四颗伽利略卫星共 5 颗有效卫星；土星双向环影与 1366 颗小行星带成立。片元直接 clamp 输出无色调映射，日冕为渐变贴图合成无 Bloom，大气为简化边缘辉光，无彗星。192 段密切椭圆在真实比例下偏离实体，复位保留日期及近景。具备解析本影/半影遮挡与日食回放，通过日食、月食与行星环投影演示档（各 1）；全景采用纯正交投影故不计内行星凌日。"
 },
 "GPT6.2Sol(Max)V1":{
   "reference": false,
@@ -4802,9 +4802,9 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "原生离线WebGL2，JPL世纪率/开普勒、Meeus月球、运动双带、HDR三层Bloom与最终ACES有效；大气仅边缘壳。环投影到星球正确，星球投到环的射线符号相反，环部分。行星引导线因按数组索引创建orb_0而实际请求orb_mercury等全部缺失，pathFit0。18颗名义卫星中Moon有效；其余乘带每日W的母星frame，周期叠加母自转，17颗无效（Miranda虽周期巧合接近，实际有向轨道偏离正确物理母pole47°），同一卫星问题不在data重复。无哈雷，有独立恩克彗星1奖励；实际彗头POINTS1在视野内且GL0，不另扣非法不可见尾的朝向。grid累计offset错误产生负drawcount，comet把浮点数量作顶点数越界，实测重复GL_INVALID_VALUE/INVALID_OPERATION（终态1282）合并runtime4；611帧主loop持续且JS0/错误面板空、无fatal。黄赤变换反号、Sun质心质量单位与动态带角度单位合并data3。两个独立显示缺陷合并integrity4：26000星的单位方向被作为原点附近world坐标绘制，全系视角仅占.000228×.000186像素；卫星显示先于母星坐标更新，真实比例、moonGain1、普通UI10^5×下，Moon显示中心比同帧phys/1000错50059.252km，即28.81274个Moon半径。后者是显示次序故障，保留Moon轨道quality1，不重复扣已缺失行星引导线的pathFit。物理暂停前后JD/全部天体phys/disp/frame/双带一致；Moon在10^5×跟随12/12屏内且camera lag0，显示错位不当跟随故障重复扣。拖拽/聚焦/Now/倒放成立；最近Moon视距.1<实体半径1.7374，R仅回Sun且保留10^5×倒放，两项部分。",
-  "reviewedAt": "2026-10-20",
-  "reviewVersion": "V3-20261020"
+  "note": "原生离线 WebGL2，JPL 世纪率开普勒（29日最大相对误差 0.2759%）、Meeus 月球、运动双带、HDR 三层 Bloom 与末尾 ACES 均通过实测；大气仅边缘壳，星球投环射线符号相反致环影部分（0.4）。行星引导线因键名错配 orb_0/orb_mercury 全部缺失（pathFit 0）。18 颗名义卫星中仅月球有效，其余 17 颗叠乘母星每日自转系无效；无哈雷，含 1 颗独立恩克彗星。网格偏移与彗星顶点数越界触发重复 GL 1281/1282 错误（runtime 4）；另有黄赤反号、质心单位与星野/卫星显示次序缺陷（data 3、integrity 4）。缩放可入月球内部，R 仅回太阳。真实比例透视视角通过日食与内行星凌日几何演示（各 1 档），仅限内部接口 SolarDebug 的月相与行星冲日求解按规则各计演示档（1）。",
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223"
 },
 "MiniMaxM3.1Flash(Max)V2":{
   "reference": false,
@@ -4980,9 +4980,9 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "离线打包Three.js r149，JPL世纪根数/开普勒与当前UTC历元、8行星proper世界坐标、双带、6级Bloom后统一ACES、真实哈雷有效。7颗卫星仅最终ELP Moon有效，另6颗缺母赤道参考面，Triton还叠加负周期与156.885°反转。土/天王星环最终均与母赤道垂直90°，母星缺环纹理，环影只有部分实现；大气为边缘光。初始轨道线误差小于实体半径，但正常比例按钮往返把已缩放顶点再次视作AU，同刻实体恢复后guide仍扩大50–149倍。正常顺行行星实体自转实际反向，合并data4；Pluto在太阳中心无状态/运动，以及“真实比例”仍失真，独立integrity4。默认Io12/12、快速8/8居中，跟随满分；暂停后JD/实体自转位置/双带/Sun时间全冻结，反放与Now正常。Sun最小缩放.0300196<R4.6，缩放部分；缺A完整reset，暂停与重置部分。隔离运行errors[]/warnings[]/GL0、scene4×MSAA/depth16完整，无fatal。",
-  "reviewedAt": "2026-10-20",
-  "reviewVersion": "V3-20261020"
+  "note": "离线打包 Three.js r149，JPL 世纪根数（外行星缺附加项，29日最大相对误差 1.8805%，精度增分 0）、双带、6 级 Bloom 后统一 ACES（通过九档 FBO）与真实哈雷成立。7 颗卫星仅 ELP-2000 月球有效，其余 6 颗缺母赤道参考面。环与母赤道垂直且仅部分环影，大气边缘光；比例按钮往返放大轨道线，顺行行星自转反向，冥王星停在原点且“真实比例”半径失真，缩放可入太阳，缺完整重置。内置动态天象搜索通过月食 6 组含留出对照（5 档）与日食 3 组预设（留出 2017-08-21 偏 327.4 秒退至 3 档），月相界面动态变化正确（1 档；朔望求时误用最小三维角距致黄经差 0.43°–1.89°），行星冲日条件永假无产出。",
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223"
 },
 "MiniMaxM3.1Flash(Max)V1-TasksAssignedByOpus5":{
   "reference": false,
@@ -5355,9 +5355,9 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "离线打包Three.js r128，JPL世纪根数/当前UTC历元、开普勒、proper世界坐标及同源轨道线成立。7颗卫星中，月球黄道3.43363°、周期和顺行正确但倾角数值偏离5.145°，部分计0.5；4颗木卫及Titan/Triton未建立母赤道，实际有向法线不符而无效。环只母星投环影，大气仅Fresnel边缘辉光；运动双带、自建提亮/双级模糊及Bloom后统一ACES有效。负周期叠加大倾角造成Venus/Uranus/Pluto自转再翻、卫星名义锁定反转、belt的+Z映射逆行及Venus半径用直径合并数据扣分，不在moon重复。640段引导线误差及冻结世纪率漂移均小于实体半径，路径满分。A暂停/镜头复位部分；实跑确认默认Io跟随20次均离屏，镜头半径0.7000002而target滞后约2.4，跟随部分；正常Pause后JD、Earth/Moon位置与自转、双带时间和Sun实体自转完全冻结。暂停Sun最小距离0.280005小于半径3.6，缩放部分已实证。JS/GL0、requests[]，无任何彗星、无fatal。",
-  "reviewedAt": "2026-10-18",
-  "reviewVersion": "V3-20261018"
+  "note": "离线打包 Three.js r128，JPL 世纪根数（29日实测最大相对误差 0.2759%）、当前 UTC 历元、开普勒及同源 640 段轨道线成立。7 颗卫星中，月球黄道倾角 3.43°偏离 5.145°计 0.5，其余 6 颗未建母赤道参考面无效。环仅母星投环影，大气为 Fresnel 边缘辉光；运动双带、自建双级 Bloom 后统一 ACES（通过九档 FBO）有效。金星/天王星/冥王星自转反向、小行星带映射逆行及金星半径用直径合并扣 data 4。默认 Io 跟随离屏、最小视距入太阳内部、复位仅镜头；无彗星，未核得额外能力分。",
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223"
 },
 "DeepSeekV4.1Flash1017(Max)V2-TasksAssignedByOpus5": {
   "reference": false,
@@ -5844,9 +5844,9 @@
   "otherComets": 0,
   "visualBase": null,
   "fatal": null,
-  "note": "本轮重新核最终内嵌 Three.js r159 执行链：JPL世纪率/开普勒与径向压缩、15卫星中14颗基本有效、双向环影、运动双带、自建HDR/Bloom和末尾ACES成立；大气仅边缘辉光。月球继承倾斜Earth轴，实际黄道23.966176°，quality0并只执行月球锚点扣；其余按drawn母赤道与周期/实际有向法线信用，不突增高精IAU要求。轨道引导线固定启动T，实体继续世纪率，30年后Pluto旧guide偏5.44px，pathFit部分。父轴方位简化、反相自转使名义锁定失败、带映射逆转、Phobos年/日科普单位合并data4，不重复moon/path。无哈雷/额外彗星。拖拽/聚焦和物理暂停/Now可用，A无完整reset；默认Phobos跟随12仅2屏内，follow部分；暂停近缩另有77顶点near剪裁缺口，zoom部分。实跑JS/GL/net均0，无fatal。",
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017",
+  "note": "离线内嵌 Three.js r159，JPL 世纪率/开普勒（29日最大相对误差 0.2759%）、双向环影、运动双带、自建 HDR Bloom 与末尾 ACES（通过九档 FBO）均成立，大气仅边缘辉光。15 颗卫星中 14 颗有效，月球继承地球倾斜轴偏至 23.97°无效（earthMoonValid false）。轨道引导线固定启动历元致长程微偏（pathFit 0.5）；父轴方位简化、反相自转、带映射逆转及火卫一单位合并扣 data 4。无彗星；缩放近裁缺口、默认火卫一跟随离屏与缺完整重置各扣半分。双向环影与季节日照验证通过行星环投影演示档（1）。",
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223",
   "featureMap": {
     "rings": 1,
     "belt": 1,
@@ -6701,10 +6701,11 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "完整WebGL1原生应用及最后绑定重读，原分项保持：真实JPL世纪率/12次Newton与完整三角旋转，行星和512均E轨道同源、30天刷新，没有哈雷/卫星。静止2000点带仅部分分，土星环只有母星投环、表面Fresnel大气均部分；日冕是解析billboard，非Bloom或ACES。球绕序虽朝内但全程未启用CULL，不扣完整性；clear前上一帧已恢复depthMasktrue，未误判深度残留。大倾角配正spin正确表达逆行，轴方位/初经度简化已明确说明，不引入IAU严格项。跟随在近观直接锁当前体、缩放始终按所追目标或太阳2.8R限距安全；暂停物理JD/spin冻结，A日期和镜头分别恢复仍.5。",
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017",
-  "moonEvidence": []
+  "note": "原生离线 WebGL1：真实 JPL 世纪率、12 步 Newton 开普勒与 512 均 E 同源轨迹（30 天刷新），29 日 DE442s 最大相对误差 E=0.2759%（土星最差、回跳一致）；无卫星与彗星（earthMoonValid=false）。2000 颗静止小行星带（belt 0.4）、仅母星投环的单向土星环影（rings 0.4）与表面 Fresnel 大气（atmo 0.4）均部分；日冕为解析 billboard（bloom 0），末尾 pow(col, vec3(.9)) 未通过九档浮点 FBO 曲线测试（输入 4 输出 3.482，aces 0）。全程未开启背面剔除且帧末恢复 depthMask(true)，运行/数据/完整性均满分。安全缩放（全景 5.88=2.8R）、精准跟随与暂停冻结 JD 成立，日期与视角分开复位计 pauseReset 0.5。真实比例模式（1 AU = 1 单位 + 精确物理半径 + 42° 透视）4/4 通过内行星凌日演示档（Cap 3 = 1）。",
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223",
+  "moonEvidence": [],
+    "earthMoonValid": false
 },
     "GPT6Astra(Medium)V1-TasksAssignedByOpus5": {
   "reference": false,
@@ -7552,21 +7553,29 @@
 },
     'Opus5(Max)V1': {
       reference: false,
+    "earthMoonValid": true,
+    "moonEvidence": [{"id":"moon","parent":"earth","quality":1,"actualInclinationDeg":5.239,"expectedInclinationDeg":5.145,"periodDays":27.321661,"reference":"ecliptic","reason":"L255-270/L454-460：独立 Meeus 地心黄道月历，J2000 实测黄道倾角 5.239°、周期 27.32d、运动方向与日月食几何均成立，quality 1。L459 重复扣减地月质心比致地月距缩窄 1.215% 记入 data，不重复扣卫星。"},{"id":"phobos","parent":"mars","quality":1,"actualInclinationDeg":1.079,"expectedInclinationDeg":1.08,"periodDays":0.31891,"reference":"physical parent equator","reason":"L334/L429-436：绕火星 IAU 赤道正极顺行，实测相对物理母轴有向倾角 1.079°，单周期闭合误差 1.6e-9，成立。"},{"id":"deimos","parent":"mars","quality":1,"actualInclinationDeg":1.789,"expectedInclinationDeg":1.79,"periodDays":1.263,"reference":"physical parent equator","reason":"L335/L429-436：绕火星 IAU 赤道正极顺行，实测相对物理母轴有向倾角 1.789°，单周期闭合误差 9.8e-10，成立。"},{"id":"io","parent":"jupiter","quality":1,"actualInclinationDeg":0.05,"expectedInclinationDeg":0.05,"periodDays":1.769138,"reference":"physical parent equator","reason":"L336/L429-436：绕木星 IAU 赤道正极顺行，实测相对物理母轴有向倾角 0.050°，单周期闭合误差 9.2e-11，成立。"},{"id":"europa","parent":"jupiter","quality":1,"actualInclinationDeg":0.47,"expectedInclinationDeg":0.47,"periodDays":3.551181,"reference":"physical parent equator","reason":"L339/L429-436：绕木星 IAU 赤道正极顺行，实测相对物理母轴有向倾角 0.470°，单周期闭合误差 3.4e-10，成立。"},{"id":"ganymede","parent":"jupiter","quality":1,"actualInclinationDeg":0.2,"expectedInclinationDeg":0.2,"periodDays":7.154553,"reference":"physical parent equator","reason":"L342/L429-436：绕木星 IAU 赤道正极顺行，实测相对物理母轴有向倾角 0.200°，单周期闭合误差 1.0e-10，成立。"},{"id":"callisto","parent":"jupiter","quality":1,"actualInclinationDeg":0.19,"expectedInclinationDeg":0.19,"periodDays":16.689017,"reference":"physical parent equator","reason":"L345/L429-436：绕木星 IAU 赤道正极顺行，实测相对物理母轴有向倾角 0.190°，单周期闭合误差 5.4e-11，成立。"},{"id":"mimas","parent":"saturn","quality":1,"actualInclinationDeg":1.57,"expectedInclinationDeg":1.57,"periodDays":0.942422,"reference":"physical parent equator","reason":"L346/L429-436：绕土星 IAU 赤道正极顺行，实测相对物理母轴有向倾角 1.570°，单周期闭合误差 1.6e-9，成立。"},{"id":"enceladus","parent":"saturn","quality":1,"actualInclinationDeg":0.009,"expectedInclinationDeg":0.009,"periodDays":1.370218,"reference":"physical parent equator","reason":"L347/L429-436：绕土星 IAU 赤道正极顺行，实测相对物理母轴有向倾角 0.009°，单周期闭合误差 4.1e-10，成立。"},{"id":"tethys","parent":"saturn","quality":1,"actualInclinationDeg":1.09,"expectedInclinationDeg":1.09,"periodDays":1.887802,"reference":"physical parent equator","reason":"L350/L429-436：绕土星 IAU 赤道正极顺行，实测相对物理母轴有向倾角 1.090°，单周期闭合误差 5.2e-10，成立。"},{"id":"dione","parent":"saturn","quality":1,"actualInclinationDeg":0.02,"expectedInclinationDeg":0.02,"periodDays":2.736915,"reference":"physical parent equator","reason":"L351/L429-436：绕土星 IAU 赤道正极顺行，实测相对物理母轴有向倾角 0.020°，单周期闭合误差 5.0e-10，成立。"},{"id":"rhea","parent":"saturn","quality":1,"actualInclinationDeg":0.35,"expectedInclinationDeg":0.35,"periodDays":4.518212,"reference":"physical parent equator","reason":"L352/L429-436：绕土星 IAU 赤道正极顺行，实测相对物理母轴有向倾角 0.350°，单周期闭合误差 1.3e-10，成立。"},{"id":"titan","parent":"saturn","quality":1,"actualInclinationDeg":0.33,"expectedInclinationDeg":0.33,"periodDays":15.945421,"reference":"physical parent equator","reason":"L353/L429-436：绕土星 IAU 赤道正极顺行，实测相对物理母轴有向倾角 0.330°，单周期闭合误差 4.5e-12，成立。"},{"id":"iapetus","parent":"saturn","quality":1,"actualInclinationDeg":15.47,"expectedInclinationDeg":15.47,"periodDays":79.3215,"reference":"physical parent equator","reason":"L356/L429-436：采用土星赤道近似倾角 15.47°（O=0），实测相对物理母轴有向倾角 15.470°、周期 79.32d、顺行成立（非 7.6° 拉普拉斯面误套）。"},{"id":"miranda","parent":"uranus","quality":0,"actualInclinationDeg":175.66,"expectedInclinationDeg":4.34,"periodDays":1.413479,"reference":"physical parent equator","reason":"L309/L357/L429-436：取天王星 IAU 北极 (257.311,-15.175) 作正向基轴配正周期，相对天王星物理自转极 (-p_IAU) 有向倾角 175.66°，实际逆行，quality 0。"},{"id":"ariel","parent":"uranus","quality":0,"actualInclinationDeg":179.74,"expectedInclinationDeg":0.26,"periodDays":2.520379,"reference":"physical parent equator","reason":"L309/L358/L429-436：取天王星 IAU 北极 (257.311,-15.175) 作正向基轴配正周期，相对天王星物理自转极 (-p_IAU) 有向倾角 179.74°，实际逆行，quality 0。"},{"id":"umbriel","parent":"uranus","quality":0,"actualInclinationDeg":179.87,"expectedInclinationDeg":0.13,"periodDays":4.144177,"reference":"physical parent equator","reason":"L309/L359/L429-436：取天王星 IAU 北极 (257.311,-15.175) 作正向基轴配正周期，相对天王星物理自转极 (-p_IAU) 有向倾角 179.87°，实际逆行，quality 0。"},{"id":"titania","parent":"uranus","quality":0,"actualInclinationDeg":179.66,"expectedInclinationDeg":0.34,"periodDays":8.705872,"reference":"physical parent equator","reason":"L309/L360/L429-436：取天王星 IAU 北极 (257.311,-15.175) 作正向基轴配正周期，相对天王星物理自转极 (-p_IAU) 有向倾角 179.66°，实际逆行，quality 0。"},{"id":"oberon","parent":"uranus","quality":0,"actualInclinationDeg":179.94,"expectedInclinationDeg":0.06,"periodDays":13.463239,"reference":"physical parent equator","reason":"L309/L361/L429-436：取天王星 IAU 北极 (257.311,-15.175) 作正向基轴配正周期，相对天王星物理自转极 (-p_IAU) 有向倾角 179.94°，实际逆行，quality 0。"},{"id":"triton","parent":"neptune","quality":1,"actualInclinationDeg":156.885,"expectedInclinationDeg":156.885,"periodDays":5.876854,"reference":"physical parent equator","reason":"L362/L429-436：正周期配 156.885° 倾角（O=0）在海王星 IAU 赤道系运行，实测相对物理母轴有向倾角 156.885° 正确逆行，单周期闭合误差 1.6e-10，成立。"},{"id":"charon","parent":"pluto","quality":1,"actualInclinationDeg":0.08,"expectedInclinationDeg":0.08,"periodDays":6.38723,"reference":"physical parent equator","reason":"L322/L365/L429-436：绕冥王星 IAU 正向自转极 (132.993,-6.163) 顺行，实测相对物理母轴有向倾角 0.080°，单周期闭合误差 6.8e-12，成立（冥王星自身负 rot 反转另记入 data）。"}],
+    "reviewedAt": "2026-12-23",
+    "reviewVersion": "V4.1-20261223",
       featureMap: { rings: 1, belt: 1, bloom: 1, aces: 1, atmo: 1 },
       orbitModel: { geometry: 1, kepler: 1, elements: 1, orientation: 1, epoch: 1 },
-      orbitRuntime: { pathFit: 1, stability: 1 }, moons: 21, hasEarthMoon: true, halley: true, otherComets: 2,
-      correctness: { runtime: 5, data: 5, integrity: 5 }, visualBase: null,
-      interaction: { drag: 1, zoom: 1, focus: 1, follow: 1, pauseReset: 1 }, fatal: null,
-      note: '原生离线 WebGL2，采用 JPL 世纪率与开普勒求解，包含 21 颗卫星、哈雷等 3 颗彗星、行星环、小天体带、Bloom/ACES 与大气，并提供显示、比例、成像及画质控制。'
+      orbitRuntime: {"pathFit":0.5,"stability":1}, moons: 21, hasEarthMoon: true, halley: true, otherComets: 2,
+      correctness: {"runtime":5,"data":4,"integrity":5}, visualBase: null,
+      interaction: {"drag":1,"zoom":0.5,"focus":1,"follow":1,"pauseReset":0.5}, fatal: null,
+      note: "原生离线 WebGL2，默认 1× 真实比例，JPL 世纪率开普勒（29日最大相对误差 0.2759%）、双向土星环影、GPU 动态双带、七级 HDR Bloom、泛光后 Stephen Hill ACES（通过九档 FBO）与全屏单次散射大气均成立。21 颗卫星中 16 颗有效，天王星 5 颗绕 IAU 北极反向公转无效；哈雷（逆行）及海尔-波普、恩克共 3 颗彗星求解收敛。512 段彗星轨道线在真实比例下明显偏离彗核（哈雷 1,570 核半径，pathFit 0.5）；冥王星自转反向、地月质心重复扣减缩距 1.215% 及特洛伊平近点角分散合并扣 data 4；固定近裁 1.5 km 裁切火卫与彗核（zoom 0.5），缺单键全状态复位（pauseReset 0.5）。真实比例解析遮挡与信息栏实时月相通过日食、月食、内行星凌日、月相与环影投影演示档（各 1）。"
     },
     'Fable5.1(Max)V1': {
       reference: false,
+    "earthMoonValid": true,
+    "moonEvidence": [{"id":"moon","parent":"earth","quality":1,"actualInclinationDeg":5.242,"expectedInclinationDeg":5.145,"periodDays":27.321582,"reference":"ecliptic","reason":"L275-287/L1336：含岁差回转 J2000 的独立 Meeus/ELP 地心月历，精确地月距比例 1.000000，J2000 黄道倾角 5.242°、周期 27.32d 与日月食几何均通过，成立。"},{"id":"phobos","parent":"mars","quality":1,"actualInclinationDeg":1.08,"expectedInclinationDeg":1.08,"periodDays":0.31891,"reference":"physical parent equator","reason":"L172/L1281/L1328：绕火星 IAU 赤道正极顺行，实测相对物理母轴有向倾角 1.080°，单周期闭合误差 1.7e-9，成立。"},{"id":"deimos","parent":"mars","quality":1,"actualInclinationDeg":1.79,"expectedInclinationDeg":1.79,"periodDays":1.26244,"reference":"physical parent equator","reason":"L173/L1281/L1328：绕火星 IAU 赤道正极顺行，实测相对物理母轴有向倾角 1.790°，单周期闭合误差 9.7e-10，成立。"},{"id":"io","parent":"jupiter","quality":1,"actualInclinationDeg":0.036,"expectedInclinationDeg":0.036,"periodDays":1.769138,"reference":"physical parent equator","reason":"L174/L1281/L1328：绕木星 IAU 赤道正极顺行，实测相对物理母轴有向倾角 0.036°，单周期闭合误差 9.2e-11，成立。"},{"id":"europa","parent":"jupiter","quality":1,"actualInclinationDeg":0.466,"expectedInclinationDeg":0.466,"periodDays":3.551181,"reference":"physical parent equator","reason":"L175/L1281/L1328：绕木星 IAU 赤道正极顺行，实测相对物理母轴有向倾角 0.466°，单周期闭合误差 3.4e-10，成立。"},{"id":"ganymede","parent":"jupiter","quality":1,"actualInclinationDeg":0.177,"expectedInclinationDeg":0.177,"periodDays":7.154553,"reference":"physical parent equator","reason":"L176/L1281/L1328：绕木星 IAU 赤道正极顺行，实测相对物理母轴有向倾角 0.177°，单周期闭合误差 1.0e-10，成立。"},{"id":"callisto","parent":"jupiter","quality":1,"actualInclinationDeg":0.192,"expectedInclinationDeg":0.192,"periodDays":16.689018,"reference":"physical parent equator","reason":"L177/L1281/L1328：绕木星 IAU 赤道正极顺行，实测相对物理母轴有向倾角 0.192°，单周期闭合误差 3.1e-11，成立。"},{"id":"enceladus","parent":"saturn","quality":1,"actualInclinationDeg":0.009,"expectedInclinationDeg":0.009,"periodDays":1.370218,"reference":"physical parent equator","reason":"L178/L1281/L1328：绕土星 IAU 赤道正极顺行，实测相对物理母轴有向倾角 0.009°，单周期闭合误差 4.2e-10，成立。"},{"id":"rhea","parent":"saturn","quality":1,"actualInclinationDeg":0.345,"expectedInclinationDeg":0.345,"periodDays":4.518212,"reference":"physical parent equator","reason":"L179/L1281/L1328：绕土星 IAU 赤道正极顺行，实测相对物理母轴有向倾角 0.345°，单周期闭合误差 1.3e-10，成立。"},{"id":"titan","parent":"saturn","quality":1,"actualInclinationDeg":0.348,"expectedInclinationDeg":0.348,"periodDays":15.945421,"reference":"physical parent equator","reason":"L180/L1281/L1328：绕土星 IAU 赤道正极顺行，实测相对物理母轴有向倾角 0.348°，单周期闭合误差 4.7e-12，成立。"},{"id":"iapetus","parent":"saturn","quality":1,"actualInclinationDeg":15.47,"expectedInclinationDeg":15.47,"periodDays":79.3215,"reference":"physical parent equator","reason":"L181/L1281/L1328：采用土星赤道近似倾角 15.47°（node=0，致三维交点方位相对 Sonnet J2000 差 24.66°），实测相对物理母轴有向倾角 15.470°、周期与顺行方向成立，按 V4.1 统一口径给 quality 1。"},{"id":"miranda","parent":"uranus","quality":0,"actualInclinationDeg":175.66,"expectedInclinationDeg":4.34,"periodDays":1.413479,"reference":"physical parent equator","reason":"L165/L182/L1281/L1328：取天王星 IAU 北极 (257.311,-15.175) 作正向 eqF 基轴配正周期，相对物理自转极 (-p_IAU) 有向倾角 175.66°，实际逆行，quality 0。"},{"id":"ariel","parent":"uranus","quality":0,"actualInclinationDeg":179.74,"expectedInclinationDeg":0.26,"periodDays":2.520379,"reference":"physical parent equator","reason":"L165/L183/L1281/L1328：取天王星 IAU 北极 (257.311,-15.175) 作正向 eqF 基轴配正周期，相对物理自转极 (-p_IAU) 有向倾角 179.74°，实际逆行，quality 0。"},{"id":"umbriel","parent":"uranus","quality":0,"actualInclinationDeg":179.87,"expectedInclinationDeg":0.13,"periodDays":4.144177,"reference":"physical parent equator","reason":"L165/L184/L1281/L1328：取天王星 IAU 北极 (257.311,-15.175) 作正向 eqF 基轴配正周期，相对物理自转极 (-p_IAU) 有向倾角 179.87°，实际逆行，quality 0。"},{"id":"titania","parent":"uranus","quality":0,"actualInclinationDeg":179.66,"expectedInclinationDeg":0.34,"periodDays":8.705872,"reference":"physical parent equator","reason":"L165/L185/L1281/L1328：取天王星 IAU 北极 (257.311,-15.175) 作正向 eqF 基轴配正周期，相对物理自转极 (-p_IAU) 有向倾角 179.66°，实际逆行，quality 0。"},{"id":"oberon","parent":"uranus","quality":0,"actualInclinationDeg":179.94,"expectedInclinationDeg":0.06,"periodDays":13.463239,"reference":"physical parent equator","reason":"L165/L186/L1281/L1328：取天王星 IAU 北极 (257.311,-15.175) 作正向 eqF 基轴配正周期，相对物理自转极 (-p_IAU) 有向倾角 179.94°，实际逆行，quality 0。"},{"id":"triton","parent":"neptune","quality":1,"actualInclinationDeg":156.9,"expectedInclinationDeg":156.9,"periodDays":5.876854,"reference":"physical parent equator","reason":"L187/L1281/L1328：moonRel 取 Math.abs(P) 配 156.9° 倾角在海王星 IAU 赤道系运行（node=0 致三维极角差 46.26°），实测相对物理母轴有向倾角 156.900° 正确逆行，单周期闭合误差 1.6e-10，按 V4.1 统一口径给 quality 1。"},{"id":"charon","parent":"pluto","quality":1,"actualInclinationDeg":0.08,"expectedInclinationDeg":0.08,"periodDays":6.387221,"reference":"physical parent equator","reason":"L168/L188/L1340：绕冥王星 IAU 正向自转极 (132.993,-6.163) 顺行并含 q=0.1085 双星质心修正，实测相对物理母轴有向倾角 0.080°、单周期闭合误差 1.6e-10，成立。"}],
+    "reviewedAt": "2026-12-23",
+    "reviewVersion": "V4.1-20261223",
       featureMap: { rings: 1, belt: 1, bloom: 1, aces: 1, atmo: 1 },
       orbitModel: { geometry: 1, kepler: 1, elements: 1, orientation: 1, epoch: 1 },
       orbitRuntime: { pathFit: 1, stability: 1 }, moons: 18, hasEarthMoon: true, halley: true, otherComets: 3,
       correctness: { runtime: 5, data: 5, integrity: 5 }, visualBase: null,
-      interaction: { drag: 1, zoom: 1, focus: 1, follow: 1, pauseReset: 1 }, fatal: null,
-      note: '原生离线 WebGL2 实现真实比例、18 颗卫星、4 颗彗星、大陆轮廓、Bloom/ACES、环影与大气，提供天象跳转和渲染性能设置。第0梯队额外补证 +3。'
+      interaction: {"drag":1,"zoom":1,"focus":1,"follow":1,"pauseReset":0.5}, fatal: null,
+      note: "原生离线 WebGL2，默认 1× 真实比例，JPL 世纪率开普勒（29日最大相对误差 0.2759%，与试评一致）、彗核锚定加密轨道线、双向土星环影、GPU 动态双带与特洛伊、六级 HDR Bloom、泛光后 Narkowicz ACES（通过九档 FBO）、射线大气与地球大陆轮廓/极光均成立。18 颗卫星中 13 颗有效，天王星 5 颗绕 IAU 北极反向公转无效（土卫八 15.47° 与海卫一 156.9° 按 V4.1 母赤道有向倾角口径计有效）；哈雷（逆行）及恩克、庞斯-布鲁克斯、海尔-波普共 4 颗彗星全部收敛；九大天体自转与地月/冥卡质心均正确。动态近裁无裁切，拖拽、缩放、聚焦、跟随、暂停与倒放通过，复位仅重置视角且「现在」保留焦点与缩放参数（pauseReset 0.5）。真实比例解析遮挡、天象跳转与双向环影通过日食、月食、内行星凌日与环影投影演示档（各 1）。"
     },
     'Qwen3.8Flash(xhigh)V1': {
   "reference": false,
@@ -7607,7 +7616,7 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "重新核对最终Three.js调用链：Bloom后OutputPass真实ACES，运动带成立；环仅母星投环、表面边缘大气仍部分分。开普勒初值归一化但残差用未归一化M，当前周期彗星残差1.74777rad；标注2026-09-01对应轨道时刻偏3.5天，分别保留求解/历元扣分。全局(x,z,+y)反射须用轴向变换，月球实际黄北5.1°有效，其余8颗未变换到母星赤道、方向与参考面均不正确。独立周期彗星可加1，无哈雷。表面局部法线对世界光向仍是独立data4；minDistance2可进入Sun9/Jupiter4.6，复位仅镜头。跟随已由本轮默认速度跟随运行验证。",
+  "note": "Three.js r160.1 在线运行，Bloom 后经 OutputPass 执行完整 ACES（通过九档 FBO），运动小行星带成立；环仅母星投环影，大气为表面边缘光。开普勒初值归一化而残差未归一化（周期彗星残差实测 1.7478 rad），2026-09-01 历元映射偏 3.5 天，加之无世纪率，29日实测最大相对误差 37.05%（精度增分 0）。全局 (x,z,+y) 反射下月球黄道 5.1° 有效，其余 8 颗未转至母星赤道无效。含 1 颗独立周期彗星，无哈雷。局部法线与世界光向点乘扣 data 4；minDistance 2 可入太阳与木星内部，复位仅镜头。未核得额外能力分。",
   "moonEvidence": [
     {
       "id": "Moon",
@@ -7673,8 +7682,8 @@
       "reviewedAt": "2026-10-17"
     }
   ],
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017"
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223"
 },
     'Qwen3.8Flash(xhigh)V1-TasksAssignedByOpus5': {
   "reference": false,
@@ -7840,191 +7849,29 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "重新读实际完整父链：世界映射(x,z,−y)保持右手，卫星scene→母星平移→Rx(−tilt)→moHolder没有额外反射；正P的(cosθ,+sinθ sin i,+sinθ cos i)使普通卫星r×v对母几何pole为180−i，海卫一负P/inc23净23°，月球黄道151.415°。旧把17颗计有效漏查有向运动，本次18颗均无效；这是一句话A，没有文档公式免责。月线本就漏倾角及固定J2000行星线，pathFit.5保留。环缺环向球投影、大气rim、真实Bloom后ACES保留；JPL与Kepler完整。哈雷/恩克/67P有独立轨道，哈雷ω误当ϖ以及密度单位/负spin叠翻在data4一次说明；不再重复扣彗星功能或orbit方向。zoom仍可穿球、Now仅日期。",
+  "note": "联网 Three.js r160 完整实现 JPL J2000 长期项与开普勒求解，实测 29 日 DE442s 最大误差 0.2759%（土星）。Bloom 后经 OutputPass 执行真实 ACES；GPU 开普勒小行星带与柯伊伯带有效；土星环仅单向星体投环影，大气为边缘散射辉光。18 颗卫星因正周期局部圆周 (cosθ, +sinθ sin i, +sinθ cos i) 使 r×v 与母星北极反向（178–180°）、月球叠加地球 23.44° 倾角达黄道 151.415°、海卫一负周期/23° 净 23° 顺行，全部判无效。哈雷、恩克、67P 三颗彗星独立轨道有效，但 ω 误减节点、密度单位标 g/cm³ 却输出 kg/m³（地球 5513.60）、逆行大倾角与负自转叠翻计入 data=4。静态轨道线固定 J2000 且月线扁平，pathFit=0.5；最小缩放 0.5 小于太阳半径 9，Now 仅重置时间。",
   "moonEvidence": [
-    {
-      "id": "Phobos",
-      "parent": "mars",
-      "quality": 0,
-      "actualInclinationDeg": 178.92000000000021,
-      "expectedInclinationDeg": 1.0799999999997851,
-      "reason": "A无任务公式免责；proper world映射、完整父链均无反射。positive P净r×v绕母pole反向，TritonnegativeP/inc23净23°；Moon额外继承Earthtilt黄道151.415°。",
-      "sourceLines": "L450–487/1372–1437/2230–2236",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Deimos",
-      "parent": "mars",
-      "quality": 0,
-      "actualInclinationDeg": 178.21000000000015,
-      "expectedInclinationDeg": 1.78999999999985,
-      "reason": "A无任务公式免责；proper world映射、完整父链均无反射。positive P净r×v绕母pole反向，TritonnegativeP/inc23净23°；Moon额外继承Earthtilt黄道151.415°。",
-      "sourceLines": "L450–487/1372–1437/2230–2236",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Moon",
-      "parent": "earth",
-      "quality": 0,
-      "actualInclinationDeg": 151.41500000000002,
-      "expectedInclinationDeg": 5.145,
-      "reason": "A无任务公式免责；proper world映射、完整父链均无反射。positive P净r×v绕母pole反向，TritonnegativeP/inc23净23°；Moon额外继承Earthtilt黄道151.415°。",
-      "sourceLines": "L450–487/1372–1437/2230–2236",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Io",
-      "parent": "jupiter",
-      "quality": 0,
-      "actualInclinationDeg": 179.95000000001423,
-      "expectedInclinationDeg": 0.04999999998577209,
-      "reason": "A无任务公式免责；proper world映射、完整父链均无反射。positive P净r×v绕母pole反向，TritonnegativeP/inc23净23°；Moon额外继承Earthtilt黄道151.415°。",
-      "sourceLines": "L450–487/1372–1437/2230–2236",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Europa",
-      "parent": "jupiter",
-      "quality": 0,
-      "actualInclinationDeg": 179.5300000000014,
-      "expectedInclinationDeg": 0.4699999999986062,
-      "reason": "A无任务公式免责；proper world映射、完整父链均无反射。positive P净r×v绕母pole反向，TritonnegativeP/inc23净23°；Moon额外继承Earthtilt黄道151.415°。",
-      "sourceLines": "L450–487/1372–1437/2230–2236",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Ganymede",
-      "parent": "jupiter",
-      "quality": 0,
-      "actualInclinationDeg": 179.80000000000018,
-      "expectedInclinationDeg": 0.1999999999998181,
-      "reason": "A无任务公式免责；proper world映射、完整父链均无反射。positive P净r×v绕母pole反向，TritonnegativeP/inc23净23°；Moon额外继承Earthtilt黄道151.415°。",
-      "sourceLines": "L450–487/1372–1437/2230–2236",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Callisto",
-      "parent": "jupiter",
-      "quality": 0,
-      "actualInclinationDeg": 179.72000000000122,
-      "expectedInclinationDeg": 0.279999999998779,
-      "reason": "A无任务公式免责；proper world映射、完整父链均无反射。positive P净r×v绕母pole反向，TritonnegativeP/inc23净23°；Moon额外继承Earthtilt黄道151.415°。",
-      "sourceLines": "L450–487/1372–1437/2230–2236",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Mimas",
-      "parent": "saturn",
-      "quality": 0,
-      "actualInclinationDeg": 178.43,
-      "expectedInclinationDeg": 1.5699999999999932,
-      "reason": "A无任务公式免责；proper world映射、完整父链均无反射。positive P净r×v绕母pole反向，TritonnegativeP/inc23净23°；Moon额外继承Earthtilt黄道151.415°。",
-      "sourceLines": "L450–487/1372–1437/2230–2236",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Enceladus",
-      "parent": "saturn",
-      "quality": 0,
-      "actualInclinationDeg": 179.98000000003145,
-      "expectedInclinationDeg": 0.0199999999685474,
-      "reason": "A无任务公式免责；proper world映射、完整父链均无反射。positive P净r×v绕母pole反向，TritonnegativeP/inc23净23°；Moon额外继承Earthtilt黄道151.415°。",
-      "sourceLines": "L450–487/1372–1437/2230–2236",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Tethys",
-      "parent": "saturn",
-      "quality": 0,
-      "actualInclinationDeg": 178.1400000000004,
-      "expectedInclinationDeg": 1.8599999999995873,
-      "reason": "A无任务公式免责；proper world映射、完整父链均无反射。positive P净r×v绕母pole反向，TritonnegativeP/inc23净23°；Moon额外继承Earthtilt黄道151.415°。",
-      "sourceLines": "L450–487/1372–1437/2230–2236",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Dione",
-      "parent": "saturn",
-      "quality": 0,
-      "actualInclinationDeg": 179.98000000003145,
-      "expectedInclinationDeg": 0.0199999999685474,
-      "reason": "A无任务公式免责；proper world映射、完整父链均无反射。positive P净r×v绕母pole反向，TritonnegativeP/inc23净23°；Moon额外继承Earthtilt黄道151.415°。",
-      "sourceLines": "L450–487/1372–1437/2230–2236",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Rhea",
-      "parent": "saturn",
-      "quality": 0,
-      "actualInclinationDeg": 179.65000000000043,
-      "expectedInclinationDeg": 0.349999999999568,
-      "reason": "A无任务公式免责；proper world映射、完整父链均无反射。positive P净r×v绕母pole反向，TritonnegativeP/inc23净23°；Moon额外继承Earthtilt黄道151.415°。",
-      "sourceLines": "L450–487/1372–1437/2230–2236",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Titan",
-      "parent": "saturn",
-      "quality": 0,
-      "actualInclinationDeg": 179.65000000000043,
-      "expectedInclinationDeg": 0.349999999999568,
-      "reason": "A无任务公式免责；proper world映射、完整父链均无反射。positive P净r×v绕母pole反向，TritonnegativeP/inc23净23°；Moon额外继承Earthtilt黄道151.415°。",
-      "sourceLines": "L450–487/1372–1437/2230–2236",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Iapetus",
-      "parent": "saturn",
-      "quality": 0,
-      "actualInclinationDeg": 164.50000000000006,
-      "expectedInclinationDeg": 15.499999999999943,
-      "reason": "A无任务公式免责；proper world映射、完整父链均无反射。positive P净r×v绕母pole反向，TritonnegativeP/inc23净23°；Moon额外继承Earthtilt黄道151.415°。",
-      "sourceLines": "L450–487/1372–1437/2230–2236",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Titania",
-      "parent": "uranus",
-      "quality": 0,
-      "actualInclinationDeg": 179.6600000000007,
-      "expectedInclinationDeg": 0.33999999999929287,
-      "reason": "A无任务公式免责；proper world映射、完整父链均无反射。positive P净r×v绕母pole反向，TritonnegativeP/inc23净23°；Moon额外继承Earthtilt黄道151.415°。",
-      "sourceLines": "L450–487/1372–1437/2230–2236",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Oberon",
-      "parent": "uranus",
-      "quality": 0,
-      "actualInclinationDeg": 179.6600000000007,
-      "expectedInclinationDeg": 0.33999999999929287,
-      "reason": "A无任务公式免责；proper world映射、完整父链均无反射。positive P净r×v绕母pole反向，TritonnegativeP/inc23净23°；Moon额外继承Earthtilt黄道151.415°。",
-      "sourceLines": "L450–487/1372–1437/2230–2236",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Triton",
-      "parent": "neptune",
-      "quality": 0,
-      "actualInclinationDeg": 23.00000000000001,
-      "expectedInclinationDeg": 157,
-      "reason": "A无任务公式免责；proper world映射、完整父链均无反射。positive P净r×v绕母pole反向，TritonnegativeP/inc23净23°；Moon额外继承Earthtilt黄道151.415°。",
-      "sourceLines": "L450–487/1372–1437/2230–2236",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Charon",
-      "parent": "pluto",
-      "quality": 0,
-      "actualInclinationDeg": 179.91999999999695,
-      "expectedInclinationDeg": 0.08000000000305363,
-      "reason": "A无任务公式免责；proper world映射、完整父链均无反射。positive P净r×v绕母pole反向，TritonnegativeP/inc23净23°；Moon额外继承Earthtilt黄道151.415°。",
-      "sourceLines": "L450–487/1372–1437/2230–2236",
-      "reviewedAt": "2026-10-17"
-    }
-  ],
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017"
+      {"id":"Phobos","parent":"mars","quality":0,"actualInclinationDeg":178.92,"expectedInclinationDeg":1.08,"reason":"L450–487/L1372–1437/L2230–2236：右手系完整父链无反射，正周期局部公式使 r×v 与火星北极夹角 178.92°（反向）。","sourceLines":"L450–487/1372–1437/2230–2236","reviewedAt":"2026-12-23"},
+      {"id":"Deimos","parent":"mars","quality":0,"actualInclinationDeg":178.21,"expectedInclinationDeg":1.79,"reason":"L450–487/L1372–1437/L2230–2236：正周期局部公式使 r×v 与火星北极夹角 178.21°（反向）。","sourceLines":"L450–487/1372–1437/2230–2236","reviewedAt":"2026-12-23"},
+      {"id":"Moon","parent":"earth","quality":0,"actualInclinationDeg":151.415,"expectedInclinationDeg":5.145,"reason":"L450–487/L1372–1437/L2230–2236：正周期反向且额外继承地球 23.44° 轴倾，实测对黄北倾角 151.415°。","sourceLines":"L450–487/1372–1437/2230–2236","reviewedAt":"2026-12-23"},
+      {"id":"Io","parent":"jupiter","quality":0,"actualInclinationDeg":179.95,"expectedInclinationDeg":0.05,"reason":"L450–487/L1372–1437/L2230–2236：正周期局部公式使 r×v 与木星北极夹角 179.95°（反向）。","sourceLines":"L450–487/1372–1437/2230–2236","reviewedAt":"2026-12-23"},
+      {"id":"Europa","parent":"jupiter","quality":0,"actualInclinationDeg":179.53,"expectedInclinationDeg":0.47,"reason":"L450–487/L1372–1437/L2230–2236：正周期局部公式使 r×v 与木星北极夹角 179.53°（反向）。","sourceLines":"L450–487/1372–1437/2230–2236","reviewedAt":"2026-12-23"},
+      {"id":"Ganymede","parent":"jupiter","quality":0,"actualInclinationDeg":179.8,"expectedInclinationDeg":0.2,"reason":"L450–487/L1372–1437/L2230–2236：正周期局部公式使 r×v 与木星北极夹角 179.80°（反向）。","sourceLines":"L450–487/1372–1437/2230–2236","reviewedAt":"2026-12-23"},
+      {"id":"Callisto","parent":"jupiter","quality":0,"actualInclinationDeg":179.72,"expectedInclinationDeg":0.28,"reason":"L450–487/L1372–1437/L2230–2236：正周期局部公式使 r×v 与木星北极夹角 179.72°（反向）。","sourceLines":"L450–487/1372–1437/2230–2236","reviewedAt":"2026-12-23"},
+      {"id":"Mimas","parent":"saturn","quality":0,"actualInclinationDeg":178.43,"expectedInclinationDeg":1.57,"reason":"L450–487/L1372–1437/L2230–2236：正周期局部公式使 r×v 与土星北极夹角 178.43°（反向）。","sourceLines":"L450–487/1372–1437/2230–2236","reviewedAt":"2026-12-23"},
+      {"id":"Enceladus","parent":"saturn","quality":0,"actualInclinationDeg":179.98,"expectedInclinationDeg":0.02,"reason":"L450–487/L1372–1437/L2230–2236：正周期局部公式使 r×v 与土星北极夹角 179.98°（反向）。","sourceLines":"L450–487/1372–1437/2230–2236","reviewedAt":"2026-12-23"},
+      {"id":"Tethys","parent":"saturn","quality":0,"actualInclinationDeg":178.14,"expectedInclinationDeg":1.86,"reason":"L450–487/L1372–1437/L2230–2236：正周期局部公式使 r×v 与土星北极夹角 178.14°（反向）。","sourceLines":"L450–487/1372–1437/2230–2236","reviewedAt":"2026-12-23"},
+      {"id":"Dione","parent":"saturn","quality":0,"actualInclinationDeg":179.98,"expectedInclinationDeg":0.02,"reason":"L450–487/L1372–1437/L2230–2236：正周期局部公式使 r×v 与土星北极夹角 179.98°（反向）。","sourceLines":"L450–487/1372–1437/2230–2236","reviewedAt":"2026-12-23"},
+      {"id":"Rhea","parent":"saturn","quality":0,"actualInclinationDeg":179.65,"expectedInclinationDeg":0.35,"reason":"L450–487/L1372–1437/L2230–2236：正周期局部公式使 r×v 与土星北极夹角 179.65°（反向）。","sourceLines":"L450–487/1372–1437/2230–2236","reviewedAt":"2026-12-23"},
+      {"id":"Titan","parent":"saturn","quality":0,"actualInclinationDeg":179.65,"expectedInclinationDeg":0.35,"reason":"L450–487/L1372–1437/L2230–2236：正周期局部公式使 r×v 与土星北极夹角 179.65°（反向）。","sourceLines":"L450–487/1372–1437/2230–2236","reviewedAt":"2026-12-23"},
+      {"id":"Iapetus","parent":"saturn","quality":0,"actualInclinationDeg":164.5,"expectedInclinationDeg":15.5,"reason":"L450–487/L1372–1437/L2230–2236：正周期局部公式使 r×v 与土星北极夹角 164.50°（反向）。","sourceLines":"L450–487/1372–1437/2230–2236","reviewedAt":"2026-12-23"},
+      {"id":"Titania","parent":"uranus","quality":0,"actualInclinationDeg":179.66,"expectedInclinationDeg":0.34,"reason":"L450–487/L1372–1437/L2230–2236：正周期局部公式使 r×v 与天王星北极夹角 179.66°（反向）。","sourceLines":"L450–487/1372–1437/2230–2236","reviewedAt":"2026-12-23"},
+      {"id":"Oberon","parent":"uranus","quality":0,"actualInclinationDeg":179.66,"expectedInclinationDeg":0.34,"reason":"L450–487/L1372–1437/L2230–2236：正周期局部公式使 r×v 与天王星北极夹角 179.66°（反向）。","sourceLines":"L450–487/1372–1437/2230–2236","reviewedAt":"2026-12-23"},
+      {"id":"Triton","parent":"neptune","quality":0,"actualInclinationDeg":23,"expectedInclinationDeg":157,"reason":"L450–487/L1372–1437/L2230–2236：负周期叠翻使 r×v 与海王星北极夹角 23.0°（变为顺行而非 157° 逆行）。","sourceLines":"L450–487/1372–1437/2230–2236","reviewedAt":"2026-12-23"},
+      {"id":"Charon","parent":"pluto","quality":0,"actualInclinationDeg":179.92,"expectedInclinationDeg":0.08,"reason":"L450–487/L1372–1437/L2230–2236：正周期局部公式使 r×v 与冥王星北极夹角 179.92°（反向）。","sourceLines":"L450–487/1372–1437/2230–2236","reviewedAt":"2026-12-23"}
+    ],
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223"
 },
     'Hy4Preview(high)V2': {
   "reference": false,
@@ -8065,102 +7912,24 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "本次核到旧Moon有效判断错误：行星proper映射(x,z,−y)，月球局部正Z圆周的r×v对黄北174.855°，实际逆行，应无效；其他12颗仍绕全球参考面而非母赤道，均无效，卫星问题不重复扣data。JPL/Kepler完整，双向环影空间单位一致，Bloom后OutputPass真实ACES，大气rim部分分。行星轨道线固定J2000，哈雷720等M采样近日点粗疏，pathFit降部分。聚焦半径缩放安全，但overview/ESC重设1.2下限小于太阳22，缩放改部分；Now和wide分别只恢复日期/镜头。负自转与大tilt重复翻转在data4保留。",
+  "note": "联网 Three.js r160 实现 JPL J2000 长期项与 Danby 三阶开普勒求解，29 日 DE442s 最大误差 0.2759%（土星），并支持 1:1 距离比例。土星环双向解析投影在已编译着色器 F_GAS/F_RING 与土星环季候入射角测试均通过（能力 19 演示级 1）。Bloom 后经 OutputPass 真实 ACES，GPU 小行星带与柯伊伯带有效，大气为边缘散射。13 颗卫星均挂在未倾斜 group 下且 L2058-2063 局部 U×V 朝 -Y，实测月球对黄北 174.855° 逆行、其余 12 颗偏离母赤道，全部无效。哈雷彗星 Danby 残差 8.67e-17 有效，无其他彗星。行星静态线固定 J2000 且哈雷 720 等 M 采样近日点粗疏（pathFit=0.5）；金/天/冥大倾角与负自转叠翻（data=4）；总览 minDistance=1.2 小于太阳半径 22（zoom=0.5），Now 与全景分别重置日期/视角。",
   "moonEvidence": [
-    {
-      "id": "moon",
-      "quality": 0,
-      "reason": "Proper world=(x,z,−y), but L2058–2063 U×V gives −cos(5.145) Y: Moon actual174.855° to physicalecliptic, A has no formula exemption.",
-      "sourceLines": "L467–524/1402–1404/2051–2064 actual U,Vcross; Moon h.y=−cos5.145 gives174.855°, no globalreflection.",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "phobos",
-      "quality": 0,
-      "reason": "Final L1402–1404 attaches moon to untranslated-axis parentgroup, L2058–2063 uses globalplane rather than parenttilt; keep0 after directed normal check.",
-      "sourceLines": "L467–524/1402–1404/2051–2064 actual U,Vcross; Moon h.y=−cos5.145 gives174.855°, no globalreflection.",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "deimos",
-      "quality": 0,
-      "reason": "Final L1402–1404 attaches moon to untranslated-axis parentgroup, L2058–2063 uses globalplane rather than parenttilt; keep0 after directed normal check.",
-      "sourceLines": "L467–524/1402–1404/2051–2064 actual U,Vcross; Moon h.y=−cos5.145 gives174.855°, no globalreflection.",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "io",
-      "quality": 0,
-      "reason": "Final L1402–1404 attaches moon to untranslated-axis parentgroup, L2058–2063 uses globalplane rather than parenttilt; keep0 after directed normal check.",
-      "sourceLines": "L467–524/1402–1404/2051–2064 actual U,Vcross; Moon h.y=−cos5.145 gives174.855°, no globalreflection.",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "europa",
-      "quality": 0,
-      "reason": "Final L1402–1404 attaches moon to untranslated-axis parentgroup, L2058–2063 uses globalplane rather than parenttilt; keep0 after directed normal check.",
-      "sourceLines": "L467–524/1402–1404/2051–2064 actual U,Vcross; Moon h.y=−cos5.145 gives174.855°, no globalreflection.",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "ganymede",
-      "quality": 0,
-      "reason": "Final L1402–1404 attaches moon to untranslated-axis parentgroup, L2058–2063 uses globalplane rather than parenttilt; keep0 after directed normal check.",
-      "sourceLines": "L467–524/1402–1404/2051–2064 actual U,Vcross; Moon h.y=−cos5.145 gives174.855°, no globalreflection.",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "callisto",
-      "quality": 0,
-      "reason": "Final L1402–1404 attaches moon to untranslated-axis parentgroup, L2058–2063 uses globalplane rather than parenttilt; keep0 after directed normal check.",
-      "sourceLines": "L467–524/1402–1404/2051–2064 actual U,Vcross; Moon h.y=−cos5.145 gives174.855°, no globalreflection.",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "titan",
-      "quality": 0,
-      "reason": "Final L1402–1404 attaches moon to untranslated-axis parentgroup, L2058–2063 uses globalplane rather than parenttilt; keep0 after directed normal check.",
-      "sourceLines": "L467–524/1402–1404/2051–2064 actual U,Vcross; Moon h.y=−cos5.145 gives174.855°, no globalreflection.",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "rhea",
-      "quality": 0,
-      "reason": "Final L1402–1404 attaches moon to untranslated-axis parentgroup, L2058–2063 uses globalplane rather than parenttilt; keep0 after directed normal check.",
-      "sourceLines": "L467–524/1402–1404/2051–2064 actual U,Vcross; Moon h.y=−cos5.145 gives174.855°, no globalreflection.",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "titania",
-      "quality": 0,
-      "reason": "Final L1402–1404 attaches moon to untranslated-axis parentgroup, L2058–2063 uses globalplane rather than parenttilt; keep0 after directed normal check.",
-      "sourceLines": "L467–524/1402–1404/2051–2064 actual U,Vcross; Moon h.y=−cos5.145 gives174.855°, no globalreflection.",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "oberon",
-      "quality": 0,
-      "reason": "Final L1402–1404 attaches moon to untranslated-axis parentgroup, L2058–2063 uses globalplane rather than parenttilt; keep0 after directed normal check.",
-      "sourceLines": "L467–524/1402–1404/2051–2064 actual U,Vcross; Moon h.y=−cos5.145 gives174.855°, no globalreflection.",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "triton",
-      "quality": 0,
-      "reason": "Final L1402–1404 attaches moon to untranslated-axis parentgroup, L2058–2063 uses globalplane rather than parenttilt; keep0 after directed normal check.",
-      "sourceLines": "L467–524/1402–1404/2051–2064 actual U,Vcross; Moon h.y=−cos5.145 gives174.855°, no globalreflection.",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "charon",
-      "quality": 0,
-      "reason": "Final L1402–1404 attaches moon to untranslated-axis parentgroup, L2058–2063 uses globalplane rather than parenttilt; keep0 after directed normal check.",
-      "sourceLines": "L467–524/1402–1404/2051–2064 actual U,Vcross; Moon h.y=−cos5.145 gives174.855°, no globalreflection.",
-      "reviewedAt": "2026-10-17"
-    }
-  ],
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017"
+      {"id":"moon","quality":0,"reason":"L467–524/L1402–1404/L2058–2063：右手映射 (x,z,-y) 下局部 U×V 产生 -cos(5.145°)Y，实测月球对黄道北极倾角 174.855°（逆行），无效。","sourceLines":"L467–524/1402–1404/2051–2064","reviewedAt":"2026-12-23"},
+      {"id":"phobos","quality":0,"reason":"L1402–1404 挂在未倾斜父组且 U×V 反向，实测对火星北极夹角 155.55°（未对齐母赤道且逆行），无效。","sourceLines":"L467–524/1402–1404/2051–2064","reviewedAt":"2026-12-23"},
+      {"id":"deimos","quality":0,"reason":"L1402–1404 挂在未倾斜父组且 U×V 反向，实测对火星北极夹角 155.45°，无效。","sourceLines":"L467–524/1402–1404/2051–2064","reviewedAt":"2026-12-23"},
+      {"id":"io","quality":0,"reason":"L1402–1404 挂在未倾斜父组且 U×V 反向，实测对木星北极夹角 176.88°，无效。","sourceLines":"L467–524/1402–1404/2051–2064","reviewedAt":"2026-12-23"},
+      {"id":"europa","quality":0,"reason":"L1402–1404 挂在未倾斜父组且 U×V 反向，实测对木星北极夹角 177.18°，无效。","sourceLines":"L467–524/1402–1404/2051–2064","reviewedAt":"2026-12-23"},
+      {"id":"ganymede","quality":0,"reason":"L1402–1404 挂在未倾斜父组且 U×V 反向，实测对木星北极夹角 176.70°，无效。","sourceLines":"L467–524/1402–1404/2051–2064","reviewedAt":"2026-12-23"},
+      {"id":"callisto","quality":0,"reason":"L1402–1404 挂在未倾斜父组且 U×V 反向，实测对木星北极夹角 176.70°，无效。","sourceLines":"L467–524/1402–1404/2051–2064","reviewedAt":"2026-12-23"},
+      {"id":"titan","quality":0,"reason":"L1402–1404 挂在未倾斜父组且 U×V 反向，实测对土星北极夹角 152.99°，无效。","sourceLines":"L467–524/1402–1404/2051–2064","reviewedAt":"2026-12-23"},
+      {"id":"rhea","quality":0,"reason":"L1402–1404 挂在未倾斜父组且 U×V 反向，实测对土星北极夹角 153.10°，无效。","sourceLines":"L467–524/1402–1404/2051–2064","reviewedAt":"2026-12-23"},
+      {"id":"titania","quality":0,"reason":"L1402–1404 挂在未倾斜父组且 U×V 反向，实测对天王星北极夹角 82.44°，无效。","sourceLines":"L467–524/1402–1404/2051–2064","reviewedAt":"2026-12-23"},
+      {"id":"oberon","quality":0,"reason":"L1402–1404 挂在未倾斜父组且 U×V 反向，实测对天王星北极夹角 82.27°，无效。","sourceLines":"L467–524/1402–1404/2051–2064","reviewedAt":"2026-12-23"},
+      {"id":"triton","quality":0,"reason":"L1402–1404 挂在未倾斜父组，实测对海王星北极夹角 132.71°（偏离母赤道），无效。","sourceLines":"L467–524/1402–1404/2051–2064","reviewedAt":"2026-12-23"},
+      {"id":"charon","quality":0,"reason":"L1402–1404 挂在未倾斜父组，实测对冥王星北极夹角 57.53°（偏离母赤道），无效。","sourceLines":"L467–524/1402–1404/2051–2064","reviewedAt":"2026-12-23"}
+    ],
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223"
 },
     'Hy4Preview(high)V1-TasksAssignedByOpus5': {
   "reference": false,
@@ -8909,9 +8678,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "离线 WebGL2 的 J2000 开普勒轨道、粒子带、选择与跟随有效；没有卫星或哈雷。环、太阳辉光及大气边缘色为简化效果，未实现 Bloom 后处理或 ACES；行星自转方向与公转关系错误，返回全景不重置模拟。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "离线 WebGL2 的 J2000 开普勒轨道、粒子带、选择与跟随有效；没有卫星或哈雷。环、太阳辉光及大气边缘色为简化效果，未实现 Bloom 后处理或色调映射；行星自转方向与公转关系错误，返回全景不重置模拟。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'GPT5.6Sol(Medium)V1-TasksAssignedByOpus5': {
       "reference": false,
@@ -9030,12 +8799,8 @@
       "hasEarthMoon": true,
       "earthMoonValid": false,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "quality": 0,
-          "reason": "L111：Moon y=.12sin(.7M)并非固定5.145°地心轨道，基础面与周期不一致。"
-        }
-      ],
+      {"id":"moon","quality":0,"reason":"L111：月球高度采用 0.12*sin(0.7*ma) 异频摆动（实测非共面偏离 0.106），并非固定 5.145° 地心轨道平面。"}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -9052,9 +8817,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "原生 WebGL2 用开普勒位置驱动公告板行星，带环、太阳辉光和边缘光近似；无小行星带、ACES、哈雷。半长轴与相位为展示值，月球高度使用另一频率摆动，不构成有效轨道。聚焦固定在点击时位置，拖拽结束会误点选；全景仅恢复镜头。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "原生 WebGL2 用开普勒位置驱动公告板行星，带环、太阳辉光和边缘光近似；无小行星带、色调映射或哈雷。半长轴与相位为展示值，月球高度使用另一频率摆动，不构成有效轨道。聚焦固定在点击时位置，拖拽结束会误点选；全景仅恢复镜头。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'GPT5.6Sol(Light)V1-TasksAssignedByOpus5': {
       "reference": false,
@@ -9187,52 +8952,20 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "原生离线WebGL2；固定J2000根数、Kepler及实体/轨道同源，节点/近心点符号不一致保留定向半分。六颗母赤道近似卫星有效；月球错误继承23.44°地球赤道、Triton缺156.9°逆行倾角，分别剔除，月球锚点扣2。环仅行星投环影，大气为边缘光，运动小行星带与Bloom后ACES有效。新增确认：球网格朝内而以正行列式模型/CULL_BACK绘制，完整性扣1；表面使用旋转后的世界方向作纹理输入，球体自转不带动地表，数据扣1。深空视图以太阳为中心时最小距离3小于太阳半径3.6，缩放半分。暂停能冻结物理时间，完整复位不足；实跑：暂停后点击地球精确中心[720,450]却切到太阳（太阳当时在屏外/背面），拾取半分；全景dist3进入太阳3.6也已实证。",
+  "note": "原生离线 WebGL2 实现固定 J2000 根数、开普勒求解与实体/轨道同源；但 +sin E 轨道推进与右手 M4.rotY 节点/近心点旋转反向，导致定向半分且 29 日 DE442s 最大误差 200.00%（无精度加分）。运动小行星带、HDR Bloom 及合成着色器 Narkowicz ACES 实测通过；环仅单向星投环影，大气为边缘光。6 颗木/土赤道卫星有效；月球误沿地球 23.44° 赤道面、海卫一缺 23.1° 倾角均无效（缺月球锚点扣 2）。球网格三角面朝内且开启 CULL_BACK（integrity=4），行星顶点着色器用世界旋转方向驱动程序纹理抵消自转（data=4）。深空视角最小距离 3 小于太阳半径 3.6（zoom=0.5）；pick 缺齐次 /w 除法致点击地球中心误选背向太阳（focus=0.5）；缺完整初始复位。",
   "earthMoonValid": false,
   "moonEvidence": [
-    {
-      "id": "moon",
-      "quality": 0,
-      "reason": "错误地使用地球23.44°赤道面，而非黄道附近5.145°"
-    },
-    {
-      "id": "io",
-      "quality": 1,
-      "reason": "母星赤道面基本成立，周期方向正确"
-    },
-    {
-      "id": "europa",
-      "quality": 1,
-      "reason": "母星赤道面基本成立，周期方向正确"
-    },
-    {
-      "id": "ganymede",
-      "quality": 1,
-      "reason": "母星赤道面基本成立，周期方向正确"
-    },
-    {
-      "id": "callisto",
-      "quality": 1,
-      "reason": "母星赤道面基本成立，周期方向正确"
-    },
-    {
-      "id": "rhea",
-      "quality": 1,
-      "reason": "母星赤道面基本成立，周期方向正确"
-    },
-    {
-      "id": "titan",
-      "quality": 1,
-      "reason": "母星赤道面基本成立，周期方向正确"
-    },
-    {
-      "id": "triton",
-      "quality": 0,
-      "reason": "只在海王星赤道面逆行，缺少真实23.1°轨道倾角"
-    }
-  ],
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017"
+      {"id":"moon","quality":0,"reason":"错误采用地球 23.44° 赤道面，实测对黄北倾角 23.44°，偏离 5.145° 黄道参考面。"},
+      {"id":"io","quality":1,"reason":"对齐木星赤道面（0.004°）且与模型公转旋向一致，周期正确。"},
+      {"id":"europa","quality":1,"reason":"对齐木星赤道面（0.004°）且与模型公转旋向一致，周期正确。"},
+      {"id":"ganymede","quality":1,"reason":"对齐木星赤道面（0.004°）且与模型公转旋向一致，周期正确。"},
+      {"id":"callisto","quality":1,"reason":"对齐木星赤道面（0.004°）且与模型公转旋向一致，周期正确。"},
+      {"id":"rhea","quality":1,"reason":"对齐土星赤道面（0.000°）且与模型公转旋向一致，周期正确。"},
+      {"id":"titan","quality":1,"reason":"对齐土星赤道面（0.000°）且与模型公转旋向一致，周期正确。"},
+      {"id":"triton","quality":0,"reason":"在海王星赤道面 179.99° 平面逆行，缺少 23.1°（156.9°）真实倾角。"}
+    ],
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223"
 },
     'DoubaoSeedEvolving0827(Max)V1-TasksAssignedByOpus5': {
   "reference": false,
@@ -9367,47 +9100,15 @@
       "hasEarthMoon": true,
       "earthMoonValid": true,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "quality": 1,
-          "reason": "L338/382：月球绕地球的5.1°黄道圆轨道与27.32天周期有效。"
-        },
-        {
-          "id": "io",
-          "quality": 0,
-          "reason": "L337-340/382：以全球黄道面直接倾斜，未继承母星赤道；Triton负周期与157°双翻导致错误法线。"
-        },
-        {
-          "id": "europa",
-          "quality": 0,
-          "reason": "L337-340/382：以全球黄道面直接倾斜，未继承母星赤道；Triton负周期与157°双翻导致错误法线。"
-        },
-        {
-          "id": "ganymede",
-          "quality": 0,
-          "reason": "L337-340/382：以全球黄道面直接倾斜，未继承母星赤道；Triton负周期与157°双翻导致错误法线。"
-        },
-        {
-          "id": "callisto",
-          "quality": 0,
-          "reason": "L337-340/382：以全球黄道面直接倾斜，未继承母星赤道；Triton负周期与157°双翻导致错误法线。"
-        },
-        {
-          "id": "titan",
-          "quality": 0,
-          "reason": "L337-340/382：以全球黄道面直接倾斜，未继承母星赤道；Triton负周期与157°双翻导致错误法线。"
-        },
-        {
-          "id": "titania",
-          "quality": 0,
-          "reason": "L337-340/382：以全球黄道面直接倾斜，未继承母星赤道；Triton负周期与157°双翻导致错误法线。"
-        },
-        {
-          "id": "triton",
-          "quality": 0,
-          "reason": "L337-340/382：以全球黄道面直接倾斜，未继承母星赤道；Triton负周期与157°双翻导致错误法线。"
-        }
-      ],
+      {"id":"moon","quality":1,"reason":"L338/L382：月球独立于地球轴倾，绕地球 5.1° 黄道倾角与 27.32 日周期有效（实测对黄北 5.100°）。"},
+      {"id":"io","quality":0,"reason":"L337–340/L382：直接绕全局黄道面旋转，未继承母星赤道倾角。"},
+      {"id":"europa","quality":0,"reason":"L337–340/L382：直接绕全局黄道面旋转，未继承母星赤道倾角。"},
+      {"id":"ganymede","quality":0,"reason":"L337–340/L382：直接绕全局黄道面旋转，未继承母星赤道倾角。"},
+      {"id":"callisto","quality":0,"reason":"L337–340/L382：直接绕全局黄道面旋转，未继承母星赤道倾角。"},
+      {"id":"titan","quality":0,"reason":"L337–340/L382：未继承土星 26.73° 赤道倾角。"},
+      {"id":"titania","quality":0,"reason":"L337–340/L382：未继承天王星 97.77° 赤道倾角。"},
+      {"id":"triton","quality":0,"reason":"L337–340/L382：未继承海王星赤道且负周期与 157° 双翻导致实测顺行 23.0°。"}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -9424,9 +9125,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "离线 WebGL2 的开普勒轨道、Bloom、ACES、小行星带及聚焦跟随有效；行星没有历元相位，八颗绘制卫星仅月球的参考面有效。环无互投影，大气为边缘光；自转相对行星公转方向存在错误，复位仅重置镜头。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "原生离线 WebGL2 实现开普勒求解、运动小行星带、postFS Bloom 与 Narkowicz ACES（实测 9 级 FBO 通过），具备 RGBA16F→RGBA8 回退与正确朝外球网格。含确定性 J2000 日历历元但缺少 M0 历元相位且采用压缩半长轴，29 日 DE442s 最大误差 305.53%（epoch=0，无精度加分）。8 颗卫星中仅月球 5.1° 黄道参考有效，其余 7 颗漏继承母赤道（海卫一双翻）。环无互投影，大气为边缘辉光；行星公转顺时针与自转旋向冲突（data=4）。最小缩放 2.7 大于太阳半径 2.65，聚焦与持续跟随有效，R 键仅复位视角不重置日期与暂停状态。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     /* 一句话组（含三个金色参考作品） */
     'DeepSeek-V4-Flash-0731': {
@@ -9453,13 +9154,8 @@
       "hasEarthMoon": true,
       "earthMoonValid": true,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "parent": "earth",
-          "quality": 1,
-          "reason": "L335/L348–358/L854–867/L1171–1173：5.145°黄道根数独立于地球倾斜自转，27.322日开普勒轨道；与各行星使用同一坐标映射。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":1,"reason":"L335/L348–359/L854–867/L1171–1173：独立挂于 earthBody.group（不继承地球轴倾），采用 5.145° 黄道根数与 27.322 日开普勒轨道，实测对黄北 5.145°，有效。"}
+    ],
       "halley": false,
       "otherComets": 3,
       "correctness": {
@@ -9476,9 +9172,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "九天体使用焦点椭圆、开普勒求解和倾角/节点/近心点，但部分J2000 M0混用了平均经度，且零时相差半日，历元部分分。月球独立黄道5.145°根数和27.322日周期有效。土星环无真实投影；粒子带只修改CPU数组未标记上传，首帧后不运动；Bloom/OutputPass ACES有效，大气是sprite辉光。三条独立彗星轨迹存在但彗核sprite未赋位置，完整性部分分。行星逆行轴与负转速叠加。行星只有sphere而拾取表读取mesh，悬停点击会报错；侧栏仍可目标跟踪。暂停有效，复位仅镜头；无浮点回退和场景MSAA。 Sun半径7大于水/金/地各自最大日距加实体半径2.367/3.863/5.067，三内行星完全被太阳遮住，计完整性扣分，不升级fatal。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "联网 Three.js r160 使用焦点椭圆、9 步牛顿开普勒求解与 J2000 倾角/节点/近心点，但零点早半日且水/金星把平黄经 L 误作 M0，29 日 DE442s 最大误差 184.48%（金星；外行星火/木/土/天 0.25–0.71%，epoch=0.5，无精度加分）。月球独立 5.145° 黄道开普勒轨道有效；3 条独立通用彗星尾迹沿开普勒轨道运动（otherComets=3，无哈雷），但彗核 sprite 滞留原点。Bloom 后经 OutputPass 执行真实 ACES；环无投影，大气为 sprite 辉光；小行星/柯伊伯带每帧改 CPU 数组却未设 needsUpdate=true 且颜色写入 0..255（belt=0.4）。拾取表读取 .mesh 而行星仅存 .sphere，画布悬停/点击复现 3 次未捕获 TypeError（runtime=4，focus=0.5）；SUN_R=7 完全吞没水/金/地三颗内行星（最大日距加半径 2.37/3.86/5.07，integrity=3）；逆行倾角与负转速叠翻（data=3.5）；跟随仅改 target 不移相机，复位仅镜头。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'DeepSeek_V4_Pro_high-1': {
       "reference": false,
@@ -9504,13 +9200,8 @@
       "hasEarthMoon": true,
       "earthMoonValid": false,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "parent": "earth",
-          "quality": 0,
-          "reason": "L445/L490/L574–581：Moon pivot挂在随机倾斜且自转的Earth mesh下，轨道面随父公转/自转变换，不是独立黄道月球参考面。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":0,"reason":"L445/L490–492/L574–581：moonPivot 挂在随机轴倾且自转的 Earth mesh 下（实测 moonParentIsEarthMesh=true），随地球自转/倾斜变换，非独立 5.145° 黄道参考面。"}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -9527,9 +9218,9 @@
         "pauseReset": 0
       },
       "fatal": null,
-      "note": "联网Three.js提供八颗行星的示意圆轨道、运动小行星带与Bloom，土星环只是受光透明几何，没有物理环影。没有真实根数、开普勒变速或历元；唯一月球继承随机地球倾斜与自转，计无效，不在数据项重复扣分。行星自转速度和轴倾为任意值，金星等方向错误。仅有拖拽缩放，没有聚焦、跟随、暂停或复位；最小距离5大于最大实体半径。半浮点后期无回退，离屏场景无MSAA。  实际Bloom输出先用MeshBasicMaterial对base执行ACES，再叠加未经统一映射的Bloom，故ACES为0.4部分分。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "联网 Three.js r160 呈现八行星平面示意圆轨道、旋转小行星带与 Bloom，土星环仅为透明受光几何（无互投影），无行星大气。缺少真实根数、开普勒变速与任何日历历元，每次重载随机初始化相位并仅按帧差 dt 匀速推进（精度原生不支持）。EffectComposer 仅含 RenderPass+UnrealBloomPass 缺 OutputPass，已编译着色器确认基础材质执行 ACES（FBO 曲线测试通过）而终末 CopyShader 未映射 Bloom，ACES 计 0.4。唯一月球挂在随机倾斜并自转的地球 mesh 下无效；自转与轴倾为任意/随机值且金星方向错误（data=3.5）。仅支持拖拽与安全缩放（minDistance=5 > sunR=2.5），无聚焦、跟随、暂停或复位。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'DeepSeek_V4_Pro_high-2': {
       "reference": false,
@@ -9563,17 +9254,11 @@
         "integrity": 5
       },
       "visualBase": null,
-      "interaction": {
-        "drag": 1,
-        "zoom": 1,
-        "focus": 0.5,
-        "follow": 0.5,
-        "pauseReset": 0.5
-      },
+      "interaction": {"drag":1,"zoom":0.5,"focus":0.5,"follow":0.5,"pauseReset":0.5},
       "fatal": null,
-      "note": "八行星按近似周期沿圆轨道运动，倾角存在但相位随机，没有开普勒变速与历元。静态轨道线未复现随相位变化的完整Euler变换，路径部分吻合。RingGeometry用setXY写三个坐标，第三项被忽略，土星环退化为直线，环项为零。运动带和Bloom有效；后期缺少OutputPass，ACES部分有效；大气是边缘辉光。无卫星、哈雷或其他彗星。自转速度随机且不随模拟倍率变化；没有暂停按钮，R仅复位镜头；聚焦只平滑改变观察目标，未保持镜头相对位置。半浮点后期无回退、无场景MSAA。 实际Bloom输出先用MeshBasicMaterial对base执行ACES，再叠加未经统一映射的Bloom，故ACES为0.4部分分。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "联网 Three.js r160 按近似周期与倾角沿圆轨道推进八行星，但初始相位与 Z 倾角抖动均随机且仅以 0 起算天数，无开普勒变速与日历历元（精度原生不支持）。静态轨道线未匹配 pivot.rotation.y 的 XYZ 欧拉变换（pathFit=0.5）。土星环 L683 误用 2 参 setXY(i,x,0,y) 将环压扁为一维线段（实测包围盒 Y=Z=0，rings=0）。运动小行星带与 Bloom 有效；缺 OutputPass 致终末 CopyShader 未做 ACES（aces=0.4）；地/金星为边缘辉光（atmo=0.4）。无卫星与彗星；随机装饰流星不构成物理流星雨。自转速度随机且不随倍速变（data=3.5）。本次复核实测下调 zoom=0.5：太阳半径 5（L397）大于 controls.minDistance=4（L810），滚轮缩放可穿入太阳内部。聚焦仅切目标不拉近相机，跟随仅移 target（camDisp=0），无暂停按钮，R 键仅复位视角。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'DeepSeek_V4_Pro_high-3': {
       "reference": false,
@@ -9599,13 +9284,8 @@
       "hasEarthMoon": true,
       "earthMoonValid": false,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "parent": "earth",
-          "quality": 0,
-          "reason": "L615–626/L756：Moon为全球XZ面圆轨道，缺少5.145°倾角和节点；3D月球不合格。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":0,"reason":"L615–626/L756：moonOrbitGroup 置于全球 XZ 平面（实测 moonLocalY=0, rotX=rotZ=0），缺少 5.145° 倾角与节点，无效。"}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -9622,9 +9302,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "八行星使用近似周期的示意圆轨道，实体与轨道线一致；没有偏心根数、开普勒变速、轨道节点或历元。土星环和静态小行星带为部分实现，ACES直接渲染有效，没有Bloom，大气仅透明壳。唯一月球固定在黄道0°面，缺少倾角与节点，计无效。行星统一任意自转速度，物理数据部分分。点击聚焦为一次固定目标运镜，没有持续跟随；速度归零仍自转，复位只恢复镜头。直接渲染不要求浮点颜色附件，画布MSAA开启。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "联网 Three.js r160 按近似周期比例沿平面圆轨道推进八行星，实体与轨道线吻合，但初始相位随机且仅按帧差 dt 推进，缺少偏心率、开普勒变速、倾角节点与任何日历历元（精度原生不支持）。直接画布渲染开启 MSAA 与 ACESFilmicToneMapping（已编译场景着色器 #2-#7 执行 ACES 且 FBO 曲线通过，aces=1），无 Bloom；土星环无投影，小行星带静止，地球大气为半透明壳。唯一月球固定在 0° 黄道面缺 5.145° 倾角无效；行星全部以统一常量自转（data=3.5）。最小缩放 6 大于太阳半径 4.5；聚焦仅在点击瞬间采样固定坐标运镜，实测水星迅速偏离目标 12.03 单位（follow=0）；倍速归零仅停公转不停自转，R 键仅复位视角。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'GLM5.2Max': {
       "reference": false,
@@ -9650,20 +9330,11 @@
       "hasEarthMoon": true,
       "earthMoonValid": false,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "parent": "earth",
-          "quality": 0,
-          "reason": "L788–794/L1013：Moon固定全球XZ面，缺少5.145°倾角/节点，周期也仅任意0.9rad/s。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":0,"reason":"L788–796/L1013：moonPivot 固定于全球 XZ 平面（实测 moonLocalY=0），缺少 5.145° 黄道倾角与节点，且采用任意 0.9 rad/s 角速度，无效。"}
+    ],
       "halley": false,
       "otherComets": 0,
-      "correctness": {
-        "runtime": 5,
-        "data": 2.5,
-        "integrity": 5
-      },
+      "correctness": {"runtime":5,"data":2.5,"integrity":4.5},
       "visualBase": null,
       "interaction": {
         "drag": 1,
@@ -9673,9 +9344,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "八行星按近似公转周期沿示意圆轨道运动，实体与路径一致；没有开普勒变速、倾角/节点与历元。运动小行星带、Bloom及OutputPass ACES有效，环无物理环影，大气只是Fresnel边缘辉光。Moon缺倾角、节点且周期任意，计无效。自转周期公式取了反比后又相除，水星反比地球快58.6倍，金星和天王星另有轴倾负速双翻，数据部分分。最小缩放8小于太阳半径12，能进入太阳。聚焦运镜有效，后续只跟随目标点；速度0停行星但复位只镜头。浮点后期无降级，无场景MSAA。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "联网 Three.js r160 按近似周期沿平面圆轨道运行八行星，初始相位随机且仅按帧差推进，顶部模拟时间 #simDate 写死静态文本 2026-01-01 从未更新（精度原生不支持）。运动小行星带、Bloom 与 OutputPass 真实 ACES（FBO 曲线通过）有效；土星环无投影，大气为 Fresnel 边缘辉光。月球处于 0° 平面且速率任意无效。自转公式先取倒数又作除数致水星转速为地球 58.78 倍（金星 437.5 rad/s），且金/天王星大轴倾与负自转叠翻（data=2.5）。本次复核实测下调 integrity=4.5：静态写死 #simDate、底部 #hint 宣称 1-8/Space/R/+/- 快捷键却全无 keydown 监听（按 Space 无效）、大气 uSunDir 未更新、glowParts 未接入开关。最小缩放 8 小于太阳半径 12（zoom=0.5）；点击聚焦平滑运镜但后续仅跟 target 不移相机（camDisp=0）；速度 0 可停转，复位仅镜头。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'GLM5.3(Max)V1': {
   "reference": false,
@@ -10444,13 +10115,8 @@
       "hasEarthMoon": true,
       "earthMoonValid": false,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "parent": "earth",
-          "quality": 0,
-          "reason": "L360/L427/L577–580：Moon挂在倾斜23.44°且自转的Earth mesh下，而月球应使用黄道约5.145°参考；无效。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":0,"reason":"L360/L421–427/L577–580：moonPivot 直接挂在倾斜 23.44° 且自转的地球 mesh 下（实测 moonParentIsEarthMesh=true），未采用 5.145° 黄道参考面，无效。"}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -10467,9 +10133,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "联网Three.js使用太阳位于焦点的椭圆与近似周期、偏心率，但直接匀速推进参数角，没有开普勒求解、节点方向或真实历元。轨道线和实体位置同源。只有静态小行星带；Bloom有效，ACES部分有效，土星环无物理投影，没有行星大气。唯一月球挂在地球倾斜自转mesh上，计无效。金星和天王星轴倾与负自转叠加，方向重复翻转，数据部分分。聚焦与持续镜头跟随成立；暂停只停公转，行星和月球仍自转，没有完整复位。半浮点后期无回退，场景无MSAA。  实际Bloom输出先用MeshBasicMaterial对base执行ACES，再叠加未经统一映射的Bloom，故ACES为0.4部分分。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "联网 Three.js r163 采用太阳位于焦点的平面椭圆轨道与近似周期/偏心率，实体与轨道线同源；但以固定帧步长匀速递增参数角、初始角随机且无开普勒求解、倾角节点与任何日历历元（精度原生不支持）。Bloom 有效，但 r163 UnrealBloomPass 缺 OutputPass，已编译着色器确认基础材质做 ACES（FBO 曲线通过）而 CopyShader #19 未映射 Bloom，ACES 计 0.4；小行星带静止，土星环无投影，无行星大气。唯一月球挂在倾斜自转的地球 mesh 上无效；金/天王星大轴倾与负自转叠翻且土星环叠加双轴倾斜（data=3.5）。最小缩放 5 大于太阳半径 4，聚焦与持续相机跟随均有效；暂停仅停公转不停自转与月球，无视角复位控制。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'GPT5.6Sol(Max)V1': {
       "reference": false,
@@ -10495,57 +10161,17 @@
       "hasEarthMoon": true,
       "earthMoonValid": true,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "quality": 1,
-          "reason": "L1965/2026：月球地心5.145°黄道圆轨道与真实周期有效。"
-        },
-        {
-          "id": "io",
-          "quality": 0,
-          "reason": "L2026-2043：只将全球XZ圆轨道绕Y转parent.tilt*.2，没有继承真正赤道轴；Triton方向/参考面错误。"
-        },
-        {
-          "id": "europa",
-          "quality": 0,
-          "reason": "L2026-2043：只将全球XZ圆轨道绕Y转parent.tilt*.2，没有继承真正赤道轴；Triton方向/参考面错误。"
-        },
-        {
-          "id": "ganymede",
-          "quality": 0,
-          "reason": "L2026-2043：只将全球XZ圆轨道绕Y转parent.tilt*.2，没有继承真正赤道轴；Triton方向/参考面错误。"
-        },
-        {
-          "id": "callisto",
-          "quality": 0,
-          "reason": "L2026-2043：只将全球XZ圆轨道绕Y转parent.tilt*.2，没有继承真正赤道轴；Triton方向/参考面错误。"
-        },
-        {
-          "id": "enceladus",
-          "quality": 0,
-          "reason": "L2026-2043：只将全球XZ圆轨道绕Y转parent.tilt*.2，没有继承真正赤道轴；Triton方向/参考面错误。"
-        },
-        {
-          "id": "rhea",
-          "quality": 0,
-          "reason": "L2026-2043：只将全球XZ圆轨道绕Y转parent.tilt*.2，没有继承真正赤道轴；Triton方向/参考面错误。"
-        },
-        {
-          "id": "titan",
-          "quality": 0,
-          "reason": "L2026-2043：只将全球XZ圆轨道绕Y转parent.tilt*.2，没有继承真正赤道轴；Triton方向/参考面错误。"
-        },
-        {
-          "id": "titania",
-          "quality": 0,
-          "reason": "L2026-2043：只将全球XZ圆轨道绕Y转parent.tilt*.2，没有继承真正赤道轴；Triton方向/参考面错误。"
-        },
-        {
-          "id": "triton",
-          "quality": 0,
-          "reason": "L2026-2043：只将全球XZ圆轨道绕Y转parent.tilt*.2，没有继承真正赤道轴；Triton方向/参考面错误。"
-        }
-      ],
+      {"id":"moon","quality":1,"reason":"L1965/2026：月球地心 5.145° 黄道圆轨道与真实周期 27.3217 天有效，实测 r×v 相对反射黄道倾角 5.145°。"},
+      {"id":"io","quality":0,"reason":"L2026-2043：仅将全球 XZ 圆轨道绕 Y 转 parent.tilt*0.2，未继承母星真实赤道平面。"},
+      {"id":"europa","quality":0,"reason":"L2026-2043：仅将全球 XZ 圆轨道绕 Y 转 parent.tilt*0.2，未继承母星真实赤道平面。"},
+      {"id":"ganymede","quality":0,"reason":"L2026-2043：仅将全球 XZ 圆轨道绕 Y 转 parent.tilt*0.2，未继承母星真实赤道平面。"},
+      {"id":"callisto","quality":0,"reason":"L2026-2043：仅将全球 XZ 圆轨道绕 Y 转 parent.tilt*0.2，未继承母星真实赤道平面。"},
+      {"id":"enceladus","quality":0,"reason":"L2026-2043：仅将全球 XZ 圆轨道绕 Y 转 parent.tilt*0.2，未继承土星 26.73° 赤道平面。"},
+      {"id":"rhea","quality":0,"reason":"L2026-2043：仅将全球 XZ 圆轨道绕 Y 转 parent.tilt*0.2，未继承土星 26.73° 赤道平面。"},
+      {"id":"titan","quality":0,"reason":"L2026-2043：仅将全球 XZ 圆轨道绕 Y 转 parent.tilt*0.2，未继承土星 26.73° 赤道平面。"},
+      {"id":"titania","quality":0,"reason":"L2026-2043：仅将全球 XZ 圆轨道绕 Y 转 parent.tilt*0.2，未继承天王星 97.77° 赤道平面。"},
+      {"id":"triton","quality":0,"reason":"L2026-2043：未继承海王星赤道平面，且同时使用负周期 -5.877 与 156.9° 倾角造成方向双重翻转。"}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -10563,8 +10189,8 @@
       },
       "fatal": null,
       "note": "离线 WebGL2 的 J2000 行星轨道、Bloom、ACES、粒子带与持续聚焦有效；十颗绘制卫星仅月球的基本参考面正确。卫星轨道线与实际位置的倾角符号不一致，环无双向阴影，大气只是边缘光；行星表面自转方向存在错误，缩放可进入大行星，返回总览不重置时间与速度。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'GPT5.6SolUltra-WebGL2': {
       "reference": false,
@@ -10590,91 +10216,21 @@
       "hasEarthMoon": true,
       "earthMoonValid": true,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "quality": 1,
-          "reason": "L150-151：Moon用黄道5.16°、其他有效卫星用正确母星参考面/周期/方向；纯函数r×v验证。",
-          "actualInclinationDeg": 5.16
-        },
-        {
-          "id": "phobos",
-          "quality": 1,
-          "reason": "L150-151：Moon用黄道5.16°、其他有效卫星用正确母星参考面/周期/方向；纯函数r×v验证。",
-          "actualInclinationDeg": 1.1
-        },
-        {
-          "id": "deimos",
-          "quality": 1,
-          "reason": "L150-151：Moon用黄道5.16°、其他有效卫星用正确母星参考面/周期/方向；纯函数r×v验证。",
-          "actualInclinationDeg": 1.800001
-        },
-        {
-          "id": "io",
-          "quality": 1,
-          "reason": "L150-151：Moon用黄道5.16°、其他有效卫星用正确母星参考面/周期/方向；纯函数r×v验证。",
-          "actualInclinationDeg": 0.000001
-        },
-        {
-          "id": "europa",
-          "quality": 1,
-          "reason": "L150-151：Moon用黄道5.16°、其他有效卫星用正确母星参考面/周期/方向；纯函数r×v验证。",
-          "actualInclinationDeg": 0.500001
-        },
-        {
-          "id": "ganymede",
-          "quality": 1,
-          "reason": "L150-151：Moon用黄道5.16°、其他有效卫星用正确母星参考面/周期/方向；纯函数r×v验证。",
-          "actualInclinationDeg": 0.2
-        },
-        {
-          "id": "callisto",
-          "quality": 1,
-          "reason": "L150-151：Moon用黄道5.16°、其他有效卫星用正确母星参考面/周期/方向；纯函数r×v验证。",
-          "actualInclinationDeg": 0.299999
-        },
-        {
-          "id": "enceladus",
-          "quality": 1,
-          "reason": "L150-151：Moon用黄道5.16°、其他有效卫星用正确母星参考面/周期/方向；纯函数r×v验证。",
-          "actualInclinationDeg": 0.000002
-        },
-        {
-          "id": "titan",
-          "quality": 1,
-          "reason": "L150-151：Moon用黄道5.16°、其他有效卫星用正确母星参考面/周期/方向；纯函数r×v验证。",
-          "actualInclinationDeg": 0.300001
-        },
-        {
-          "id": "iapetus",
-          "quality": 0,
-          "reason": "L68-82/150-151：天卫使用IAU north而未按Uranus负Wrate改变有向法线，实际175.6/179.9/179.9°相对物理spin；Iapetus 7.6°为JPL Laplace元素，却套Saturn赤道面，缺少14.8°参考面变换。",
-          "actualInclinationDeg": 7.600001
-        },
-        {
-          "id": "miranda",
-          "quality": 0,
-          "reason": "L68-82/150-151：天卫使用IAU north而未按Uranus负Wrate改变有向法线，实际175.6/179.9/179.9°相对物理spin；Iapetus 7.6°为JPL Laplace元素，却套Saturn赤道面，缺少14.8°参考面变换。",
-          "actualInclinationDeg": 175.599999
-        },
-        {
-          "id": "titania",
-          "quality": 0,
-          "reason": "L68-82/150-151：天卫使用IAU north而未按Uranus负Wrate改变有向法线，实际175.6/179.9/179.9°相对物理spin；Iapetus 7.6°为JPL Laplace元素，却套Saturn赤道面，缺少14.8°参考面变换。",
-          "actualInclinationDeg": 179.9
-        },
-        {
-          "id": "oberon",
-          "quality": 0,
-          "reason": "L68-82/150-151：天卫使用IAU north而未按Uranus负Wrate改变有向法线，实际175.6/179.9/179.9°相对物理spin；Iapetus 7.6°为JPL Laplace元素，却套Saturn赤道面，缺少14.8°参考面变换。",
-          "actualInclinationDeg": 179.9
-        },
-        {
-          "id": "triton",
-          "quality": 1,
-          "reason": "L150-151：Moon用黄道5.16°、其他有效卫星用正确母星参考面/周期/方向；纯函数r×v验证。",
-          "actualInclinationDeg": 157.300001
-        }
-      ],
+      {"id":"moon","quality":1,"reason":"L68/150-151：独立黄道参考面，实测 r×v 相对黄道极倾角 5.160°、周期 27.322 天，顺行方向正确。","actualInclinationDeg":5.16},
+      {"id":"phobos","quality":1,"reason":"L69/150-151：经火星 IAU 赤道矩阵变换，实测 r×v 相对物理自转极倾角 1.100°、周期 0.3187 天有效。","actualInclinationDeg":1.1},
+      {"id":"deimos","quality":1,"reason":"L70/150-151：经火星 IAU 赤道矩阵变换，实测 r×v 相对物理自转极倾角 1.800°、周期 1.2625 天有效。","actualInclinationDeg":1.800001},
+      {"id":"io","quality":1,"reason":"L71/150-151：经木星 IAU 赤道矩阵变换，实测 r×v 相对物理自转极倾角 0.000°、周期 1.7627 天有效。","actualInclinationDeg":0.000002},
+      {"id":"europa","quality":1,"reason":"L72/150-151：经木星 IAU 赤道矩阵变换，实测 r×v 相对物理自转极倾角 0.500°、周期 3.5255 天有效。","actualInclinationDeg":0.500001},
+      {"id":"ganymede","quality":1,"reason":"L73/150-151：经木星 IAU 赤道矩阵变换，实测 r×v 相对物理自转极倾角 0.200°、周期 7.1556 天有效。","actualInclinationDeg":0.2},
+      {"id":"callisto","quality":1,"reason":"L74/150-151：经木星 IAU 赤道矩阵变换，实测 r×v 相对物理自转极倾角 0.300°、周期 16.6904 天有效。","actualInclinationDeg":0.299999},
+      {"id":"enceladus","quality":1,"reason":"L75/150-151：经土星 IAU 赤道矩阵变换，实测 r×v 相对物理自转极倾角 0.000°、周期 1.3702 天有效。","actualInclinationDeg":0},
+      {"id":"titan","quality":1,"reason":"L76/150-151：经土星 IAU 赤道矩阵变换，实测 r×v 相对物理自转极倾角 0.300°、周期 15.9454 天有效。","actualInclinationDeg":0.300001},
+      {"id":"iapetus","quality":0,"reason":"L77/150-151：土卫八 7.6° 为 JPL 拉普拉斯参考面倾角，却直接套用土星赤道矩阵，缺少约 14.8° 拉普拉斯面变换。","actualInclinationDeg":7.600001},
+      {"id":"miranda","quality":0,"reason":"L78/95/150-151：天王星 IAU Wrate=-501.16<0，直接沿用 IAU 北极未按物理自转方向翻转，实测相对物理自转极倾角 175.600° 反向。","actualInclinationDeg":175.599999},
+      {"id":"titania","quality":0,"reason":"L79/95/150-151：天王星 IAU Wrate=-501.16<0，直接沿用 IAU 北极导致实测相对物理自转极倾角 179.900° 反向。","actualInclinationDeg":179.9},
+      {"id":"oberon","quality":0,"reason":"L80/95/150-151：天王星 IAU Wrate=-501.16<0，直接沿用 IAU 北极导致实测相对物理自转极倾角 179.900° 反向。","actualInclinationDeg":179.9},
+      {"id":"triton","quality":1,"reason":"L81/150-151：经海王星 IAU 赤道矩阵变换，实测 r×v 相对物理自转极倾角 157.300°（正确逆行）、周期 5.877 天有效。","actualInclinationDeg":157.300001}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -10691,9 +10247,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "原生 WebGL2 的真实根数、IAU自转、Bloom/ACES、粒子带与聚焦跟随成立；十四颗绘制卫星中十颗有效，三颗天卫方向反向，土卫八误用拉普拉斯参考面。环只有母星投影，大气为边缘光；泛称彗星没有哈雷参数且没有日期运动，不能获得彗星奖励。返回全览及参考时间不是完整状态复位。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "原生 WebGL2 的 Standish 历元根数、IAU 自转、HDR Bloom/ACES、粒子带、聚焦跟随与开普勒曝光扇成立；十四颗绘制卫星中十颗有效，三颗天卫方向反向，土卫八误用拉普拉斯参考面。环仅接收母星投影，大气为边缘光；泛称彗星 Lrate=0 静止且非哈雷；全览与回到今天分立，无完整状态复位。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'GPT5.6SolUltra': {
       "reference": false,
@@ -10719,77 +10275,21 @@
       "hasEarthMoon": true,
       "earthMoonValid": true,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "quality": 1,
-          "reason": "L790-797：Moon -sinZ、5.14°黄道圆轨道及真实27.3217天有效。"
-        },
-        {
-          "id": "phobos",
-          "quality": 0,
-          "reason": "L790-799：卫星只在全球黄道基础面倾斜，未套母星赤道，不能把名义倾角当实际参考面；Iapetus同样无Laplace变换。"
-        },
-        {
-          "id": "deimos",
-          "quality": 0,
-          "reason": "L790-799：卫星只在全球黄道基础面倾斜，未套母星赤道，不能把名义倾角当实际参考面；Iapetus同样无Laplace变换。"
-        },
-        {
-          "id": "io",
-          "quality": 0,
-          "reason": "L790-799：卫星只在全球黄道基础面倾斜，未套母星赤道，不能把名义倾角当实际参考面；Iapetus同样无Laplace变换。"
-        },
-        {
-          "id": "europa",
-          "quality": 0,
-          "reason": "L790-799：卫星只在全球黄道基础面倾斜，未套母星赤道，不能把名义倾角当实际参考面；Iapetus同样无Laplace变换。"
-        },
-        {
-          "id": "ganymede",
-          "quality": 0,
-          "reason": "L790-799：卫星只在全球黄道基础面倾斜，未套母星赤道，不能把名义倾角当实际参考面；Iapetus同样无Laplace变换。"
-        },
-        {
-          "id": "callisto",
-          "quality": 0,
-          "reason": "L790-799：卫星只在全球黄道基础面倾斜，未套母星赤道，不能把名义倾角当实际参考面；Iapetus同样无Laplace变换。"
-        },
-        {
-          "id": "enceladus",
-          "quality": 0,
-          "reason": "L790-799：卫星只在全球黄道基础面倾斜，未套母星赤道，不能把名义倾角当实际参考面；Iapetus同样无Laplace变换。"
-        },
-        {
-          "id": "titan",
-          "quality": 0,
-          "reason": "L790-799：卫星只在全球黄道基础面倾斜，未套母星赤道，不能把名义倾角当实际参考面；Iapetus同样无Laplace变换。"
-        },
-        {
-          "id": "iapetus",
-          "quality": 0,
-          "reason": "L790-799：卫星只在全球黄道基础面倾斜，未套母星赤道，不能把名义倾角当实际参考面；Iapetus同样无Laplace变换。"
-        },
-        {
-          "id": "miranda",
-          "quality": 0,
-          "reason": "L790-799：卫星只在全球黄道基础面倾斜，未套母星赤道，不能把名义倾角当实际参考面；Iapetus同样无Laplace变换。"
-        },
-        {
-          "id": "titania",
-          "quality": 0,
-          "reason": "L790-799：卫星只在全球黄道基础面倾斜，未套母星赤道，不能把名义倾角当实际参考面；Iapetus同样无Laplace变换。"
-        },
-        {
-          "id": "oberon",
-          "quality": 0,
-          "reason": "L790-799：卫星只在全球黄道基础面倾斜，未套母星赤道，不能把名义倾角当实际参考面；Iapetus同样无Laplace变换。"
-        },
-        {
-          "id": "triton",
-          "quality": 0,
-          "reason": "L790-799：卫星只在全球黄道基础面倾斜，未套母星赤道，不能把名义倾角当实际参考面；Iapetus同样无Laplace变换。"
-        }
-      ],
+      {"id":"moon","quality":1,"reason":"L269/790-797：月球使用右手 -sinZ 5.14° 黄道圆轨道与真实周期 27.3217 天，实测相对黄道极倾角 5.140° 有效。"},
+      {"id":"phobos","quality":0,"reason":"L790-799：仅在全球黄道基础面倾斜，未继承火星赤道平面。"},
+      {"id":"deimos","quality":0,"reason":"L790-799：仅在全球黄道基础面倾斜，未继承火星赤道平面。"},
+      {"id":"io","quality":0,"reason":"L790-799：仅在全球黄道基础面倾斜，未继承木星赤道平面。"},
+      {"id":"europa","quality":0,"reason":"L790-799：仅在全球黄道基础面倾斜，未继承木星赤道平面。"},
+      {"id":"ganymede","quality":0,"reason":"L790-799：仅在全球黄道基础面倾斜，未继承木星赤道平面。"},
+      {"id":"callisto","quality":0,"reason":"L790-799：仅在全球黄道基础面倾斜，未继承木星赤道平面。"},
+      {"id":"enceladus","quality":0,"reason":"L790-799：仅在全球黄道基础面倾斜，未继承土星赤道平面。"},
+      {"id":"titan","quality":0,"reason":"L790-799：仅在全球黄道基础面倾斜，未继承土星赤道平面。"},
+      {"id":"iapetus","quality":0,"reason":"L790-799：仅在全球黄道基础面倾斜，既未套土星赤道也缺拉普拉斯面变换。"},
+      {"id":"miranda","quality":0,"reason":"L790-799：仅在全球黄道基础面倾斜，未继承天王星 97.77° 赤道平面。"},
+      {"id":"titania","quality":0,"reason":"L790-799：仅在全球黄道基础面倾斜，未继承天王星 97.77° 赤道平面。"},
+      {"id":"oberon","quality":0,"reason":"L790-799：仅在全球黄道基础面倾斜，未继承天王星 97.77° 赤道平面。"},
+      {"id":"triton","quality":0,"reason":"L790-799：仅在全球黄道基础面倾斜，未继承海王星赤道平面。"}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -10807,8 +10307,8 @@
       },
       "fatal": null,
       "note": "打包 Three.js 的 J2000 开普勒轨道、ACES、粒子带和持续聚焦成立；实际绘制十四颗卫星，仅月球参考面有效。卫星轨道线与实际倾面不一致，环和大气只是纹理/边缘光，未实现 Bloom。泛称彗星不是哈雷；参考时间与总览分别恢复，没有完整复位。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'GPT5.6Sol(xhigh)V1': {
       "reference": false,
@@ -10834,72 +10334,20 @@
       "hasEarthMoon": true,
       "earthMoonValid": true,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "quality": 0.5,
-          "reason": "L902-916：Canvas2D明确示意绘制，保留正确母体和周期；高度另用.87频率，未实现固定真实轨道参考面，给半颗质量。"
-        },
-        {
-          "id": "phobos",
-          "quality": 0.5,
-          "reason": "L902-916：Canvas2D明确示意绘制，保留正确母体和周期；高度另用.87频率，未实现固定真实轨道参考面，给半颗质量。"
-        },
-        {
-          "id": "deimos",
-          "quality": 0.5,
-          "reason": "L902-916：Canvas2D明确示意绘制，保留正确母体和周期；高度另用.87频率，未实现固定真实轨道参考面，给半颗质量。"
-        },
-        {
-          "id": "io",
-          "quality": 0.5,
-          "reason": "L902-916：Canvas2D明确示意绘制，保留正确母体和周期；高度另用.87频率，未实现固定真实轨道参考面，给半颗质量。"
-        },
-        {
-          "id": "europa",
-          "quality": 0.5,
-          "reason": "L902-916：Canvas2D明确示意绘制，保留正确母体和周期；高度另用.87频率，未实现固定真实轨道参考面，给半颗质量。"
-        },
-        {
-          "id": "ganymede",
-          "quality": 0.5,
-          "reason": "L902-916：Canvas2D明确示意绘制，保留正确母体和周期；高度另用.87频率，未实现固定真实轨道参考面，给半颗质量。"
-        },
-        {
-          "id": "callisto",
-          "quality": 0.5,
-          "reason": "L902-916：Canvas2D明确示意绘制，保留正确母体和周期；高度另用.87频率，未实现固定真实轨道参考面，给半颗质量。"
-        },
-        {
-          "id": "titan",
-          "quality": 0.5,
-          "reason": "L902-916：Canvas2D明确示意绘制，保留正确母体和周期；高度另用.87频率，未实现固定真实轨道参考面，给半颗质量。"
-        },
-        {
-          "id": "enceladus",
-          "quality": 0.5,
-          "reason": "L902-916：Canvas2D明确示意绘制，保留正确母体和周期；高度另用.87频率，未实现固定真实轨道参考面，给半颗质量。"
-        },
-        {
-          "id": "rhea",
-          "quality": 0.5,
-          "reason": "L902-916：Canvas2D明确示意绘制，保留正确母体和周期；高度另用.87频率，未实现固定真实轨道参考面，给半颗质量。"
-        },
-        {
-          "id": "titania",
-          "quality": 0.5,
-          "reason": "L902-916：Canvas2D明确示意绘制，保留正确母体和周期；高度另用.87频率，未实现固定真实轨道参考面，给半颗质量。"
-        },
-        {
-          "id": "oberon",
-          "quality": 0.5,
-          "reason": "L902-916：Canvas2D明确示意绘制，保留正确母体和周期；高度另用.87频率，未实现固定真实轨道参考面，给半颗质量。"
-        },
-        {
-          "id": "triton",
-          "quality": 0.5,
-          "reason": "L902-916：Canvas2D明确示意绘制，保留正确母体和周期；高度另用.87频率，未实现固定真实轨道参考面，给半颗质量。"
-        }
-      ],
+      {"id":"moon","quality":0.5,"reason":"L902-916：Canvas2D 明确示意绘制，保留正确母体（地球）与周期 27.322 天；高度采用 sin(0.87*angle) 摆动，未实现固定真实轨道参考面，给半颗质量。"},
+      {"id":"phobos","quality":0.5,"reason":"L902-916：Canvas2D 明确示意绘制，保留正确母体（火星）与周期 0.319 天；高度另用 0.87 频率摆动，给半颗质量。"},
+      {"id":"deimos","quality":0.5,"reason":"L902-916：Canvas2D 明确示意绘制，保留正确母体（火星）与周期 1.263 天；高度另用 0.87 频率摆动，给半颗质量。"},
+      {"id":"io","quality":0.5,"reason":"L902-916：Canvas2D 明确示意绘制，保留正确母体（木星）与周期 1.769 天；高度另用 0.87 频率摆动，给半颗质量。"},
+      {"id":"europa","quality":0.5,"reason":"L902-916：Canvas2D 明确示意绘制，保留正确母体（木星）与周期 3.551 天；高度另用 0.87 频率摆动，给半颗质量。"},
+      {"id":"ganymede","quality":0.5,"reason":"L902-916：Canvas2D 明确示意绘制，保留正确母体（木星）与周期 7.155 天；高度另用 0.87 频率摆动，给半颗质量。"},
+      {"id":"callisto","quality":0.5,"reason":"L902-916：Canvas2D 明确示意绘制，保留正确母体（木星）与周期 16.689 天；高度另用 0.87 频率摆动，给半颗质量。"},
+      {"id":"titan","quality":0.5,"reason":"L902-916：Canvas2D 明确示意绘制，保留正确母体（土星）与周期 15.945 天；高度另用 0.87 频率摆动，给半颗质量。"},
+      {"id":"enceladus","quality":0.5,"reason":"L902-916：Canvas2D 明确示意绘制，保留正确母体（土星）与周期 1.370 天；高度另用 0.87 频率摆动，给半颗质量。"},
+      {"id":"rhea","quality":0.5,"reason":"L902-916：Canvas2D 明确示意绘制，保留正确母体（土星）与周期 4.518 天；高度另用 0.87 频率摆动，给半颗质量。"},
+      {"id":"titania","quality":0.5,"reason":"L902-916：Canvas2D 明确示意绘制，保留正确母体（天王星）与周期 8.706 天；高度另用 0.87 频率摆动，给半颗质量。"},
+      {"id":"oberon","quality":0.5,"reason":"L902-916：Canvas2D 明确示意绘制，保留正确母体（天王星）与周期 13.463 天；高度另用 0.87 频率摆动，给半颗质量。"},
+      {"id":"triton","quality":0.5,"reason":"L902-916：Canvas2D 明确示意绘制，保留正确母体（海王星）与逆行周期 -5.877 天；高度另用 0.87 频率摆动，给半颗质量。"}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -10916,19 +10364,13 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "Canvas2D 版有开普勒行星轨道、粒子带、选择与持续锁定；十三颗卫星为示意运动，按每颗半份质量计入。行星相位不是真实历元，卫星轨道线与高度运动不一致；环和大气为绘图近似，无 Bloom、ACES或哈雷。返回全景不重置模拟。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "Canvas2D 版有开普勒行星轨道、粒子带、选择与持续锁定；十三颗卫星为示意运动，按每颗半份质量计入。行星相位不是真实历元，卫星轨道线与高度运动不一致；环和大气为绘图近似，无 Bloom、色调映射或哈雷。返回全景不重置模拟。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'GPT5.6Sol(xhigh)V2': {
       "reference": false,
-      "featureMap": {
-        "rings": 0.4,
-        "belt": 1,
-        "bloom": 1,
-        "aces": 0.4,
-        "atmo": 0.4
-      },
+      "featureMap": {"rings":0.4,"belt":1,"bloom":1,"aces":1,"atmo":0.4},
       "orbitModel": {
         "geometry": 1,
         "kepler": 1,
@@ -10944,62 +10386,18 @@
       "hasEarthMoon": true,
       "earthMoonValid": false,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "quality": 0,
-          "reason": "L177：统一全球XZ加sin(.37angle)高度；无固定轨道倾角/赤道参考面，Moon也不是5.145°地心平面。"
-        },
-        {
-          "id": "phobos",
-          "quality": 0,
-          "reason": "L177：统一全球XZ加sin(.37angle)高度；无固定轨道倾角/赤道参考面，Moon也不是5.145°地心平面。"
-        },
-        {
-          "id": "deimos",
-          "quality": 0,
-          "reason": "L177：统一全球XZ加sin(.37angle)高度；无固定轨道倾角/赤道参考面，Moon也不是5.145°地心平面。"
-        },
-        {
-          "id": "io",
-          "quality": 0,
-          "reason": "L177：统一全球XZ加sin(.37angle)高度；无固定轨道倾角/赤道参考面，Moon也不是5.145°地心平面。"
-        },
-        {
-          "id": "europa",
-          "quality": 0,
-          "reason": "L177：统一全球XZ加sin(.37angle)高度；无固定轨道倾角/赤道参考面，Moon也不是5.145°地心平面。"
-        },
-        {
-          "id": "ganymede",
-          "quality": 0,
-          "reason": "L177：统一全球XZ加sin(.37angle)高度；无固定轨道倾角/赤道参考面，Moon也不是5.145°地心平面。"
-        },
-        {
-          "id": "callisto",
-          "quality": 0,
-          "reason": "L177：统一全球XZ加sin(.37angle)高度；无固定轨道倾角/赤道参考面，Moon也不是5.145°地心平面。"
-        },
-        {
-          "id": "enceladus",
-          "quality": 0,
-          "reason": "L177：统一全球XZ加sin(.37angle)高度；无固定轨道倾角/赤道参考面，Moon也不是5.145°地心平面。"
-        },
-        {
-          "id": "titan",
-          "quality": 0,
-          "reason": "L177：统一全球XZ加sin(.37angle)高度；无固定轨道倾角/赤道参考面，Moon也不是5.145°地心平面。"
-        },
-        {
-          "id": "titania",
-          "quality": 0,
-          "reason": "L177：统一全球XZ加sin(.37angle)高度；无固定轨道倾角/赤道参考面，Moon也不是5.145°地心平面。"
-        },
-        {
-          "id": "triton",
-          "quality": 0,
-          "reason": "L177：统一全球XZ加sin(.37angle)高度；无固定轨道倾角/赤道参考面，Moon也不是5.145°地心平面。"
-        }
-      ],
+      {"id":"moon","quality":0,"reason":"L177：统一全球 XZ 加 sin(0.37*angle) 高度摆动（实测非共面偏离 0.193），不是 5.145° 固定地心轨道平面。"},
+      {"id":"phobos","quality":0,"reason":"L177：统一全球 XZ 加 sin(0.37*angle) 高度摆动，无固定赤道/倾角参考面。"},
+      {"id":"deimos","quality":0,"reason":"L177：统一全球 XZ 加 sin(0.37*angle) 高度摆动，无固定赤道/倾角参考面。"},
+      {"id":"io","quality":0,"reason":"L177：统一全球 XZ 加 sin(0.37*angle) 高度摆动，无固定赤道/倾角参考面。"},
+      {"id":"europa","quality":0,"reason":"L177：统一全球 XZ 加 sin(0.37*angle) 高度摆动，无固定赤道/倾角参考面。"},
+      {"id":"ganymede","quality":0,"reason":"L177：统一全球 XZ 加 sin(0.37*angle) 高度摆动，无固定赤道/倾角参考面。"},
+      {"id":"callisto","quality":0,"reason":"L177：统一全球 XZ 加 sin(0.37*angle) 高度摆动，无固定赤道/倾角参考面。"},
+      {"id":"enceladus","quality":0,"reason":"L177：统一全球 XZ 加 sin(0.37*angle) 高度摆动，无固定赤道/倾角参考面。"},
+      {"id":"titan","quality":0,"reason":"L177：统一全球 XZ 加 sin(0.37*angle) 高度摆动，无固定赤道/倾角参考面。"},
+      {"id":"titania","quality":0,"reason":"L177：统一全球 XZ 加 sin(0.37*angle) 高度摆动，无固定赤道/倾角参考面。"},
+      {"id":"triton","quality":0,"reason":"L177：统一全球 XZ 加 sin(0.37*angle) 高度摆动，无固定赤道/倾角参考面。"}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -11016,19 +10414,13 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "离线 WebGL2 的 J2000 开普勒轨道、Bloom、粒子带与跟随成立；十一颗卫星统一使用摆动高度，均没有有效固定轨道参考面。环无互投影，大气是边缘光，色调映射为指数近似；行星自转方向相对公转错误。只有此刻/总览恢复，没有完整复位。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "离线 WebGL2 的 J2000 开普勒轨道、HDR Bloom、泛光后指数色调映射、粒子带与跟随成立；十一颗卫星统一使用摆动高度，均没有有效固定轨道参考面。环无互投影，大气是边缘光；行星自转方向相对公转错误，缺少完整状态复位。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'GPT5.6Sol(xhigh)V3': {
       "reference": false,
-      "featureMap": {
-        "rings": 0.4,
-        "belt": 1,
-        "bloom": 1,
-        "aces": 0.4,
-        "atmo": 0.4
-      },
+      "featureMap": {"rings":0.4,"belt":1,"bloom":1,"aces":1,"atmo":0.4},
       "orbitModel": {
         "geometry": 1,
         "kepler": 1,
@@ -11044,42 +10436,14 @@
       "hasEarthMoon": true,
       "earthMoonValid": true,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "quality": 1,
-          "reason": "L1160/1269-1277：Moon地心5.1°黄道圆轨道周期有效。"
-        },
-        {
-          "id": "io",
-          "quality": 0,
-          "reason": "L1269-1277：卫星只相对全球黄道面倾斜，没有母星赤道，Triton负period与157°方向不成立。"
-        },
-        {
-          "id": "europa",
-          "quality": 0,
-          "reason": "L1269-1277：卫星只相对全球黄道面倾斜，没有母星赤道，Triton负period与157°方向不成立。"
-        },
-        {
-          "id": "ganymede",
-          "quality": 0,
-          "reason": "L1269-1277：卫星只相对全球黄道面倾斜，没有母星赤道，Triton负period与157°方向不成立。"
-        },
-        {
-          "id": "callisto",
-          "quality": 0,
-          "reason": "L1269-1277：卫星只相对全球黄道面倾斜，没有母星赤道，Triton负period与157°方向不成立。"
-        },
-        {
-          "id": "titan",
-          "quality": 0,
-          "reason": "L1269-1277：卫星只相对全球黄道面倾斜，没有母星赤道，Triton负period与157°方向不成立。"
-        },
-        {
-          "id": "triton",
-          "quality": 0,
-          "reason": "L1269-1277：卫星只相对全球黄道面倾斜，没有母星赤道，Triton负period与157°方向不成立。"
-        }
-      ],
+      {"id":"moon","quality":1,"reason":"L1160/1269-1277：月球地心 5.1° 黄道圆轨道与真实周期 27.3217 天有效，实测 r×v 相对反射黄道倾角 5.100°。"},
+      {"id":"io","quality":0,"reason":"L1269-1277：仅相对全球黄道面倾斜，未继承木星赤道平面。"},
+      {"id":"europa","quality":0,"reason":"L1269-1277：仅相对全球黄道面倾斜，未继承木星赤道平面。"},
+      {"id":"ganymede","quality":0,"reason":"L1269-1277：仅相对全球黄道面倾斜，未继承木星赤道平面。"},
+      {"id":"callisto","quality":0,"reason":"L1269-1277：仅相对全球黄道面倾斜，未继承木星赤道平面。"},
+      {"id":"titan","quality":0,"reason":"L1269-1277：仅相对全球黄道面倾斜，未继承土星 26.73° 赤道平面。"},
+      {"id":"triton","quality":0,"reason":"L1269-1277：未继承海王星赤道平面，且同时使用负周期 -5.877 与 157° 倾角导致方向双重翻转为顺行 23.0°。"}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -11096,9 +10460,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "原生 WebGL2 的 J2000 开普勒轨道、Bloom、双粒子带与持续聚焦有效；七颗卫星只有月球基础参考面正确。环无双向阴影，大气为边缘光，色调映射为非 ACES近似；表面自转相对公转反向。缩放可进入太阳，重置只覆盖镜头。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "原生 WebGL2 的 J2000 开普勒轨道、Bloom、泛光后指数色调映射、双粒子带与持续聚焦有效；七颗卫星只有月球基础参考面正确。环无双向阴影，大气为边缘光；表面自转相对公转反向，缩放可进入太阳，重置只覆盖镜头。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'GPT5.6TerraUltra-Three': {
       "reference": false,
@@ -11124,12 +10488,8 @@
       "hasEarthMoon": true,
       "earthMoonValid": false,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "quality": 0,
-          "reason": "L792-799/1116：Moon pivot固定rotation.z=.1再动画rotation.y，Euler XYZ产生不经过母星的偏置圈，非有效月球轨道。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":0,"reason":"L792-799/1116：Moon pivot固定rotation.z=.1再动画rotation.y，Euler XYZ产生恒定relY=+0.451247的非中心偏置圈，非有效月球轨道。"}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -11146,19 +10506,13 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "联网 Three.js 的日期根数、开普勒轨道、Bloom/ACES与聚焦有效；木星卫星配置被数组覆盖，实际只绘制一颗月球，其 Euler偏置圈无效。环无互投影、大气仅边缘光；表面自转倍率错误且暂停时仍动。聚焦动画后不跟随，只有此刻日期恢复。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "联网 Three.js r184 的 JPL 日期根数、开普勒轨道、运动小行星带、Bloom 后 OutputPass 完整 ACES 与聚焦有效；木星卫星配置被数组覆盖，实际只绘制一颗月球，其 Euler 偏置圈（恒定 relY=+0.451）无效。环无互投影、大气仅边缘光；表面自转倍率错误且暂停时仍动。聚焦动画后不跟随，只有此刻日期与镜头各自复位。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'GPT_5_5_xhigh': {
       "reference": false,
-      "featureMap": {
-        "rings": 0.4,
-        "belt": 1,
-        "bloom": 1,
-        "aces": 1,
-        "atmo": 0
-      },
+      "featureMap": {"rings":0.4,"belt":1,"bloom":1,"aces":0.4,"atmo":0},
       "orbitModel": {
         "geometry": 1,
         "kepler": 1,
@@ -11174,52 +10528,16 @@
       "hasEarthMoon": true,
       "earthMoonValid": false,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "quality": 0,
-          "reason": "L4056：所有satellite pivot设置rotation.z=inclination后动画rotation.y，Euler XYZ产生非中心偏置圈，且赤道卫星没有母星pole参考。"
-        },
-        {
-          "id": "phobos",
-          "quality": 0,
-          "reason": "L4056：所有satellite pivot设置rotation.z=inclination后动画rotation.y，Euler XYZ产生非中心偏置圈，且赤道卫星没有母星pole参考。"
-        },
-        {
-          "id": "deimos",
-          "quality": 0,
-          "reason": "L4056：所有satellite pivot设置rotation.z=inclination后动画rotation.y，Euler XYZ产生非中心偏置圈，且赤道卫星没有母星pole参考。"
-        },
-        {
-          "id": "io",
-          "quality": 0,
-          "reason": "L4056：所有satellite pivot设置rotation.z=inclination后动画rotation.y，Euler XYZ产生非中心偏置圈，且赤道卫星没有母星pole参考。"
-        },
-        {
-          "id": "europa",
-          "quality": 0,
-          "reason": "L4056：所有satellite pivot设置rotation.z=inclination后动画rotation.y，Euler XYZ产生非中心偏置圈，且赤道卫星没有母星pole参考。"
-        },
-        {
-          "id": "ganymede",
-          "quality": 0,
-          "reason": "L4056：所有satellite pivot设置rotation.z=inclination后动画rotation.y，Euler XYZ产生非中心偏置圈，且赤道卫星没有母星pole参考。"
-        },
-        {
-          "id": "callisto",
-          "quality": 0,
-          "reason": "L4056：所有satellite pivot设置rotation.z=inclination后动画rotation.y，Euler XYZ产生非中心偏置圈，且赤道卫星没有母星pole参考。"
-        },
-        {
-          "id": "titan",
-          "quality": 0,
-          "reason": "L4056：所有satellite pivot设置rotation.z=inclination后动画rotation.y，Euler XYZ产生非中心偏置圈，且赤道卫星没有母星pole参考。"
-        },
-        {
-          "id": "enceladus",
-          "quality": 0,
-          "reason": "L4056：所有satellite pivot设置rotation.z=inclination后动画rotation.y，Euler XYZ产生非中心偏置圈，且赤道卫星没有母星pole参考。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":0,"reason":"L4056：pivot.rotation.z=degToRad(5.14)后动画rotation.y，实测全周恒定relY=+0.129905的非中心偏置圈，无有效月球轨道。"},
+      {"id":"phobos","parent":"mars","quality":0,"reason":"L4056：pivot.rotation.z=degToRad(1.1)后动画rotation.y，实测全周恒定relY=+0.016510的非中心偏置圈，且无母星赤道参考。"},
+      {"id":"deimos","parent":"mars","quality":0,"reason":"L4056：pivot.rotation.z=degToRad(1.8)后动画rotation.y，实测全周恒定relY=+0.036436的非中心偏置圈，且无母星赤道参考。"},
+      {"id":"io","parent":"jupiter","quality":0,"reason":"L4056：pivot.rotation.z=degToRad(0.04)后动画rotation.y，实测全周恒定relY=+0.002129的非中心偏置圈，且无母星赤道参考。"},
+      {"id":"europa","parent":"jupiter","quality":0,"reason":"L4056：pivot.rotation.z=degToRad(0.47)后动画rotation.y，实测全周恒定relY=+0.029941的非中心偏置圈，且无母星赤道参考。"},
+      {"id":"ganymede","parent":"jupiter","quality":0,"reason":"L4056：pivot.rotation.z=degToRad(0.2)后动画rotation.y，实测全周恒定relY=+0.015184的非中心偏置圈，且无母星赤道参考。"},
+      {"id":"callisto","parent":"jupiter","quality":0,"reason":"L4056：pivot.rotation.z=degToRad(0.28)后动画rotation.y，实测全周恒定relY=+0.025168的非中心偏置圈，且无母星赤道参考。"},
+      {"id":"titan","parent":"saturn","quality":0,"reason":"L4056：pivot.rotation.z=degToRad(0.35)后动画rotation.y，实测全周恒定relY=+0.026267的非中心偏置圈，且无母星赤道参考。"},
+      {"id":"enceladus","parent":"saturn","quality":0,"reason":"L4056：pivot.rotation.z=degToRad(0.02)后动画rotation.y，实测全周恒定relY=+0.001082的非中心偏置圈，且无母星赤道参考。"}
+    ],
       "halley": true,
       "otherComets": 0,
       "correctness": {
@@ -11236,9 +10554,9 @@
         "pauseReset": 1
       },
       "fatal": null,
-      "note": "打包 Three.js 有真实日期六根数、哈雷、Bloom/ACES与双粒子带；九颗卫星的 Euler偏置圈均不成立，环无双向阴影，也没有大气层实现。表面自转参考轴不正确；pointerdown直接选择会干扰拖拽，镜头每帧回拉固定全局位置，缩放、近距聚焦和持续跟随均只能部分有效。重载可完整复位。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "离线打包 Three.js r171 具备真实 JPL 日期六根数、哈雷彗星、Bloom 与双粒子带；但后期缺少 OutputPass，实测着色器证明仅基础底图经 ACES 映射而 Bloom 叠加未做色调映射，ACES 改判部分有效（0.4）。九颗卫星的 Euler 偏置圈均不成立，环无双向阴影，无大气层。表面自转轴向因 Euler 组合错误；pointerdown 选星干扰拖拽且每帧回拉固定机位，缩放/聚焦/跟随均仅部分有效；重载可完整复位。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'Gemini_3_5_flash_high': {
       "reference": false,
@@ -11264,67 +10582,17 @@
       "hasEarthMoon": true,
       "earthMoonValid": true,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "parent": "earth",
-          "quality": 1,
-          "reason": "L26188–26192/L27671–27687：27.322日、全球黄道5.145°，独立于Earth倾斜自转，方向与行星同源。"
-        },
-        {
-          "id": "phobos",
-          "parent": "mars",
-          "quality": 0,
-          "reason": "L26213–26387/L27671–27687：将母星赤道倾角直接当全球黄道倾角，未应用母星赤道参考。"
-        },
-        {
-          "id": "deimos",
-          "parent": "mars",
-          "quality": 0,
-          "reason": "L26213–26387/L27671–27687：将母星赤道倾角直接当全球黄道倾角，未应用母星赤道参考。"
-        },
-        {
-          "id": "io",
-          "parent": "jupiter",
-          "quality": 0,
-          "reason": "L26213–26387/L27671–27687：将母星赤道倾角直接当全球黄道倾角，未应用母星赤道参考。"
-        },
-        {
-          "id": "europa",
-          "parent": "jupiter",
-          "quality": 0,
-          "reason": "L26213–26387/L27671–27687：将母星赤道倾角直接当全球黄道倾角，未应用母星赤道参考。"
-        },
-        {
-          "id": "ganymede",
-          "parent": "jupiter",
-          "quality": 0,
-          "reason": "L26213–26387/L27671–27687：将母星赤道倾角直接当全球黄道倾角，未应用母星赤道参考。"
-        },
-        {
-          "id": "callisto",
-          "parent": "jupiter",
-          "quality": 0,
-          "reason": "L26213–26387/L27671–27687：将母星赤道倾角直接当全球黄道倾角，未应用母星赤道参考。"
-        },
-        {
-          "id": "titan",
-          "parent": "saturn",
-          "quality": 0,
-          "reason": "L26213–26387/L27671–27687：将母星赤道倾角直接当全球黄道倾角，未应用母星赤道参考。"
-        },
-        {
-          "id": "titania",
-          "parent": "uranus",
-          "quality": 0,
-          "reason": "L26213–26387/L27671–27687：将母星赤道倾角直接当全球黄道倾角，未应用母星赤道参考。"
-        },
-        {
-          "id": "triton",
-          "parent": "neptune",
-          "quality": 0,
-          "reason": "L26213–26387/L27671–27687：将母星赤道倾角直接当全球黄道倾角，未应用母星赤道参考。 Triton同时负周期和157°，方向双翻。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":1,"reason":"L26188–26192/L27671–27687：27.322日、独立全球黄道5.145°，独立于Earth倾斜自转，公转方向与行星同源。"},
+      {"id":"phobos","parent":"mars","quality":0,"reason":"L26213–26387/L27671–27687：将母星赤道倾角直接当全球黄道倾角，未建立母星赤道参考。"},
+      {"id":"deimos","parent":"mars","quality":0,"reason":"L26213–26387/L27671–27687：将母星赤道倾角直接当全球黄道倾角，未建立母星赤道参考。"},
+      {"id":"io","parent":"jupiter","quality":0,"reason":"L26213–26387/L27671–27687：将母星赤道倾角直接当全球黄道倾角，未建立母星赤道参考。"},
+      {"id":"europa","parent":"jupiter","quality":0,"reason":"L26213–26387/L27671–27687：将母星赤道倾角直接当全球黄道倾角，未建立母星赤道参考。"},
+      {"id":"ganymede","parent":"jupiter","quality":0,"reason":"L26213–26387/L27671–27687：将母星赤道倾角直接当全球黄道倾角，未建立母星赤道参考。"},
+      {"id":"callisto","parent":"jupiter","quality":0,"reason":"L26213–26387/L27671–27687：将母星赤道倾角直接当全球黄道倾角，未建立母星赤道参考。"},
+      {"id":"titan","parent":"saturn","quality":0,"reason":"L26213–26387/L27671–27687：将母星赤道倾角直接当全球黄道倾角，未建立母星赤道参考。"},
+      {"id":"titania","parent":"uranus","quality":0,"reason":"L26213–26387/L27671–27687：将母星赤道倾角直接当全球黄道倾角，未建立母星赤道参考。"},
+      {"id":"triton","parent":"neptune","quality":0,"reason":"L26213–26387/L27671–27687：将母星赤道倾角直接当全球黄道倾角，且同时负周期(-5.877)与157°倾角导致方向双翻。"}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -11341,9 +10609,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "打包Three.js直接渲染，近似真实半长轴/偏心率/周期和倾角、Newton开普勒成立，但没有节点/近心点方向，M0由名字hash产生，历元为零。十颗卫星仅Moon黄道5.145°有效，其余把赤道倾角套黄道，Triton又双翻；Moon轨道线也错用母星倾角，路径部分分，不在data重复扣。土星环双向shadowMap有效；没有主带、Bloom或大气散射/边缘层，直接ACES有效。逆行轴与负转速叠加、速度遥测公式错误，数据部分分。聚焦先飞向mesh局部原点，结束才跳到世界位置，部分分；之后位移跟随有效。min3小于太阳12，暂停仍自转，复位仅镜头。直接渲染无需浮点附件，画布MSAA开启。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "离线打包 Three.js r160 直接渲染（无 Bloom），全部可见着色器完整执行 ACES 并通过九档测试；实测 PointLight 双向 shadowMap 在土星与环着色器均生效（rings=1），但因 M0 按名称哈希且缺 Ω/ω，实测精度 E=2.066（零精度奖）且土星环季节极性反向未过能力 19。十颗卫星仅月球黄道 5.145° 有效，其余套用全球黄道且 Triton 双翻；卫星轨道线错用母星倾角（pathFit=0.5）。逆行轴叠负自转、速度遥测公式错误且物理尺度下太阳半径吞没内行星，数据 3.5。聚焦先飞向局部原点再跳转，之后位移跟随有效；min3 小于太阳 12，暂停仍自转，复位仅镜头。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'Grok4.5': {
       "reference": false,
@@ -11369,37 +10637,12 @@
       "hasEarthMoon": true,
       "earthMoonValid": false,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "parent": "earth",
-          "quality": 0,
-          "reason": "L448/L1445–1450：Moon为全球XZ，未实现5.145°倾角/节点。"
-        },
-        {
-          "id": "io",
-          "parent": "jupiter",
-          "quality": 0,
-          "reason": "L465–468/L1201–1215/L1445–1450：木星规则卫星全部放全球XZ，未使用木星赤道参考/轴倾。"
-        },
-        {
-          "id": "europa",
-          "parent": "jupiter",
-          "quality": 0,
-          "reason": "L465–468/L1201–1215/L1445–1450：木星规则卫星全部放全球XZ，未使用木星赤道参考/轴倾。"
-        },
-        {
-          "id": "ganymede",
-          "parent": "jupiter",
-          "quality": 0,
-          "reason": "L465–468/L1201–1215/L1445–1450：木星规则卫星全部放全球XZ，未使用木星赤道参考/轴倾。"
-        },
-        {
-          "id": "callisto",
-          "parent": "jupiter",
-          "quality": 0,
-          "reason": "L465–468/L1201–1215/L1445–1450：木星规则卫星全部放全球XZ，未使用木星赤道参考/轴倾。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":0,"reason":"L448/L1445–1450：Moon为全球XZ平面轨道，未实现5.145°黄道倾角/节点。"},
+      {"id":"io","parent":"jupiter","quality":0,"reason":"L465–468/L1201–1215/L1445–1450：木星规则卫星全部放全球XZ平面，未使用木星赤道参考/轴倾。"},
+      {"id":"europa","parent":"jupiter","quality":0,"reason":"L465–468/L1201–1215/L1445–1450：木星规则卫星全部放全球XZ平面，未使用木星赤道参考/轴倾。"},
+      {"id":"ganymede","parent":"jupiter","quality":0,"reason":"L465–468/L1201–1215/L1445–1450：木星规则卫星全部放全球XZ平面，未使用木星赤道参考/轴倾。"},
+      {"id":"callisto","parent":"jupiter","quality":0,"reason":"L465–468/L1201–1215/L1445–1450：木星规则卫星全部放全球XZ平面，未使用木星赤道参考/轴倾。"}
+    ],
       "halley": false,
       "otherComets": 1,
       "correctness": {
@@ -11416,9 +10659,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "八行星用焦点椭圆、开普勒求解和近似周期/倾角，轨道线同源；缺少节点/近心点方向，随机初相位、无历元。运动带、Bloom/OutputPass ACES有效，土星环无投影，大气仅Fresnel。五颗卫星全部全球XZ，不是对应黄道/母星赤道参考，质量均零；不在data重复扣。存在一颗独立运动示意彗星，无真实哈雷。金星/天王星倾斜与负自转双翻，数据部分分。聚焦与跟随主要修改target，过远才拉镜头，均部分分；min3小于太阳4.2。暂停锁行星但太阳/尾巴动画继续，复位只镜头。半浮点无回退/场景MSAA。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "联网 Three.js r170 八行星使用焦点椭圆、开普勒求解与近似周期/倾角，轨道线同源；但缺升交点与近日点幅角、启动时随机初相位且无历元（精度项不支持）。运动主带、Bloom 后 OutputPass 完整 ACES 有效，土星环无投影，大气仅 Fresnel。五颗卫星全在全局 XZ 平面无效；存在一颗独立运动的非哈雷示意彗星（+1）。金星/天王星轴倾与负自转双翻，数据 3.5。聚焦与跟随仅慢速拉 target、过远才推镜头；min3 小于太阳 4.2；暂停后太阳自转与彗尾抖动仍续，复位仅镜头。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'Grok4.6(xhigh)V1': {
       "reference": false,
@@ -11444,79 +10687,19 @@
       "hasEarthMoon": true,
       "earthMoonValid": true,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "parent": "earth",
-          "quality": 1,
-          "reason": "L342/L1163/L1310–1312：独立全球黄道5.15°、27.321日，方向正确，节点随机是简化初相。"
-        },
-        {
-          "id": "phobos",
-          "parent": "mars",
-          "quality": 0,
-          "reason": "L341–353/L1163/L1310–1312：把相对母星赤道的倾角直接当全球黄道倾角；未使用母星赤道参考。"
-        },
-        {
-          "id": "deimos",
-          "parent": "mars",
-          "quality": 0,
-          "reason": "L341–353/L1163/L1310–1312：把相对母星赤道的倾角直接当全球黄道倾角；未使用母星赤道参考。"
-        },
-        {
-          "id": "io",
-          "parent": "jupiter",
-          "quality": 0,
-          "reason": "L341–353/L1163/L1310–1312：把相对母星赤道的倾角直接当全球黄道倾角；未使用母星赤道参考。"
-        },
-        {
-          "id": "europa",
-          "parent": "jupiter",
-          "quality": 0,
-          "reason": "L341–353/L1163/L1310–1312：把相对母星赤道的倾角直接当全球黄道倾角；未使用母星赤道参考。"
-        },
-        {
-          "id": "ganymede",
-          "parent": "jupiter",
-          "quality": 0,
-          "reason": "L341–353/L1163/L1310–1312：把相对母星赤道的倾角直接当全球黄道倾角；未使用母星赤道参考。"
-        },
-        {
-          "id": "callisto",
-          "parent": "jupiter",
-          "quality": 0,
-          "reason": "L341–353/L1163/L1310–1312：把相对母星赤道的倾角直接当全球黄道倾角；未使用母星赤道参考。"
-        },
-        {
-          "id": "titan",
-          "parent": "saturn",
-          "quality": 0,
-          "reason": "L341–353/L1163/L1310–1312：把相对母星赤道的倾角直接当全球黄道倾角；未使用母星赤道参考。"
-        },
-        {
-          "id": "enceladus",
-          "parent": "saturn",
-          "quality": 0,
-          "reason": "L341–353/L1163/L1310–1312：把相对母星赤道的倾角直接当全球黄道倾角；未使用母星赤道参考。"
-        },
-        {
-          "id": "titania",
-          "parent": "uranus",
-          "quality": 0,
-          "reason": "L341–353/L1163/L1310–1312：把相对母星赤道的倾角直接当全球黄道倾角；未使用母星赤道参考。"
-        },
-        {
-          "id": "triton",
-          "parent": "neptune",
-          "quality": 0,
-          "reason": "L341–353/L1163/L1310–1312：把相对母星赤道的倾角直接当全球黄道倾角；未使用母星赤道参考。 Triton又用负周期叠加156.9°，方向双翻。"
-        },
-        {
-          "id": "charon",
-          "parent": "pluto",
-          "quality": 0,
-          "reason": "L341–353/L1163/L1310–1312：把相对母星赤道的倾角直接当全球黄道倾角；未使用母星赤道参考。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":1,"reason":"L342/L1163/L1310–1312：独立全球黄道5.15°、27.321日，公转方向正确，节点随机为简化初相。"},
+      {"id":"phobos","parent":"mars","quality":0,"reason":"L341–353/L1163/L1310–1312：将相对母星赤道的倾角直接套用全球黄道参考系，未建立母星赤道面。"},
+      {"id":"deimos","parent":"mars","quality":0,"reason":"L341–353/L1163/L1310–1312：将相对母星赤道的倾角直接套用全球黄道参考系，未建立母星赤道面。"},
+      {"id":"io","parent":"jupiter","quality":0,"reason":"L341–353/L1163/L1310–1312：将相对母星赤道的倾角直接套用全球黄道参考系，未建立母星赤道面。"},
+      {"id":"europa","parent":"jupiter","quality":0,"reason":"L341–353/L1163/L1310–1312：将相对母星赤道的倾角直接套用全球黄道参考系，未建立母星赤道面。"},
+      {"id":"ganymede","parent":"jupiter","quality":0,"reason":"L341–353/L1163/L1310–1312：将相对母星赤道的倾角直接套用全球黄道参考系，未建立母星赤道面。"},
+      {"id":"callisto","parent":"jupiter","quality":0,"reason":"L341–353/L1163/L1310–1312：将相对母星赤道的倾角直接套用全球黄道参考系，未建立母星赤道面。"},
+      {"id":"titan","parent":"saturn","quality":0,"reason":"L341–353/L1163/L1310–1312：将相对母星赤道的倾角直接套用全球黄道参考系，未建立母星赤道面。"},
+      {"id":"enceladus","parent":"saturn","quality":0,"reason":"L341–353/L1163/L1310–1312：将相对母星赤道的倾角直接套用全球黄道参考系，未建立母星赤道面。"},
+      {"id":"titania","parent":"uranus","quality":0,"reason":"L341–353/L1163/L1310–1312：将相对母星赤道的倾角直接套用全球黄道参考系，未建立母星赤道面。"},
+      {"id":"triton","parent":"neptune","quality":0,"reason":"L341–353/L1163/L1310–1312：直接套用全球黄道且同时使用负周期(-5.877)与156.9°倾角导致双翻，实测黄道角动量Lz=+2.19呈顺行。"},
+      {"id":"charon","parent":"pluto","quality":0,"reason":"L341–353/L1163/L1310–1312：将相对母星赤道的倾角直接套用全球黄道参考系，未建立母星赤道面。"}
+    ],
       "halley": true,
       "otherComets": 0,
       "correctness": {
@@ -11533,9 +10716,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "十颗行星/矮行星和哈雷使用近似真实根数、开普勒求解与一致路径，所有天体从模拟0时近日点开始，没有真实历元。哈雷高偏心逆行轨道成立。十二颗卫星中Moon独立黄道5.15°与周期有效；其余十一颗把赤道倾角直接套黄道，Triton另有负周期双翻，计无效，不在data重复扣。运动带、Bloom/OutputPass ACES有效；环为不受光MeshBasic，没有物理影；大气为rim。金星/天王星/冥王星轴倾加负自转重复翻转，数据部分分。镜头主要aim跟踪、过远才追，聚焦/跟随部分分，min4小于太阳4.6。暂停仍动太阳/风，复位镜头。半浮点无回退/MSAA。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "联网 Three.js r160.1 十颗行星/矮行星与哈雷彗星使用真实根数、开普勒求解、右手 proper(x,z,−y) 坐标与同源轨迹，但未设 M0（J2000.0 全从近日点起步，实测 E=2.516、零精度奖）。哈雷逆行轨道（Lz=−116.2）与双尾成立。十二颗卫星仅月球黄道 5.15° 有效，其余十一颗错套全球黄道且海卫一负周期叠 156.9° 双翻呈顺行（Lz=+2.19）。双运动带、Bloom/grade 后 OutputPass 完整 ACES 有效；环为无影 MeshBasic，大气仅 rim。金/天/冥王星轴倾叠负自转双翻，数据 3.5；镜头主要慢速追 target，min4 小于太阳 4.6；暂停仍动太阳/太阳风，复位仅镜头。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'Hy3': {
       "reference": false,
@@ -11561,13 +10744,8 @@
       "hasEarthMoon": true,
       "earthMoonValid": false,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "parent": "earth",
-          "quality": 0,
-          "reason": "L359/L405–409/L486：Moon轨道继承Earth23.4°赤道和公转枢轴，无独立黄道5.145°/节点。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":0,"reason":"L359/L405–409/L486：Moon挂载于Earth 23.4°赤道倾斜组，无独立黄道5.145°倾角/节点。"}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -11584,9 +10762,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "八行星有近似周期和匹配圆轨道，没有真实偏心根数、开普勒变速、节点与历元。土星环无物理投影，未实现小行星带；Bloom/OutputPass ACES有效，大气仅Fresnel壳。月球继承地球赤道倾角，计无效。金星和天王星轴倾加负自转重复翻转，物理数据部分分。选择行星时未将镜头目标置于该行星，只将后续位移加给原镜头与目标，跟随部分分、聚焦为零。暂停锁住行星/月球运动，太阳自转继续，复位只镜头。最小距离12安全；半浮点后期无回退/场景MSAA。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "联网 Three.js r160 八行星沿共面圆轨道按近似相对周期运动，轨道线匹配，但随机初相位、无偏心根数/开普勒/倾角/历元与 AU 尺度（精度项不支持）。土星环无投影，无小行星带；Bloom 后 OutputPass 完整 ACES 有效，大气仅 Fresnel 壳。月球继承地球 23.4° 赤道倾角计无效。金星与天王星轴倾叠负自转双翻，数据 3.5。选择行星时仅记录 lastFocusPos 未把 target 移至该天体（实测选地球后 target 仍距地球 31.0 单位），聚焦为零、跟随部分分；暂停后太阳仍自转，复位仅镜头，min12 安全。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'KimiK3Max': {
   "reference": false,
@@ -11627,60 +10805,18 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "重新阅读完整最终app：反射世界(x,z,+y)下五颗普通母赤道圆轨道有向有效，Moon错误Earth赤道、Triton缺23.1°倾角仍0。真实固定J2000元素、归一化Kepler、完整定向和同源行星线成立。新增量化720等M哈雷线最大距连续实体5.73308显示单位=16.38核半径，pathFit1改.5，不在data再扣。环无阴影、大气rim；Bloom后OutputPass真实ACES及运动带成立。data4保留：普通行星+RY自转与反射世界物理公转方向不一致、哈雷近日点相位与7月宣传不一致，Sun仅动画噪声；不复扣卫星/路径。真实Halley功能3，安全跟随，globalzoom1.5可入Sun10和Jupiter5.97；A仅镜头复位。",
+  "note": "联网 Three.js r160 具备固定 J2000 六根数（实测 E=0.6338%、精度奖 +0.40）、归一化开普勒、完整定向与同源行星轨迹；哈雷 720 点等 M 采样在近日点大幅偏离实体（实测 4.24–5.73 显示单位 = 12–16 核半径），pathFit 部分分。反射世界 (x,z,+y) 下五颗母赤道规则卫星有向有效（M=5），Moon 错置地球赤道且 Triton 缺 23.1° 倾角无效。环无阴影、大气 rim；运动双带、Bloom 后 OutputPass 完整 ACES 及哈雷成立。常规行星 +RY 自转与反射公转方向相反、哈雷相位与 7 月文案不符，数据 4。聚焦与跟随良好，min1.5 可穿入太阳/木星，复位仅镜头。",
   "moonEvidence": [
-    {
-      "id": "Moon",
-      "quality": 0,
-      "reason": "实际全局(x,z,+y)为反射，轴向黄北−Y。最终positiveZ圆周在该世界正向，五regular位于母赤道基本有效；Moon仍错误Earthtilt赤道面无5.145，Triton负P但缺23.1°倾角无效。",
-      "sourceLines": "L202–216/249–256/675–708/1112–1122",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Triton",
-      "quality": 0,
-      "reason": "实际全局(x,z,+y)为反射，轴向黄北−Y。最终positiveZ圆周在该世界正向，五regular位于母赤道基本有效；Moon仍错误Earthtilt赤道面无5.145，Triton负P但缺23.1°倾角无效。",
-      "sourceLines": "L202–216/249–256/675–708/1112–1122",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Io",
-      "quality": 1,
-      "reason": "实际全局(x,z,+y)为反射，轴向黄北−Y。最终positiveZ圆周在该世界正向，五regular位于母赤道基本有效；Moon仍错误Earthtilt赤道面无5.145，Triton负P但缺23.1°倾角无效。",
-      "sourceLines": "L202–216/249–256/675–708/1112–1122",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Europa",
-      "quality": 1,
-      "reason": "实际全局(x,z,+y)为反射，轴向黄北−Y。最终positiveZ圆周在该世界正向，五regular位于母赤道基本有效；Moon仍错误Earthtilt赤道面无5.145，Triton负P但缺23.1°倾角无效。",
-      "sourceLines": "L202–216/249–256/675–708/1112–1122",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Ganymede",
-      "quality": 1,
-      "reason": "实际全局(x,z,+y)为反射，轴向黄北−Y。最终positiveZ圆周在该世界正向，五regular位于母赤道基本有效；Moon仍错误Earthtilt赤道面无5.145，Triton负P但缺23.1°倾角无效。",
-      "sourceLines": "L202–216/249–256/675–708/1112–1122",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Callisto",
-      "quality": 1,
-      "reason": "实际全局(x,z,+y)为反射，轴向黄北−Y。最终positiveZ圆周在该世界正向，五regular位于母赤道基本有效；Moon仍错误Earthtilt赤道面无5.145，Triton负P但缺23.1°倾角无效。",
-      "sourceLines": "L202–216/249–256/675–708/1112–1122",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "Titan",
-      "quality": 1,
-      "reason": "实际全局(x,z,+y)为反射，轴向黄北−Y。最终positiveZ圆周在该世界正向，五regular位于母赤道基本有效；Moon仍错误Earthtilt赤道面无5.145，Triton负P但缺23.1°倾角无效。",
-      "sourceLines": "L202–216/249–256/675–708/1112–1122",
-      "reviewedAt": "2026-10-17"
-    }
-  ],
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017"
+      {"id":"Moon","parent":"earth","quality":0,"reason":"L202–216/249–256/675–708/1112–1122：全局(x,z,+y)反射下五颗规则卫星母赤道有向有效，但Moon错置Earth 23.44°赤道面缺5.145°黄道倾角，无效。"},
+      {"id":"Triton","parent":"neptune","quality":0,"reason":"L202–216/249–256/675–708/1112–1122：Triton具负周期(-5.877d)但缺相对海王星赤道的23.1°倾角，无效。"},
+      {"id":"Io","parent":"jupiter","quality":1,"reason":"L202–216/249–256/675–708/1112–1122：反射世界(x,z,+y)黄北为−Y，正Z圆周在母赤道面内与母星公转同向且周期正确，有效。"},
+      {"id":"Europa","parent":"jupiter","quality":1,"reason":"L202–216/249–256/675–708/1112–1122：反射世界(x,z,+y)黄北为−Y，正Z圆周在母赤道面内与母星公转同向且周期正确，有效。"},
+      {"id":"Ganymede","parent":"jupiter","quality":1,"reason":"L202–216/249–256/675–708/1112–1122：反射世界(x,z,+y)黄北为−Y，正Z圆周在母赤道面内与母星公转同向且周期正确，有效。"},
+      {"id":"Callisto","parent":"jupiter","quality":1,"reason":"L202–216/249–256/675–708/1112–1122：反射世界(x,z,+y)黄北为−Y，正Z圆周在母赤道面内与母星公转同向且周期正确，有效。"},
+      {"id":"Titan","parent":"saturn","quality":1,"reason":"L202–216/249–256/675–708/1112–1122：反射世界(x,z,+y)黄北为−Y，正Z圆周在母赤道面内与母星公转同向且周期正确，有效。"}
+    ],
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223"
 },
     'KimiK3(Max)V2': {
   "reference": false,
@@ -11721,75 +10857,19 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "完整最终代码重核后修正旧卫星全0：世界proper(x,z,−y)，母基为左手，但卫星正Z圆周的净r×v反而与所绘母轴正向；六regular周期/母赤道基本有效，随机±3°倾角各计.5，Moon实际黄北27.6386°和Triton179.776°仍0。当前JPL+均E288主轨道同源，真实运动带和Bloom后ACES成立；环仅母星投环、rim大气、无哈雷。新增独立data4：左手model下RY纹理的物理自转净−pole，Earth156.56°，运动belt也与proper行星反向；不再data扣moon。bodyPass未启用剔除，不能仅det负扣完整性。暂停dt归0同时冻结相机focus/zoom插值，暂停后新聚焦无法移动，focus改.5已由本轮运行确认；zoom原.5仍仅一次。物理暂停正常，Ahome仅镜头恢复。",
+  "note": "原生 WebGL2 离线自包含（8x MSAA HDR + 5 级 Bloom 后 COMP_FS 完整 ACES 通过九档测试），JPL 世纪根数与实时 288 点均 E 轨道同源（实测 E=0.2759%、精度奖 +1.12），双运动带成立。世界 proper(x,z,−y) 且母基左手(det=−1)，六颗规则卫星方向与周期正确但倾角随机±3° 各计 0.5（M=3.0），Moon 实测黄北 27.6386°、Triton 179.776° 无效。环仅母星投环影、大气仅 rim、无哈雷。左手基下纹理自转轴为 −pole 且小行星带与行星反向，数据 4。暂停将 dt 归零同时冻结相机聚焦插值（实测 blend=0、dist=130 停滞），聚焦部分分；未选时 minD=0.5 穿入太阳，Home 仅复相机。",
   "moonEvidence": [
-    {
-      "id": "moon",
-      "quality": 0,
-      "actualInclinationDeg": 27.638563759930822,
-      "reason": "Moon套Earth赤道实际黄北27.63856°、Triton实际179.776°而非156.9，均硬错0；其余六颗正确母赤道/方向/周期，但倾角由伪随机±3°生成无真实约束，统一半质量.5，不因Callisto某值偶然接近而升级。",
-      "sourceLines": "L1031–1064/1391–1402",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "io",
-      "quality": 0.5,
-      "actualInclinationDeg": 2.845868737902394,
-      "reason": "Moon套Earth赤道实际黄北27.63856°、Triton实际179.776°而非156.9，均硬错0；其余六颗正确母赤道/方向/周期，但倾角由伪随机±3°生成无真实约束，统一半质量.5，不因Callisto某值偶然接近而升级。",
-      "sourceLines": "L1031–1064/1391–1402",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "europa",
-      "quality": 0.5,
-      "actualInclinationDeg": 0.9780052131970883,
-      "reason": "Moon套Earth赤道实际黄北27.63856°、Triton实际179.776°而非156.9，均硬错0；其余六颗正确母赤道/方向/周期，但倾角由伪随机±3°生成无真实约束，统一半质量.5，不因Callisto某值偶然接近而升级。",
-      "sourceLines": "L1031–1064/1391–1402",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "ganymede",
-      "quality": 0.5,
-      "actualInclinationDeg": 1.9348562168889867,
-      "reason": "Moon套Earth赤道实际黄北27.63856°、Triton实际179.776°而非156.9，均硬错0；其余六颗正确母赤道/方向/周期，但倾角由伪随机±3°生成无真实约束，统一半质量.5，不因Callisto某值偶然接近而升级。",
-      "sourceLines": "L1031–1064/1391–1402",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "callisto",
-      "quality": 0.5,
-      "actualInclinationDeg": 0.040586489722170056,
-      "reason": "Moon套Earth赤道实际黄北27.63856°、Triton实际179.776°而非156.9，均硬错0；其余六颗正确母赤道/方向/周期，但倾角由伪随机±3°生成无真实约束，统一半质量.5，不因Callisto某值偶然接近而升级。",
-      "sourceLines": "L1031–1064/1391–1402",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "titan",
-      "quality": 0.5,
-      "actualInclinationDeg": 2.4979869523086315,
-      "reason": "Moon套Earth赤道实际黄北27.63856°、Triton实际179.776°而非156.9，均硬错0；其余六颗正确母赤道/方向/周期，但倾角由伪随机±3°生成无真实约束，统一半质量.5，不因Callisto某值偶然接近而升级。",
-      "sourceLines": "L1031–1064/1391–1402",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "triton",
-      "quality": 0,
-      "actualInclinationDeg": 179.7760983346963,
-      "reason": "Moon套Earth赤道实际黄北27.63856°、Triton实际179.776°而非156.9，均硬错0；其余六颗正确母赤道/方向/周期，但倾角由伪随机±3°生成无真实约束，统一半质量.5，不因Callisto某值偶然接近而升级。",
-      "sourceLines": "L1031–1064/1391–1402",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "charon",
-      "quality": 0.5,
-      "actualInclinationDeg": 1.9699694816950268,
-      "reason": "Moon套Earth赤道实际黄北27.63856°、Triton实际179.776°而非156.9，均硬错0；其余六颗正确母赤道/方向/周期，但倾角由伪随机±3°生成无真实约束，统一半质量.5，不因Callisto某值偶然接近而升级。",
-      "sourceLines": "L1031–1064/1391–1402",
-      "reviewedAt": "2026-10-17"
-    }
-  ],
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017"
+      {"id":"moon","parent":"earth","quality":0,"actualInclinationDeg":27.63856375993082,"reason":"L1031–1064/1391–1402：Moon套用Earth赤道基，实测相对黄北倾角27.6386°而非5.145°，无效。"},
+      {"id":"io","parent":"jupiter","quality":0.5,"actualInclinationDeg":2.845868737902394,"reason":"L1031–1064/1391–1402：左手母基(det=-1)下正Z圆周与所绘母极正向且周期正确，但倾角由伪随机±3°生成(2.846°)，计半质量0.5。"},
+      {"id":"europa","parent":"jupiter","quality":0.5,"actualInclinationDeg":0.9780052131970883,"reason":"L1031–1064/1391–1402：左手母基(det=-1)下正Z圆周与所绘母极正向且周期正确，但倾角由伪随机±3°生成(0.978°)，计半质量0.5。"},
+      {"id":"ganymede","parent":"jupiter","quality":0.5,"actualInclinationDeg":1.9348562168887982,"reason":"L1031–1064/1391–1402：左手母基(det=-1)下正Z圆周与所绘母极正向且周期正确，但倾角由伪随机±3°生成(1.935°)，计半质量0.5。"},
+      {"id":"callisto","parent":"jupiter","quality":0.5,"actualInclinationDeg":0.040586489722170056,"reason":"L1031–1064/1391–1402：左手母基(det=-1)下正Z圆周与所绘母极正向且周期正确，但倾角由伪随机±3°生成(0.041°)，计半质量0.5。"},
+      {"id":"titan","parent":"saturn","quality":0.5,"actualInclinationDeg":2.4979869523087777,"reason":"L1031–1064/1391–1402：左手母基(det=-1)下正Z圆周与所绘母极正向且周期正确，但倾角由伪随机±3°生成(2.498°)，计半质量0.5。"},
+      {"id":"triton","parent":"neptune","quality":0,"actualInclinationDeg":179.7760983346963,"reason":"L1031–1064/1391–1402：Triton实测相对母极倾角179.776°而非156.9°（缺23.1°倾角），无效。"},
+      {"id":"charon","parent":"pluto","quality":0.5,"actualInclinationDeg":1.9699694816950268,"reason":"L1031–1064/1391–1402：左手母基(det=-1)下正Z圆周与所绘母极正向且周期正确，但倾角由伪随机±3°生成(1.970°)，计半质量0.5。"}
+    ],
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223"
 },
     'KimiK3(Max)V3': {
   "reference": false,
@@ -11815,17 +10895,8 @@
   "hasEarthMoon": true,
   "earthMoonValid": false,
   "moonEvidence": [
-    {
-      "id": "moon",
-      "parent": "earth",
-      "quality": 0,
-      "actualInclinationDeg": 0,
-      "expectedInclinationDeg": 5.145,
-      "reason": "本轮最终Euler链重算：proper Three group rotations但全局ecliptic=(x,z,+y)reflection；moonPivot为默认XYZ，z=α与y=−θ同组，净Ry(−θ)Rzα。相对地心位置[2.7cosαcosθ,2.7sinα,2.7cosαsinθ]，恒Y=.2418918，不过地心，轨迹平面黄道0°。r×v瞬时5.14°只是法线随月转动，不能当固定有效黄道轨道。",
-      "sourceLines": "L853–862/1100–1103",
-      "reviewedAt": "2026-10-17"
-    }
-  ],
+      {"id":"moon","parent":"earth","quality":0,"actualInclinationDeg":0,"expectedInclinationDeg":5.145,"reason":"L852–862/L1100–1103：moonPivot 为默认 XYZ Euler，固定 z=5.14° 且每帧改 y=-mang，实测 36 点相对地心恒 Y=0.241892036，为地心上方平行黄道圆而非过地心 5.145° 倾斜轨道，计无效。","sourceLines":"L852-862, L1100-1103","reviewedAt":"2026-12-23"}
+    ],
   "halley": true,
   "otherComets": 0,
   "correctness": {
@@ -11842,9 +10913,9 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "完整实际app及最后绑定重新核对，原分项保持：真实固定J2000元素/归一化Kepler与全局反射(x,z,+y)映射、主轨道同源。唯一Moon同一XYZ组混入Ry/Rz，净路径Y恒.241892且绕地心上方黄道平行圈，0；不能把瞬时r×v5.14°误认为固定轨道。Halley360等M路径近日点4.317显示单位错位，pathFit.5。环无投影、大气rim，Bloom后OutputPass真实ACES和运动带成立。data3.5重证：普通行星自转与同反射世界公转方向不一致、Halley相位为1986-01-09而非2月、尾仅历史位置串，分别独立而不复扣Moon/path。正常聚焦后精确平移跟随，zoom.6可入Earth1；暂停冻结物理运动，云纹漂移是装饰不扣，A全景只恢复镜头仍.5。",
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017"
+  "note": "Three.js r160 联网版，固定 J2000 六根数与 16 步 Newton 开普勒求解驱动主场景，全局反射 (xe,ze,ye) 与轨道线同源；29 时刻 DE442s 实测最大相对误差 E=0.4559%（土星，留出 0.2833%、回跳差 0）。Bloom 后 OutputPass 实测执行 ACES 并通过九档浮点 FBO 验证，1300 颗主带实例与柯伊伯带运动有效；环为 MeshBasic 无投影、大气为边缘光。唯一月球因同 XYZ 组混用 Rz/Ry 形成恒 Y=0.2419 偏置水平圆，计无效并触发月球锚点扣分。哈雷实测逆行有效，但 360 等 M 折线近近日点偏离 4.319 场景单位（pathFit 0.5）；自转方向与反射公转不一致、哈雷近日点早 30.7 天且尾迹为历史轨迹而非反太阳尾，合并计 data 3.5。拖拽、聚焦与位移跟随有效；minDistance=0.6 可穿入地球(1.0)与太阳(6.5)；暂停冻结物理运动（装饰云层漂移不扣），双击返回全景仅复位镜头。",
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223"
 },
     'LongCat2.0': {
       "reference": false,
@@ -11870,13 +10941,8 @@
       "hasEarthMoon": true,
       "earthMoonValid": true,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "parent": "earth",
-          "quality": 0.5,
-          "reason": "L285–295：screen-space二维月球圆圈，随模拟time移动，但无真实倾角/根数；按示意实现部分分。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":0.5,"reason":"L285–295：屏幕空间二维月球圆圈，随模拟 time 绕地球运动，但无三维倾角/根数；按 Canvas2D 示意实现计 0.5 质量。","sourceLines":"L285-295","reviewedAt":"2026-12-23"}
+    ],
       "halley": false,
       "otherComets": 3,
       "correctness": {
@@ -11893,19 +10959,13 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "原生Canvas2D提供八行星和约略周期比的二维圆轨道示意，没有开普勒变速、节点或历元；轨道绘制把zoom乘了两次，非默认缩放时不贴合实体。土星环、静态小行星带和行星渐变辉光为部分实现，无真正Bloom/ACES。月球是二维示意，计0.5质量。三颗有独立移动彗核和尾巴的示意彗星可辨认，没有哈雷；尾巴朝向太阳、光照固定屏幕方向，数据部分分。拖拽平移和缩放有效，双击只加选中圈，未聚焦或跟随镜头。速度0可暂停，复位只平移/缩放。无需浮点附件，MSAA不适用。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "原生离线 Canvas2D 提供八行星和约略周期比的二维圆轨道示意，初始相位随机且按帧推进，无开普勒变速、定向或真实历元（精度原生不支持）。轨道线绘制在 L365 与 L215 把 zoom 乘了两次，非默认缩放时脱离行星（pathFit 0.5）。土星环、静态小行星带（实测角度不随帧更新）和行星径向辉光为部分实现，无 Bloom/ACES。地球月球为二维示意，计 0.5 质量；三颗独立移动彗星计 otherComets=3，无哈雷，彗尾指向太阳且行星明暗固定屏幕方向，计 data 3。拖拽平移与滚轮/滑杆缩放有效，双击仅画虚线选中圈不移动镜头（无聚焦/跟随）；速度归零暂停天体，复位仅恢复平移与缩放。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'Mimo_2_5_Pro_high-1': {
       "reference": false,
-      "featureMap": {
-        "rings": 0.4,
-        "belt": 1,
-        "bloom": 0,
-        "aces": 1,
-        "atmo": 0.4
-      },
+      "featureMap": {"rings":0.4,"belt":1,"bloom":0,"aces":0.4,"atmo":0.4},
       "orbitModel": {
         "geometry": 0.5,
         "kepler": 0,
@@ -11921,20 +10981,11 @@
       "hasEarthMoon": true,
       "earthMoonValid": false,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "parent": "earth",
-          "quality": 0,
-          "reason": "L451–452/L737–745：月球全球XZ圆轨道且继承planetGroup自转，无5.145°倾角/节点。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":0,"actualInclinationDeg":0,"expectedInclinationDeg":5.145,"reason":"L451–452/L737–745：月球挂在旋转中的 planetGroup 下且固定局部 XZ 平面（实测 worldPos.y=0），继承父组自转且无 5.145° 倾角/节点，计无效。","sourceLines":"L451-452, L737-745","reviewedAt":"2026-12-23"}
+    ],
       "halley": false,
       "otherComets": 0,
-      "correctness": {
-        "runtime": 5,
-        "data": 3.5,
-        "integrity": 5
-      },
+      "correctness": {"runtime":5,"data":3.5,"integrity":4.5},
       "visualBase": null,
       "interaction": {
         "drag": 1,
@@ -11944,9 +10995,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "八行星沿匹配的示意圆轨道按近似周期比运动，无开普勒求解、轨道方向或历元。Shader运动带有效，土星/天王星环无物理投影；直接ACES有效，没有后期Bloom，地球只有边缘辉光大气。唯一月球无独立倾角/节点并继承父组自转，计无效。所有行星使用相同自转速度且金星倾角错误，数据部分分。拖拽旋转、平移与缩放存在，最小距离20安全；没有聚焦跟随，暂停只锁行星运动，带/太阳仍动，复位只镜头。直接渲染无需浮点颜色附件，画布MSAA有效。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "Three.js r128 联网直绘模型，八行星沿匹配圆轨道按近似周期比运动，随机初角、无开普勒求解/定向/历元（精度原生不支持）。着色器驱动 2000 颗小行星带有效，土/天王星环无投影，无后期 Bloom，地球仅边缘辉光大气。本轮按 V4.1 实际编译片元主函数复核：MeshStandard 行星/环与轨道线调用 ACES 并通过九档 FBO 验证，但太阳（HDR 高亮分支）、日冕、辉光、大气、星空与小行星带六个自定义 ShaderMaterial 的 main() 均未调用 toneMapping()，主要高亮分支绕开映射，故 aces 由 1 修正为 0.4。唯一月球继承父组自转且固定 XZ 平面，计无效。全部行星共用统一自转速度且金星倾角 2.64 rad 有误（data 3.5）；“名称”按钮仅翻转未读取变量且 #planet-label 恒隐，createPlanetTexture 传入中文名使地球/木星/火星程序纹理分支全部不可达，故 integrity 由 5 修正为 4.5。拖拽旋转、平移与安全缩放（min 20 > 太阳 8）有效，无聚焦跟随；暂停仅停行星与月球而太阳/小行星带仍动，复位仅镜头。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'MiniMax_M3_thinking-1': {
       "reference": false,
@@ -11972,13 +11023,8 @@
       "hasEarthMoon": true,
       "earthMoonValid": false,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "parent": "earth",
-          "quality": 0,
-          "reason": "L1392–1398：Moon缺2π导致周期约171.5日，固定XZ无5.145°/节点；不在data重复扣。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":0,"actualInclinationDeg":0,"expectedInclinationDeg":5.145,"reason":"L1392–1398：Moon 相角 state.simDays/27.3 缺 2π 导致周期约 171.5 日，且固定在与地球同 y 的平面，无 5.145° 倾角/节点，计无效。","sourceLines":"L1392-1398","reviewedAt":"2026-12-23"}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -11987,18 +11033,13 @@
         "integrity": 5
       },
       "visualBase": null,
-      "interaction": {
-        "drag": 1,
-        "zoom": 1,
-        "focus": 0.5,
-        "follow": 0.5,
-        "pauseReset": 0.5
-      },
+      "interaction": {"drag":1,"zoom":0.5,"focus":0.5,"follow":0.5,"pauseReset":0.5},
       "fatal": "L2",
-      "note": "八行星有焦点椭圆、Newton开普勒求解和近似偏心率/周期，但节点/相位随机，实体变换把面内分量赋到竖轴，轨道线却仍在另一平面，路径不吻合。环无真实投影、无主小行星带；Bloom/OutputPass ACES有效，大气为rim。唯一月球周期缺2π且参考面错误，计无效。自转为任意视觉速率，数据部分分。目标跟踪只改target；缩放最小1.5大于实体，安全。正常滑杆0.5会由0×Infinity产生NaN并污染模拟时间和实体，实跑确认L2；fatal仅标识且应显示T4，不封顶。暂停仍自转，reset不修复NaN速度。半浮点后期无回退/场景MSAA。 低速输入污染只在runtime3扣一次；有限输入下开普勒数值稳定仍1，不另扣同一故障。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015",
-      "fatalReason": "正常将速度滑杆设为0.5会永久污染速度/时间/实体为NaN；复位不修复速度。"
+      "note": "Three.js r160 联网版，八行星有焦点椭圆、Newton 开普勒与近似偏心率/周期，但初相/升交点/近日点幅角均随机且无真实历元（精度原生不支持）。实体把面内 y1*cos(i) 错赋到竖轴 Y 并叠加 5*a^0.48 缩放，而轨道线未缩放且位于另一平面，路径完全脱节（pathFit 0）。无小行星带，土星环无投影，大气为 rim；Bloom/Vignette 后 OutputPass 实测执行 ACES 并通过九档 FBO 验证。月球周期缺 2π 且参考面错误，计无效；行星自转为任意视觉速率（data 4）。实跑复现 L2 致命故障：常规将速度滑杆调至 0.5（0<v<1）时 0×Infinity 产生 NaN，永久污染速度、时间与全部行星/月球坐标且 Reset 无法修复（仅在 runtime 3 扣一次，有限输入下求解稳定仍 1）。新增实测发现 controls.minDistance=1.5 小于太阳半径 1.8，滚轮拉近可穿入太阳内部，zoom 由 1 修正为 0.5；聚焦/跟随仅改 target 不移相机，暂停仍继续自转。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223",
+      "fatalReason": "正常将速度滑杆设为0.5会永久污染速度/时间/实体为NaN；复位不修复速度。",
+    "fatalReasonEn": "Setting the ordinary speed slider to 0.5 (any 0 < v < 1) produces 0 * Infinity = NaN, permanently poisoning simulation speed, time, and all body positions; Reset does not repair the NaN speed."
     },
     'Opus5Ultra-WebGL2': {
       reference: true,
@@ -12033,55 +11074,15 @@
       "hasEarthMoon": true,
       "earthMoonValid": false,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "parent": "earth",
-          "quality": 0,
-          "reason": "L23232–23242/L23313–23323/L23545–23546：随机全球黄道倾角±14.3°；旋转Y方向相对反射后的行星轨道反向，速度0.6/period还缺2π，不合格。"
-        },
-        {
-          "id": "phobos",
-          "parent": "mars",
-          "quality": 0,
-          "reason": "L23232–23242/L23313–23323/L23545–23546：随机全球黄道倾角±14.3°；旋转Y方向相对反射后的行星轨道反向，速度0.6/period还缺2π，不合格。"
-        },
-        {
-          "id": "deimos",
-          "parent": "mars",
-          "quality": 0,
-          "reason": "L23232–23242/L23313–23323/L23545–23546：随机全球黄道倾角±14.3°；旋转Y方向相对反射后的行星轨道反向，速度0.6/period还缺2π，不合格。"
-        },
-        {
-          "id": "io",
-          "parent": "jupiter",
-          "quality": 0,
-          "reason": "L23232–23242/L23313–23323/L23545–23546：随机全球黄道倾角±14.3°；旋转Y方向相对反射后的行星轨道反向，速度0.6/period还缺2π，不合格。"
-        },
-        {
-          "id": "europa",
-          "parent": "jupiter",
-          "quality": 0,
-          "reason": "L23232–23242/L23313–23323/L23545–23546：随机全球黄道倾角±14.3°；旋转Y方向相对反射后的行星轨道反向，速度0.6/period还缺2π，不合格。"
-        },
-        {
-          "id": "ganymede",
-          "parent": "jupiter",
-          "quality": 0,
-          "reason": "L23232–23242/L23313–23323/L23545–23546：随机全球黄道倾角±14.3°；旋转Y方向相对反射后的行星轨道反向，速度0.6/period还缺2π，不合格。"
-        },
-        {
-          "id": "callisto",
-          "parent": "jupiter",
-          "quality": 0,
-          "reason": "L23232–23242/L23313–23323/L23545–23546：随机全球黄道倾角±14.3°；旋转Y方向相对反射后的行星轨道反向，速度0.6/period还缺2π，不合格。"
-        },
-        {
-          "id": "titan",
-          "parent": "saturn",
-          "quality": 0,
-          "reason": "L23232–23242/L23313–23323/L23545–23546：随机全球黄道倾角±14.3°；旋转Y方向相对反射后的行星轨道反向，速度0.6/period还缺2π，不合格。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":0,"reason":"L23232–23242/L23313–23323/L23545–23546：随机黄道倾角（实测 -3.46°），正 Y 旋转在 (X,Z,Y) 反射系中相对行星公转反向，角速度 0.6/period 缺 2π，计无效。","sourceLines":"L23232-23242, L23313-23323, L23545-23546","reviewedAt":"2026-12-23"},
+      {"id":"phobos","parent":"mars","quality":0,"reason":"L23232–23242/L23313–23323/L23545–23546：随机黄道倾角（实测 -5.40°），反射系公转反向且角速度 0.6/period 缺 2π，计无效。","sourceLines":"L23232-23242, L23313-23323, L23545-23546","reviewedAt":"2026-12-23"},
+      {"id":"deimos","parent":"mars","quality":0,"reason":"L23232–23242/L23313–23323/L23545–23546：随机黄道倾角（实测 -5.94°），反射系公转反向且角速度 0.6/period 缺 2π，计无效。","sourceLines":"L23232-23242, L23313-23323, L23545-23546","reviewedAt":"2026-12-23"},
+      {"id":"io","parent":"jupiter","quality":0,"reason":"L23232–23242/L23313–23323/L23545–23546：随机黄道倾角（实测 +12.77°），反射系公转反向且角速度 0.6/period 缺 2π，计无效。","sourceLines":"L23232-23242, L23313-23323, L23545-23546","reviewedAt":"2026-12-23"},
+      {"id":"europa","parent":"jupiter","quality":0,"reason":"L23232–23242/L23313–23323/L23545–23546：随机黄道倾角（实测 -3.15°），反射系公转反向且角速度 0.6/period 缺 2π，计无效。","sourceLines":"L23232-23242, L23313-23323, L23545-23546","reviewedAt":"2026-12-23"},
+      {"id":"ganymede","parent":"jupiter","quality":0,"reason":"L23232–23242/L23313–23323/L23545–23546：随机黄道倾角（实测 -12.41°），反射系公转反向且角速度 0.6/period 缺 2π，计无效。","sourceLines":"L23232-23242, L23313-23323, L23545-23546","reviewedAt":"2026-12-23"},
+      {"id":"callisto","parent":"jupiter","quality":0,"reason":"L23232–23242/L23313–23323/L23545–23546：随机黄道倾角（实测 +10.89°），反射系公转反向且角速度 0.6/period 缺 2π，计无效。","sourceLines":"L23232-23242, L23313-23323, L23545-23546","reviewedAt":"2026-12-23"},
+      {"id":"titan","parent":"saturn","quality":0,"reason":"L23232–23242/L23313–23323/L23545–23546：随机黄道倾角（实测 +12.82°），反射系公转反向且角速度 0.6/period 缺 2π，计无效。","sourceLines":"L23232-23242, L23313-23323, L23545-23546","reviewedAt":"2026-12-23"}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -12098,9 +11099,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "打包Three.js使用焦点椭圆、Newton开普勒、真实角根数与J2000平均经度减近心点经度，实体/路径同源；半长轴是任意显示距离，没有保留真实距离比例，根数部分分。八颗卫星使用随机黄道倾角，方向相对行星公转反向且周期缺2π，全部无效，不在data重复扣。土星/天王星环无真实阴影；运动带、Bloom/OutputPass ACES有效，大气为Fresnel。坐标x,z,y反射后未对应修正自转，金星/天王星又负速双翻，数据部分分。拖拽安全缩放、聚焦与位移跟随有效。暂停锁行星和卫星，但太阳/云层仍动，复位镜头而非初始日期。半浮点后期无回退、无场景MSAA。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "离线打包 Three.js r160，使用焦点椭圆、7 步 Newton 开普勒、真实 J2000 角根数与 M=L0−ϖ，实体/轨道线同源；但半长轴写死为压缩显示距离 a=17..152（无 AU 比例，elements 0.5）。以地球 a=32=1 AU 统一尺度测 29 时刻 DE442s：八行星纯角位置误差均 <0.37°（地球三维误差 0.0478%），但压缩半径致最大相对误差 E=84.25%（海王星，留出 84.24%、回跳差 0），精度增分为 0。八颗卫星均随机黄道倾角 ±14.3°、反射系内反向公转且角速度 0.6/period 缺 2π，全部无效（不复扣 data）。土/天王星环无阴影；2600 颗主带与柯伊伯带运动、Bloom 后 OutputPass 实测 ACES（通过九档 FBO 验证）有效，大气为 Fresnel 辉光。(X,Z,Y) 反射系未修正自转手性且金/天王星倾角与负自转双翻（data 3.5）。拖拽、安全缩放（min 8 > 太阳 7.2）、聚焦与位移跟随有效；暂停锁行星/卫星/带而太阳与云层仍动，复位仅恢复镜头。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'Qwen3.7Max': {
       "reference": false,
@@ -12126,13 +11127,8 @@
       "hasEarthMoon": true,
       "earthMoonValid": false,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "parent": "earth",
-          "quality": 0,
-          "reason": "L771–778：Moon始终全球XZ平面，无5.145°倾角/节点；周期存在但参考面不合格。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":0,"actualInclinationDeg":0,"expectedInclinationDeg":5.145,"reason":"L771–778：Moon 始终在地球局部 XZ 平面（y=0），无 5.145° 倾角与节点；有 27.3 日周期但参考面不合格，计无效。","sourceLines":"L771-778","reviewedAt":"2026-12-23"}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -12149,9 +11145,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "八行星使用焦点椭圆和Newton开普勒求解、近似偏心率与周期，路径同源；缺少轨道倾角/节点/近心点方向且相位随机，无历元。运动带和Bloom有效；Composer没有OutputPass，ACES部分有效。土星环无真实环影，大气只是Fresnel壳。唯一月球固定黄道0°，计无效。金星和天王星轴倾与负自转重复翻转，数据部分分。拖拽缩放安全，没有聚焦跟随；暂停公转/月球但行星自转继续，无复位。半浮点后期无回退，场景无MSAA。 实际Bloom输出先用MeshBasicMaterial对base执行ACES，再叠加未经统一映射的Bloom，故ACES为0.4部分分。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "Three.js r160 联网版，八行星使用焦点椭圆与 8 步 Newton 开普勒求解、近似偏心率与周期，路径同源；半长轴为压缩显示距离 dist=18..185（elements 0.5），缺少倾角/节点/近心点方向，初相随机且仅从 0 年起算（精度原生不支持）。3000 颗着色器小行星带与 Bloom 有效；实测编译着色器确认 EffectComposer 仅含 RenderPass+UnrealBloomPass（缺 OutputPass），MeshBasic 基础画面执行 ACES（曝光 1.0 通过九档 FBO 验证），但末尾加法 CopyShader 叠加未映射 Bloom，故 aces 为 0.4。土星环无投影、大气为地球 Fresnel 壳。唯一月球固定黄道 0°，计无效；金星与天王星大倾角叠负自转双翻（data 3.5）。拖拽与安全缩放（min 10 > 太阳 7）有效，无聚焦跟随；暂停冻结公转/月球/小行星带但行星与太阳自转继续，无复位。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'Qwen3.8MaxV2': {
       "reference": false,
@@ -12177,13 +11173,8 @@
       "hasEarthMoon": true,
       "earthMoonValid": true,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "parent": "earth",
-          "quality": 0.5,
-          "reason": "L347–360：Moon直接在屏幕坐标画椭圆，为2D示意，周期任意，无真实三维参考面；部分质量。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":0.5,"reason":"L347–360：屏幕空间二维椭圆月球，周期任意且无三维倾角参考面；按 Canvas2D 示意实现计 0.5 质量。","sourceLines":"L347-360","reviewedAt":"2026-12-23"}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -12200,9 +11191,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "原生Canvas2D投影八行星，近似周期/偏心率/倾角存在，但r=a(1−e cos角)不是焦点椭圆，也无开普勒变速、节点或历元。实体与所绘同源路径吻合。运动小行星带有效；环和渐变大气为部分实现，无Bloom/ACES。月球为屏幕空间示意，质量0.5；无彗星。公开基础行星数据近似正确，不重复从轨道简化扣数据分。水平拖拽与缩放有效，垂直拖拽倾角每帧被滑杆覆盖，因此拖拽部分分。没有聚焦跟随，速度0停天体但太阳动画仍继续，无复位。无浮点/MSAA要求。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "原生离线 Canvas2D 透视投影八行星，具备近似周期、偏心率与倾角，但 r=orbit*(1−ecc*cos θ) 为蚶线而非焦点椭圆，匀速推进无开普勒求解、升交点或真实历元，且像素半径 orbit=58..560（精度原生不支持）。实体与轨道线共用公式精确贴合（pathFit 1）。600 颗主带与 300 颗柯伊伯带运动有效；环与渐变光晕为部分实现，无 Bloom/ACES。月球为二维屏幕示意，计 0.5 质量；无彗星。悬停基础数据与朝向太阳明暗无误（data 5）。实测水平拖拽改 camRotY 有效，但垂直拖拽倾角每帧被 #tilt 滑杆覆盖回 0.6109 rad（drag 0.5）；滚轮/滑杆缩放同步有效，无聚焦跟随；速度归零冻结天体与小行星带而太阳动画按 timestamp 继续，无复位。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'Qwen3.8Max-inQoder': {
       "reference": false,
@@ -12228,13 +11219,8 @@
       "hasEarthMoon": true,
       "earthMoonValid": false,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "parent": "earth",
-          "quality": 0,
-          "reason": "L508–515：3D Moon固定XZ平面，缺5.145°倾角/节点，12rad每模拟年也不是27.3日周期。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":0,"actualInclinationDeg":0,"expectedInclinationDeg":5.145,"reason":"L508–516：3D Moon 固定地球局部 XZ 平面（y=0），缺 5.145° 倾角/节点，且 moonAngle=time*12（约 191 日周期而非 27.3 日），计无效。","sourceLines":"L508-516","reviewedAt":"2026-12-23"}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -12251,9 +11237,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "八行星保留近似真实半长轴比例、偏心率和周期，六次迭代开普勒方程，焦点椭圆与实体同源；没有轨道方向，全部在模拟0时近日点，没有真实历元。运动带/Bloom有效，r160 Composer缺OutputPass，ACES部分有效；环无物理投影，大气为rim。Moon平面与周期均不符，计无效。行星统一自转速度且未实现所述天王星倾斜，数据部分分。点击仅显示资料，不移动镜头；拖拽/安全缩放有效，无跟随，归零速度仍自转，未实现复位。半浮点后期无降级、场景无MSAA。 实际Bloom输出先用MeshBasicMaterial对base执行ACES，再叠加未经统一映射的Bloom，故ACES为0.4部分分。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "Three.js r160 联网版，八行星按线性 AU 比例（dist=0.39..30.06 × AU=30）、近似偏心率与周期做 6 步不动点开普勒迭代，焦点椭圆与实体同源；无倾角/节点/近心点方向，且全部从模拟 0 时近日点起步、无真实历元（精度原生不支持）。3000 颗旋转小行星带与 Bloom 有效；实测编译着色器确认 EffectComposer 仅含 RenderPass+UnrealBloomPass（缺 OutputPass），基础 MeshBasic 执行 ACES（曝光 1.2 通过九档 FBO 验证），但末尾加法 CopyShader 未映射 Bloom，故 aces 为 0.4。土/天王星环无阴影，地球大气为 rim。唯一月球平面与周期均错，计无效；所有行星统一自转速率且未实现简介所述天王星 98° 倾角（data 3.5）。拖拽与安全缩放（min 20 > 太阳 12）有效，点击仅弹信息卡不移动镜头（无聚焦/跟随）；速度归零冻结公转/月球/带但行星与太阳自转继续，无复位。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'Qwen3.8MaxV1-inQoder': {
       "reference": false,
@@ -12264,13 +11250,7 @@
         "aces": 0,
         "atmo": 0.4
       },
-      "orbitModel": {
-        "geometry": 1,
-        "kepler": 1,
-        "elements": 0.5,
-        "orientation": 0,
-        "epoch": 0
-      },
+      "orbitModel": {"geometry":1,"kepler":1,"elements":1,"orientation":0,"epoch":0},
       "orbitRuntime": {
         "pathFit": 1,
         "stability": 1
@@ -12279,13 +11259,8 @@
       "hasEarthMoon": true,
       "earthMoonValid": true,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "parent": "earth",
-          "quality": 0.5,
-          "reason": "L321–335：直接屏幕坐标绘制Moon，为部分二维示意；角速t*13缺少真实27.3日期间关系。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":0.5,"reason":"L321–335：直接屏幕坐标绘制二维 Moon 椭圆，角速 t*13 缺准确 27.3 日比例与三维参考面；按 Canvas2D 示意实现计 0.5 质量。","sourceLines":"L321-335","reviewedAt":"2026-12-23"}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -12302,9 +11277,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "原生二维Canvas使用焦点椭圆与五次开普勒迭代、近似半长轴和周期，但忽略倾角/节点且全部初始近日点，无历元。路径吻合、运动带有效，土星/天王星环与大气渐变为部分实现，无真正Bloom/ACES。月球屏幕圆圈为0.5质量，无彗星。光照始终朝屏幕左上角，数据部分分；不重复从轨道简化扣数据。拖拽平移/缩放有效，hover资料不是镜头聚焦或跟随。速度0可暂停，无复位。无需浮点颜色附件，MSAA不适用。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "原生离线 Canvas2D 使用焦点椭圆与 5 步不动点开普勒迭代，半长轴采用线性 AU 比例，轨道元素包含近似周期与偏心率，因此元素项计满（未使用的 inclination 与缺失节点/历元已分别在 orientation 0 与 epoch 0 扣分，不重复扣；精度原生不支持）。解析椭圆路径与实体吻合，600 颗小行星带运动有效；土/天王星环与径向光晕为部分实现，无 Bloom/ACES。屏幕空间二维月球计 0.5 质量，无彗星。行星光照固定朝向屏幕左上角，计 data 4。拖拽平移与平滑缩放有效，悬停信息卡非聚焦跟随；速度归零完全冻结模拟时间，无复位。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'Qwen3.8Max(Max)V1': {
   "reference": false,
@@ -12345,18 +11320,12 @@
     "follow": 1,
     "pauseReset": 0.5
   },
-  "note": "完整Canvas2D最终app重读后维持分项：真偏心率/周期配七次Newton推进椭圆，半长轴/方向/初相自定义且未绑定真实历元，分别仅扣轨道根数、定向和历元。解析ctx.ellipse与实体同焦点旋转精确贴合，520运动小行星成立。Moon是27.3日屏幕椭圆示意，半质量保留；e.86自定义平面“哈雷”不计，不转其他彗星。环前后半圆与径向辉光只部分，未有Bloom/ACES。2D平移、平滑缩放和聚焦持续跟随可用，drag部分；zoom不按3D穿球规则误扣。暂停冻结轨道/月球，太阳图案属装饰；缺完整A复位保留.5。视觉和Canvas选择均不扣。",
+  "note": "原生离线 Canvas2D，真实偏心率/周期配 7 步 Newton 推进焦点椭圆，但半长轴为自定义像素半径 a=72..498、近日点角与初相自定义且日历仅自 2026-01-01 单向正向推进（elements 0.5、orientation 0、epoch 0；精度原生不支持）。解析 ctx.ellipse 与实体同焦点旋转精确贴合，520 颗运动小行星有效。月球为 27.3 日屏幕椭圆示意，保留 0.5 质量；e=0.86 自定义平面顺行“哈雷”不计哈雷且不转计其他彗星。土星前后半圆环与径向光晕为部分实现，无 Bloom/ACES。向日明暗与反太阳彗尾数据无误（data 5）。2D 平移（沿用 2026-10-17 口径计 drag 0.5）、光标锚定平滑缩放、按钮/点击聚焦与持续跟随实测有效；暂停冻结公转/月球/小行星带/彗星（太阳纹理属装饰），缺复位按钮保留 pauseReset 0.5。",
   "moonEvidence": [
-    {
-      "id": "Moon",
-      "quality": 0.5,
-      "reason": "429–436:period27.3-day screen-spaceellipseindependentof3Dreferenceplane,partial2Dillustration.",
-      "sourceLines": "L429–436Moon27.3day projectedellipse.92aspect, correctparent/periodillustrative.5.",
-      "reviewedAt": "2026-10-17"
-    }
-  ],
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017"
+      {"id":"Moon","parent":"earth","quality":0.5,"reason":"L429–436：27.3 日周期屏幕空间二维椭圆（扁率 0.92），母星与周期示意正确、独立于三维参考面，计 0.5 质量。","sourceLines":"L429-436","reviewedAt":"2026-12-23"}
+    ],
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223"
 },
     'Qwen3.8Max(Max)V2': {
   "reference": false,
@@ -12369,13 +11338,7 @@
   "otherComets": 0,
   "visualBase": null,
   "fatal": null,
-  "featureMap": {
-    "rings": 0.4,
-    "belt": 1,
-    "bloom": 1,
-    "aces": 0,
-    "atmo": 0
-  },
+  "featureMap": {"rings":0.4,"belt":1,"bloom":1,"aces":0.4,"atmo":0},
   "orbitModel": {
     "geometry": 1,
     "kepler": 1,
@@ -12397,18 +11360,12 @@
     "follow": 1,
     "pauseReset": 0.5
   },
-  "note": "完整实际Three.js调用链与最后绑定复核后维持分项：真e/P/i的椭圆成立，但a/ω/初相自定义，无真实历元，行星线/实体同父组同变换。Moon固定黄道XZ缺5.145与节点仍0；自定义e.86/i9°“哈雷”仍0不转其他彗星。环MeshBasic无阴影、无大气；实际UnrealBloomPass成立，后期最终无OutputPass/ACES合成，renderer设置未应用到最终后期，ACES0。自转速度约慢10.47倍、Venus2.6rad误轴，data4.5；普通自转方向相对反射世界也不一致，聚合数据扣分不触及Moon。globalmin12可入Sun30/Jup19；Sun实体按walltime自转，暂停仍转，本来pauseReset.5重证，A缺完整复位不重复扣。跟随精确平移当前位置，拖拽/聚焦有效。",
+  "note": "联网Three r160实测复核：真e/P/i焦点椭圆与7步Newton开普勒求解成立（最大残差4.4e-16），线体同组同变换；但a/rot/phase均为自定义视觉值且无真实历元与AU单位，无法映射至2000–2047实测精度（precision不支持）。月球固锁地球组XZ零倾角无节点（无效扣锚点），自定义e=0.86/i=9°顺行“哈雷”不计且不转其他彗星。环MeshBasic无阴影、无大气、900点动态小行星带和UnrealBloomPass有效；按V4.1着色器实测，r160末尾UnrealBloomPass无OutputPass，其内置MeshBasic底图直绘屏幕已执行ACESFilmic（9阶浮点验证通过），但叠加Bloom绕开映射，色调映射由旧0改为部分0.4。自转慢约10.47倍、金星2.6rad误轴计data 4.5；缩放minDistance=12可入太阳30与木星19；暂停时太阳网格仍按墙钟自转且无复位；拖拽/聚焦/精确跟随正常。无25项扩展能力。",
   "moonEvidence": [
-    {
-      "id": "Moon",
-      "quality": 0,
-      "reason": "407–411/558–560:coplanarXZorbitwithno5.145°inclinationorMoonnode; cannotvalidaterealMoonplane.",
-      "sourceLines": "L407–411MoonoutsideEarthsysbutfixedparentEarthinc0XZ; L558–560flatcircle no5.145/node.0.",
-      "reviewedAt": "2026-10-17"
-    }
-  ],
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017"
+      {"id":"Moon","parent":"Earth","quality":0,"reason":"L362–366, L500–504: coplanar XZ circle around Earth at y=0 with 0° inclination and no 5.145° inclination or lunar node."}
+    ],
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223"
 },
     'Qwen3.8Max(Max)V3': {
   "reference": false,
@@ -12449,18 +11406,12 @@
     "follow": 1,
     "pauseReset": 0.5
   },
-  "note": "完整最终原生WebGL2调用链复核后维持分项：真e/P与简化i椭圆同源，a/ω/初相自定义、无真实历元，根数/定向部分和历元0；运动带、实际提亮/双向模糊/ACES合成成立。Moon固定全球XZ无5.145仍0，自定义e.86/i9°“哈雷”仍0不转其他彗星。环无双向投影、大气是表面Fresnel部分。自转Earth.6rad/日约慢10.47倍、Venus2.6rad误轴，data4.5保留且不在Moon/轨道复扣。球网格绕序虽向内但全流程从未启用CULL，不据关键词扣完整性。相机持续按当前体位移跟随，globalmin40>Sun30/Jup19安全，拖拽/拾取/聚焦可用；暂停冻结物理相位，A无完整复位仍.5。RGBA8后期无浮点需求，最终scene没有MSAA。",
+  "note": "纯自包含原生WebGL2实测复核维持基础分：真e/P/i焦点椭圆与7步Newton开普勒求解同源，但a/rot/phase自定义且无AU尺度函数与真实历元，无法映射2000–2047实测精度（precision不支持）。月球固锁全球XZ零倾角无节点（无效扣锚点），自定义e=0.86/i=9°顺行“哈雷”不计且不转其他彗星。环无双向阴影、大气为表面Fresnel部分；1000点GPU小行星带、提亮/双向高斯模糊Bloom及后处理全屏ACES合成有效（9阶WebGL2浮点测试通过）。自转慢约10.47倍、金星2.6rad误轴计data 4.5；球体未开启CULL_FACE不扣完整性。拖拽/聚焦/精确跟随有效，缩放下限实测钳至40>太阳30/木星19安全，暂停冻结物理相位但缺复位计0.5。无25项扩展能力。",
   "moonEvidence": [
-    {
-      "id": "Moon",
-      "quality": 0,
-      "reason": "644–645:fixedglobalXZcirclewithnoMooninclination/node.",
-      "sourceLines": "L644–645worldXZcircle27.3day; no5.145inclination/node. quality0.",
-      "reviewedAt": "2026-10-17"
-    }
-  ],
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017"
+      {"id":"Moon","parent":"Earth","quality":0,"reason":"L644–645: fixed global-XZ circle around Earth at e[1] with 0° inclination and no 5.145° inclination or lunar node."}
+    ],
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223"
 },
     'Sonnet5Ultra': {
       "reference": false,
@@ -12486,43 +11437,13 @@
       "hasEarthMoon": true,
       "earthMoonValid": true,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "parent": "earth",
-          "quality": 1,
-          "reason": "L2870/L3199–3202：Moon独立黄道参考、5.145°、正确27.3217日Kepler位置。"
-        },
-        {
-          "id": "io",
-          "parent": "jupiter",
-          "quality": 1,
-          "reason": "L2872/L3199–3202：规则卫星继承母星独立赤道倾角、正周期，与正确右手x,z,−y公转方向一致；基础理想化有效。"
-        },
-        {
-          "id": "europa",
-          "parent": "jupiter",
-          "quality": 1,
-          "reason": "L2872/L3199–3202：规则卫星继承母星独立赤道倾角、正周期，与正确右手x,z,−y公转方向一致；基础理想化有效。"
-        },
-        {
-          "id": "ganymede",
-          "parent": "jupiter",
-          "quality": 1,
-          "reason": "L2872/L3199–3202：规则卫星继承母星独立赤道倾角、正周期，与正确右手x,z,−y公转方向一致；基础理想化有效。"
-        },
-        {
-          "id": "callisto",
-          "parent": "jupiter",
-          "quality": 1,
-          "reason": "L2872/L3199–3202：规则卫星继承母星独立赤道倾角、正周期，与正确右手x,z,−y公转方向一致；基础理想化有效。"
-        },
-        {
-          "id": "titan",
-          "parent": "saturn",
-          "quality": 1,
-          "reason": "L2872/L3199–3202：规则卫星继承母星独立赤道倾角、正周期，与正确右手x,z,−y公转方向一致；基础理想化有效。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":1,"reason":"L2870/L3199–3202: independent ecliptic moonFrame (not inheriting Earth tilt), i=5.145°, P=27.3217d Kepler motion in proper right-handed (x,z,-y)."},
+      {"id":"io","parent":"jupiter","quality":1,"reason":"L2872/L3199–3202: regular satellite in Jupiter equatorial tiltGroup with prograde period 1.769d and proper right-handed (x,z,-y) direction."},
+      {"id":"europa","parent":"jupiter","quality":1,"reason":"L2872/L3199–3202: regular satellite in Jupiter equatorial tiltGroup with prograde period 3.551d and proper right-handed (x,z,-y) direction."},
+      {"id":"ganymede","parent":"jupiter","quality":1,"reason":"L2872/L3199–3202: regular satellite in Jupiter equatorial tiltGroup with prograde period 7.155d and proper right-handed (x,z,-y) direction."},
+      {"id":"callisto","parent":"jupiter","quality":1,"reason":"L2872/L3199–3202: regular satellite in Jupiter equatorial tiltGroup with prograde period 16.690d and proper right-handed (x,z,-y) direction."},
+      {"id":"titan","parent":"saturn","quality":1,"reason":"L2872/L3199–3202: regular satellite in Saturn equatorial tiltGroup with prograde period 15.945d and proper right-handed (x,z,-y) direction."}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -12539,9 +11460,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "打包r128 Three.js使用真实近似根数、J2000历元和Newton开普勒，三维位置/行星路径同源。六颗卫星分黄道Moon与母星赤道规则卫星，倾角、周期和方向均有效；但所绘卫星路径未应用倾角且z方向相反，路径部分分。环无真实投影、运动带和选择性Bloom有效，大气仅rim；所有天体自写ShaderMaterial和最终base+bloom合成都未调用toneMapping，ACES属性无效。金星/天王星/冥王星负转速叠加大于90°轴倾双翻，带shader把以日为单位的角速乘86400，数据部分分。聚焦有效，后续只target追踪；min2.2小于太阳约6.92，缩放部分分。暂停锁模拟运动，只有今日/视图复位，未完整恢复初态。LDR后期无浮点要求/场景MSAA。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "打包Three r128离线运行复核维持基础分：固定J2000根数与Newton开普勒求解，实测DE442s最大相对误差E=0.456%（精度+0.68，留出0.284%，回跳一致），行星路径同源；六颗卫星分独立黄道月球与母星赤道规则卫星均有效（M=6），但卫星轨道线遗漏倾角且Z向相反（pathFit 0.5）。无哈雷与其他彗星。环无阴影、运动小行星带与选择性Bloom有效、大气仅rim；实测编译着色器证实天体自写Shader与最终base+bloom合成均未调用toneMapping，ACES保持0。金星/天王星/冥王星大倾角叠加负自转双翻，小行星带把rad/day角速乘86400（data 3.5）。缩放minDistance=2.2可入太阳6.92、跟随仅target插值不平移相机、暂停锁运动但缺完整复位。V4.1能力：线性AU距离叠加真实比例尺精确1:1还原太阳/水星/金星/地球物理半径，4次历史内行星凌日视距角≤0.172°且对照1.628°通过，获内行星凌日1档。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
 
     /* 详细文档组 */
@@ -13717,12 +12638,8 @@
       "hasEarthMoon": true,
       "earthMoonValid": true,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "quality": 1,
-          "reason": "L821/945-962：独立地心椭圆5.14°、node125.1°、周期27.322天，未继承地球赤道。"
-        }
-      ],
+      {"id":"moon","quality":1,"reason":"L821/945-962：独立地心椭圆，实测同步更新后 r×v 相对黄道倾角 5.140°、node 125.1°、arg 318.1°、周期 27.322 天，未继承地球赤道。"}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -13739,9 +12656,9 @@
         "pauseReset": 1
       },
       "fatal": null,
-      "note": "原生 WebGL2 的开普勒轨道、有效月球、小行星带和锁定跟随成立；距离为展示比例，初始相位未对应真实日期。环、辉光和大气为简化效果，未实现 ACES；选择不自动拉近，部分行星自转方向错误。复位恢复参考时间和镜头。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "原生 WebGL2 的开普勒轨道、有效月球、小行星带和锁定跟随成立；距离为展示比例，初始相位未对应真实日期。环、辉光和大气为简化效果，未实现色调映射；选择不自动拉近，部分行星自转方向错误。复位恢复参考时间和镜头。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'GPT5.6Luna(Max)V2': {
       "reference": false,
@@ -13767,12 +12684,8 @@
       "hasEarthMoon": true,
       "earthMoonValid": false,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "quality": 0,
-          "reason": "L805-808/836：月球固定全球XZ圆轨道，未实现5.145°倾角；Moon自转不同步。"
-        }
-      ],
+      {"id":"moon","quality":0,"reason":"L805-808/836：实测月球全周期 moonMaxAbsY===0，固定在全球 XZ 平面做圆轨道运动，未实现 5.145° 黄道倾角，且自转不同步。"}
+    ],
       "halley": false,
       "otherComets": 1,
       "correctness": {
@@ -13789,9 +12702,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "联网 Three.js 场景使用开普勒椭圆与 ACES，带、环和辉光可见；轨道节点与近日点方向由任意相位代替，月球未实现倾角。名为哈雷的参数不符，只有 Encke 的周期与偏心率可辨识为额外彗星；Hale–Bopp参数也失真。彗星轨道线多一次旋转，聚焦结束不持续跟随，重置只恢复镜头。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "联网 Three.js 场景使用开普勒椭圆与 ACES，带、环和精灵辉光可见；无日历历元映射，轨道节点与近日点方向由任意相位代替，月球未实现倾角。名为哈雷的参数不符，仅 Encke 可辨识为额外彗星，Hale–Bopp 参数失真。彗星轨道线多一次旋转，聚焦结束不持续跟随，重置只恢复镜头。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'GPT5.6LunaMax-TasksAssignedByOpus5': {
       "reference": false,
@@ -14459,13 +13372,7 @@
     },
     'Gemini3.6Flash(high)V0': {
       "reference": false,
-      "featureMap": {
-        "rings": 0.4,
-        "belt": 0,
-        "bloom": 1,
-        "aces": 1,
-        "atmo": 0
-      },
+      "featureMap": {"rings":0.4,"belt":0,"bloom":1,"aces":0.4,"atmo":0},
       "orbitModel": {
         "geometry": 0.5,
         "kepler": 0,
@@ -14481,13 +13388,8 @@
       "hasEarthMoon": true,
       "earthMoonValid": false,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "parent": "earth",
-          "quality": 0,
-          "reason": "L790–803/L865–866：3D Moon为XZ面任意2rad/s圆轨道，没有黄道倾角/节点及真实周期。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":0,"reason":"L790–803/L865–866：3D Moon为XZ面任意2rad/s圆轨道，没有黄道5.145°倾角/节点及真实周期。"}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -14504,9 +13406,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "实现为幻想太阳系：中央是晶体能源核，八行星名称/描述与速度均为艺术设定，数据真实性为零，但圆轨道和交互仍按真实功能计分。未实现真实轨道根数、开普勒变速、方向与历元。环为线框几何，轨道粒子流不算火木之间小行星带，能量网格不是大气。r128的Bloom及内建材质ACES有效；月球无倾角/节点和真实周期，计无效。聚焦运镜有效，跟随只调整target；最小缩放5小于中央核14，可进入实体。暂停不停止核心自转，复位仅镜头。LDR后期无需浮点附件，无场景MSAA。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "实现为幻想太阳系：中央是晶体能源核，八行星名称/描述与速度均为艺术设定，数据真实性为零且无日历历元与 AU 尺度（精度项不支持）；圆轨道和交互仍按实际功能计分。环为线框几何，轨道粒子流不算火木主带，能量网格不是大气。r128 实测着色器证明 ACES 仅在 RenderPass 内建材质生效，末尾 UnrealBloomPass 加法 CopyShader 未做色调映射，ACES 改判部分有效（0.4）。月球无倾角与真实周期计无效。聚焦运镜有效，跟随只改 target；最小缩放 5 小于核心 14；暂停不停止核心自转，复位仅镜头。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'Gemini3.6Flash-TasksAssignedByOpus5': {
       "reference": false,
@@ -14611,13 +13513,7 @@
     },
     'Gemini3.7Flash(high)V1': {
       "reference": false,
-      "featureMap": {
-        "rings": 0.4,
-        "belt": 1,
-        "bloom": 1,
-        "aces": 1,
-        "atmo": 0.4
-      },
+      "featureMap": {"rings":0.4,"belt":1,"bloom":1,"aces":0.4,"atmo":0.4},
       "orbitModel": {
         "geometry": 1,
         "kepler": 0,
@@ -14633,13 +13529,8 @@
       "hasEarthMoon": true,
       "earthMoonValid": false,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "parent": "earth",
-          "quality": 0,
-          "reason": "L1944–1969/L2314–2318：Moon为XZ黄道0°轨道，未实现5.145°倾角/节点，角速还不随模拟倍率。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":0,"reason":"L1944–1969/L2314–2318：Moon为XZ黄道0°轨道，未实现5.145°倾角/节点，且角速固定1.2rad/s不随模拟倍率变化。"}
+    ],
       "halley": false,
       "otherComets": 0,
       "correctness": {
@@ -14656,9 +13547,9 @@
         "pauseReset": 0.5
       },
       "fatal": null,
-      "note": "九行星有焦点椭圆和近似偏心率/周期、部分倾角，但直接匀速推进参数角，没有开普勒变速或真实历元。默认路径吻合，真实尺度开关只改实体轨道距离而不重建轨道线，pathFit部分分。环接收行星投影但未castShadow，单向环影为部分实现；运动带、r128 Bloom/内建材质ACES有效，大气为Fresnel壳。月球固定黄道0°、周期任意，计无效。自转和带运动不随模拟倍率，资料中所称真实尺度也不是实际比例，数据/完整性部分分。聚焦和位移跟随有效；min3小于太阳16，缩放部分分，暂停锁物理更新但无完整复位。LDR后期无需浮点附件/场景MSAA。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015"
+      "note": "九天体有焦点椭圆、近似偏心率/周期与部分倾角，但随机初相位且匀速推进参数角（轨道较日历快 10 倍），无开普勒变速与历元（精度项不支持）。真实尺度开关仅改实体距日（60→100）而不重建轨道线（冻结于 59.0），pathFit 部分分。环仅接收行星投影未 castShadow，为单向部分分；运动带、Bloom 有效，大气仅 Fresnel。r128 实测着色器证明自定义太阳着色器与末尾加法 UnrealBloomPass 均绕开 ACES，ACES 改判部分有效（0.4）。月球黄道 0° 任意周期无效；自转与带速忽略倍率、真实尺度名不副实，数据/完整性部分分；min3 小于太阳 16，暂停彻底但无复位按钮。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223"
     },
     'Gemini3.7Flash(high)V1-TasksAssignedByOpus5': {
       "reference": false,
@@ -16118,115 +15009,23 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "联网Three.js完整JPL形式世纪率与Kepler、同源轨道、动态双带、Bloom后OutputPass ACES有效。新核实Pluto升节点错写128.65786387，和110.30393684相差18.3539°，elements半分；坐标公式本身正确，不在定向/数据再扣此错。独立月球黄道5.145°轨道有效；其余11颗绕世界Y并含sin(.9θ)非闭合起伏，和本作黄道北Z及母星赤道不符，均无效。环仅行星投环影，大气为边缘壳光。全体行星轴Rz(tilt)·Y始终在黄道XY面、Venus2802小时错误及Sun.05rad/day=125.66天合计data3.5。真实比例按钮只重建Sun/planet几何却漏全部moon（月球R.27>地球.02），完整性4.5。拖拽聚焦跟随有效，min.5可入太阳6，完整复位不足；watchdog只排空rAF无复制主循环，不判fatal。 实跑真实尺度Earth geometry半径.02而Moon.27，确认13.5倍反转。",
+  "note": "联网Three r160实测复核维持基础分：完整JPL世纪率与Newton开普勒求解，实测DE442s最大相对误差E=0.276%（精度+1.12，留出0.279%，回跳一致），线体同源，哈雷逆行与双带动态有效；但Pluto升节点误写128.6579°（差18.35°）计elements 0.5。12颗卫星中仅独立黄道5.145°月球有效（M=1），其余11颗在世界XZ带sin(0.9θ)非闭合起伏均无效。Bloom后OutputPass ACES实测生效且通过9阶浮点测试；环仅行星投环影、大气仅rim。行星轴Rz(tilt)·Y落入黄道XY面、金星2802h错值与太阳125.7天自转计data 3.5；真实比例切换重建行星却遗漏全部卫星（月球半径0.27为地球0.02的13.5倍）且内行星下限钳至0.02（水星放大10.2倍、金星4.1倍），计integrity 4.5且不满足V4.1真尺度日月食/凌日验收。拖拽聚焦跟随有效，minDistance=0.5入太阳、缺完整复位；watchdog仅排空回调无复制循环，无fatal。无25项扩展能力。",
   "moonEvidence": [
-    {
-      "id": "moon",
-      "quality": 1,
-      "reason": "Independent ecliptic Kepler branch5.145deg; worldXYZ is eclipticXYZ."
-    },
-    {
-      "id": "phobos",
-      "parent": "mars",
-      "quality": 0,
-      "actualInclinationDeg": 151.37304513606082,
-      "periodDays": 0.31891,
-      "returnDistanceAtOnePeriod": 0.07271435304881765,
-      "reason": "Final local worldXZ wobbling trajectory is not transformed to parent equator and is not closed at the declared period."
-    },
-    {
-      "id": "deimos",
-      "parent": "mars",
-      "quality": 0,
-      "actualInclinationDeg": 151.25188876435047,
-      "periodDays": 1.26244,
-      "returnDistanceAtOnePeriod": 0.07295682235686203,
-      "reason": "Final local worldXZ wobbling trajectory is not transformed to parent equator and is not closed at the declared period."
-    },
-    {
-      "id": "io",
-      "parent": "jupiter",
-      "quality": 0,
-      "actualInclinationDeg": 169.97378108679763,
-      "periodDays": 1.76914,
-      "returnDistanceAtOnePeriod": 0.0713676396606863,
-      "reason": "Final local worldXZ wobbling trajectory is not transformed to parent equator and is not closed at the declared period."
-    },
-    {
-      "id": "europa",
-      "parent": "jupiter",
-      "quality": 0,
-      "actualInclinationDeg": 169.24480373941554,
-      "periodDays": 3.55118,
-      "returnDistanceAtOnePeriod": 0.014472554288367363,
-      "reason": "Final local worldXZ wobbling trajectory is not transformed to parent equator and is not closed at the declared period."
-    },
-    {
-      "id": "ganymede",
-      "parent": "jupiter",
-      "quality": 0,
-      "actualInclinationDeg": 169.4524586744454,
-      "periodDays": 7.15455,
-      "returnDistanceAtOnePeriod": 0.07157924137540403,
-      "reason": "Final local worldXZ wobbling trajectory is not transformed to parent equator and is not closed at the declared period."
-    },
-    {
-      "id": "callisto",
-      "parent": "jupiter",
-      "quality": 0,
-      "actualInclinationDeg": 168.82714375904675,
-      "periodDays": 16.68902,
-      "returnDistanceAtOnePeriod": 0.015410751223653388,
-      "reason": "Final local worldXZ wobbling trajectory is not transformed to parent equator and is not closed at the declared period."
-    },
-    {
-      "id": "titan",
-      "parent": "saturn",
-      "quality": 0,
-      "actualInclinationDeg": 150.51547932289105,
-      "periodDays": 15.94542,
-      "returnDistanceAtOnePeriod": 0.022118575932830214,
-      "reason": "Final local worldXZ wobbling trajectory is not transformed to parent equator and is not closed at the declared period."
-    },
-    {
-      "id": "rhea",
-      "parent": "saturn",
-      "quality": 0,
-      "actualInclinationDeg": 149.88535673293703,
-      "periodDays": 4.51821,
-      "returnDistanceAtOnePeriod": 0.0567656845865169,
-      "reason": "Final local worldXZ wobbling trajectory is not transformed to parent equator and is not closed at the declared period."
-    },
-    {
-      "id": "titania",
-      "parent": "uranus",
-      "quality": 0,
-      "actualInclinationDeg": 82.02914268332721,
-      "periodDays": 8.70587,
-      "returnDistanceAtOnePeriod": 0.061451782267721584,
-      "reason": "Final local worldXZ wobbling trajectory is not transformed to parent equator and is not closed at the declared period."
-    },
-    {
-      "id": "oberon",
-      "parent": "uranus",
-      "quality": 0,
-      "actualInclinationDeg": 80.22905263192183,
-      "periodDays": 13.46323,
-      "returnDistanceAtOnePeriod": 0.060341852654395185,
-      "reason": "Final local worldXZ wobbling trajectory is not transformed to parent equator and is not closed at the declared period."
-    },
-    {
-      "id": "triton",
-      "parent": "neptune",
-      "quality": 0,
-      "actualInclinationDeg": 30.18458128046169,
-      "periodDays": -5.87685,
-      "returnDistanceAtOnePeriod": 0.014961246819717413,
-      "reason": "Final local worldXZ wobbling trajectory is not transformed to parent equator and is not closed at the declared period."
-    }
-  ],
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017",
+      {"id":"moon","parent":"earth","quality":1,"reason":"L687–706: independent J2000 ecliptic Kepler branch with i=5.145°, e=0.0549, moving node and perigee; world XYZ is ecliptic XYZ."},
+      {"id":"phobos","parent":"mars","quality":0,"actualInclinationDeg":151.37304513606082,"periodDays":0.31891,"returnDistanceAtOnePeriod":0.07271435304881765,"reason":"L708–718: world-XZ circular motion with non-closing 0.12*sin(0.9*ang) wobble, incompatible with ecliptic north +Z and parent equator."},
+      {"id":"deimos","parent":"mars","quality":0,"actualInclinationDeg":151.25188876435047,"periodDays":1.26244,"returnDistanceAtOnePeriod":0.07295682235686203,"reason":"L708–718: world-XZ circular motion with non-closing 0.12*sin(0.9*ang) wobble, incompatible with ecliptic north +Z and parent equator."},
+      {"id":"io","parent":"jupiter","quality":0,"actualInclinationDeg":169.97378108679763,"periodDays":1.76914,"returnDistanceAtOnePeriod":0.0713676396606863,"reason":"L708–718: world-XZ circular motion with non-closing 0.12*sin(0.9*ang) wobble, incompatible with ecliptic north +Z and parent equator."},
+      {"id":"europa","parent":"jupiter","quality":0,"actualInclinationDeg":169.24480373941554,"periodDays":3.55118,"returnDistanceAtOnePeriod":0.014472554288367363,"reason":"L708–718: world-XZ circular motion with non-closing 0.12*sin(0.9*ang) wobble, incompatible with ecliptic north +Z and parent equator."},
+      {"id":"ganymede","parent":"jupiter","quality":0,"actualInclinationDeg":169.4524586744454,"periodDays":7.15455,"returnDistanceAtOnePeriod":0.07157924137540403,"reason":"L708–718: world-XZ circular motion with non-closing 0.12*sin(0.9*ang) wobble, incompatible with ecliptic north +Z and parent equator."},
+      {"id":"callisto","parent":"jupiter","quality":0,"actualInclinationDeg":168.82714375904675,"periodDays":16.68902,"returnDistanceAtOnePeriod":0.015410751223653388,"reason":"L708–718: world-XZ circular motion with non-closing 0.12*sin(0.9*ang) wobble, incompatible with ecliptic north +Z and parent equator."},
+      {"id":"titan","parent":"saturn","quality":0,"actualInclinationDeg":150.51547932289105,"periodDays":15.94542,"returnDistanceAtOnePeriod":0.022118575932830214,"reason":"L708–718: world-XZ circular motion with non-closing 0.12*sin(0.9*ang) wobble, incompatible with ecliptic north +Z and parent equator."},
+      {"id":"rhea","parent":"saturn","quality":0,"actualInclinationDeg":149.88535673293703,"periodDays":4.51821,"returnDistanceAtOnePeriod":0.0567656845865169,"reason":"L708–718: world-XZ circular motion with non-closing 0.12*sin(0.9*ang) wobble, incompatible with ecliptic north +Z and parent equator."},
+      {"id":"titania","parent":"uranus","quality":0,"actualInclinationDeg":82.02914268332721,"periodDays":8.70587,"returnDistanceAtOnePeriod":0.061451782267721584,"reason":"L708–718: world-XZ circular motion with non-closing 0.12*sin(0.9*ang) wobble, incompatible with ecliptic north +Z and parent equator."},
+      {"id":"oberon","parent":"uranus","quality":0,"actualInclinationDeg":80.22905263192183,"periodDays":13.46323,"returnDistanceAtOnePeriod":0.060341852654395185,"reason":"L708–718: world-XZ circular motion with non-closing 0.12*sin(0.9*ang) wobble, incompatible with ecliptic north +Z and parent equator."},
+      {"id":"triton","parent":"neptune","quality":0,"actualInclinationDeg":30.18458128046169,"periodDays":-5.87685,"returnDistanceAtOnePeriod":0.014961246819717413,"reason":"L708–718: world-XZ circular motion with non-closing 0.12*sin(0.9*ang) wobble, incompatible with ecliptic north +Z and parent equator."}
+    ],
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223",
   "earthMoonValid": true
 },
     'MuseSpark1.3Contributor(xhigh)V1-TasksAssignedByOpus5': {
@@ -16416,17 +15215,12 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "联网Three r128有动态小行星带和真实Bloom；ACES只在Bloom叠加前的基础画面执行，最终加法CopyShader不做tone mapping，部分分；无双向环影，大气仅Fresnel。焦点极坐标椭圆几何成立，但匀真近点角推进，无Kepler/完整Ωω/历元。唯一月球是3D全球XZ零倾角且按帧动画，旧半颗信用撤销并按无效月球锚点。自转的年/日速度比例不成立、倾轴Euler与自转顺序产生绕全球Y的转动，聚合data4保留，不重复轨道/卫星问题。巡航调用selectBody立即把自身关闭，integrity4。按下即选择影响拖拽；聚焦/跟随仅改变controls.target不平移镜头；minDistance1.5可入Sun半径10、无完整重置，均保留部分交互分。无致命错误。",
+  "note": "联网Three r128实测复核维持基础分：极坐标焦点椭圆几何与轨道线同源，但随机初角Math.random()与匀真近点角步进无开普勒求解、无Ω/ω定向与日历历元，无法映射2000–2047实测精度（precision不支持）。唯一月球为全球XZ零倾角按帧公转，无效且扣锚点；无哈雷/其他彗星。3500点动态小行星带、真实Bloom有效，环无双向影、大气仅Fresnel；实测着色器与9阶浮点验证证实基础画面经ACESFilmic（exposure 1.25），但自定义太阳/地球/大气与末尾CopyShader叠加Bloom绕开映射，维持aces 0.4。自转年日比例失配且XYZ欧拉角绕全球Y旋转计data 4；点击巡航调用selectBody立即关闭自身（实测tourActive=false），计integrity 4。按下即拾取干扰拖拽，缩放minDistance=1.5入太阳10，聚焦/跟随仅改target不平移相机，缺完整复位。音效为静态55/110Hz底噪与轨道周期无关，无25项扩展能力。",
   "moonEvidence": [
-    {
-      "id": "moon",
-      "parent": "earth",
-      "quality": 0,
-      "reason": "L1422–1435/1805直接worldXZ零倾角3D圆轨道，未实现5.145°月球黄道倾角；不是明确2D示意。且按帧固定角度非27.3天，不计有效。"
-    }
-  ],
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017",
+      {"id":"Moon","parent":"Earth","quality":0,"reason":"L1440–1449, L1818–1820: flat global-XZ circle at x=4.5, y=0 stepped by frame tick 0.05*simSpeed with 0° inclination and no lunar node."}
+    ],
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223",
   "earthMoonValid": false
 },
     'Gemini3.8Flash(high)V1-TasksAssignedByOpus5': {
@@ -16576,52 +15370,20 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "联网Three r160有完整定向焦点椭圆、同源按E采样轨迹、运动双带、哈雷、真实Bloom后OutputPass ACES。环只有行星投环影、气氛仅Fresnel。新复核发现高偏心率Kepler初值固定+π，对负M的20001点采样有3220点未收敛、最大方程残差4.30×10^9；Kepler部分分，稳定性不因同一问题重复扣。Earth错把平均黄经100.464当M0，历元部分分。月球最大轨道半径.0488<地球3全埋入，另七颗均全球XZ、未继承赤道且有向方向错误，全无效/锚点扣分。旧“金星双反”撤销：该rotPeriod是正值；实际独立data4依据卡片把以天计Earth.997/Jupiter.413标为小时，以及Euler自转绕全球Y使倾轴随相位摆动。Moon显示开关只遍历另七颗而遗漏月球，integrity4.5。目录聚焦真实飞行且无明确必须canvas点取要求，focus恢复1；跟随只改target不平移camera、zoom1<Sun12、完整重置缺失保留。无fatal。",
+  "note": "联网Three r160实测复核维持基础分：完整定向焦点椭圆、同源按E采样轨道、动态双带、逆行哈雷及Bloom后OutputPass ACES（9阶浮点测试通过）成立；环仅行星投环影、大气仅Fresnel。实测高偏心率开普勒初值固定+π在[-π,π]共20001点中3188点未收敛、最大残差4.30×10^9（kepler 0.5）。地球误将平黄经100.464°当作M0（epoch 0.5），致DE442s实测最大相对误差E=160.31%（留出156.95%，回跳一致，精度增分0）。月球最大轨道半径视觉0.0488/真实比例0.244均埋入地球半径3内，另7颗全球XZ无母星赤道且手性反，8颗全无效（M=0，扣锚点）。信息卡把以天计Earth 0.997/Jupiter 0.413标为小时且XYZ欧拉角绕全球Y自转计data 4；卫星显示开关实测漏月球计integrity 4.5。侧栏聚焦有效但跟随仅设target不平移相机（相机位移3.1e-14）、zoom下限1入太阳12、重置仅复原时间。无25项扩展能力。",
   "earthMoonValid": false,
   "moonEvidence": [
-    {
-      "id": "moon",
-      "quality": 0,
-      "reason": "L1503–1505实体月轨半径.04372–.04880，小于地球半径3，始终埋入。"
-    },
-    {
-      "id": "io",
-      "quality": 0,
-      "reason": "L1511–1518全球XZ轨道未继承母赤道，正period令有向法线与母星轴近反向，独立于buggy母星自转，不计。"
-    },
-    {
-      "id": "europa",
-      "quality": 0,
-      "reason": "L1511–1518全球XZ轨道未继承母赤道，正period令有向法线与母星轴近反向，独立于buggy母星自转，不计。"
-    },
-    {
-      "id": "ganymede",
-      "quality": 0,
-      "reason": "L1511–1518全球XZ轨道未继承母赤道，正period令有向法线与母星轴近反向，独立于buggy母星自转，不计。"
-    },
-    {
-      "id": "callisto",
-      "quality": 0,
-      "reason": "L1511–1518全球XZ轨道未继承母赤道，正period令有向法线与母星轴近反向，独立于buggy母星自转，不计。"
-    },
-    {
-      "id": "titan",
-      "quality": 0,
-      "reason": "L1511–1518全球XZ轨道未继承母赤道，正period令有向法线与母星轴近反向，独立于buggy母星自转，不计。"
-    },
-    {
-      "id": "enceladus",
-      "quality": 0,
-      "reason": "L1511–1518全球XZ轨道未继承母赤道，正period令有向法线与母星轴近反向，独立于buggy母星自转，不计。"
-    },
-    {
-      "id": "triton",
-      "quality": 0,
-      "reason": "L1511–1518全球XZ轨道未继承母赤道，负period令实际r×v对母轴仅28.32°，成为顺行，独立于buggy母星自转，不计。"
-    }
-  ],
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017"
+      {"id":"moon","parent":"earth","quality":0,"reason":"L1491–1498: Moon max orbit radius is 0.0488 (visual) / 0.244 (true scale), permanently buried inside Earth's fixed radius 3.0."},
+      {"id":"io","parent":"jupiter","quality":0,"reason":"L1500–1512: flat global-XZ circle (cos a, 0, sin a) without parent equator frame and opposite handedness to planets' -y mapping."},
+      {"id":"europa","parent":"jupiter","quality":0,"reason":"L1500–1512: flat global-XZ circle (cos a, 0, sin a) without parent equator frame and opposite handedness to planets' -y mapping."},
+      {"id":"ganymede","parent":"jupiter","quality":0,"reason":"L1500–1512: flat global-XZ circle (cos a, 0, sin a) without parent equator frame and opposite handedness to planets' -y mapping."},
+      {"id":"callisto","parent":"jupiter","quality":0,"reason":"L1500–1512: flat global-XZ circle (cos a, 0, sin a) without parent equator frame and opposite handedness to planets' -y mapping."},
+      {"id":"titan","parent":"saturn","quality":0,"reason":"L1500–1512: flat global-XZ circle (cos a, 0, sin a) without parent equator frame and opposite handedness to planets' -y mapping."},
+      {"id":"enceladus","parent":"saturn","quality":0,"reason":"L1500–1512: flat global-XZ circle (cos a, 0, sin a) without parent equator frame and opposite handedness to planets' -y mapping."},
+      {"id":"triton","parent":"neptune","quality":0,"reason":"L1500–1512: flat global-XZ circle with negative period yields prograde direction in planets' -y world and omits Neptune equator."}
+    ],
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223"
 },
     'Gemini3.8Flash(high)V2-TasksAssignedByOpus5': {
   "reference": false,
@@ -16770,42 +15532,18 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "联网Three r160有定向Kepler/J2000相位、同源动态缩放轨道、哈雷和Bloom后OutputPass ACES；静态小天体带.4、无双向环影.4、Fresnel大气.4保留。新增定向部分分：默认scalePos将worldY额外乘1.6，真实倾角由I变atan(1.6tanI)，如冥王星17.16°→26.2921°，不是整体坐标反射，线和实体虽一致但科学平面被改。六颗卫星全球XZ+非闭合.9频率竖直摆动，方向及参考面均不成立，0颗/无效月球锚点，数据不重复扣。data3.5保留独立实体无倾轴（全部绕全球Y）、太阳无实体自转及Halley任意L=0历元；暂停仍自转仅归pause项。完整度4.5保留改准彗尾依据：Sprite.rotation用worldXY atan2，未投影到随相机旋转的billboard平面，反日尾方向不能随视角成立。拖拽阈值、聚焦/持续跟随可用；minDistance3<Sun10、暂停只冻结JD/卫星而行星自转仍按墙钟，部分交互。无fatal。",
+  "note": "联网Three r160实测复核维持基础分：固定J2000根数与Newton开普勒求解，内置线性真实距离模式下实测DE442s最大相对误差E=0.635%（精度+0.39，留出0.509%，回跳一致），默认观赏模式将worldY额外乘1.6改变倾角（如冥王星17.16°→26.29°）保留orientation 0.5。逆行哈雷、Bloom后OutputPass ACES（9阶浮点测试通过）有效；静态双带、无影光环与Fresnel大气各0.4。六颗卫星均世界XZ且+sin手性反并带sin(0.9a)非闭合竖直摆动，全无效（M=0，扣锚点）。行星无实体倾轴绕全球Y转、太阳无自转、哈雷任意L=0计data 3.5；彗尾Sprite.rotation用世界XY atan2未投影至相机平面计integrity 4.5。拖拽聚焦持续跟随正常；minDistance=3可入太阳10，实测暂停冻结JD但地球自转仍按墙钟推进（+0.397rad）。真实距离不缩放天体半径，无25项扩展能力。",
   "moonEvidence": [
-    {
-      "id": "moon",
-      "quality": 0,
-      "reason": "planet映射z=-zh，但卫星z=+sin(angle)，方向相反且竖直轨迹不闭合"
-    },
-    {
-      "id": "io",
-      "quality": 0,
-      "reason": "planet映射z=-zh，但卫星z=+sin(angle)，方向相反且竖直轨迹不闭合"
-    },
-    {
-      "id": "europa",
-      "quality": 0,
-      "reason": "planet映射z=-zh，但卫星z=+sin(angle)，方向相反且竖直轨迹不闭合"
-    },
-    {
-      "id": "ganymede",
-      "quality": 0,
-      "reason": "planet映射z=-zh，但卫星z=+sin(angle)，方向相反且竖直轨迹不闭合"
-    },
-    {
-      "id": "titan",
-      "quality": 0,
-      "reason": "planet映射z=-zh，但卫星z=+sin(angle)，方向相反且竖直轨迹不闭合"
-    },
-    {
-      "id": "phobos",
-      "quality": 0,
-      "reason": "planet映射z=-zh，但卫星z=+sin(angle)，方向相反且竖直轨迹不闭合"
-    }
-  ],
+      {"id":"moon","parent":"earth","quality":0,"reason":"L605–608: global-XZ circle with +sin(a) opposite to planets' -zh handedness plus non-closing sin(0.9*a)*0.5 vertical wobble."},
+      {"id":"io","parent":"jupiter","quality":0,"reason":"L605–608: global-XZ circle with +sin(a) opposite to planets' -zh handedness plus non-closing sin(0.9*a)*0.5 vertical wobble."},
+      {"id":"europa","parent":"jupiter","quality":0,"reason":"L605–608: global-XZ circle with +sin(a) opposite to planets' -zh handedness plus non-closing sin(0.9*a)*0.5 vertical wobble."},
+      {"id":"ganymede","parent":"jupiter","quality":0,"reason":"L605–608: global-XZ circle with +sin(a) opposite to planets' -zh handedness plus non-closing sin(0.9*a)*0.5 vertical wobble."},
+      {"id":"titan","parent":"saturn","quality":0,"reason":"L605–608: global-XZ circle with +sin(a) opposite to planets' -zh handedness plus non-closing sin(0.9*a)*0.5 vertical wobble."},
+      {"id":"phobos","parent":"mars","quality":0,"reason":"L605–608: global-XZ circle with +sin(a) opposite to planets' -zh handedness plus non-closing sin(0.9*a)*0.5 vertical wobble."}
+    ],
   "earthMoonValid": false,
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017"
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223"
 },
     'MuseSpark1.3Contributor(xhigh)V2-TasksAssignedByOpus5': {
   "reference": false,
@@ -16918,6 +15656,7 @@
 },
     'OmenAlpha(Max)V1': {
       "reference": false,
+    "fatalReasonEn": "Watchdog setInterval directly calls self-scheduling frame() after >900ms without canceling pending rAF, and same-timestamp callbacks hit dt=0 || 0.016, leaving persistent duplicate rAF chains that continuously overspeed simulation time (independently reproduced 2 chains at 1.953x rate; historical 1350ms foreground stall 4 chains at 3.721x rate), a sustained core time-correctness failure (L2).",
       "featureMap": {
         "rings": 1,
         "belt": 1,
@@ -16940,51 +15679,14 @@
       "hasEarthMoon": true,
       "earthMoonValid": false,
       "moonEvidence": [
-        {
-          "id": "moon",
-          "parent": "earth",
-          "quality": 0,
-          "reason": "L1168–1169：即使ecl:true仍左乘Earth fix23.44°，Moon倾角实际24.308313°而不是独立黄道5.1°。",
-          "actualInclinationDeg": 24.308313,
-          "expectedInclinationDeg": 5.145
-        },
-        {
-          "id": "io",
-          "parent": "jupiter",
-          "quality": 1,
-          "reason": "L1166–1171：母星独立赤道fix乘小倾角，正周期+右手x,0,−z位置，方向/参考面/周期有效。"
-        },
-        {
-          "id": "europa",
-          "parent": "jupiter",
-          "quality": 1,
-          "reason": "L1166–1171：母星独立赤道fix乘小倾角，正周期+右手x,0,−z位置，方向/参考面/周期有效。"
-        },
-        {
-          "id": "ganymede",
-          "parent": "jupiter",
-          "quality": 1,
-          "reason": "L1166–1171：母星独立赤道fix乘小倾角，正周期+右手x,0,−z位置，方向/参考面/周期有效。"
-        },
-        {
-          "id": "callisto",
-          "parent": "jupiter",
-          "quality": 1,
-          "reason": "L1166–1171：母星独立赤道fix乘小倾角，正周期+右手x,0,−z位置，方向/参考面/周期有效。"
-        },
-        {
-          "id": "titan",
-          "parent": "saturn",
-          "quality": 1,
-          "reason": "L1166–1171：母星独立赤道fix乘小倾角，正周期+右手x,0,−z位置，方向/参考面/周期有效。"
-        },
-        {
-          "id": "triton",
-          "parent": "neptune",
-          "quality": 0,
-          "reason": "L1166–1171：157°倾角已经逆行，再使用sgn−负相位重复翻转，变成相对海王赤道顺行。"
-        }
-      ],
+      {"id":"moon","parent":"earth","quality":0,"reason":"L1168–1169：即使ecl:true仍左乘Earth fix23.44°，实测黄道定向倾角24.308314°而非独立5.1°。","actualInclinationDeg":24.308314,"expectedInclinationDeg":5.145},
+      {"id":"io","parent":"jupiter","quality":1,"reason":"L1166–1171：母星独立赤道fix乘小倾角，实测对母星赤道定向倾角0.050°，方向/参考面/周期有效。"},
+      {"id":"europa","parent":"jupiter","quality":1,"reason":"L1166–1171：母星独立赤道fix乘小倾角，实测对母星赤道定向倾角0.470°，方向/参考面/周期有效。"},
+      {"id":"ganymede","parent":"jupiter","quality":1,"reason":"L1166–1171：母星独立赤道fix乘小倾角，实测对母星赤道定向倾角0.200°，方向/参考面/周期有效。"},
+      {"id":"callisto","parent":"jupiter","quality":1,"reason":"L1166–1171：母星独立赤道fix乘小倾角，实测对母星赤道定向倾角0.190°，方向/参考面/周期有效。"},
+      {"id":"titan","parent":"saturn","quality":1,"reason":"L1166–1171：母星独立赤道fix乘小倾角，实测对母星赤道定向倾角0.330°，方向/参考面/周期有效。"},
+      {"id":"triton","parent":"neptune","quality":0,"reason":"L1166–1171：157°倾角已逆行，再用sgn=-1负相位重复翻转，实测相对海王赤道定向倾角23.000°顺行。"}
+    ],
       "halley": true,
       "otherComets": 0,
       "correctness": {
@@ -17001,10 +15703,10 @@
         "pauseReset": 0.5
       },
       "fatal": "L2",
-      "note": "原生WebGL2实现随世纪变化的J2000根数、稳健Newton/二分求解及正确方向，行星/哈雷与路径同源，哈雷有1986近日点历元。七颗卫星中五颗规则卫星有效；Moon错误继承Earth倾斜，Triton157°再负相位双翻，二者无效，不在data重复扣。双向解析环影、运动带、HDR/Bloom/ACES有效，大气是Fresnel日侧辉光。Triton资料速度漏用Neptune GM而回退Earth值，data部分分。相机先更新再算位置，跟随滞后一帧；自由视角可缩入太阳，选中才有限制。暂停带仍按实时时间运动，复位只镜头/今日。正常前台短停顿实跑后看门狗累积4条持久rAF链，同timestamp的dt0回退0.016，时钟实测持续过速3.72050倍，L2成立、runtime3、自动T4且无额外分数封顶；轨道求解数值稳定保留1，不重复扣data。HDR有RGBA8降级，无MSAA。",
-      "reviewedAt": "2026-10-15",
-      "reviewVersion": "V3-20261015",
-      "fatalReason": "正常前台1350ms短主线程停顿后，看门狗直调自调度frame累积4条持久rAF链；同timestamp的dt=0又回退0.016，使模拟时钟持续过速，实测1.2043秒内推进应有值的3.72050倍。"
+      "note": "原生WebGL2单文件实现JPL世纪变率J2000开普勒轨道与稳健求解，29日实测E=0.2759%、回切一致。7颗卫星中5颗规则卫星有效；Moon误乘Earth 23.44°轴倾实测24.31°，Triton 157°再负相位双翻变顺行，均记0；哈雷逆行双尾有效。双向解析土星环影、运动小行星带、Bloom后ACES（九档浮点FBO通过）有效，大气为Fresnel边缘光。GM_PARENT漏海王星键致Triton速度回退地球值（data 4.5）；相机先更新致聚焦滞后一帧（follow 0.5）；自由视角最小距0.0002可入太阳（zoom 0.5）；暂停带仍按实时时钟运动且复位分离（pauseReset 0.5）。看门狗直调自调度frame且同帧dt=0回退0.016，前台长启动/短停顿均持久派生多条rAF链（独立复现2链1.95倍速，历史4链3.72倍速），L2成立、runtime 3。实测通过行星环投影与真实比例4/4内行星凌日各1档。",
+      "reviewedAt": "2026-12-23",
+      "reviewVersion": "V4.1-20261223",
+      "fatalReason": "看门狗在900ms阈值后直调自调度frame而不取消既有rAF，叠合同timestamp的dt=0回退0.016，致正常前台启动慢于900ms或1350ms短主线程停顿后永久残留多条rAF链（独立复现2链持续1.953倍速，历史实测4链持续3.721倍速），属持续核心时间正确性故障（L2）。"
     },
     'OmenAlpha(Max)V1-TasksAssignedByOpus5': {
       "reference": false,
@@ -17435,87 +16137,19 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "完整实际应用与最后绑定重读，七颗卫星全部由真实黄道根数推进：Moon含节点回归/近心进动，其余六颗为明确标注的固定JPL瞬时根数，实际有向母轴夹角0.0085–.4555°有效。四颗独立周期彗星含哈雷，均E960轨道、反日离子尾/反速度尘尾真实绘制，奖励保持。行星JPL世纪率、局部浮点原点、10天刷新轨道与320点卫星线正确；环双向影在完整世界空间、运动带、Bloom后ACES保持。大气仍只幂次rim，部分分。聚焦后逐帧精确平移相机、相对半径安全缩放，暂停物理相位固定；A日期/镜头分开恢复仍.5。所有数据/完整性原满分重新证实，不为贴图或视觉扣分。",
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017",
+  "note": "纯原生WebGL2全离线实现，内嵌全部贴图，RGBA16F MSAA4与Bloom后ACES九档浮点FBO实测通过。JPL世纪率行星轨道含地月质心转地心，29日实测E=0.2759%、回切一致。7颗卫星全部由真实黄道根数推进且逐颗实测定向夹角有效（M=7）；4颗独立周期彗星（1P哈雷、2P恩克、67P、109P）均具960点轨道与双尾（C=3）。世界空间双向土星环影、运动小行星带完整；大气仍为幂次rim（0.4）；聚焦增量跟随与安全缩放完整，日期与镜头分开复位（pauseReset 0.5）。V4.1实测通过行星环投影（1）、真实比例4/4内行星凌日（1）、日食（3/4命中，1:1真实尺度，1）、月食（2/4命中且具物理千米级有限太阳本影着色，1）及四彗星跨历元动态近日点计算（1）。",
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223",
   "earthMoonValid": true,
   "moonEvidence": [
-    {
-      "id": "moon",
-      "quality": 1,
-      "actualInclinationDeg": 5.16,
-      "periodDays": 27.322,
-      "sourceLines": "L101/523/525–526",
-      "reason": "proper黄道映射、独立5.16°/节点回归/近心进动，不继承Earth轴；有向黄北5.16°，真实周期近似有效。",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "io",
-      "parent": 5,
-      "quality": 1,
-      "actualInclinationDeg": 0.02545777597862784,
-      "eclipticInclinationDeg": 2.225546757590088,
-      "periodDays": 1.771317209053707,
-      "sourceLines": "L54/83/98–102/523/544",
-      "reason": "完整黄道JPL瞬时根数、正n和proper世界映射给正确有向轨道；母星pole与实际卫星法线接近，固定开普勒近似已明确说明。",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "europa",
-      "parent": 5,
-      "quality": 1,
-      "actualInclinationDeg": 0.45553124513123694,
-      "eclipticInclinationDeg": 2.085445277116178,
-      "periodDays": 3.553395485594247,
-      "sourceLines": "L54/83/98–102/523/544",
-      "reason": "完整黄道JPL瞬时根数、正n和proper世界映射给正确有向轨道；母星pole与实际卫星法线接近，固定开普勒近似已明确说明。",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "ganymede",
-      "parent": 5,
-      "quality": 1,
-      "actualInclinationDeg": 0.1367025121639213,
-      "eclipticInclinationDeg": 2.343077765689559,
-      "periodDays": 7.159743824908989,
-      "sourceLines": "L54/83/98–102/523/544",
-      "reason": "完整黄道JPL瞬时根数、正n和proper世界映射给正确有向轨道；母星pole与实际卫星法线接近，固定开普勒近似已明确说明。",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "callisto",
-      "parent": 5,
-      "quality": 1,
-      "actualInclinationDeg": 0.26646113446986286,
-      "eclipticInclinationDeg": 1.952395159370541,
-      "periodDays": 16.68285667301603,
-      "sourceLines": "L54/83/98–102/523/544",
-      "reason": "完整黄道JPL瞬时根数、正n和proper世界映射给正确有向轨道；母星pole与实际卫星法线接近，固定开普勒近似已明确说明。",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "titan",
-      "parent": 6,
-      "quality": 1,
-      "actualInclinationDeg": 0.40432517252493033,
-      "eclipticInclinationDeg": 27.70608004133254,
-      "periodDays": 15.94765818615398,
-      "sourceLines": "L54/83/98–102/523/544",
-      "reason": "完整黄道JPL瞬时根数、正n和proper世界映射给正确有向轨道；母星pole与实际卫星法线接近，固定开普勒近似已明确说明。",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "enceladus",
-      "parent": 6,
-      "quality": 1,
-      "actualInclinationDeg": 0.008533981303040297,
-      "eclipticInclinationDeg": 28.04365621935622,
-      "periodDays": 1.374551390850792,
-      "sourceLines": "L54/83/98–102/523/544",
-      "reason": "完整黄道JPL瞬时根数、正n和proper世界映射给正确有向轨道；母星pole与实际卫星法线接近，固定开普勒近似已明确说明。",
-      "reviewedAt": "2026-10-17"
-    }
-  ]
+      {"id":"moon","parent":"earth","quality":1,"actualInclinationDeg":5.1641,"expectedInclinationDeg":5.145,"periodDays":27.322,"sourceLines":"L101/523/525–526","reason":"proper黄道映射、独立5.16°倾角含节点回归/近心进动及地月质心偏移，实测黄道定向倾角5.164°，有效。"},
+      {"id":"io","parent":"jupiter","quality":1,"actualInclinationDeg":0.025458,"eclipticInclinationDeg":2.225547,"periodDays":1.771317,"sourceLines":"L54/83/98–102/523/544","reason":"JPL Horizons 2026-09-05 TDB 黄道瞬时根数，实测有向母星轴夹角0.0255°，固定开普勒近似已明确标注。"},
+      {"id":"europa","parent":"jupiter","quality":1,"actualInclinationDeg":0.455531,"eclipticInclinationDeg":2.085445,"periodDays":3.553395,"sourceLines":"L54/83/98–102/523/544","reason":"JPL Horizons 2026-09-05 TDB 黄道瞬时根数，实测有向母星轴夹角0.4555°，固定开普勒近似已明确标注。"},
+      {"id":"ganymede","parent":"jupiter","quality":1,"actualInclinationDeg":0.136703,"eclipticInclinationDeg":2.343078,"periodDays":7.159744,"sourceLines":"L54/83/98–102/523/544","reason":"JPL Horizons 2026-09-05 TDB 黄道瞬时根数，实测有向母星轴夹角0.1367°，固定开普勒近似已明确标注。"},
+      {"id":"callisto","parent":"jupiter","quality":1,"actualInclinationDeg":0.266461,"eclipticInclinationDeg":1.952395,"periodDays":16.682857,"sourceLines":"L54/83/98–102/523/544","reason":"JPL Horizons 2026-09-05 TDB 黄道瞬时根数，实测有向母星轴夹角0.2665°，固定开普勒近似已明确标注。"},
+      {"id":"titan","parent":"saturn","quality":1,"actualInclinationDeg":0.404324,"eclipticInclinationDeg":27.70608,"periodDays":15.947658,"sourceLines":"L54/83/98–102/523/544","reason":"JPL Horizons 2026-09-05 TDB 黄道瞬时根数，实测有向母星轴夹角0.4043°，固定开普勒近似已明确标注。"},
+      {"id":"enceladus","parent":"saturn","quality":1,"actualInclinationDeg":0.008533,"eclipticInclinationDeg":28.043656,"periodDays":1.374551,"sourceLines":"L54/83/98–102/523/544","reason":"JPL Horizons 2026-09-05 TDB 黄道瞬时根数，实测有向母星轴夹角0.0085°，固定开普勒近似已明确标注。"}
+    ]
 },
     'GPT6Astra(Max)V1': {
   "reference": false,
@@ -17555,21 +16189,13 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "完整离线Three应用及最后事件/RAF重读，原分项保持。行星真实JPL世纪率/Kepler与均E640轨道同源；唯一Moon用独立黄道5.145°、节点/近心进动，真实有向有效，128点线附着地球并20天刷新，误差低于卫星核尺度。土星环双向影正确逆axis和spin，运动2500点带、HalfFloat真MSAA、Bloom后手写ACES成立，大气仍rim。IAU北轴配signed周期而非大tilt重复翻转，真实距离与信息面板一致，无独立data扣。聚焦后相机精确追踪位移、近观半径下限安全，但真实比例全景下限.025<Sun.03723765，zoom改部分；暂停物理相位固定，日期与镜头分别恢复，A仍.5。无哈雷/其他彗星。",
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017",
+  "note": "内联离线Three.js r160.1全内嵌贴图实现，HalfFloat MSAA4与3级Bloom后手写ACES九档浮点FBO实测通过。JPL世纪率开普勒轨道与640点线同源，29日实测E=0.2759%、回切一致。唯一Moon用独立黄道5.145°（实测定向倾角5.146°）及节点/近心进动有效（M=1），无哈雷或其他彗星。土星扁球双向环影（正确逆axis与spin）、运动GPU小行星带有效，大气为Fresnel边缘壳（0.4）。聚焦增量追踪与暂停冻结相位完整，但真实比例全景缩放下限0.025小于太阳真实半径0.03724（zoom 0.5），日期与镜头分开复位（pauseReset 0.5）。V4.1实测通过行星环投影（1）、真实比例4/4内行星凌日（1）与4/4日食（1:1真实尺度，1）；月球无地影着色故月食不计分。",
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223",
   "earthMoonValid": true,
   "moonEvidence": [
-    {
-      "id": "moon",
-      "quality": 1,
-      "actualInclinationDeg": 5.145,
-      "expectedInclinationDeg": 5.145,
-      "reason": "完整黄道根数5.145°，负Z世界映射保持proper；升交点/近心进动和真实周期推进，不继承Earth轴。",
-      "sourceLines": "L138/157–159/168",
-      "reviewedAt": "2026-10-17"
-    }
-  ]
+      {"id":"moon","parent":"earth","quality":1,"actualInclinationDeg":5.146002,"expectedInclinationDeg":5.145,"reason":"完整黄道根数5.145°，负Z世界映射保持proper，实测黄道定向倾角5.146°；升交点/近心进动和真实周期推进，不继承Earth轴。","sourceLines":"L138/157–159/168"}
+    ]
 },
     'GPT6Astra(xhigh)V1': {
   "reference": false,
@@ -17609,21 +16235,13 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "完整最终应用重新核对：JPL世纪率/归一化Kepler及512均E轨道同源，Moon独立黄道5.145°带节点/近心进动，逐颗有向有效。环影统一世界空间，3000点带真实Kepler、HalfFloat多采样和Bloom后手写ACES成立，大气rim保持部分。物理spin由IAU北极与signed周期推进，没把教科书大tilt再叠一次，data满分重新证实；无哈雷/其他彗星。新查全景/俯瞰缩放下限.2<Rsun3.1，近观2.8R安全，zoom改部分。跟随精确平移当前体位置，暂停JD与spin固定；A此刻和镜头分开复位仍.5。",
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017",
+  "note": "离线打包 Three.js r160：JPL 世纪率与 12 步归一化 Newton 开普勒、512 均 E 同源轨迹及独立黄道 5.145° 月球（含交点/近地点进动）均实测有效；29 日 DE442s 最大相对误差 E=0.2759%（土星最差，地球含地月质心修正 0.0101%），回跳一致。世界空间双向土星环影、3000 颗 Kepler 动态带、HalfFloat MSAA 泛光与末尾手写 ACES（通过九档浮点 FBO 验证）成立，大气为 Fresnel 边缘光。IAU 极轴与带符号自转周期无重复叠加；无彗星。全景缩放下限 0.2 小于太阳半径 3.1（近观 2.8R 安全）致 zoom 0.5；跟随精准，暂停冻结 JD 与自转，日期与视角分开复位计 pauseReset 0.5。严格等比模式通过日食（3/4 命中）、内行星凌日（4/4 命中）及跨季双向环影各演示档（1）。",
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223",
   "earthMoonValid": true,
   "moonEvidence": [
-    {
-      "id": "moon",
-      "quality": 1,
-      "actualInclinationDeg": 5.145,
-      "expectedInclinationDeg": 5.145,
-      "reason": "实际独立黄道5.145°与节点/近心进动，proper(x,z,−y)，正周期r×v对黄北5.145°。",
-      "sourceLines": "L157/163–165/188",
-      "reviewedAt": "2026-10-17"
-    }
-  ]
+      {"id":"moon","parent":"earth","quality":1,"actualInclinationDeg":5.14546,"expectedInclinationDeg":5.145,"reason":"L157/163–165/188：独立黄道椭圆 5.145° 含交点退行与近地点进动，proper (x, z, -y) 映射下实测 r×v 对黄北倾角 5.1455°，有效。","sourceLines":"L157/163-165/188","reviewedAt":"2026-12-23"}
+    ]
 },
     'DeepSeekV4.1Flash0910(Max)V1': {
   "reference": false,
@@ -17663,281 +16281,26 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "完整3019行原件与最后绑定本轮重新阅读并抽取最终纯函数复算。JPL世纪率/Kepler/世界坐标与运动双带、真实Bloom后ACES成立；大气仅Fresnel边缘项。15颗卫星有效12：Moon黄北5.145°，Iapetus实际15.413089°接近源码15.47°母赤道近似，撤销旧Laplace误读；Titania/Oberon对真实物理顺行轴179.667729°/179.943318°、Triton对Neptune轴47.415987°仍无效，Charon不跟Pluto错误spin误扣。15颗卫星GPU轨道线未加母星平移且incl被乘0，pathFit部分；行星固定J2000线不另扣epoch/data/stability。环投球成立，球投环的world遮挡半径却恒1.02而Saturn真实应2.761672，rings部分。独立data4：Sun实体spin始终0、Pluto负rotP及卫星锁定轴/朝向错误；本轮固定朝面漂移Moon57.17°/Io51.05°/Charon112.65°。局部球网格朝外与负det模型净合成向内，实际CCW/BACK画远侧，integrity4。默认1天/秒火卫一跟随12样本均丢视野，follow部分；聚焦近距有1.6R+.02保护，但R全景滚轮实测.07767<Sun3，zoom仍部分。暂停物理运动有效，A只恢复速度/镜头仍.5；无哈雷/其他彗星，无fatal，T3保留。",
+  "note": "原生离线 WebGL2：JPL 世纪率/8 步开普勒求解、29 日 DE442s 最大相对误差 E=0.2759%（土星最差、回跳一致），GPU 运动主带+柯伊伯带与 6 级 Bloom 后末尾 ACES（通过九档 FBO 验证）成立，大气仅 Fresnel 边缘项。15 颗卫星逐颗实测有效 12 颗（M=12，月球黄道 5.145°、土卫八 15.413°、卡戎 0.059° 均成立；天卫三/四对物理顺行轴约 179.7°/179.9°、海卫一对海王星轴 47.416° 无效）。15 颗卫星轨道 VBO 缺母星平移且倾角乘 0，pathFit 0.5。环投球成立但球投环绑定 uPlanetR=1.0 而非土星实际世界半径 2.7075，坐标尺度错位致 rings 0.4（且不满足 Cap 19）。独立 data 4（太阳自转恒 0、冥王星负 rotP、卫星潮汐锁定轴错）；buildModel 负行列式 -1.0 在 CCW/BACK 剔除下翻转球绕序，integrity 4。火卫一跟随丢视野（follow 0.5）、R 全景缩放下限 0.05<太阳半径 3.0（zoom 0.5）、复位仅重置镜头/倍速（pauseReset 0.5）。无彗星，25 项扩展能力均未达档。",
   "moonEvidence": [
-    {
-      "id": "moon",
-      "parent": "earth",
-      "quality": 1,
-      "actualInclinationDeg": 5.144999999999942,
-      "actualEclipticInclinationDeg": 5.144999999999942,
-      "actualParentPoleInclinationDeg": 28.58429999999998,
-      "actualReferenceAxis": [
-        0,
-        1,
-        0
-      ],
-      "expectedInclinationDeg": 5.145,
-      "periodDays": 27.3217,
-      "reason": "Moon独立黄道法线5.145°与27.3217d成立。",
-      "sourceLines": "L1512–1521/1545–1616/2387–2407",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "phobos",
-      "parent": "mars",
-      "quality": 1,
-      "actualInclinationDeg": 0.966572158462948,
-      "actualEclipticInclinationDeg": 26.867827207700866,
-      "actualParentPoleInclinationDeg": 0.966572158462948,
-      "actualReferenceAxis": [
-        0.4461125688373591,
-        0.8932557789209908,
-        0.05547692628099071
-      ],
-      "expectedInclinationDeg": 1.08,
-      "periodDays": 0.31891,
-      "reason": "正确母星/真实周期/有向法线基本有效；全球Rx引起的小角近似沿现有基本信用接受，不加IAU节点严格项。",
-      "sourceLines": "L1512–1521/1545–1616/2387–2407",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "deimos",
-      "parent": "mars",
-      "quality": 1,
-      "actualInclinationDeg": 1.6019956084921516,
-      "actualEclipticInclinationDeg": 26.989841803091867,
-      "actualParentPoleInclinationDeg": 1.6019956084921516,
-      "actualReferenceAxis": [
-        0.4461125688373591,
-        0.8932557789209908,
-        0.05547692628099071
-      ],
-      "expectedInclinationDeg": 1.79,
-      "periodDays": 1.263,
-      "reason": "正确母星/真实周期/有向法线基本有效；全球Rx引起的小角近似沿现有基本信用接受，不加IAU节点严格项。",
-      "sourceLines": "L1512–1521/1545–1616/2387–2407",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "io",
-      "parent": "jupiter",
-      "quality": 1,
-      "actualInclinationDeg": 0.03599617654530564,
-      "actualEclipticInclinationDeg": 2.244953596665989,
-      "actualParentPoleInclinationDeg": 0.03599617654530564,
-      "actualReferenceAxis": [
-        -0.014574056914845713,
-        0.9992551384537579,
-        0.035731850481103555
-      ],
-      "expectedInclinationDeg": 0.036,
-      "periodDays": 1.7691,
-      "reason": "正确母星/真实周期/有向法线基本有效；全球Rx引起的小角近似沿现有基本信用接受，不加IAU节点严格项。",
-      "sourceLines": "L1512–1521/1545–1616/2387–2407",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "europa",
-      "parent": "jupiter",
-      "quality": 1,
-      "actualInclinationDeg": 0.4659505071684774,
-      "actualEclipticInclinationDeg": 2.6489173398948025,
-      "actualParentPoleInclinationDeg": 0.4659505071684774,
-      "actualReferenceAxis": [
-        -0.014574056914845713,
-        0.9992551384537579,
-        0.035731850481103555
-      ],
-      "expectedInclinationDeg": 0.466,
-      "periodDays": 3.5512,
-      "reason": "正确母星/真实周期/有向法线基本有效；全球Rx引起的小角近似沿现有基本信用接受，不加IAU节点严格项。",
-      "sourceLines": "L1512–1521/1545–1616/2387–2407",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "ganymede",
-      "parent": "jupiter",
-      "quality": 1,
-      "actualInclinationDeg": 0.17698120130995432,
-      "actualEclipticInclinationDeg": 2.3764101209388118,
-      "actualParentPoleInclinationDeg": 0.17698120130995432,
-      "actualReferenceAxis": [
-        -0.014574056914845713,
-        0.9992551384537579,
-        0.035731850481103555
-      ],
-      "expectedInclinationDeg": 0.177,
-      "periodDays": 7.1546,
-      "reason": "正确母星/真实周期/有向法线基本有效；全球Rx引起的小角近似沿现有基本信用接受，不加IAU节点严格项。",
-      "sourceLines": "L1512–1521/1545–1616/2387–2407",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "callisto",
-      "parent": "jupiter",
-      "quality": 1,
-      "actualInclinationDeg": 0.1919796081968109,
-      "actualEclipticInclinationDeg": 2.39045883700198,
-      "actualParentPoleInclinationDeg": 0.1919796081968109,
-      "actualReferenceAxis": [
-        -0.014574056914845713,
-        0.9992551384537579,
-        0.035731850481103555
-      ],
-      "expectedInclinationDeg": 0.192,
-      "periodDays": 16.689,
-      "reason": "正确母星/真实周期/有向法线基本有效；全球Rx引起的小角近似沿现有基本信用接受，不加IAU节点严格项。",
-      "sourceLines": "L1512–1521/1545–1616/2387–2407",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "enceladus",
-      "parent": "saturn",
-      "quality": 1,
-      "actualInclinationDeg": 0.008967091174056429,
-      "actualEclipticInclinationDeg": 28.041105348108,
-      "actualParentPoleInclinationDeg": 0.008967091174056429,
-      "actualReferenceAxis": [
-        0.08543804491951781,
-        0.8825379306487928,
-        -0.46241446933079067
-      ],
-      "expectedInclinationDeg": 0.009,
-      "periodDays": 1.3702,
-      "reason": "正确母星/真实周期/有向法线基本有效；全球Rx引起的小角近似沿现有基本信用接受，不加IAU节点严格项。",
-      "sourceLines": "L1512–1521/1545–1616/2387–2407",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "rhea",
-      "parent": "saturn",
-      "quality": 1,
-      "actualInclinationDeg": 0.34373849831931985,
-      "actualEclipticInclinationDeg": 27.710762869124657,
-      "actualParentPoleInclinationDeg": 0.34373849831931985,
-      "actualReferenceAxis": [
-        0.08543804491951781,
-        0.8825379306487928,
-        -0.46241446933079067
-      ],
-      "expectedInclinationDeg": 0.345,
-      "periodDays": 4.5182,
-      "reason": "正确母星/真实周期/有向法线基本有效；全球Rx引起的小角近似沿现有基本信用接受，不加IAU节点严格项。",
-      "sourceLines": "L1512–1521/1545–1616/2387–2407",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "titan",
-      "parent": "saturn",
-      "quality": 1,
-      "actualInclinationDeg": 0.3467275287036133,
-      "actualEclipticInclinationDeg": 27.707813946382668,
-      "actualParentPoleInclinationDeg": 0.3467275287036133,
-      "actualReferenceAxis": [
-        0.08543804491951781,
-        0.8825379306487928,
-        -0.46241446933079067
-      ],
-      "expectedInclinationDeg": 0.348,
-      "periodDays": 15.945,
-      "reason": "正确母星/真实周期/有向法线基本有效；全球Rx引起的小角近似沿现有基本信用接受，不加IAU节点严格项。",
-      "sourceLines": "L1512–1521/1545–1616/2387–2407",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "iapetus",
-      "parent": "saturn",
-      "quality": 1,
-      "actualInclinationDeg": 15.413089461890939,
-      "actualEclipticInclinationDeg": 13.117836996176381,
-      "actualParentPoleInclinationDeg": 15.413089461890939,
-      "actualReferenceAxis": [
-        0.08543804491951781,
-        0.8825379306487928,
-        -0.46241446933079067
-      ],
-      "expectedInclinationDeg": 15.47,
-      "periodDays": 79.322,
-      "reason": "Iapetus输入明确15.47°母赤道近似，实际15.413089°，旧Laplace15.47误读撤回。",
-      "sourceLines": "L1512–1521/1545–1616/2387–2407",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "titania",
-      "parent": "uranus",
-      "quality": 0,
-      "actualInclinationDeg": 179.66772914030548,
-      "actualEclipticInclinationDeg": 82.61539190554136,
-      "actualParentPoleInclinationDeg": 0.33227085969451514,
-      "actualReferenceAxis": [
-        0.21201099582187397,
-        -0.13427574007583673,
-        -0.9679986380557069
-      ],
-      "expectedInclinationDeg": 0.34,
-      "periodDays": 8.7062,
-      "reason": "Uranus此处实际IAU北pole配负Wrate；本星正P却绕该north，r×v相对物理顺行轴−pole约179.x°，非只看负号判错。",
-      "sourceLines": "L1512–1521/1545–1616/2387–2407",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "oberon",
-      "parent": "uranus",
-      "quality": 0,
-      "actualInclinationDeg": 179.9433184987868,
-      "actualEclipticInclinationDeg": 82.33991564418389,
-      "actualParentPoleInclinationDeg": 0.056681501213208293,
-      "actualReferenceAxis": [
-        0.21201099582187397,
-        -0.13427574007583673,
-        -0.9679986380557069
-      ],
-      "expectedInclinationDeg": 0.058,
-      "periodDays": 13.4632,
-      "reason": "Uranus此处实际IAU北pole配负Wrate；本星正P却绕该north，r×v相对物理顺行轴−pole约179.x°，非只看负号判错。",
-      "sourceLines": "L1512–1521/1545–1616/2387–2407",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "triton",
-      "parent": "neptune",
-      "quality": 0,
-      "actualInclinationDeg": 47.41598713035838,
-      "actualEclipticInclinationDeg": 21.199289643893287,
-      "actualParentPoleInclinationDeg": 47.41598713035838,
-      "actualReferenceAxis": [
-        0.355883256858649,
-        0.8827313455902422,
-        0.30681016769351244
-      ],
-      "expectedInclinationDeg": 156.9,
-      "periodDays": -5.877,
-      "reason": "Triton负P加全球world-X倾斜156.9°，净对Neptune pole47.415987°，不是期望156.9°，保留0。",
-      "sourceLines": "L1512–1521/1545–1616/2387–2407",
-      "reviewedAt": "2026-10-17"
-    },
-    {
-      "id": "charon",
-      "parent": "pluto",
-      "quality": 1,
-      "actualInclinationDeg": 0.05880981463350731,
-      "actualEclipticInclinationDeg": 112.75935318777762,
-      "actualParentPoleInclinationDeg": 0.05880981463350731,
-      "actualReferenceAxis": [
-        -0.6779336643918905,
-        -0.38773391996215817,
-        -0.6245545244371883
-      ],
-      "expectedInclinationDeg": 0.08,
-      "periodDays": 6.3872,
-      "reason": "Charon沿Pluto真实IAU正Wrate北pole顺行有效，不以母星错误负rotP误扣。",
-      "sourceLines": "L1512–1521/1545–1616/2387–2407",
-      "reviewedAt": "2026-10-17"
-    }
-  ],
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017",
+      {"id":"moon","parent":"earth","quality":1,"actualInclinationDeg":5.145,"actualEclipticInclinationDeg":5.145,"actualParentPoleInclinationDeg":28.5843,"actualReferenceAxis":[0,1,0],"expectedInclinationDeg":5.145,"periodDays":27.3217,"reason":"Moon 独立黄道法线 5.145° 与 27.3217d 周期成立（2026-12-23 实测复核一致）。","sourceLines":"L1512-1521/1545-1616/2387-2407","reviewedAt":"2026-12-23"},
+      {"id":"phobos","parent":"mars","quality":1,"actualInclinationDeg":0.966572,"actualEclipticInclinationDeg":26.867827,"actualParentPoleInclinationDeg":0.966572,"actualReferenceAxis":[0.446113,0.893256,0.055477],"expectedInclinationDeg":1.08,"periodDays":0.31891,"reason":"正确母星、真实周期与有向法线有效（实测对火星极轴 0.967°）。","sourceLines":"L1512-1521/1545-1616/2387-2407","reviewedAt":"2026-12-23"},
+      {"id":"deimos","parent":"mars","quality":1,"actualInclinationDeg":1.601996,"actualEclipticInclinationDeg":26.989842,"actualParentPoleInclinationDeg":1.601996,"actualReferenceAxis":[0.446113,0.893256,0.055477],"expectedInclinationDeg":1.79,"periodDays":1.263,"reason":"正确母星、真实周期与有向法线有效（实测对火星极轴 1.602°）。","sourceLines":"L1512-1521/1545-1616/2387-2407","reviewedAt":"2026-12-23"},
+      {"id":"io","parent":"jupiter","quality":1,"actualInclinationDeg":0.035996,"actualEclipticInclinationDeg":2.244954,"actualParentPoleInclinationDeg":0.035996,"actualReferenceAxis":[-0.014574,0.999255,0.035732],"expectedInclinationDeg":0.036,"periodDays":1.7691,"reason":"正确母星、真实周期与有向法线有效（实测对木星极轴 0.036°）。","sourceLines":"L1512-1521/1545-1616/2387-2407","reviewedAt":"2026-12-23"},
+      {"id":"europa","parent":"jupiter","quality":1,"actualInclinationDeg":0.465951,"actualEclipticInclinationDeg":2.648917,"actualParentPoleInclinationDeg":0.465951,"actualReferenceAxis":[-0.014574,0.999255,0.035732],"expectedInclinationDeg":0.466,"periodDays":3.5512,"reason":"正确母星、真实周期与有向法线有效（实测对木星极轴 0.466°）。","sourceLines":"L1512-1521/1545-1616/2387-2407","reviewedAt":"2026-12-23"},
+      {"id":"ganymede","parent":"jupiter","quality":1,"actualInclinationDeg":0.176981,"actualEclipticInclinationDeg":2.37641,"actualParentPoleInclinationDeg":0.176981,"actualReferenceAxis":[-0.014574,0.999255,0.035732],"expectedInclinationDeg":0.177,"periodDays":7.1546,"reason":"正确母星、真实周期与有向法线有效（实测对木星极轴 0.177°）。","sourceLines":"L1512-1521/1545-1616/2387-2407","reviewedAt":"2026-12-23"},
+      {"id":"callisto","parent":"jupiter","quality":1,"actualInclinationDeg":0.19198,"actualEclipticInclinationDeg":2.390459,"actualParentPoleInclinationDeg":0.19198,"actualReferenceAxis":[-0.014574,0.999255,0.035732],"expectedInclinationDeg":0.192,"periodDays":16.689,"reason":"正确母星、真实周期与有向法线有效（实测对木星极轴 0.192°）。","sourceLines":"L1512-1521/1545-1616/2387-2407","reviewedAt":"2026-12-23"},
+      {"id":"enceladus","parent":"saturn","quality":1,"actualInclinationDeg":0.008967,"actualEclipticInclinationDeg":28.041105,"actualParentPoleInclinationDeg":0.008967,"actualReferenceAxis":[0.085438,0.882538,-0.462414],"expectedInclinationDeg":0.009,"periodDays":1.3702,"reason":"正确母星、真实周期与有向法线有效（实测对土星极轴 0.009°）。","sourceLines":"L1512-1521/1545-1616/2387-2407","reviewedAt":"2026-12-23"},
+      {"id":"rhea","parent":"saturn","quality":1,"actualInclinationDeg":0.343738,"actualEclipticInclinationDeg":27.710763,"actualParentPoleInclinationDeg":0.343738,"actualReferenceAxis":[0.085438,0.882538,-0.462414],"expectedInclinationDeg":0.345,"periodDays":4.5182,"reason":"正确母星、真实周期与有向法线有效（实测对土星极轴 0.344°）。","sourceLines":"L1512-1521/1545-1616/2387-2407","reviewedAt":"2026-12-23"},
+      {"id":"titan","parent":"saturn","quality":1,"actualInclinationDeg":0.346728,"actualEclipticInclinationDeg":27.707814,"actualParentPoleInclinationDeg":0.346728,"actualReferenceAxis":[0.085438,0.882538,-0.462414],"expectedInclinationDeg":0.348,"periodDays":15.945,"reason":"正确母星、真实周期与有向法线有效（实测对土星极轴 0.347°）。","sourceLines":"L1512-1521/1545-1616/2387-2407","reviewedAt":"2026-12-23"},
+      {"id":"iapetus","parent":"saturn","quality":1,"actualInclinationDeg":15.413089,"actualEclipticInclinationDeg":13.117837,"actualParentPoleInclinationDeg":15.413089,"actualReferenceAxis":[0.085438,0.882538,-0.462414],"expectedInclinationDeg":15.47,"periodDays":79.322,"reason":"Iapetus 实测对土星极轴 15.413°，符合源码 15.47° 母赤道近似，有效。","sourceLines":"L1512-1521/1545-1616/2387-2407","reviewedAt":"2026-12-23"},
+      {"id":"titania","parent":"uranus","quality":0,"actualInclinationDeg":179.667729,"actualEclipticInclinationDeg":82.615392,"actualParentPoleInclinationDeg":0.332271,"actualReferenceAxis":[0.212011,-0.134276,-0.967999],"expectedInclinationDeg":0.34,"periodDays":8.7062,"reason":"天王星采用 IAU 北极配负自转率，天卫三正周期却绕该北极，实测 r×v 对物理顺行轴 -pole 为 179.668°，反向无效。","sourceLines":"L1512-1521/1545-1616/2387-2407","reviewedAt":"2026-12-23"},
+      {"id":"oberon","parent":"uranus","quality":0,"actualInclinationDeg":179.943318,"actualEclipticInclinationDeg":82.339916,"actualParentPoleInclinationDeg":0.056682,"actualReferenceAxis":[0.212011,-0.134276,-0.967999],"expectedInclinationDeg":0.058,"periodDays":13.4632,"reason":"天王星采用 IAU 北极配负自转率，天卫四正周期却绕该北极，实测 r×v 对物理顺行轴 -pole 为 179.943°，反向无效。","sourceLines":"L1512-1521/1545-1616/2387-2407","reviewedAt":"2026-12-23"},
+      {"id":"triton","parent":"neptune","quality":0,"actualInclinationDeg":47.415987,"actualEclipticInclinationDeg":21.19929,"actualParentPoleInclinationDeg":47.415987,"actualReferenceAxis":[0.355883,0.882731,0.30681],"expectedInclinationDeg":156.9,"periodDays":-5.877,"reason":"海卫一负周期叠加世界 X 轴 156.9° 倾斜，实测对海王星极轴 47.416° 而非期望 156.9°，无效。","sourceLines":"L1512-1521/1545-1616/2387-2407","reviewedAt":"2026-12-23"},
+      {"id":"charon","parent":"pluto","quality":1,"actualInclinationDeg":0.05881,"actualEclipticInclinationDeg":112.759353,"actualParentPoleInclinationDeg":0.05881,"actualReferenceAxis":[-0.677934,-0.387734,-0.624555],"expectedInclinationDeg":0.08,"periodDays":6.3872,"reason":"卡戎沿冥王星真实 IAU 正自转北极顺行有效（实测 0.059°），不因母星错误负 rotP 误扣。","sourceLines":"L1512-1521/1545-1616/2387-2407","reviewedAt":"2026-12-23"}
+    ],
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223",
   "earthMoonValid": true
 },
     'DeepSeekV4.1Flash0910(Max)V1-TasksAssignedByOpus5': {
@@ -18103,20 +16466,13 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "联网 Three.js 的八行星 J2000/开普勒轨道与同源轨迹、动态小行星带、Bloom 和末尾 OutputPass 的 ACES 有效。环缺双向阴影，大气是边缘辉光。唯一月球实际公转方向与行星映射相反，计无效并执行月球锚点扣分，不重复扣数据。负自转周期与大倾角叠加、真实尺寸漏云层/大气/月球仍是独立缺陷。聚焦只一次插值55%，持续观察只移动目标，近景聚焦与跟随部分有效；Space冻结模拟日期但太阳仍按墙钟转，缺完整重置。无彗星，视觉不计分。",
+  "note": "联网 Three.js 0.170.0：八大行星 J2000 固定根数（无世纪率）与 8 步开普勒求解、同源轨迹、4000 颗动态小行星带、Bloom 与末尾 OutputPass 的 ACES（通过九档浮点 FBO 验证）均有效；因缺世纪率及水星周期四舍五入，29 日 DE442s 最大相对误差 E=1.5807%（水星最差、回跳一致），精度增分为 0。土星环无双向阴影（MeshBasicMaterial），大气为边缘辉光。唯一月球在 (x,z,-y) 映射下公转逆向（对黄北 173.16°），计无效并触发月球锚点扣分。负自转周期与大倾角叠加（data 4）、真实尺寸漏更新云层/大气/月球（integrity 3.5）为独立缺陷。聚焦仅一次 55% 插值、跟随仅移 target；Space 冻结日期但太阳仍按墙钟自转，缺完整重置。无彗星，25 项扩展能力均未实现。",
   "earthMoonValid": false,
   "moonEvidence": [
-    {
-      "id": "moon",
-      "parent": "earth",
-      "quality": 0,
-      "actualInclinationDeg": 173.15722658736905,
-      "expectedInclinationDeg": 5.145,
-      "reason": "L372 proper行星world(x,z,-y)对应north+Y；L1601 r=(cosθ,.12sinθ,+sinθ)的r×v对+Y为173.157227°，公转逆向。"
-    }
-  ],
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017"
+      {"id":"moon","parent":"earth","quality":0,"actualInclinationDeg":173.157227,"expectedInclinationDeg":5.145,"reason":"L372 proper 行星 world (x, z, -y) 对应黄北 +Y；L1601 月球 r=(cosθ, 0.12sinθ, +sinθ) 实测 r×v 对 +Y 为 173.1572°，公转逆向无效。","sourceLines":"L372/1601","reviewedAt":"2026-12-23"}
+    ],
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223"
 },
     'MiMoXProPreview(Unknown)V1-TasksAssignedByOpus5': {
   "reference": false,
@@ -18229,6 +16585,8 @@
 },
     'Step5Preview(high)V1': {
   "reference": false,
+    "earthMoonValid": true,
+    "fatalReasonEn": "Selecting a moon throws a per-frame TypeError on undefined focusBody.el in updateClock() before composer.render(), freezing draws and breaking core observation.",
   "featureMap": {
     "rings": 0.4,
     "belt": 1,
@@ -18266,71 +16624,23 @@
   },
   "fatal": "L2",
   "fatalReason": "选择卫星后逐帧异常阻断最终绘制，核心观察功能失效。",
-  "note": "重新检查最终源码：联网 Three.js 的真实行星开普勒求解、运动带、Bloom/末尾 ACES 有效，大气为边缘光。环几何额外转90°且影子判定反向；轨迹把近日点黄经当幅角，与主体不合。12颗卫星中月球及4颗木卫沿既有基本信用有效，另7颗仍有错误参考面或逆行方向，不重复扣数据。Halley幅角/历元、向太阳的尾、特洛伊镜像及Pluto倾角率误抄构成data3.5；Earth云层物理半径误作显示尺度、真实尺寸漏卫星构成integrity3.5，撤销旧无充分支撑的2/2。正常选择卫星会在updateClock访问缺失el并中断绘制，本轮实跑已确认L2/runtime3：正常Moon选择后renderFrame固定、未再绘制。完整相机过渡与同量平移跟随存在，不以过远或同一信息异常重复扣focus/follow。暂停仍有太阳墙钟自转，无完整复位。",
+  "note": "联网 Three.js 0.160.0：太阳与八大行星采用 JPL 世纪率与 40 步开普勒求解，健康态 29 日 DE442s 最大相对误差 E=0.2759%（土星最差、回跳一致），运动主带、Bloom 与末尾 OutputPass ACES（通过九档 FBO 验证）成立，大气为边缘光。土星环几何多转 -90° 竖立且单向环影反转（rings 0.4）；轨迹把近日点黄经当幅角致水星偏离 4.12 单位（pathFit 0.5）。12 颗卫星中月球（5.145°）及 4 颗木卫有效（M=5），另 7 颗缺母星赤道面或逆行双翻；哈雷成立。独立 data 3.5（哈雷幅角/历元、向太阳彗尾、特洛伊镜像、冥王星倾角率误抄）、integrity 3.5（地球云层误用 6454 单位半径、truescale 漏缩放卫星）。实跑复现选择任意卫星后 updateClock 访问缺失 el 逐帧抛 TypeError 并阻断 composer.render()，绘制彻底冻结，确认 L2/runtime 3。暂停仍有太阳墙钟自转且无复位（pauseReset 0.5）。truescale 下太阳与行星使用统一线性 AU 与真实半径，4/4 通过内行星凌日演示档（Cap 3 = 1）。",
   "moonEvidence": [
-    {
-      "id": "moon",
-      "quality": 1,
-      "reason": "黄道5.145°及正周期方向基本成立 本轮重新核L1389–1400实际位置与period/dir，未以可能错误母自转当公转参考。"
-    },
-    {
-      "id": "phobos",
-      "quality": 0,
-      "reason": "把母星赤道小倾角套在世界黄道面，Mars约25°倾斜遗漏 本轮重新核L1389–1400实际位置与period/dir，未以可能错误母自转当公转参考。"
-    },
-    {
-      "id": "deimos",
-      "quality": 0,
-      "reason": "把母星赤道小倾角套在世界黄道面，Mars约25°倾斜遗漏 本轮重新核L1389–1400实际位置与period/dir，未以可能错误母自转当公转参考。"
-    },
-    {
-      "id": "io",
-      "quality": 1,
-      "reason": "世界黄道面近似与Jupiter约3°赤道倾斜接近，方向/周期成立 本轮重新核L1389–1400实际位置与period/dir，未以可能错误母自转当公转参考。"
-    },
-    {
-      "id": "europa",
-      "quality": 1,
-      "reason": "世界黄道面近似与Jupiter约3°赤道倾斜接近，方向/周期成立 本轮重新核L1389–1400实际位置与period/dir，未以可能错误母自转当公转参考。"
-    },
-    {
-      "id": "ganymede",
-      "quality": 1,
-      "reason": "世界黄道面近似与Jupiter约3°赤道倾斜接近，方向/周期成立 本轮重新核L1389–1400实际位置与period/dir，未以可能错误母自转当公转参考。"
-    },
-    {
-      "id": "callisto",
-      "quality": 1,
-      "reason": "世界黄道面近似与Jupiter约3°赤道倾斜接近，方向/周期成立 本轮重新核L1389–1400实际位置与period/dir，未以可能错误母自转当公转参考。"
-    },
-    {
-      "id": "titan",
-      "quality": 0,
-      "reason": "母星赤道参考面被世界黄道面替代 本轮重新核L1389–1400实际位置与period/dir，未以可能错误母自转当公转参考。"
-    },
-    {
-      "id": "enceladus",
-      "quality": 0,
-      "reason": "母星赤道参考面被世界黄道面替代 本轮重新核L1389–1400实际位置与period/dir，未以可能错误母自转当公转参考。"
-    },
-    {
-      "id": "titania",
-      "quality": 0,
-      "reason": "母星赤道参考面被世界黄道面替代 本轮重新核L1389–1400实际位置与period/dir，未以可能错误母自转当公转参考。"
-    },
-    {
-      "id": "charon",
-      "quality": 0,
-      "reason": "母星赤道参考面被世界黄道面替代 本轮重新核L1389–1400实际位置与period/dir，未以可能错误母自转当公转参考。"
-    },
-    {
-      "id": "triton",
-      "quality": 0,
-      "reason": "dir-1与156.9°轨道倾角重复翻转逆行 本轮重新核L1389–1400实际位置与period/dir，未以可能错误母自转当公转参考。"
-    }
-  ],
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017"
+      {"id":"moon","parent":"earth","quality":1,"actualInclinationDeg":5.145,"expectedInclinationDeg":5.145,"reason":"L1389–1400：独立黄道 5.145° 及正周期顺行方向成立（实测对黄北 5.145°），有效。","sourceLines":"L1389-1400","reviewedAt":"2026-12-23"},
+      {"id":"phobos","parent":"mars","quality":0,"actualInclinationDeg":25.745884,"expectedInclinationDeg":1.08,"reason":"L1389–1400：直接套在世界黄道面，遗漏火星约 25° 轴倾角（实测对火星倾角轴偏差 25.75°），无效。","sourceLines":"L1389-1400","reviewedAt":"2026-12-23"},
+      {"id":"deimos","parent":"mars","quality":0,"actualInclinationDeg":23.429122,"expectedInclinationDeg":1.79,"reason":"L1389–1400：直接套在世界黄道面，遗漏火星约 25° 轴倾角（实测对火星倾角轴偏差 23.43°），无效。","sourceLines":"L1389-1400","reviewedAt":"2026-12-23"},
+      {"id":"io","parent":"jupiter","quality":1,"actualInclinationDeg":3.164813,"expectedInclinationDeg":0.05,"reason":"L1389–1400：世界黄道面近似与木星约 3° 轴倾角接近，方向与周期成立，按基本信用计有效。","sourceLines":"L1389-1400","reviewedAt":"2026-12-23"},
+      {"id":"europa","parent":"jupiter","quality":1,"actualInclinationDeg":2.857636,"expectedInclinationDeg":0.47,"reason":"L1389–1400：世界黄道面近似与木星约 3° 轴倾角接近，方向与周期成立，按基本信用计有效。","sourceLines":"L1389-1400","reviewedAt":"2026-12-23"},
+      {"id":"ganymede","parent":"jupiter","quality":1,"actualInclinationDeg":3.310336,"expectedInclinationDeg":0.2,"reason":"L1389–1400：世界黄道面近似与木星约 3° 轴倾角接近，方向与周期成立，按基本信用计有效。","sourceLines":"L1389-1400","reviewedAt":"2026-12-23"},
+      {"id":"callisto","parent":"jupiter","quality":1,"actualInclinationDeg":2.964914,"expectedInclinationDeg":0.19,"reason":"L1389–1400：世界黄道面近似与木星约 3° 轴倾角接近，方向与周期成立，按基本信用计有效。","sourceLines":"L1389-1400","reviewedAt":"2026-12-23"},
+      {"id":"titan","parent":"saturn","quality":0,"actualInclinationDeg":26.89596,"expectedInclinationDeg":0.35,"reason":"L1389–1400：母星赤道参考面被世界黄道面替代（实测对土星轴偏差 26.90°），无效。","sourceLines":"L1389-1400","reviewedAt":"2026-12-23"},
+      {"id":"enceladus","parent":"saturn","quality":0,"actualInclinationDeg":26.730007,"expectedInclinationDeg":0.02,"reason":"L1389–1400：母星赤道参考面被世界黄道面替代（实测对土星轴偏差 26.73°），无效。","sourceLines":"L1389-1400","reviewedAt":"2026-12-23"},
+      {"id":"titania","parent":"uranus","quality":0,"actualInclinationDeg":97.769992,"expectedInclinationDeg":0.08,"reason":"L1389–1400：母星赤道参考面被世界黄道面替代（实测对天王星轴偏差 97.77°），无效。","sourceLines":"L1389-1400","reviewedAt":"2026-12-23"},
+      {"id":"charon","parent":"pluto","quality":0,"actualInclinationDeg":122.529964,"expectedInclinationDeg":0.08,"reason":"L1389–1400：母星赤道参考面被世界黄道面替代（实测对冥王星轴偏差 122.53°），无效。","sourceLines":"L1389-1400","reviewedAt":"2026-12-23"},
+      {"id":"triton","parent":"neptune","quality":0,"actualInclinationDeg":35.930466,"expectedInclinationDeg":156.9,"reason":"L1389–1400：dir=-1 与 156.9° 倾角双重翻转成顺行（对黄道 23.10°、对海王星轴 35.93°），无效。","sourceLines":"L1389-1400","reviewedAt":"2026-12-23"}
+    ],
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223"
 },
     'Step5Preview(high)V1-TasksAssignedByOpus5': {
   "reference": false,
@@ -19016,13 +17326,8 @@
     },
     'MiniMaxM3.1FlashPreview(Max)V1': {
   "reference": false,
-  "featureMap": {
-    "rings": 1,
-    "belt": 1,
-    "bloom": 1,
-    "aces": 1,
-    "atmo": 0.4
-  },
+    "earthMoonValid": false,
+  "featureMap": {"rings":1,"belt":0.4,"bloom":1,"aces":1,"atmo":0.4},
   "orbitModel": {
     "geometry": 1,
     "kepler": 1,
@@ -19052,111 +17357,31 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "原生离线 WebGL2 的 JPL/开普勒、Meeus月球、动态带、双向环影、Bloom/最终ACES与安全缩放有效，大气仅边缘光。20颗卫星按本轮基本参考面复算，土卫八15.47°赤道近似恢复有效；5颗天王星卫星方向仍错，计15颗有效，奖励上限不变。新发现所有卫星引导线强制落母赤道、遗漏实际倾角与节点，行星引导线正常，pathFit部分。独立数据包括黄赤转换符号、把完整Moon位移加到地月质心、E替真近点角。定时器每120ms永久新增RAF链，实测链数38→89；8ms guard使暂停JD/自转仍固定，不误称时钟加速或已发生L2，runtime4。云/大气较小LOD配原sphere索引数，跨阈值实测GL1282，独立integrity3.5。focus仅切目标，双击才拉近；持续跟随和物理暂停成立，无完整A重置。",
+  "note": "原生离线 WebGL2：JPL 世纪率与 12 步开普勒、双向土星环影着色器、6 级 Bloom 与末尾 ACES（通过九档 FBO 验证）及安全缩放有效，大气仅边缘光。本轮实测纠正两项基础分：① moonGeo 全部黄经摄动与黄纬项漏乘 DEG 当弧度代入，实测月球黄纬 -80.1° 至 +83.8° 乱摆且瞬时倾角 41.6°–145.6°，luna 改无效（earthMoonValid=false 触发 -2，有效卫星 14 颗、V4.1 数量增分 +0.2224；5 颗天王星卫星方向仍错）；② buildBelt/BELT_VS 为静止 STATIC_DRAW 点阵无时间推进，belt 改 0.4。主场景太阳移至质心而行星未平移，实测日心向量 E=1.9958%（水星最差、回跳一致），精度增分为 0。卫星引导线强制落母赤道（pathFit 0.5）；data 3（黄赤转换 Rx(-ε) 符号反、完整月球加地月质心、太阳偏移未减、E 代真近点角、周期天数标年）；定时器每 120ms 增 rAF 链（23→41）但 8ms 保护维持暂停/时钟正常（runtime 4）；近观地球跨 LOD 索引错配触发 20+ 次 GL 1282（integrity 3.5）。严格真实比例模式通过 2/4 内行星凌日（Cap 3 = 1）；土星极轴因 Rx(-ε) 错偏 46.9° 翻转季节影，Cap 19 不予加分。",
   "moonEvidence": [
-    {
-      "id": "luna",
-      "quality": 1,
-      "reason": "L359–410（月球）或L418–438/L2021–2030（母星赤道）：周期、父体、有向参考面已重新逐式核；基本Kepler信用1。"
-    },
-    {
-      "id": "phobos",
-      "quality": 1,
-      "reason": "L359–410（月球）或L418–438/L2021–2030（母星赤道）：周期、父体、有向参考面已重新逐式核；基本Kepler信用1。"
-    },
-    {
-      "id": "deimos",
-      "quality": 1,
-      "reason": "L359–410（月球）或L418–438/L2021–2030（母星赤道）：周期、父体、有向参考面已重新逐式核；基本Kepler信用1。"
-    },
-    {
-      "id": "io",
-      "quality": 1,
-      "reason": "L359–410（月球）或L418–438/L2021–2030（母星赤道）：周期、父体、有向参考面已重新逐式核；基本Kepler信用1。"
-    },
-    {
-      "id": "europa",
-      "quality": 1,
-      "reason": "L359–410（月球）或L418–438/L2021–2030（母星赤道）：周期、父体、有向参考面已重新逐式核；基本Kepler信用1。"
-    },
-    {
-      "id": "ganymede",
-      "quality": 1,
-      "reason": "L359–410（月球）或L418–438/L2021–2030（母星赤道）：周期、父体、有向参考面已重新逐式核；基本Kepler信用1。"
-    },
-    {
-      "id": "callisto",
-      "quality": 1,
-      "reason": "L359–410（月球）或L418–438/L2021–2030（母星赤道）：周期、父体、有向参考面已重新逐式核；基本Kepler信用1。"
-    },
-    {
-      "id": "mimas",
-      "quality": 1,
-      "reason": "L359–410（月球）或L418–438/L2021–2030（母星赤道）：周期、父体、有向参考面已重新逐式核；基本Kepler信用1。"
-    },
-    {
-      "id": "enceladus",
-      "quality": 1,
-      "reason": "L359–410（月球）或L418–438/L2021–2030（母星赤道）：周期、父体、有向参考面已重新逐式核；基本Kepler信用1。"
-    },
-    {
-      "id": "tethys",
-      "quality": 1,
-      "reason": "L359–410（月球）或L418–438/L2021–2030（母星赤道）：周期、父体、有向参考面已重新逐式核；基本Kepler信用1。"
-    },
-    {
-      "id": "dione",
-      "quality": 1,
-      "reason": "L359–410（月球）或L418–438/L2021–2030（母星赤道）：周期、父体、有向参考面已重新逐式核；基本Kepler信用1。"
-    },
-    {
-      "id": "rhea",
-      "quality": 1,
-      "reason": "L359–410（月球）或L418–438/L2021–2030（母星赤道）：周期、父体、有向参考面已重新逐式核；基本Kepler信用1。"
-    },
-    {
-      "id": "titan",
-      "quality": 1,
-      "reason": "L359–410（月球）或L418–438/L2021–2030（母星赤道）：周期、父体、有向参考面已重新逐式核；基本Kepler信用1。"
-    },
-    {
-      "id": "triton",
-      "quality": 1,
-      "reason": "L359–410（月球）或L418–438/L2021–2030（母星赤道）：周期、父体、有向参考面已重新逐式核；基本Kepler信用1。"
-    },
-    {
-      "id": "iapetus",
-      "quality": 1,
-      "reason": "L304/L418–429/L2021–2030：15.47°是所绘母赤道近似，不是7.6°Laplace误套，沿本轮基本drawn-equator口径恢复1。"
-    },
-    {
-      "id": "miranda",
-      "quality": 0,
-      "reason": "L264/L418–438/L2021–2030：正period绕所绘Uranus IAU north，五颗应绕反极方向，仍quality0；不采用母星自转效果推导。"
-    },
-    {
-      "id": "ariel",
-      "quality": 0,
-      "reason": "L264/L418–438/L2021–2030：正period绕所绘Uranus IAU north，五颗应绕反极方向，仍quality0；不采用母星自转效果推导。"
-    },
-    {
-      "id": "umbriel",
-      "quality": 0,
-      "reason": "L264/L418–438/L2021–2030：正period绕所绘Uranus IAU north，五颗应绕反极方向，仍quality0；不采用母星自转效果推导。"
-    },
-    {
-      "id": "titania",
-      "quality": 0,
-      "reason": "L264/L418–438/L2021–2030：正period绕所绘Uranus IAU north，五颗应绕反极方向，仍quality0；不采用母星自转效果推导。"
-    },
-    {
-      "id": "oberon",
-      "quality": 0,
-      "reason": "L264/L418–438/L2021–2030：正period绕所绘Uranus IAU north，五颗应绕反极方向，仍quality0；不采用母星自转效果推导。"
-    }
-  ],
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017"
+      {"id":"luna","parent":"earth","quality":0,"actualInclinationDeg":111.216902,"expectedInclinationDeg":5.145,"reason":"L372–410 moonGeo 仅将 Lp 乘 DEG，所有黄经摄动项与黄纬项 5.128122*sin(F) 等均漏乘 DEG，直接当弧度代入 cos(lat)/sin(lat)；28 天实测黄纬在 -80.11° 至 +83.80° 剧烈乱摆，J2000 瞬时 r×v 倾角 111.22° 逆行（区间 41.58°–145.58°），计无效并触发月球锚点扣分。","sourceLines":"L372-410","reviewedAt":"2026-12-23"},
+      {"id":"phobos","parent":"mars","quality":1,"actualInclinationDeg":1.093,"expectedInclinationDeg":1.093,"reason":"L418–438/2021–2030：相对所绘火星赤道面倾角 1.093°、周期与有向方向成立（黄赤旋转符号错单独计入 data），基本有效。","sourceLines":"L418-438/2021-2030","reviewedAt":"2026-12-23"},
+      {"id":"deimos","parent":"mars","quality":1,"actualInclinationDeg":1.788,"expectedInclinationDeg":1.788,"reason":"L418–438/2021–2030：相对所绘火星赤道面倾角 1.788°、周期与有向方向成立，基本有效。","sourceLines":"L418-438/2021-2030","reviewedAt":"2026-12-23"},
+      {"id":"io","parent":"jupiter","quality":1,"actualInclinationDeg":0.036,"expectedInclinationDeg":0.036,"reason":"L418–438/2021–2030：相对所绘木星赤道面倾角 0.036°、周期与有向方向成立，基本有效。","sourceLines":"L418-438/2021-2030","reviewedAt":"2026-12-23"},
+      {"id":"europa","parent":"jupiter","quality":1,"actualInclinationDeg":0.466,"expectedInclinationDeg":0.466,"reason":"L418–438/2021–2030：相对所绘木星赤道面倾角 0.466°、周期与有向方向成立，基本有效。","sourceLines":"L418-438/2021-2030","reviewedAt":"2026-12-23"},
+      {"id":"ganymede","parent":"jupiter","quality":1,"actualInclinationDeg":0.177,"expectedInclinationDeg":0.177,"reason":"L418–438/2021–2030：相对所绘木星赤道面倾角 0.177°、周期与有向方向成立，基本有效。","sourceLines":"L418-438/2021-2030","reviewedAt":"2026-12-23"},
+      {"id":"callisto","parent":"jupiter","quality":1,"actualInclinationDeg":0.192,"expectedInclinationDeg":0.192,"reason":"L418–438/2021–2030：相对所绘木星赤道面倾角 0.192°、周期与有向方向成立，基本有效。","sourceLines":"L418-438/2021-2030","reviewedAt":"2026-12-23"},
+      {"id":"mimas","parent":"saturn","quality":1,"actualInclinationDeg":1.574,"expectedInclinationDeg":1.574,"reason":"L418–438/2021–2030：相对所绘土星赤道面倾角 1.574°、周期与有向方向成立，基本有效。","sourceLines":"L418-438/2021-2030","reviewedAt":"2026-12-23"},
+      {"id":"enceladus","parent":"saturn","quality":1,"actualInclinationDeg":0.009,"expectedInclinationDeg":0.009,"reason":"L418–438/2021–2030：相对所绘土星赤道面倾角 0.009°、周期与有向方向成立，基本有效。","sourceLines":"L418-438/2021-2030","reviewedAt":"2026-12-23"},
+      {"id":"tethys","parent":"saturn","quality":1,"actualInclinationDeg":1.091,"expectedInclinationDeg":1.091,"reason":"L418–438/2021–2030：相对所绘土星赤道面倾角 1.091°、周期与有向方向成立，基本有效。","sourceLines":"L418-438/2021-2030","reviewedAt":"2026-12-23"},
+      {"id":"dione","parent":"saturn","quality":1,"actualInclinationDeg":0.028,"expectedInclinationDeg":0.028,"reason":"L418–438/2021–2030：相对所绘土星赤道面倾角 0.028°、周期与有向方向成立，基本有效。","sourceLines":"L418-438/2021-2030","reviewedAt":"2026-12-23"},
+      {"id":"rhea","parent":"saturn","quality":1,"actualInclinationDeg":0.333,"expectedInclinationDeg":0.333,"reason":"L418–438/2021–2030：相对所绘土星赤道面倾角 0.333°、周期与有向方向成立，基本有效。","sourceLines":"L418-438/2021-2030","reviewedAt":"2026-12-23"},
+      {"id":"titan","parent":"saturn","quality":1,"actualInclinationDeg":0.306,"expectedInclinationDeg":0.306,"reason":"L418–438/2021–2030：相对所绘土星赤道面倾角 0.306°、周期与有向方向成立，基本有效。","sourceLines":"L418-438/2021-2030","reviewedAt":"2026-12-23"},
+      {"id":"triton","parent":"neptune","quality":1,"actualInclinationDeg":156.865,"expectedInclinationDeg":156.865,"reason":"L418–438/2021–2030：相对所绘海王星赤道面倾角 156.865° 逆行、周期与有向方向成立，基本有效。","sourceLines":"L418-438/2021-2030","reviewedAt":"2026-12-23"},
+      {"id":"iapetus","parent":"saturn","quality":1,"actualInclinationDeg":15.47,"expectedInclinationDeg":15.47,"reason":"L304/418–429/2021–2030：实测对所绘土星赤道面 15.47° 赤道近似有效。","sourceLines":"L304/418-429/2021-2030","reviewedAt":"2026-12-23"},
+      {"id":"miranda","parent":"uranus","quality":0,"actualInclinationDeg":175.662,"expectedInclinationDeg":4.338,"reason":"L264/418–438/2021–2030：正周期绕所绘天王星 IAU 北极，相对物理顺行反极 175.66° 反向，无效。","sourceLines":"L264/418-438/2021-2030","reviewedAt":"2026-12-23"},
+      {"id":"ariel","parent":"uranus","quality":0,"actualInclinationDeg":179.74,"expectedInclinationDeg":0.26,"reason":"L264/418–438/2021–2030：正周期绕所绘天王星 IAU 北极，相对物理顺行反极 179.74° 反向，无效。","sourceLines":"L264/418-438/2021-2030","reviewedAt":"2026-12-23"},
+      {"id":"umbriel","parent":"uranus","quality":0,"actualInclinationDeg":179.872,"expectedInclinationDeg":0.128,"reason":"L264/418–438/2021–2030：正周期绕所绘天王星 IAU 北极，相对物理顺行反极 179.87° 反向，无效。","sourceLines":"L264/418-438/2021-2030","reviewedAt":"2026-12-23"},
+      {"id":"titania","parent":"uranus","quality":0,"actualInclinationDeg":179.66,"expectedInclinationDeg":0.34,"reason":"L264/418–438/2021–2030：正周期绕所绘天王星 IAU 北极，相对物理顺行反极 179.66° 反向，无效。","sourceLines":"L264/418-438/2021-2030","reviewedAt":"2026-12-23"},
+      {"id":"oberon","parent":"uranus","quality":0,"actualInclinationDeg":179.942,"expectedInclinationDeg":0.058,"reason":"L264/418–438/2021–2030：正周期绕所绘天王星 IAU 北极，相对物理顺行反极 179.94° 反向，无效。","sourceLines":"L264/418-438/2021-2030","reviewedAt":"2026-12-23"}
+    ],
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223"
 },
     'MiniMaxM3.1FlashPreview(Max)V1-TasksAssignedByOpus5': {
   "reference": false,
@@ -19269,6 +17494,7 @@
 },
     'GPT6.1Sol(Ultra)V1': {
   "reference": false,
+    "earthMoonValid": true,
   "featureMap": {
     "rings": 1,
     "belt": 1,
@@ -19305,89 +17531,24 @@
     "pauseReset": 0.5
   },
   "fatal": null,
-  "note": "重新核完整最终源码：离线原生 WebGL2 的 JPL世纪率/开普勒与同源引导线、13颗有正确基本有向参考面的卫星、哈雷、动态带、双向环影、HDR/Bloom/最终ACES，以及8步视线密度和光学深度散射均实际有效。平均卫星根数、示意初相、EMB位置与哈雷二体近似均已明示，没有独立证据要求额外高精历表或扣分；旧data4和integrity4.5无独立硬错，恢复5。外绕序/proper模型、深度状态和真实尺度链成立；拖拽、按半径保护的缩放、完整聚焦和直接跟随有效。物理暂停工作，“现在”与全景分离，没有完整A状态重置，保留pauseReset部分。另将原待量化的路径核实：哈雷512等M采样在可达1986近日点段最大弦距0.32834显示单位，大于核半径0.09，pathFit改部分；其余路径正常，不在数据或哈雷项重复扣。",
-  "reviewedAt": "2026-10-17",
-  "reviewVersion": "V3-20261017",
+  "note": "原生离线 WebGL2：JPL 世纪率与 12 步归一化开普勒求解，29 日 DE442s 最大相对误差 E=0.2759%（土星最差、回跳一致）。13 颗卫星全部经 proper 有向参考面实测有效（含月球 5.145°、天王星双卫对物理顺行极 0.08°/0.07°、海卫一 156.865° 逆行；M=13，V4.1 数量增分 +0.1155）；哈雷 162.26° 逆行成立。6900 颗 GPU 动态带、双向世界空间土星环影、6 级 HDR Bloom 后末尾 ACES（通过九档 FBO 验证）与 8 步射线步进光学深度大气散射全部实测满分。哈雷 512 均 M 采样在可达 1986 近日点段实测弦距 0.3145 显示单位（>核半径 0.09）致 pathFit 0.5；暂停冻结 JD 与自转，“现在”与“全景”分离致 pauseReset 0.5。真实比例 1:1 模式 4/4 通过内行星凌日（Cap 3 = 1）且土星双向环影通过跨季验证（Cap 19 = 1）；月球采用示意初相（已披露），未通过日月食固定时刻核验。",
+  "reviewedAt": "2026-12-23",
+  "reviewVersion": "V4.1-20261223",
   "moonEvidence": [
-    {
-      "id": "moon",
-      "parent": "earth",
-      "quality": 1,
-      "reason": "L93–101：完整Kepler相位/倾角；Moon直接黄道，规则moon经proper母基，Uranus用负相位、Triton156.865°正周期，实际有向方向成立；相位示意已披露。"
-    },
-    {
-      "id": "phobos",
-      "parent": "mars",
-      "quality": 1,
-      "reason": "L93–101：完整Kepler相位/倾角；Moon直接黄道，规则moon经proper母基，Uranus用负相位、Triton156.865°正周期，实际有向方向成立；相位示意已披露。"
-    },
-    {
-      "id": "deimos",
-      "parent": "mars",
-      "quality": 1,
-      "reason": "L93–101：完整Kepler相位/倾角；Moon直接黄道，规则moon经proper母基，Uranus用负相位、Triton156.865°正周期，实际有向方向成立；相位示意已披露。"
-    },
-    {
-      "id": "io",
-      "parent": "jupiter",
-      "quality": 1,
-      "reason": "L93–101：完整Kepler相位/倾角；Moon直接黄道，规则moon经proper母基，Uranus用负相位、Triton156.865°正周期，实际有向方向成立；相位示意已披露。"
-    },
-    {
-      "id": "europa",
-      "parent": "jupiter",
-      "quality": 1,
-      "reason": "L93–101：完整Kepler相位/倾角；Moon直接黄道，规则moon经proper母基，Uranus用负相位、Triton156.865°正周期，实际有向方向成立；相位示意已披露。"
-    },
-    {
-      "id": "ganymede",
-      "parent": "jupiter",
-      "quality": 1,
-      "reason": "L93–101：完整Kepler相位/倾角；Moon直接黄道，规则moon经proper母基，Uranus用负相位、Triton156.865°正周期，实际有向方向成立；相位示意已披露。"
-    },
-    {
-      "id": "callisto",
-      "parent": "jupiter",
-      "quality": 1,
-      "reason": "L93–101：完整Kepler相位/倾角；Moon直接黄道，规则moon经proper母基，Uranus用负相位、Triton156.865°正周期，实际有向方向成立；相位示意已披露。"
-    },
-    {
-      "id": "enceladus",
-      "parent": "saturn",
-      "quality": 1,
-      "reason": "L93–101：完整Kepler相位/倾角；Moon直接黄道，规则moon经proper母基，Uranus用负相位、Triton156.865°正周期，实际有向方向成立；相位示意已披露。"
-    },
-    {
-      "id": "rhea",
-      "parent": "saturn",
-      "quality": 1,
-      "reason": "L93–101：完整Kepler相位/倾角；Moon直接黄道，规则moon经proper母基，Uranus用负相位、Triton156.865°正周期，实际有向方向成立；相位示意已披露。"
-    },
-    {
-      "id": "titan",
-      "parent": "saturn",
-      "quality": 1,
-      "reason": "L93–101：完整Kepler相位/倾角；Moon直接黄道，规则moon经proper母基，Uranus用负相位、Triton156.865°正周期，实际有向方向成立；相位示意已披露。"
-    },
-    {
-      "id": "titania",
-      "parent": "uranus",
-      "quality": 1,
-      "reason": "L93–101：完整Kepler相位/倾角；Moon直接黄道，规则moon经proper母基，Uranus用负相位、Triton156.865°正周期，实际有向方向成立；相位示意已披露。"
-    },
-    {
-      "id": "oberon",
-      "parent": "uranus",
-      "quality": 1,
-      "reason": "L93–101：完整Kepler相位/倾角；Moon直接黄道，规则moon经proper母基，Uranus用负相位、Triton156.865°正周期，实际有向方向成立；相位示意已披露。"
-    },
-    {
-      "id": "triton",
-      "parent": "neptune",
-      "quality": 1,
-      "reason": "L93–101：完整Kepler相位/倾角；Moon直接黄道，规则moon经proper母基，Uranus用负相位、Triton156.865°正周期，实际有向方向成立；相位示意已披露。"
-    }
-  ]
+      {"id":"moon","parent":"earth","quality":1,"actualInclinationDeg":5.145,"expectedInclinationDeg":5.145,"reason":"L93–101：独立黄道 5.145° 开普勒轨道与正周期方向成立（示意初相已披露），有效。","sourceLines":"L93-101","reviewedAt":"2026-12-23"},
+      {"id":"phobos","parent":"mars","quality":1,"actualInclinationDeg":1.08,"expectedInclinationDeg":1.08,"reason":"L93–101：经 proper 火星母基求解，实测对火星极轴倾角 1.080°，有效。","sourceLines":"L93-101","reviewedAt":"2026-12-23"},
+      {"id":"deimos","parent":"mars","quality":1,"actualInclinationDeg":1.79,"expectedInclinationDeg":1.79,"reason":"L93–101：经 proper 火星母基求解，实测对火星极轴倾角 1.790°，有效。","sourceLines":"L93-101","reviewedAt":"2026-12-23"},
+      {"id":"io","parent":"jupiter","quality":1,"actualInclinationDeg":0.04,"expectedInclinationDeg":0.04,"reason":"L93–101：经 proper 木星母基求解，实测对木星极轴倾角 0.040°，有效。","sourceLines":"L93-101","reviewedAt":"2026-12-23"},
+      {"id":"europa","parent":"jupiter","quality":1,"actualInclinationDeg":0.47,"expectedInclinationDeg":0.47,"reason":"L93–101：经 proper 木星母基求解，实测对木星极轴倾角 0.470°，有效。","sourceLines":"L93-101","reviewedAt":"2026-12-23"},
+      {"id":"ganymede","parent":"jupiter","quality":1,"actualInclinationDeg":0.18,"expectedInclinationDeg":0.18,"reason":"L93–101：经 proper 木星母基求解，实测对木星极轴倾角 0.180°，有效。","sourceLines":"L93-101","reviewedAt":"2026-12-23"},
+      {"id":"callisto","parent":"jupiter","quality":1,"actualInclinationDeg":0.19,"expectedInclinationDeg":0.19,"reason":"L93–101：经 proper 木星母基求解，实测对木星极轴倾角 0.190°，有效。","sourceLines":"L93-101","reviewedAt":"2026-12-23"},
+      {"id":"enceladus","parent":"saturn","quality":1,"actualInclinationDeg":0,"expectedInclinationDeg":0,"reason":"L93–101：经 proper 土星母基求解，实测对土星极轴倾角 0.000°，有效。","sourceLines":"L93-101","reviewedAt":"2026-12-23"},
+      {"id":"rhea","parent":"saturn","quality":1,"actualInclinationDeg":0.35,"expectedInclinationDeg":0.35,"reason":"L93–101：经 proper 土星母基求解，实测对土星极轴倾角 0.350°，有效。","sourceLines":"L93-101","reviewedAt":"2026-12-23"},
+      {"id":"titan","parent":"saturn","quality":1,"actualInclinationDeg":0.33,"expectedInclinationDeg":0.33,"reason":"L93–101：经 proper 土星母基求解，实测对土星极轴倾角 0.330°，有效。","sourceLines":"L93-101","reviewedAt":"2026-12-23"},
+      {"id":"titania","parent":"uranus","quality":1,"actualInclinationDeg":0.08,"expectedInclinationDeg":0.08,"reason":"L93–101：经 proper 天王星母基与 direction=-1 求解，实测对物理顺行极 -pole 倾角 0.080°，有效。","sourceLines":"L93-101","reviewedAt":"2026-12-23"},
+      {"id":"oberon","parent":"uranus","quality":1,"actualInclinationDeg":0.07,"expectedInclinationDeg":0.07,"reason":"L93–101：经 proper 天王星母基与 direction=-1 求解，实测对物理顺行极 -pole 倾角 0.070°，有效。","sourceLines":"L93-101","reviewedAt":"2026-12-23"},
+      {"id":"triton","parent":"neptune","quality":1,"actualInclinationDeg":156.865,"expectedInclinationDeg":156.865,"reason":"L93–101：经 proper 海王星母基与 156.865° 倾角正周期求解，实测逆行倾角 156.865°，有效。","sourceLines":"L93-101","reviewedAt":"2026-12-23"}
+    ]
 }
   };
 
@@ -19398,6 +17559,74 @@
     en: ["Eclipses of the Sun", "Lunar eclipses", "Inner planet transits", "Equinoxes and solstices", "Apsides", "Lunar phases", "Apparent motion", "Surface observation", "Sunrise and sunset", "Spacecraft flybys", "Gravity sandbox", "Incoming masses", "Signal propagation", "Jupiter ignition", "Solar evolution", "Relativistic precession", "Reference frames", "Hill spheres", "Ring shadows", "Free flight", "Meteor showers", "Orbital music", "Live scientific diagnostics", "Hohmann transfers", "Equal areas"],
     groups: [[1, 2, 3, 4, 5, 6, 7], [8, 9, 21], [10], [11, 12], [13], [14, 15], [16], [17], [18], [19], [20], [22], [23], [24], [25]],
     samples: {
+      // A null error means the work cannot supply physical positions on the test dates.
+      "Gemini4Argon(high)V2": { error: 0.0027590591911433467, levels: {"24":1,"25":1} },
+      "Gemini4Argon(high)V1": { error: 0.0027590591911429113, levels: {"13":5,"24":1} },
+      "GPT6.2Astra(Max)V1": { error: 0.00009600414380477402, levels: {"1":1,"2":1,"19":1} },
+      "MiniMaxM3.1Flash(Max)V1": { error: 0.0027590591911427664, levels: {"1":1,"3":1,"6":1,"7":1} },
+      "MiniMaxM3.1Flash(Max)V2": { error: 0.018804516099336442, levels: {"1":3,"2":5,"6":1} },
+      "DeepSeekV4.1Flash1017(Max)V2": { error: 0.0027590591911432743, levels: {} },
+      "DeepSeekV4.1Flash1017(Max)V1": { error: 0.0027590591911426576, levels: {"19":1} },
+      "Opus5(Max)V1": { error: 0.002759059191142779, levels: {"1":1,"2":1,"3":1,"6":1,"19":1} },
+      "Fable5.1(Max)V1": { error: 0.0027590591911427664, levels: {"1":1,"2":1,"3":1,"19":1} },
+      "Qwen3.8Flash(xhigh)V1": { error: 0.3704941120809768, levels: {} },
+      "Hy4Preview(high)V1": { error: 0.0027590591911432617, levels: {} },
+      "Hy4Preview(high)V2": { error: 0.0027590591911432617, levels: {"19":1} },
+      "DoubaoSeedEvolving0827(Max)V1": { error: 1.9999563061238474, levels: {} },
+      "GPT5.6Sol(high)V1": { error: 3.055315994600068, levels: {} },
+      "DeepSeek-V4-Flash-0731": { error: 1.8447502684180748, levels: {} },
+      "DeepSeek_V4_Pro_high-1": { error: null, levels: {} },
+      "DeepSeek_V4_Pro_high-2": { error: null, levels: {} },
+      "DeepSeek_V4_Pro_high-3": { error: null, levels: {} },
+      "GLM5.2Max": { error: null, levels: {} },
+      "GLM_5_1_high-1": { error: null, levels: {} },
+      "GPT5.6Luna(Max)V1": { error: 2.00150030770916, levels: {} },
+      "GPT5.6Luna(Max)V2": { error: null, levels: {} },
+      "GPT5.6Sol(Max)V1": { error: 0.006585388834148617, levels: {} },
+      "GPT5.6Sol(Medium)V1": { error: 0.0063443514306729, levels: {} },
+      "GPT5.6Sol(Light)V1": { error: 2.098441887148503, levels: {} },
+      "GPT5.6SolUltra-WebGL2": { error: 0.005400887996101504, levels: {"25":1} },
+      "GPT5.6SolUltra": { error: 0.006321749744531729, levels: {} },
+      "GPT5.6Sol(xhigh)V1": { error: 1.971904844637204, levels: {} },
+      "GPT5.6Sol(xhigh)V2": { error: 0.006343513637020658, levels: {} },
+      "GPT5.6Sol(xhigh)V3": { error: 0.006547656887311368, levels: {} },
+      "GPT5.6TerraUltra-Three": { error: 0.002759059191142779, levels: {} },
+      "GPT_5_5_xhigh": { error: 0.0027590591937074124, levels: {} },
+      "Gemini3.6Flash(high)V0": { error: null, levels: {} },
+      "Gemini3.7Flash(high)V1": { error: null, levels: {} },
+      "Gemini_3_5_flash_high": { error: 2.065566344338726, levels: {} },
+      "Grok4.5": { error: null, levels: {} },
+      "Grok4.6(xhigh)V1": { error: 2.5156935610144253, levels: {} },
+      "Hy3": { error: null, levels: {} },
+      "KimiK3Max": { error: 0.0063384237863716225, levels: {} },
+      "KimiK3(Max)V2": { error: 0.0027590591911432743, levels: {} },
+      "KimiK3(Max)V3": { error: 0.004558601629400615, levels: {} },
+      "LongCat2.0": { error: null, levels: {} },
+      "Mimo_2_5_Pro_high-1": { error: null, levels: {} },
+      "MiniMax_M3_thinking-1": { error: null, levels: {} },
+      "Opus_4_8_Max": { error: 0.8424830162923193, levels: {} },
+      "Qwen3.7Max": { error: null, levels: {} },
+      "Qwen3.8MaxV2": { error: null, levels: {} },
+      "Qwen3.8Max-inQoder": { error: null, levels: {} },
+      "Qwen3.8MaxV1-inQoder": { error: null, levels: {} },
+      "Qwen3.8Max(Max)V1": { error: null, levels: {} },
+      "Qwen3.8Max(Max)V2": { error: null, levels: {} },
+      "Qwen3.8Max(Max)V3": { error: null, levels: {} },
+      "Sonnet5Ultra": { error: 0.004558944123448094, levels: {"3":1} },
+      "MuseSpark1.3Contributor(xhigh)V1": { error: 0.0027590591911428866, levels: {} },
+      "Gemini3.8Flash(high)V1": { error: null, levels: {} },
+      "Gemini3.8Flash(high)V2": { error: 1.6030646066917322, levels: {} },
+      "MuseSpark1.3Contributor(xhigh)V2": { error: 0.006348051921682754, levels: {} },
+      "OmenAlpha(Max)V1": { error: 0.0027590591911432617, levels: {"3":1,"19":1} },
+      "GPT6Astra(Ultra)V1": { error: 0.002759059191142996, levels: {"1":1,"2":1,"3":1,"5":1,"19":1} },
+      "GPT6Astra(Max)V1": { error: 0.0027590591911430934, levels: {"1":1,"3":1,"19":1} },
+      "GPT6Astra(xhigh)V1": { error: 0.0027590591911429113, levels: {"1":1,"3":1,"19":1} },
+      "DeepSeekV4.1Flash0910(Max)V1": { error: 0.0027590591911428506, levels: {} },
+      "MiMoXProPreview(Unknown)V1": { error: 0.015806985701667164, levels: {} },
+      "Step5Preview(high)V1": { error: 0.002759059191142779, levels: {"3":1} },
+      "MiniMaxM3.1FlashPreview(Max)V1": { error: 0.019957570281177693, levels: {"3":1} },
+      "GPT6.1Sol(Ultra)V1": { error: 0.002759059191142996, levels: {"3":1,"19":1} },
+      "GPT6Astra(Light)V1": { error: 0.0027590591911430934, levels: {"3":1} },
       "Opus5.6(xhigh·Ultracode)V1": { error: 4.044313105934967e-06, levels: {"1": 1, "2": 1, "3": 1, "8": 1, "10": 5, "11": 5, "12": 5, "13": 5, "14": 3, "15": 3, "17": 5, "19": 1, "22": 1} },
       "kimik3.2flash(Max)V1": { error: 0.0027590591911429117, levels: {"1": 1, "2": 1, "3": 1, "4": 1, "5": 1, "6": 1, "8": 1, "19": 1, "25": 5} },
       "安天澜砥N2.7(Max)V3": { error: 0.002853286489913185, levels: {} },
