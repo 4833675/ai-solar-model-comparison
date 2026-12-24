@@ -3178,7 +3178,7 @@ for (const work of WORKS) {
     close(computed.evidenceBase, ORIGINAL_EXACT[id], id + ': historical matched-pair base');
     check(computed.reviewVersion === 'V5.0' && computed.fatal === fatal && computed.exact === points, id + ': V5.0 result');
     check(computed.sections.length === 8 && review.levels.length === 8, id + ': eight sections');
-    check(tier === (fatal ? 4 : points >= 98 ? 0 : points >= 93 ? 1 : points >= 85 ? 2 : 3), id + ': V5 tier');
+    check(tier === (fatal ? 4 : points === 100 ? 0 : points >= 95 ? 1 : points >= 85 ? 2 : 3), id + ': V5 tier');
     check(!fatal || (review.zh && review.en), id + ': localized fatal reason');
     const weights = [[2,2,1],[5,5,3,3,4],Array(8).fill(1.25),[2,1,2,2,1,2],[3,3,3,3,3],[3,3,2,1,1,2,1,4,2,1],[2,3,3,2,2,2,1],[2,2,1]];
     let sum = 0;
@@ -3936,7 +3936,7 @@ for (const lang of ['zh', 'en']) {
   one('#modelSearchInput').value='';one('#modelSearchInput').listeners.input();tabs[0].listeners.click();
 
   one('#modelSearchInput').value='Fable 5.2';one('#modelSearchInput').listeners.input();tabs[1].listeners.click();
-  {const html=body();check(countRows()===1&&html.includes("Fable5.2(Low)V1-TasksAssignedByOpus5")&&html.includes('<tr data-tier="0">')&&html.includes('>98.50<')&&html.includes('261110')&&html.includes('Claude Code')&&html.includes('20m·$9.0')&&!html.includes('score-pill is-high')&&html.includes('8 / 40 / 0.2')&&(html.match(/recommend-symbol-up/g)||[]).length===5,lang+': Fable5.2 current task row shows exact literal metadata and all five green triangles');}
+  {const html=body();check(countRows()===1&&html.includes("Fable5.2(Low)V1-TasksAssignedByOpus5")&&html.includes('<tr data-tier="1">')&&html.includes('>98.50<')&&html.includes('261110')&&html.includes('Claude Code')&&html.includes('20m·$9.0')&&!html.includes('score-pill is-high')&&html.includes('8 / 40 / 0.2')&&(html.match(/recommend-symbol-up/g)||[]).length===5,lang+': Fable5.2 current task row shows exact literal metadata and all five green triangles');}
   for(const index of[2,3]){tabs[index].listeners.click();check(countRows()===0,lang+': Fable5.2 stays out of archive tabs');} tabs[0].listeners.click();check(countRows()===1&&body().includes('Fable5.2(Max)V1')&&body().includes('137.12'),lang+': Fable5.2 family query includes rated Max in current one-line tab');
   one('#modelSearchInput').value='';one('#modelSearchInput').listeners.input();tabs[0].listeners.click();
 
@@ -4641,7 +4641,7 @@ for (const work of WORKS) {
   check(visibleText.includes('102.12'), `${id}: benchmark score cell must render the numeric score directly`);
   check(tip.includes(`${score.total}`) && tip.includes('score-tip-grid') && tip.includes('is-reference'), `${id}: benchmark tooltip must expose its score and breakdown`);
 }
-for (const [points, tier] of [[84.99,3],[85,2],[92.99,2],[93,1],[97.99,1],[98,0],[100,0]])
+for (const [points, tier] of [[84.99,3],[85,2],[93,2],[94.99,2],[95,1],[98,1],[99.99,1],[100,0]])
   check(SITE.specTier(points) === tier, 'V5.0 threshold ' + points);
 for (const [points, tier] of [[85,3], [85.001,2], [EXPECTED_EXACT['Opus5Ultra-WebGL2'] + .001,1], [129.999,1], [130,0]]) {
   check(SITE.oneLineTier(points) === tier, 'One-line threshold at ' + points);
@@ -4759,7 +4759,7 @@ for (const [label, groups] of Object.entries(EXPECTED_WHOLE_GROUP)) {
 }
 
 // Tiers are a property of the full, folded board, independent of filters.
-for (const [group, quotas, archived] of [['A', [2,5,8,10,0]], ['B', [6,4,3,3,2]], ['B', [2,6,6,18,7], true], ['A', [2,4,9,30,3], true]]) {
+for (const [group, quotas, archived] of [['A', [2,5,8,10,0]], ['B', [1,8,4,3,2]], ['B', [0,5,9,18,7], true], ['A', [2,4,9,30,3], true]]) {
   const entries = SITE.tableScope(WORKS, group, archived ? 'offline' : 'active');
   const rows = SITE.tableDisplayRows(entries, 'tier', 1, 'zh');
   const tiers = quotas.flatMap((count, tier) => Array(count).fill(tier));

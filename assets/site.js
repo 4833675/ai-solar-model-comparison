@@ -23,7 +23,7 @@
     return LEGACY_FATAL_NOTE_REWRITES[note] || note;
   };
   const tierLabel = tier => t(`tier.${tier}`);
-  const specTier = total => total >= 98 ? 0 : total >= 93 ? 1 : total >= 85 ? 2 : 3;
+  const specTier = total => total === 100 ? 0 : total >= 95 ? 1 : total >= 85 ? 2 : 3;
   const specReviews = new Map();
   for (const [id, sample] of Object.entries(window.SOLAR_V5?.samples || {})) {
     const sections = window.SOLAR_V5.groups.map((group, i) => {
