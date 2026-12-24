@@ -8,7 +8,7 @@ const asset = path => new URL(`../${path}`, import.meta.url);
 const context = { window: {} };
 context.window.window = context.window;
 vm.createContext(context);
-for (const file of ['assets/data.js', 'assets/scores.js', 'assets/prices.js', 'assets/site.js']) {
+for (const file of ['assets/data.js', 'assets/scores.js', 'assets/spec-scores.js', 'assets/prices.js', 'assets/site.js']) {
   vm.runInContext(read(file), context, { filename: file });
 }
 
@@ -301,7 +301,7 @@ const CANONICAL_NAMES = {
   "DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5": "DeepSeek V4.1 Flash 1017 (Max) #1"
 };
 
-const EXPECTED_EXACT = {
+const ORIGINAL_EXACT = {
   [OPUS56_A]: 143.239315807907,
   [KIMI32_A]: 106.572110225506,
   [KIMI32_B]: 97.983333333333,
@@ -493,6 +493,87 @@ const EXPECTED_EXACT = {
   "DeepSeekV4.1Flash1017(Max)V1": 90.61753705267658,
   "DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5": 97.026666666667
 };
+const EXPECTED_SPEC = {
+  "GPT6.2Sol(Max)V1-TasksAssignedByOpus5": [100, null],
+  "DeepSeekFlash1214(Max)V1-TasksAssignedByOpus5": [99.5, null],
+  "GPT6.3Astra(Light)V1-TasksAssignedByOpus5": [98.5, null],
+  "Fable5.2(Low)V1-TasksAssignedByOpus5": [98.5, null],
+  "kimik3.2flash(Max)V1-TasksAssignedByOpus5": [98.25, null],
+  "Gemini4Helium(xhigh)V1-TasksAssignedByOpus5": [98, null],
+  "Hy4(high)V1-TasksAssignedByOpus5": [97.5, null],
+  "Grok4.7(xhigh)V1-TasksAssignedByOpus5": [95, null],
+  "安天澜砥N2.7(Max)V1-TasksAssignedByOpus5": [94.75, null],
+  "KimiK3.1Pro(Max)V1-TasksAssignedByOpus5": [95, null],
+  "Haiku5.5(Ultracode)V1-TasksAssignedByOpus5": [92.5, null],
+  "GLM5.3Flash(Max)V2-TasksAssignedByOpus5": [91.75, null],
+  "Haiku5.5(Ultracode·Max)V1-TasksAssignedByOpus5": [90.25, null],
+  "GPT6.1Terra(Ultra)V1-TasksAssignedByOpus5": [84.75, null],
+  "GPT6Luna(Max)V1-TasksAssignedByOpus5": [81.25, null],
+  "MiMo2.6Pro(Unknown)V1-TasksAssignedByOpus5": [80, null],
+  "MiMo2.6Flash(Unknown)V1-TasksAssignedByOpus5": [72, "L2"],
+  "GLM5.3Flash(Max)V1-TasksAssignedByOpus5": [68.75, "L2"],
+  "Hy4flash(high)V1-TasksAssignedByOpus5": [62.25, "L1"],
+  "GPT5.6SolUltra-TasksAssignedByOpus5": [98.75, null],
+  "GPT6.2Astra(light)V1-TasksAssignedByOpus5": [98.25, null],
+  "GPT6.1Sol(xhigh)V1-TasksAssignedByOpus5": [97.75, null],
+  "DeepSeekV4.1Flash1017(Max)V2-TasksAssignedByOpus5": [95.75, null],
+  "GPT6Astra(Medium)V1-TasksAssignedByOpus5": [95.75, null],
+  "GPT6.1Sol(Ultra·Max)V1-TasksAssignedByOpus5": [95.75, null],
+  "Opus5Ultra-TasksAssignedByOpus5": [94, null],
+  "GPT6Astra(Light)V1-TasksAssignedByOpus5": [94, null],
+  "KimiK3Max-TasksAssignedByOpus5": [93.75, null],
+  "Hy4Preview(high)V2-TasksAssignedByOpus5": [93, null],
+  "KimiK3(Max)V2-TasksAssignedByOpus5": [92, null],
+  "Opus5(Low)V1-TasksAssignedByOpus5": [92.5, null],
+  "OmenAlpha(Max)V1-TasksAssignedByOpus5": [91.5, null],
+  "DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5": [89.75, null],
+  "DeepSeekV4.1Flash0910(Max)V1-TasksAssignedByOpus5": [88.5, null],
+  "Hy4Preview(high)V1-TasksAssignedByOpus5": [88, null],
+  "Qwen3.8Max(Max)V1-TasksAssignedByOpus5": [87.75, null],
+  "Opus4.8Ultra-TasksAssignedByOpus5": [87.25, null],
+  "Sonnet5Ultra-TasksAssignedByOpus5": [86.5, null],
+  "GPT5.6Sol(xhigh)V1-TasksAssignedByOpus5": [86.75, null],
+  "GPT5.6Sol(Max)V1-TasksAssignedByOpus5": [85.25, null],
+  "DeepSeekV4Pro0813(Max)V1-TasksAssignedByOpus5": [84.25, null],
+  "GPT5.5xHigh-TasksAssignedByOpus5": [84.25, null],
+  "GPT5.6TerraUltra-TasksAssignedByOpus5": [83, null],
+  "GLM5.3(Max)V1-TasksAssignedByOpus5": [82, null],
+  "Grok4.6(xhigh)V1-TasksAssignedByOpus5": [81, null],
+  "GLM5.3(Max)V2-TasksAssignedByOpus5": [80, null],
+  "MiniMaxM3.1Flash(Max)V1-TasksAssignedByOpus5": [79.25, "L2"],
+  "DoubaoSeedEvolving0827(Max)V1-TasksAssignedByOpus5": [77.5, null],
+  "MuseSpark1.3Contributor(xhigh)V2-TasksAssignedByOpus5": [77.5, null],
+  "GPT5.6LunaMax-TasksAssignedByOpus5": [76.25, null],
+  "Gemini3.8Flash(high)V1-TasksAssignedByOpus5": [76, null],
+  "MiniMaxM3.1FlashPreview(Max)V1-TasksAssignedByOpus5": [72.75, "L2"],
+  "DeepSeekV4Pro0813(Max)V2-TasksAssignedByOpus5": [72.25, "L2"],
+  "DeepSeek-V4-Flash-0731-V2-TasksAssignedByOpus5": [71.75, "L2"],
+  "Step5Preview(high)V1-TasksAssignedByOpus5": [69.75, "L1"],
+  "DeepSeek-V4-Flash-0731-V3-TasksAssignedByOpus5": [70.5, "L2"],
+  "Qwen3.8Max-TasksAssignedByOpus5": [65.5, null],
+  "Gemini3.8Flash(high)V2-TasksAssignedByOpus5": [66.25, null],
+  "Qwen3.8MaxV2-TasksAssignedByOpus5": [62.25, "L2"],
+  "DeepSeek-V4-Flash-0731-TasksAssignedByOpus5": [61, "L1"],
+  "Gemini3.7Flash(high)V1-TasksAssignedByOpus5": [59.75, null],
+  "Qwen3.8Flash(xhigh)V1-TasksAssignedByOpus5": [59.25, null],
+  "MuseSpark1.3Contributor(xhigh)V1-TasksAssignedByOpus5": [61.5, "L2"],
+  "DeepSeekProMax-TasksAssignedByOpus5": [58, null],
+  "GPT5.6Sol(high)V1-TasksAssignedByOpus5": [59.75, "L2"],
+  "MiMoXProPreview(Unknown)V1-TasksAssignedByOpus5": [57, null],
+  "GLM5.2Max-TasksAssignedByOpus5": [54.5, null],
+  "Hy3-TasksAssignedByOpus5": [50.25, null],
+  "Gemini3.5Flash-TasksAssignedByOpus5": [51, "L2"],
+  "GPT5.6Sol(Medium)V1-TasksAssignedByOpus5": [47.75, null],
+  "Gemini3.6Flash-TasksAssignedByOpus5": [45.5, null],
+  "GPT5.6Sol(Light)V1-TasksAssignedByOpus5": [41, null],
+  "LongCat2.0-TasksAssignedByOpus5": [38.75, null],
+  "MiniMaxM3-TasksAssignedByOpus5": [37.5, "L1"],
+  "MiniMaxM3(high)V2-TasksAssignedByOpus5": [34, "L1"],
+  "Gemini3.1Pro-TasksAssignedByOpus5": [30.5, "L2"],
+};
+check(JSON.stringify(Object.keys(context.window.SOLAR_V5.samples).sort()) === JSON.stringify(WORKS.filter(w => w.group === 'B').map(w => w.id).sort()), 'Exact V5 coverage');
+const EXPECTED_EXACT = { ...ORIGINAL_EXACT, ...Object.fromEntries(
+  Object.entries(EXPECTED_SPEC).map(([id, [score]]) => [id, score])) };
 
 // Current scoring-input field oracle. Order:
 // reference | featureMap(5) | orbitModel(5) | orbitRuntime(2) | moons | Earth Moon | Halley | other comets |
@@ -967,7 +1048,7 @@ for(const original of [{"path":"models/DeepSeekV4.1Flash1017(Max)V1.html","sha25
  check(SITE.environmentName(work)==='dsh' && recommendation.symbols==='-' && recommendation.reason==='速度快缓存高；干活慢消耗多。',work.id+': supplied1017 environment and recommendation');
  check(SITE.priceFor(work).date==='2026-10-17' && SITE.priceCell(work).includes('0.3 / 1.2 / 0.006'),work.id+': verified official1017 price');
  check(createHash('sha256').update(fs.readFileSync(asset(work.file))).digest('hex')==="33e684b9d7913f89a173fca336e9f1697fdcaaaf139cd07b637536420837700e",work.id+': supplied original must remain unchanged');
- check(score.reviewedAt==='2026-10-17' && score.reviewVersion==='V3-20261017' && score.fatal===null,work.id+': completed uncapped V3 review');
+ check(SCORES[work.id].reviewedAt==='2026-10-17' && SCORES[work.id].reviewVersion==='V3-20261017' && score.fatal===null,work.id+': completed uncapped V3 review');
 }
 
 // The V2 addition preserves all 139 published scores, source files, screenshots,
@@ -1019,7 +1100,7 @@ for(const expected of [
  check(JSON.stringify(work.net)===JSON.stringify(expected.net) && WORK_CREATION_DATES[work.id]===expected.date && stripCreationDate(work.model)==="DeepSeek V4.1 Flash 1017 (Max) #2",expected.id+': V2 network dependencies, filesystem creation date, and run name');
  check(createHash('sha256').update(fs.readFileSync(asset(work.file))).digest('hex')===expected.sha256 && fs.existsSync(asset(work.shot)),expected.id+': preserve supplied V2 source and save runtime screenshot');
  check(SITE.environmentName(work)==='Zcode' && rec.symbols==='-' && rec.reason==='我给过你机会了',expected.id+': V2 supplied environment and measurement-day recommendation');
- check((work.group === 'A' ? isArchiveV41(score) : score.reviewedAt==='2026-10-18'&&score.reviewVersion==='V3-20261018'),expected.id+': V2 completed review');
+ check((work.group === 'A' ? isArchiveV41(score) : SCORES[work.id].reviewedAt==='2026-10-18'&&SCORES[work.id].reviewVersion==='V3-20261018'),expected.id+': V2 completed review');
  check(SITE.priceFor(work).date==='2026-10-17' && SITE.priceCell(work).includes('0.3 / 1.2 / 0.006'),expected.id+': reuse saved1017 price');
 }
 
@@ -1138,12 +1219,12 @@ for(const expected of [
  check(work.net.length===0&&WORK_CREATION_DATES[work.id]==='261020'&&stripCreationDate(work.model)===expected.model,expected.id+': network, actual filesystem date and canonical name');
  check(createHash('sha256').update(fs.readFileSync(asset(work.file))).digest('hex')===expected.sha256&&createHash('sha256').update(fs.readFileSync(asset(work.shot))).digest('hex')===expected.shotSHA256,expected.id+': reuse unchanged supplied source and saved1440x900 screenshot');
  check(SITE.environmentName(work)===expected.environment&&rec.direction==='legacy'&&rec.count===0&&rec.symbols==='-'&&rec.sortValue===0&&rec.reason==='',expected.id+': archived dash, original environment and reason');
- check(digest(SCORES[work.id])===expected.scoreDigest&&(work.group === 'A' ? isArchiveV41(score) : score.reviewedAt==='2026-10-20'&&score.reviewVersion==='V3-20261020'),expected.id+': archive without evidence drift');
+ check(digest(SCORES[work.id])===expected.scoreDigest&&(work.group === 'A' ? isArchiveV41(score) : SCORES[work.id].reviewedAt==='2026-10-20'&&SCORES[work.id].reviewVersion==='V3-20261020'),expected.id+': archive without evidence drift');
  close(score.exact,EXPECTED_EXACT[expected.id],expected.id+': evidence score');
  const price=SITE.priceFor(work);
  check(price.input===.15&&price.output===.6&&price.cache===.015&&price.date==='2026-10-20'&&price.source==='https://platform.minimax.io/docs/pricing/overview',expected.id+': verified official Flash API pricing');
  check(SITE.priceCell(work).includes('0.15 / 0.6 / 0.015'),expected.id+': price cell must display the exact new family rates');
- if(work.group==='B')check(work.tier===4&&SITE.workTier(work)===4&&score.fatal==='L2'&&score.fatalCap===null&&score.exact===score.evidenceBase,expected.id+': fatal task result remains gray Incomplete with uncapped76');
+ if(work.group==='B')check(work.tier===4&&SITE.workTier(work)===4&&score.fatal==='L2'&&score.fatalCap===null&&score.exact===79.25,expected.id+': fatal task result remains gray Incomplete with uncapped V5 result');
  else check(work.tier===3&&score.fatal===null&&score.exact>score.evidenceBase,expected.id+': archive retains its original metadata and V4.1 bonus');
 }
 
@@ -1211,9 +1292,9 @@ for(const expected of [
  check(work.net.length===0&&WORK_CREATION_DATES[work.id]==='261024'&&stripCreationDate(work.model)===expected.model,expected.id+': retain actual creation date, canonical name and native offline renderer');
  check(createHash('sha256').update(fs.readFileSync(asset(work.file))).digest('hex')===expected.sourceSHA256&&createHash('sha256').update(fs.readFileSync(asset(work.shot))).digest('hex')===expected.shotSHA256,expected.id+': preserve original and reuse saved1440x900 screenshot');
  check(SITE.environmentName(work)==='Zcode'&&rec.direction==='down'&&rec.count===5&&rec.symbols==='▽▽▽▽▽'&&rec.reason==="钱都拿去给AA充值了吗？卖这么贵你家里知道吗？",expected.id+': supplied Zcode, five red triangles and exact author reason');
- check(digest(SCORES[work.id])===expected.scoreDigest&&score.reviewedAt==='2026-10-24'&&score.reviewVersion==='V3-20261024',expected.id+': publish completed scientific review without evidence drift');
+ check(digest(SCORES[work.id])===expected.scoreDigest&&SCORES[work.id].reviewedAt==='2026-10-24'&&SCORES[work.id].reviewVersion==='V3-20261024',expected.id+': publish completed scientific review without evidence drift');
  close(score.exact,EXPECTED_EXACT[expected.id],expected.id+': evidence score');
- check(score.fatal===null&&score.total===(work.group==='A'?78.58:96.45),expected.id+': Kimi scores');
+ check(score.fatal===null&&score.total===(work.group==='A'?78.58:95),expected.id+': Kimi scores');
  const price=SITE.priceFor(work);
  check(price.input===2&&price.output===10&&price.cache===.2&&price.source==='https://platform.kimi.ai/'&&price.date==='2026-10-24'&&SITE.priceCell(work).includes('2 / 10 / 0.2'),expected.id+': exact new-family official USD pricing');
  check(SITE.modelLogoFor(work)==='assets/logos/kimi.png',expected.id+': retain Kimi brand logo');
@@ -1306,7 +1387,7 @@ for(const expected of [
  for(const key of ['file','shot','tech','bytes','lines','needsFloat','msaa','jsErrors'])check(w[key]===expected[key],expected.id+': exact supplied '+key);
  check(w.net.length===0&&WORK_CREATION_DATES[w.id]==='261027'&&stripCreationDate(w.model)===expected.model,expected.id+': exact creation date, canonical name and offline source');
  check(createHash('sha256').update(fs.readFileSync(asset(w.file))).digest('hex')===expected.sourceSHA&&createHash('sha256').update(fs.readFileSync(asset(w.shot))).digest('hex')===expected.shotSHA,expected.id+': preserve original and saved screenshot');
- check(digest(SCORES[w.id])===expected.scoreDigest&&s.reviewedAt==='2026-10-27'&&s.reviewVersion==='V3-20261027',expected.id+': reuse completed review without scientific evidence drift');
+ check(digest(SCORES[w.id])===expected.scoreDigest&&SCORES[w.id].reviewedAt==='2026-10-27'&&SCORES[w.id].reviewVersion==='V3-20261027',expected.id+': reuse completed review without scientific evidence drift');
  close(s.exact,EXPECTED_EXACT[expected.id],expected.id+': evidence score');
  check(SITE.environmentName(w)==='Codex'&&r.direction==='up'&&r.count===3&&r.symbols==='△△△'&&r.reason==='能用',expected.id+': requested environment and three green triangles with literal reason');
  const price=SITE.priceFor(w);check(price.input===2&&price.output===7.5&&price.cache===.1&&price.date==='2026-10-27'&&price.source==='https://developers.openai.com/api/docs/models/gpt-6.1-terra'&&SITE.priceCell(w).includes('2 / 7.5 / 0.1'),expected.id+': official highest-context standard price');
@@ -1378,7 +1459,7 @@ for(const expected of [
  for(const key of ['file','shot','tech','bytes','lines','needsFloat','msaa','jsErrors'])check(w[key]===expected[key],expected.id+': supplied '+key);
  check(WORK_CREATION_DATES[w.id]==='261104'&&stripCreationDate(w.model)===expected.model&&w.net.length===0,expected.id+': canonical name, filesystem date and no external dependencies');
  check(createHash('sha256').update(fs.readFileSync(asset(w.file))).digest('hex')===expected.sourceSHA&&createHash('sha256').update(fs.readFileSync(asset(w.shot))).digest('hex')===expected.shotSHA,expected.id+': unchanged original source and reused screenshot');
- check(digest(SCORES[w.id])===expected.scoreDigest&&score.reviewedAt==='2026-11-04'&&score.reviewVersion==='V3-20261104'&&score.fatal===null,expected.id+': completed scientific review is reused unchanged');
+ check(digest(SCORES[w.id])===expected.scoreDigest&&SCORES[w.id].reviewedAt==='2026-11-04'&&SCORES[w.id].reviewVersion==='V3-20261104'&&score.fatal===null,expected.id+': completed scientific review is reused unchanged');
  close(score.exact,EXPECTED_EXACT[expected.id],expected.id+': evidence score');
  check(SITE.environmentName(w)==='WorkBuddy'&&r.direction==='up'&&r.count===2&&r.symbols==='△△'&&r.reason==='对付用吧',expected.id+': literal author environment/recommendation/reason');
  const price=SITE.priceFor(w);check(price.input===.834&&price.output===2.501&&price.cache===.042&&price.date==='2026-11-04'&&price.source==='https://www.tencentcloud.com/document/product/1300/78937'&&price.note===null,expected.id+': official standard USD pricing excludes the temporary50percent discount');
@@ -1404,7 +1485,7 @@ for(const id of ["KimiK3.1Pro(Max)V1","KimiK3.1Pro(Max)V1-TasksAssignedByOpus5"]
  for(const key of ['file','shot','bytes','lines'])check(w[key]===expected[key],'Fable5.2 supplied '+key);
  check(w.tech==='WebGL2'&&w.msaa&&!w.needsFloat&&w.net.length===0&&w.jsErrors===0,'Fable5.2 observed offline renderer metadata');
  check(createHash('sha256').update(fs.readFileSync(asset(w.file))).digest('hex')===expected.sourceSHA&&createHash('sha256').update(fs.readFileSync(asset(w.shot))).digest('hex')===expected.shotSHA,'Preserve the supplied Fable5.2 HTML and its saved screenshot');
- check(digest(SCORES[w.id])===expected.scoreDigest&&score.reviewedAt==='2026-11-10'&&score.reviewVersion==='V3-20261110'&&score.total===100&&score.exact===100&&score.fatal===null,'Fable5.2 completed task review yields100 without tier adjustment');
+ check(digest(SCORES[w.id])===expected.scoreDigest&&SCORES[w.id].reviewedAt==='2026-11-10'&&SCORES[w.id].reviewVersion==='V3-20261110'&&score.total===98.5&&score.evidenceBase===100&&score.fatal===null,'Fable5.2 completed task review retains the original base and V5 total without tier adjustment');
  check(SITE.environmentName(w)==='Claude Code'&&rec.direction==='up'&&rec.count===5&&rec.symbols==='△△△△△'&&rec.reason==='20m·$9.0','Preserve the literal Fable5.2 author recommendation, cost reason and environment');
  const p=SITE.priceFor(w);check(p.input===8&&p.output===40&&p.cache===.2&&p.date==='2026-11-10'&&p.source==="https://platform.claude.com/docs/en/models/fable-5-2/overview"&&p.note===null,'Fable5.2 official standard USD/M pricing');
  check(SITE.modelLogoFor(w)==='assets/logos/anthropic.png'&&SITE.priceCell(w).includes('8 / 40 / 0.2'),'Fable5.2 Anthropic logo and price cell');
@@ -1568,14 +1649,14 @@ for(const expected of [
  for(const key of ['tech','msaa','needsFloat','jsErrors','issue'])check(w[key]===expected.metadata[key],expected.id+': observed renderer metadata '+key);
  check(digest(w.net)===digest(expected.metadata.net)&&WORK_CREATION_DATES[w.id]==='261116'&&stripCreationDate(w.model)===expected.model,expected.id+': source dependencies and filesystem creation date');
  for(const [path,hash]of[[w.file,expected.sourceSHA],[w.shot,expected.shotSHA]])check(createHash('sha256').update(fs.readFileSync(asset(path))).digest('hex')===hash,expected.id+': original source and existing screenshot '+path);
- check(digest(SCORES[w.id])===expected.scoreDigest&&score.reviewedAt==='2026-11-16'&&score.reviewVersion==='V3-20261116',expected.id+': reuse the completed review');
+ check(digest(SCORES[w.id])===expected.scoreDigest&&SCORES[w.id].reviewedAt==='2026-11-16'&&SCORES[w.id].reviewVersion==='V3-20261116',expected.id+': reuse the completed review');
  close(score.evidenceBase,expected.base,expected.id+': independent objective score'); close(score.exact,EXPECTED_EXACT[expected.id],expected.id+': evidence score');
  check(score.fatalCap===null&&score.total===Number(score.exact.toFixed(2)),expected.id+': no tier correction');
  check(SITE.environmentName(w)===expected.environment&&rec.direction===expected.direction&&rec.count===expected.count&&rec.reason===expected.zh&&rec.symbols===(expected.direction==='down'?'▽':'△').repeat(expected.count),expected.id+': literal author environment, symbols and reason');
  const price=SITE.priceFor(w);for(const key of ['input','output','cache','source','date','note'])check(price[key]===expected.price[key],expected.id+': official standard price '+key);
 }
 const hyFlashPair=SITE.pairs().find(p=>p.a.pair==='hy4flash');check(hyFlashPair?.a.id==="Hy4flash(high)V1"&&hyFlashPair?.b.id==="Hy4flash(high)V1-TasksAssignedByOpus5",'New pair uses exactly the matching reviewed Hy4 Flash A/B originals');
-check(SCORES["Hy4flash(high)V1-TasksAssignedByOpus5"].fatal==='L1'&&SITE.workTier(SITE.byId("Hy4flash(high)V1-TasksAssignedByOpus5"))===4&&SITE.scoreFor(SITE.byId("Hy4flash(high)V1-TasksAssignedByOpus5")).total===72.65,'Fatal Hy4 Flash stays gray Incomplete with its uncapped 72.65');
+check(SCORES["Hy4flash(high)V1-TasksAssignedByOpus5"].fatal==='L1'&&SITE.workTier(SITE.byId("Hy4flash(high)V1-TasksAssignedByOpus5"))===4&&SITE.scoreFor(SITE.byId("Hy4flash(high)V1-TasksAssignedByOpus5")).total===62.25,'Fatal Hy4 Flash stays gray Incomplete with its uncapped 62.25');
 check(!SCORES["Qwen4Max(xhigh)V1"].halley&&SCORES["Qwen4Max(xhigh)V1"].otherComets===0&&SCORES["Qwen4Max(xhigh)V1"].note.includes('与行星同向'),'Incorrect prograde Halley earns neither Halley credit nor a reclassified extra-comet bonus');
 
 // Retired entries keep their scores and historical pair definitions.
@@ -1599,7 +1680,7 @@ const retiredSolarFoldRows = {
   ],
   B: [
     ['MuseSpark1.3Contributor(xhigh)V2-TasksAssignedByOpus5', ['MuseSpark1.3Contributor(xhigh)V1-TasksAssignedByOpus5']],
-    ['DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5', ['DeepSeekV4.1Flash1017(Max)V2-TasksAssignedByOpus5']],
+    ['DeepSeekV4.1Flash1017(Max)V2-TasksAssignedByOpus5', ['DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5']],
     ['MiMoXProPreview(Unknown)V1-TasksAssignedByOpus5', []],
     [SOL61_XHIGH_SPEC_ID, [SOL61_SPEC_ID]],
     ['Qwen3.8Flash(xhigh)V1-TasksAssignedByOpus5', []],
@@ -1607,7 +1688,7 @@ const retiredSolarFoldRows = {
     ['GPT6.2Astra(light)V1-TasksAssignedByOpus5', []],
     ['DoubaoSeedEvolving0827(Max)V1-TasksAssignedByOpus5', []],
     ['Qwen3.8Max(Max)V1-TasksAssignedByOpus5', []],
-    ['Gemini3.8Flash(high)V2-TasksAssignedByOpus5', ['Gemini3.8Flash(high)V1-TasksAssignedByOpus5']],
+    ['Gemini3.8Flash(high)V1-TasksAssignedByOpus5', ['Gemini3.8Flash(high)V2-TasksAssignedByOpus5']],
     ['Step5Preview(high)V1-TasksAssignedByOpus5', []],
   ],
 };
@@ -1815,8 +1896,8 @@ check(SITE.isVisibleWork(astra63Light) && astra63Light.group === 'B' && astra63L
   && WORK_CREATION_DATES[ASTRA63_LIGHT_ID] === '261212' && SITE.environmentName(astra63Light) === 'Codex'
   && astra63Light.tech === 'WebGL2' && astra63Light.msaa && !astra63Light.needsFloat && !astra63Light.net.length,
   'Astra Light is a Tier 1 detailed-spec work, separate from the Max one-line run');
-check(lightScore.total === 98.75 && lightScore.effectiveMoons === 8 && lightScore.parts.interaction === 11.75
-  && lightScore.parts.halley === 3, 'Astra Light only loses partial zoom credit');
+check(lightScore.total === 98.5 && lightScore.sections[5].value === 19 && lightScore.sections[6].value === 14.5
+  && lightScore.sections[2].value === 10, 'Astra Light V5 atmosphere and zoom deductions');
 check(SITE.isVisibleWork(astra63) && astra63.group === 'A' && astra63.pair === null && astra63.tier === 1,
   'GPT-6.3 Astra belongs to the active one-line group at Tier 1');
 check(WORK_CREATION_DATES[ASTRA63_ID] === '261212' && SITE.environmentName(astra63) === 'Codex'
@@ -2163,7 +2244,7 @@ for (const [model, expected] of Object.entries(expectedContextPrices)) {
 check(SITE.contextPriceFor('unknown-model', 100000) === null, 'Unknown models must not acquire Luna/Haiku context pricing');
 const lunaHaikuRows = SITE.lunaHaikuComparisons();
 check(JSON.stringify(lunaHaikuRows.map(row => row.group)) === JSON.stringify(['A', 'B']), 'Luna/Haiku comparison must contain exactly the one-line and detailed-spec rows in order');
-for (const [row, expected] of lunaHaikuRows.map(row => [row, row.group === 'A' ? [32.357130993115774,24.456666666666678,7.900464326449096] : [1.2833333333333314,1.2833333333333314,0]])) {
+for (const [row, expected] of lunaHaikuRows.map(row => [row, row.group === 'A' ? [32.357130993115774,24.456666666666678,7.900464326449096] : [9,1.2833333333333314,0]])) {
   const suffix = row.group === 'B' ? '-TasksAssignedByOpus5' : '';
   check(row.luna.id === 'GPT6Luna(Max)V1' + suffix && row.haiku.id === 'Haiku5.5(Ultracode·Max)V1' + suffix && row.luna.group === row.group && row.haiku.group === row.group, row.group + ': comparison must pair Luna Max and Haiku Ultracode·Max for the same brief');
   const luna = SITE.scoreFor(row.luna), haiku = SITE.scoreFor(row.haiku);
@@ -2185,7 +2266,7 @@ for (const id of ['MiMoXProPreview(Unknown)V1', 'MiMoXProPreview(Unknown)V1-Task
 for (const id of ['Step5Preview(high)V1', 'Step5Preview(high)V1-TasksAssignedByOpus5']) {
   const work = SITE.byId(id);
   check(work?.tier === 4 && SITE.environmentTag(work) === 'in Zcode' && WORK_CREATION_DATES[id] === '260920', id + ': Step metadata must preserve user grouping and filesystem birth date');
-  check(SITE.scoreFor(work).fatal === 'L2' && SITE.scoreFor(work).fatalCap === null && SITE.workTier(work) === 4, id + ': verified core failures must retain L2 and use uncapped Incomplete scoring');
+  check(SITE.scoreFor(work).fatal === (work.group === 'A' ? 'L2' : 'L1') && SITE.scoreFor(work).fatalCap === null && SITE.workTier(work) === 4, id + ': verified core failures must retain their failure level and use uncapped Incomplete scoring');
   check(SITE.priceFor(work).date === '2026-09-22' && SITE.priceCell(work).includes('1 / 2.7 / 0.05'), id + ': Step must use the verified international price');
 }
 for (const work of WORKS.filter(work => work.id.startsWith('DeepSeek-V4-Flash-0731'))) {
@@ -2225,7 +2306,7 @@ check(createHash('sha256').update(fs.readFileSync(asset(sol61Spec.shot))).digest
 check(SITE.priceFor(sol61Spec).date === '2026-09-30' && SITE.priceCell(sol61Spec).includes('4 / 15 / 0.2'), 'Sol detailed spec must reuse the existing verified Sol pricing');
 const sol61Pair = SITE.pairs(archivedWorks).find(pair => pair.a.pair === 'gpt61sol');
 check(sol61Pair?.a.id === sol61.id && sol61Pair?.b.id === SOL61_SPEC_ID && PAIR_ORDER.indexOf('gpt61sol') === PAIR_ORDER.indexOf('gpt61terra')-1 && context.window.PAIR_TITLES.gpt61sol === 'GPT-6.1 Sol (Ultra·Max)', 'Sol retains the matching one-line and detailed originals in the archive');
-close(SITE.scoreFor(sol61Spec).exact - SITE.scoreFor(sol61).exact, -4.483955182093297, 'Sol detailed-minus-one-line exact difference');
+close(SITE.scoreFor(sol61Spec).exact - SITE.scoreFor(sol61).exact, -7.483955182093297, 'Sol detailed-minus-one-line exact difference');
 check(!SITE.displayPairs().some(pair => pair.a.pair === 'gpt61sol'), 'Archived Sol must not appear in featured pairs');
 check(SCORES[SOL61_SPEC_ID].visualBase === null && SCORES[SOL61_SPEC_ID].moons === 8 && SCORES[SOL61_SPEC_ID].earthMoonValid === true && Array.isArray(SCORES[SOL61_SPEC_ID].moonEvidence) && SCORES[SOL61_SPEC_ID].moonEvidence.length === 8 && SCORES[SOL61_SPEC_ID].moonEvidence.every(moon => moon.quality === 1), 'The new Sol review must retain its eight independently verified moons and no legacy visual input');
 
@@ -2262,7 +2343,7 @@ check(haikuMaxSpecSource.length === 191845 && [...haikuMaxSpecSource].filter(byt
 check(fs.existsSync(asset(haikuMaxSpec.shot)) && SITE.isVisibleWork(haikuMaxSpec) && !SITE.isArchivedWork(haikuMaxSpec), 'Haiku Ultracode·Max detailed spec must expose its saved runtime screenshot as a current work');
 const haikuMaxPair = SITE.pairs().find(pair => pair.a.pair === 'haiku55max');
 check(haikuMaxPair?.a.id === haikuMax.id && haikuMaxPair?.b.id === haikuMaxSpec.id && PAIR_ORDER.indexOf('haiku55max') === PAIR_ORDER.indexOf('gpt61sol')-1 && context.window.PAIR_TITLES.haiku55max === 'Claude Haiku 5.5 (Ultracode·Max)', 'Haiku Max must retain its complete pair immediately before Sol without replacing the existing xhigh pair');
-close(SITE.scoreFor(haikuMaxSpec).exact - SITE.scoreFor(haikuMax).exact, -9.29560895778907, 'Haiku Max detailed-minus-one-line exact score difference');
+close(SITE.scoreFor(haikuMaxSpec).exact - SITE.scoreFor(haikuMax).exact, -15.79560895778907, 'Haiku Max detailed-minus-one-line exact score difference');
 check(!SITE.displayPairs().some(pair => pair.a.pair === 'haiku55max'), 'The Haiku Max pair must enter the full pair population without replacing a larger positive featured gain');
 check(SITE.lunaHaikuComparisons().every(row => row.haiku.id.startsWith('Haiku5.5(Ultracode·Max)V1')), 'The independent Luna/Haiku comparison must use only the Max works while preserving the xhigh ordinary pair');
 check(SITE.priceFor(haikuMax).date === '2026-10-08' && SITE.priceCell(haikuMax).includes('0.5 / 2.5 / 0.05') && SITE.priceCell(haikuMax).includes('100K'), 'Haiku 5.5 Ultracode·Max must reuse the existing verified Haiku pricing without a new price snapshot');
@@ -3089,7 +3170,28 @@ for (const work of WORKS) {
   close(computed.evidenceBase, Object.values(computed.parts).reduce((sum, value) => sum + value, 0), `${id}.evidenceBase`);
   const tier = SITE.workTier(work);
   close(computed.parts.cometBonus, Math.min(3, score.otherComets), id + ': base comet credit');
-  close(computed.exact, computed.evidenceBase + computed.quantity + computed.precision + computed.capabilities, id + ': no other adjustments');
+  if (work.group === 'A') {
+    close(computed.exact, computed.evidenceBase + computed.quantity + computed.precision + computed.capabilities, id + ': V4.1 score');
+  } else {
+    const review = context.window.SOLAR_V5.samples[id];
+    const [points, fatal] = EXPECTED_SPEC[id];
+    close(computed.evidenceBase, ORIGINAL_EXACT[id], id + ': historical matched-pair base');
+    check(computed.reviewVersion === 'V5.0' && computed.fatal === fatal && computed.exact === points, id + ': V5.0 result');
+    check(computed.sections.length === 8 && review.levels.length === 8, id + ': eight sections');
+    check(tier === (fatal ? 4 : points >= 98 ? 0 : points >= 93 ? 1 : points >= 85 ? 2 : 3), id + ': V5 tier');
+    check(!fatal || (review.zh && review.en), id + ': localized fatal reason');
+    const weights = [[2,2,1],[5,5,3,3,4],Array(8).fill(1.25),[2,1,2,2,1,2],[3,3,3,3,3],[3,3,2,1,1,2,1,4,2,1],[2,3,3,2,2,2,1],[2,2,1]];
+    let sum = 0;
+    for (const [i, group] of weights.entries()) {
+      const levels = review.levels[i], section = computed.sections[i];
+      check(levels.length === group.length && (i === 2 ? /^[01]+$/ : /^[0-4]+$/).test(levels), id + ': valid levels');
+      const value = group.reduce((n, max, j) => n + max * Number(levels[j]) / (i === 2 ? 1 : 4), 0);
+      close(section.value, value, id + ': category ' + i);
+      sum += value;
+    }
+    close(computed.exact, sum, id + ': sum of sections');
+    check(SITE.specDetail(work).includes(points.toFixed(2)), id + ': detailed-spec work page');
+  }
   check(!!computed.sample === (work.group === 'A'), id + ': V4.1 covers exactly the complete one-line set');
   check(computed.fatalCap === null && computed.total >= 0, id + ': no fatal cap');
   if (score.fatal) check(tier === 4, `${id}: every fatal work must automatically use the gray Incomplete tier`);
@@ -3230,7 +3332,7 @@ for (const work of [glm53FlashOneLine, glm53FlashDetailed]) {
 }
 check(glm53FlashOneLine?.group === 'A' && glm53FlashOneLine?.bytes === 75687 && glm53FlashOneLine?.lines === 1738 && glm53FlashOneLine?.msaa === false, 'GLM 5.3 Flash one-line metadata must match the supplied file');
 check(glm53FlashDetailed?.group === 'B' && glm53FlashDetailed?.bytes === 113486 && glm53FlashDetailed?.lines === 2699 && glm53FlashDetailed?.msaa === true, 'GLM 5.3 Flash detailed metadata must match the supplied file');
-check(SITE.scoreFor(glm53FlashDetailed).fatal === null && SITE.workTier(glm53FlashDetailed) === 2, 'GLM 5.3 Flash visual degradation and weak close-ups must receive their audited feature/interaction deductions without a fatal classification');
+check(SITE.scoreFor(glm53FlashDetailed).fatal === 'L2' && SITE.workTier(glm53FlashDetailed) === 4, 'GLM Flash #1 sustained resize failure is incomplete');
 for (const work of [hy4OneLine1, hy4OneLine2, hy4Detailed1, hy4Detailed2]) {
   check(work?.tier === (work.group === 'A' ? 2 : 1) && JSON.stringify(work?.tags) === JSON.stringify(['in WorkBuddy']), `${work?.id || 'Hy 4 Preview'} must be T2 for one-line, T1 for detailed, and show in WorkBuddy`);
   check(fs.existsSync(new URL(`../${work.file}`, import.meta.url)) && fs.existsSync(new URL(`../${work.shot}`, import.meta.url)), `${work?.id || 'Hy 4 Preview'} source and screenshot must exist`);
@@ -3549,7 +3651,7 @@ function validateLunaHaikuMarkup(site, lang, html, pricing) {
   for (const row of comparisonRows) {
     const block = site.lunaHaikuBlock(row);
     const footer = block.match(/<footer class="lh-delta">([\s\S]*?)<\/footer>/)?.[1] || '';
-    const values = row.group === 'A' ? ['+32.36','+24.46','+7.90'] : ['+1.28','+0.00'];
+    const values = row.group === 'A' ? ['+32.36','+24.46','+7.90'] : ['+9.00','V5.0'];
     check(values.every(value => footer.includes(value)), lang + ': comparison must publish the exact, base, and extra gaps for ' + row.group);
     check(block.includes(`href="compare${lang === 'en' ? '.en' : ''}.html?c=luna-haiku&amp;g=${row.group}"`), lang + ': side-by-side link must select the same brief');
   }
@@ -3563,7 +3665,7 @@ function validateLunaHaikuMarkup(site, lang, html, pricing) {
 for (const lang of ['zh', 'en']) {
   const localized = { window: {}, document: { documentElement: { lang }, readyState: 'loading', addEventListener() {} } };
   vm.createContext(localized);
-  for (const file of ['assets/data.js', 'assets/scores.js', 'assets/prices.js', 'assets/i18n.js', 'assets/site.js']) vm.runInContext(read(file), localized, { filename: file });
+  for (const file of ['assets/data.js', 'assets/scores.js', 'assets/spec-scores.js', 'assets/prices.js', 'assets/i18n.js', 'assets/site.js']) vm.runInContext(read(file), localized, { filename: file });
   const localizedSite = localized.window.SITE;
   const haikuMaxRecommendation = localizedSite.personalRecommendationFor(localizedSite.byId('Haiku5.5(Ultracode·Max)V1'));
   const haikuMaxRecommendationHtml = localizedSite.recommendationSymbols(haikuMaxRecommendation);
@@ -3614,7 +3716,7 @@ for (const lang of ['zh', 'en']) {
   const sandbox = { window: {}, document: { documentElement: { lang }, readyState: 'loading',
     addEventListener() {}, querySelector: one, querySelectorAll: many } };
   vm.createContext(sandbox);
-  for (const file of ['assets/data.js','assets/scores.js','assets/prices.js','assets/i18n.js','assets/site.js'])
+  for (const file of ['assets/data.js','assets/scores.js', 'assets/spec-scores.js','assets/prices.js','assets/i18n.js','assets/site.js'])
     vm.runInContext(read(file), sandbox, { filename: file });
   const localSite = sandbox.window.SITE;
   localSite.installScoreTooltip = () => {};
@@ -3771,7 +3873,7 @@ for (const lang of ['zh', 'en']) {
     &&!body().includes('recommend-symbol-down'),lang+': MiniMax folded archive row keeps its environments and uses a dash');
   tabs[3].listeners.click();
   check(countRows()===1&&body().includes('MiniMaxM3.1Flash(Max)V1-TasksAssignedByOpus5')&&body().includes('<tr data-tier="4">')
-    &&body().includes('tier-cell-4')&&body().includes('score-empty')&&body().includes('MiniMax Code')
+    &&body().includes('tier-cell-4')&&body().includes('>79.25<')&&body().includes('MiniMax Code')
     &&body().includes('recommend-symbol-legacy')&&!body().includes('recommend-symbol-down')&&!body().includes('MiniMaxM3.1FlashPreview'),
     lang+': offline detailed-spec result keeps its gray Incomplete status, score and environment');
   one('#modelSearchInput').value='MiniMax M3.1 Flash Preview';one('#modelSearchInput').listeners.input();
@@ -3784,7 +3886,7 @@ for (const lang of ['zh', 'en']) {
 
   tabs[0].listeners.click();
   one('#modelSearchInput').value='Kimi K3.1 Pro';one('#modelSearchInput').listeners.input();
-  for(const [index,id,tier,total] of [[0,"KimiK3.1Pro(Max)V1",3,78.58],[1,"KimiK3.1Pro(Max)V1-TasksAssignedByOpus5",1,96.45]]){
+  for(const [index,id,tier,total] of [[0,"KimiK3.1Pro(Max)V1",3,78.58],[1,"KimiK3.1Pro(Max)V1-TasksAssignedByOpus5",1,'95.00']]){
     tabs[index].listeners.click();
     const html=body(),reason=lang==='zh'?"钱都拿去给AA充值了吗？卖这么贵你家里知道吗？":"Did all the money go toward topping up AA? Does your family know you charge this much?";
     check(countRows()===1&&html.includes(id)&&html.includes('<tr data-tier="'+tier+'">')&&html.includes('tier-cell-'+tier)&&html.includes('>'+total+'<')&&html.includes('Zcode')&&html.includes('261024')&&html.includes(reason),lang+': Kimi K3.1 must show exact score, tier, date, environment and localized author reason');
@@ -3799,7 +3901,7 @@ for (const lang of ['zh', 'en']) {
   tabs[0].listeners.click();one('#modelSearchInput').value='GPT-6.1 Terra';one('#modelSearchInput').listeners.input();
   check(countRows()===1&&body().includes("GPT6.1Terra(Ultra)V1")&&body().includes("GPT6.1Terra(Ultra)V2")&&body().includes('table-variants-trigger'),lang+': Terra one-line V1/V2 must collapse under one row');
   check(body().match(/<a class="table-model" href="([^"]+)"/)?.[1]==='view'+(lang==='en'?'.en':'')+'.html?w='+encodeURIComponent("GPT6.1Terra(Ultra)V1"),lang+': exact tie keeps first Terra run as primary');
-  for(const [index,total,tier,triangleCount]of[[0,68.24,3,3],[1,97.25,1,3]]){
+  for(const [index,total,tier,triangleCount]of[[0,68.24,3,3],[1,84.75,3,3]]){
     tabs[index].listeners.click();const html=body(),reason=lang==='zh'?'能用':'Usable';
     check(countRows()===1&&html.includes('<tr data-tier="'+tier+'">')&&html.includes('>'+total+'<')&&html.includes('Codex')&&html.includes(reason)&&html.includes('261027'),lang+': Terra score/tier/date/environment/reason');
     check((html.match(/recommend-symbol-up/g)||[]).length===triangleCount&&!html.includes('recommend-symbol-down')&&!html.includes('score-pill is-high'),lang+': Terra triangle/high-badge mismatch at tab '+index+'; expected '+triangleCount+', actual '+(html.match(/recommend-symbol-up/g)||[]).length+', high='+html.includes('score-pill is-high'));
@@ -3811,7 +3913,7 @@ for (const lang of ['zh', 'en']) {
 
 
   tabs[0].listeners.click();one('#modelSearchInput').value='Hy 4 (high)';one('#modelSearchInput').listeners.input();
-  for(const [index,id,total,tier]of[[0,"Hy4(high)V1",79.07,3],[1,"Hy4(high)V1-TasksAssignedByOpus5",96.48,1]]){
+  for(const [index,id,total,tier]of[[0,"Hy4(high)V1",79.07,3],[1,"Hy4(high)V1-TasksAssignedByOpus5",'97.50',1]]){
     tabs[index].listeners.click();const html=body(),reason=lang==='zh'?'对付用吧':'It will do';
     check(countRows()===1&&html.includes(id)&&html.includes('<tr data-tier="'+tier+'">')&&html.includes('>'+total+'<')&&html.includes('261104')&&html.includes('WorkBuddy')&&html.includes(reason)&&!html.includes('Hy4Preview'),lang+': new Hy4 exact score/tier/date/environment/author reason');
     check((html.match(/recommend-symbol-up/g)||[]).length===2&&!html.includes('recommend-symbol-down')&&!html.includes('score-pill is-high'),lang+': new Hy4 has exactly two green triangles and a neutral score');
@@ -3834,13 +3936,13 @@ for (const lang of ['zh', 'en']) {
   one('#modelSearchInput').value='';one('#modelSearchInput').listeners.input();tabs[0].listeners.click();
 
   one('#modelSearchInput').value='Fable 5.2';one('#modelSearchInput').listeners.input();tabs[1].listeners.click();
-  {const html=body();check(countRows()===1&&html.includes("Fable5.2(Low)V1-TasksAssignedByOpus5")&&html.includes('<tr data-tier="0">')&&html.includes('>100.00<')&&html.includes('261110')&&html.includes('Claude Code')&&html.includes('20m·$9.0')&&!html.includes('score-pill is-high')&&html.includes('8 / 40 / 0.2')&&(html.match(/recommend-symbol-up/g)||[]).length===5,lang+': Fable5.2 current task row shows exact literal metadata and all five green triangles');}
+  {const html=body();check(countRows()===1&&html.includes("Fable5.2(Low)V1-TasksAssignedByOpus5")&&html.includes('<tr data-tier="0">')&&html.includes('>98.50<')&&html.includes('261110')&&html.includes('Claude Code')&&html.includes('20m·$9.0')&&!html.includes('score-pill is-high')&&html.includes('8 / 40 / 0.2')&&(html.match(/recommend-symbol-up/g)||[]).length===5,lang+': Fable5.2 current task row shows exact literal metadata and all five green triangles');}
   for(const index of[2,3]){tabs[index].listeners.click();check(countRows()===0,lang+': Fable5.2 stays out of archive tabs');} tabs[0].listeners.click();check(countRows()===1&&body().includes('Fable5.2(Max)V1')&&body().includes('137.12'),lang+': Fable5.2 family query includes rated Max in current one-line tab');
   one('#modelSearchInput').value='';one('#modelSearchInput').listeners.input();tabs[0].listeners.click();
 
 
   // Both languages retain the author's differing A/B reasons and fatal gray tier.
-  for(const [term,tabIndex,id,tier,total,direction,count,zh,en,env,logo,price] of [["Hy 4 Flash (high)",0,"Hy4flash(high)V1",3,77.82,"down",3,"弱智一个","An idiot","WorkBuddy","hy","0.07 / 0.281 / 0.003"],["Hy 4 Flash (high)",1,"Hy4flash(high)V1-TasksAssignedByOpus5",4,72.65,"down",3,"这东西放出来毫无意义","There is no point releasing this","WorkBuddy","hy","0.07 / 0.281 / 0.003"],["Qwen 4 Max (xHigh)",0,"Qwen4Max(xhigh)V1",3,84.73,"up",1,"阿里云计费有问题，千万别用","Alibaba Cloud billing has problems. Do not use it","ZCode","qwen","1.5 / 4.5 / 0.075"]]){
+  for(const [term,tabIndex,id,tier,total,direction,count,zh,en,env,logo,price] of [["Hy 4 Flash (high)",0,"Hy4flash(high)V1",3,77.82,"down",3,"弱智一个","An idiot","WorkBuddy","hy","0.07 / 0.281 / 0.003"],["Hy 4 Flash (high)",1,"Hy4flash(high)V1-TasksAssignedByOpus5",4,62.25,"down",3,"这东西放出来毫无意义","There is no point releasing this","WorkBuddy","hy","0.07 / 0.281 / 0.003"],["Qwen 4 Max (xHigh)",0,"Qwen4Max(xhigh)V1",3,84.73,"up",1,"阿里云计费有问题，千万别用","Alibaba Cloud billing has problems. Do not use it","ZCode","qwen","1.5 / 4.5 / 0.075"]]){
    tabs[tabIndex].listeners.click();one('#modelSearchInput').value=term;one('#modelSearchInput').listeners.input();const html=body();
    check(countRows()===1&&html.includes(id)&&html.includes('<tr data-tier="'+tier+'">')&&html.includes('>'+total+'<')&&html.includes('261116')&&html.includes(env)&&html.includes(lang==='zh'?zh:en),lang+': new solar row preserves requested metadata '+id);
    check((html.match(new RegExp('recommend-symbol-'+direction,'g'))||[]).length===count&&!html.includes('recommend-symbol-'+(direction==='up'?'down':'up')),lang+': exact colored recommendation symbols '+id);
@@ -3855,7 +3957,7 @@ for (const lang of ['zh', 'en']) {
     && body().includes('261212') && body().includes('16 / 60 / 0.8') && (body().match(/recommend-symbol-up/g) || []).length === 5
     && body().includes(lang === 'zh' ? '差点儿意思' : 'It’s missing that little something.'), lang + ': only GPT-6.3 Astra is current');
   tabs[1].listeners.click();
-  check(countRows() === 1 && body().includes(ASTRA63_LIGHT_ID) && body().includes('>98.75<') && body().includes('Codex')
+  check(countRows() === 1 && body().includes(ASTRA63_LIGHT_ID) && body().includes('>98.50<') && body().includes('Codex')
     && body().includes('261212') && body().includes('16 / 60 / 0.8') && (body().match(/recommend-symbol-up/g) || []).length === 5
     && body().includes(lang === 'zh' ? '差点儿意思' : 'It’s missing that little something.'), lang + ': Astra Light is the only active Astra task');
   for (const [index, group] of [[2, 'A'], [3, 'B']]) {
@@ -3872,7 +3974,7 @@ for (const lang of ['zh', 'en']) {
     const tabIndex = (archived ? 2 : 0) + (expected.group === 'A' ? 0 : 1);
     tabs[tabIndex].listeners.click();
     const html = body();
-    check(countRows() === 1 && html.includes('data-tier="' + localSite.workTier(localSite.byId(expected.id)) + '"') && (archived && expected.group === 'B' ? html.includes('score-empty') : html.includes('>' + EXPECTED_EXACT[expected.id].toFixed(2) + '<'))
+    check(countRows() === 1 && html.includes('data-tier="' + localSite.workTier(localSite.byId(expected.id)) + '"') && (html.includes('>' + EXPECTED_EXACT[expected.id].toFixed(2) + '<'))
       && html.includes(expected.date) && html.includes('Codex') && html.includes(lang === 'zh' ? expected.zh : expected.en), lang + ': GPT-6.2 visible metadata ' + expected.id);
     check((html.match(/recommend-symbol-down/g)||[]).length === (archived ? 0 : 5) && html.includes('recommend-symbol-legacy') === archived
       && html.includes('view' + (lang === 'en' ? '.en' : '') + '.html?w=' + encodeURIComponent(expected.id) + '"'), lang + ': GPT-6.2 status-specific recommendation and model link');
@@ -3922,7 +4024,7 @@ for (const lang of ['zh', 'en']) {
     const tabIndex = (archived ? 2 : 0) + (expected.group === 'B' ? 1 : 0);
     tabs[tabIndex].listeners.click();
     const html = body();
-    check(countRows() === 1 && html.includes('data-tier="' + localSite.workTier(localSite.byId(expected.id)) + '"') && (archived && expected.group === 'B' ? html.includes('score-empty') : html.includes('>' + EXPECTED_EXACT[expected.id].toFixed(2) + '<'))
+    check(countRows() === 1 && html.includes('data-tier="' + localSite.workTier(localSite.byId(expected.id)) + '"') && (html.includes('>' + EXPECTED_EXACT[expected.id].toFixed(2) + '<'))
       && html.includes(expected.date ?? '261122') && html.includes('Antigravity') && html.includes(gemini4Recommendation[lang]), lang + ': Gemini 4 visible metadata ' + expected.id);
     check((html.match(/recommend-symbol-up/g) || []).length === (archived ? 0 : expected.count) && html.includes('recommend-symbol-legacy') === archived && !html.includes('recommend-symbol-down')
       && html.includes('view' + (lang === 'en' ? '.en' : '') + '.html?w=' + encodeURIComponent(expected.id) + '"'), lang + ': Gemini 4 recommendation and viewer link');
@@ -4513,7 +4615,7 @@ for(const [page,label]of[[zhHome,'回到首页 cognitiveboundary.cc'],[enHome,'B
 check(zhHome.includes('id="aAll">31') && enHome.includes('id="aAll">31') && zhHome.includes('id="bAll">19') && enHome.includes('id="bAll">19') && zhHome.includes('id="tAll">183') && enHome.includes('id="tAll">183'), 'Both home pages must publish 31/19 active counts and 183 retained entries before JavaScript runs');
 check(zhHome.includes('一句话组 31 件和文档组 19 件') && enHome.includes('prefer the 17 paired results over treating the 31 rated one-line and 19 rated detailed-spec works'), 'Both full summaries must use the current paired and group counts');
 check(zhHome.includes('17 组同模型') && enHome.includes('17 same-model') && ["49.51 / 70","62.29 / 70","32.05 / 36","32.58 / 36"].every(value => zhHome.includes(value) && enHome.includes(value)), 'Both home pages must publish all four independently calculated V3 17-pair statistics');
-check(zhHome.includes('详细文档版以实际任务原文为验收依据') && zhHome.includes('任务依从与物理正确性的区别') && enHome.includes('Detailed-spec entries are assessed against the actual task.') && enHome.includes('distinguishes task compliance from physical correctness'), 'Both home pages must preserve the task-attribution rule and distinguish credited task compliance from physical correctness');
+check(zhHome.includes('照题面实现和正确修正均认可') && enHome.includes('faithful and corrected implementations count') && [zhHome,enHome].every(s=>s.includes('V5.0') && s.includes('2061') && s.includes('spec-scores.js')), 'Both languages publish the task-compliance rule and Halley exception');
 check(!zhHome.includes('没有显示稳定提升') && !zhHome.includes('没有显示出稳定提升') && !enHome.includes('no stable lift'), 'The revised sample summaries must not retain a stale claim that execution failed to improve after the corrected task-attribution review');
 check(zhHome.includes('标杆按相同公式计分') && enHome.includes('benchmark uses the same formula'), 'Benchmark competes in both locales');
 check(zhHome.includes('仅 Claude Opus 5 (Ultracode·xhigh) 经单独确认标为') && enHome.includes('Only Claude Opus 5 (Ultracode·xhigh) has been separately designated') && i18nSource.includes("'benchmark.recommend': '含标杆 · 重点推荐'") && i18nSource.includes("'benchmark.recommend': 'Includes benchmarks · Recommended'"), 'Both languages must present Claude Opus 5 (Ultracode·xhigh) as the only benchmark');
@@ -4527,7 +4629,7 @@ for (const work of WORKS) {
   const tip = SITE.scoreTipHtml(work, score);
   const badgeClasses = cell.match(/class="([^"]*)"/)?.[1] || '';
   const tipHeadClasses = tip.match(/class="score-tip-head([^"]*)"/)?.[1] || '';
-  if (SITE.isArchivedWork(work) && work.group === 'B') { check(visibleText === 'score.pending' && !tip && !cell.includes('<button'), id + ': archive pending review'); continue; }
+  if (work.group === 'B') check(tip.includes('V5.0') && tip.includes('score-tip-grid'), id + ': reviewed spec breakdown');
   check(visibleText.endsWith(score.exact.toFixed(2)), id + ': numeric badge with two decimals');
   const hasHigh = classes => /(?:^|\s)is-high(?:\s|$)/.test(classes);
   check(!hasHigh(badgeClasses) && !hasHigh(tipHeadClasses), id + ': neutral badge and tooltip');
@@ -4539,6 +4641,8 @@ for (const work of WORKS) {
   check(visibleText.includes('102.12'), `${id}: benchmark score cell must render the numeric score directly`);
   check(tip.includes(`${score.total}`) && tip.includes('score-tip-grid') && tip.includes('is-reference'), `${id}: benchmark tooltip must expose its score and breakdown`);
 }
+for (const [points, tier] of [[84.99,3],[85,2],[92.99,2],[93,1],[97.99,1],[98,0],[100,0]])
+  check(SITE.specTier(points) === tier, 'V5.0 threshold ' + points);
 for (const [points, tier] of [[85,3], [85.001,2], [EXPECTED_EXACT['Opus5Ultra-WebGL2'] + .001,1], [129.999,1], [130,0]]) {
   check(SITE.oneLineTier(points) === tier, 'One-line threshold at ' + points);
 }
@@ -4582,8 +4686,8 @@ close(stats.pairedSummary.execution.a, 32.04509803921569, 'Paired a execution me
 close(stats.pairedSummary.execution.b, 32.57843137254902, 'Paired b execution mean');
 check(JSON.stringify(stats.pairedSummary.execution.outcomes) === JSON.stringify({"improve": 11, "tie": 0, "decline": 6}), 'execution paired outcomes must match the independent evidence');
 close(stats.pairedSummary.exact.a, 84.73773638588456, 'Paired a exact mean');
-close(stats.pairedSummary.exact.b, 94.87196078431373, 'Paired b exact mean');
-check(JSON.stringify(stats.pairedSummary.exact.outcomes) === JSON.stringify({"improve": 13, "tie": 0, "decline": 4}), 'exact paired outcomes must match the independent evidence');
+close(stats.pairedSummary.exact.b, 90.07352941176471, 'Paired b exact mean');
+check(JSON.stringify(stats.pairedSummary.exact.outcomes) === JSON.stringify({"improve": 12, "tie": 0, "decline": 5}), 'exact paired outcomes must match the independent evidence');
 
 const EXPECTED_WHOLE_GROUP = {
   "all": {
@@ -4597,7 +4701,7 @@ const EXPECTED_WHOLE_GROUP = {
       19,
       61.76578947368421,
       32.77719298245614,
-      94.54298245614036
+      89.39473684210526
     ]
   },
   "withoutReferences": {
@@ -4611,7 +4715,7 @@ const EXPECTED_WHOLE_GROUP = {
       19,
       61.76578947368421,
       32.77719298245614,
-      94.54298245614036
+      89.39473684210526
     ]
   },
   "withoutTier4": {
@@ -4622,10 +4726,10 @@ const EXPECTED_WHOLE_GROUP = {
       89.7811273336781
     ],
     "b": [
-      18,
-      62.39888888888888,
-      33.36018518518519,
-      95.75907407407409
+      16,
+      63.03874999999999,
+      33.85520833333334,
+      93.46875
     ]
   },
   "withoutReferencesOrTier4": {
@@ -4636,10 +4740,10 @@ const EXPECTED_WHOLE_GROUP = {
       89.36988231264493
     ],
     "b": [
-      18,
-      62.39888888888888,
-      33.36018518518519,
-      95.75907407407409
+      16,
+      63.03874999999999,
+      33.85520833333334,
+      93.46875
     ]
   }
 };
@@ -4655,7 +4759,7 @@ for (const [label, groups] of Object.entries(EXPECTED_WHOLE_GROUP)) {
 }
 
 // Tiers are a property of the full, folded board, independent of filters.
-for (const [group, quotas, archived] of [['A', [2,5,8,10,0]], ['B', [5,10,2,0,1]], ['A', [2,4,9,30,3], true]]) {
+for (const [group, quotas, archived] of [['A', [2,5,8,10,0]], ['B', [6,4,3,3,2]], ['B', [2,6,6,18,7], true], ['A', [2,4,9,30,3], true]]) {
   const entries = SITE.tableScope(WORKS, group, archived ? 'offline' : 'active');
   const rows = SITE.tableDisplayRows(entries, 'tier', 1, 'zh');
   const tiers = quotas.flatMap((count, tier) => Array(count).fill(tier));
@@ -4695,7 +4799,7 @@ const rows = visibleWorks.map(work => {
   return { group: work.group, tier: SITE.workTier(work), id: work.id, final: score.total, exact: score.exact.toFixed(2), coverage: coverage.toFixed(2), execution: execution.toFixed(2), fatal: score.fatal || '—', reference: score.reference ? 'yes' : '' };
 }).sort((a, b) => a.group.localeCompare(b.group) || b.final - a.final || a.id.localeCompare(b.id));
 
-console.log('\nEvidence Score V4.1 — final score table');
+console.log('\nEvidence Score V4.1 / V5.0 — final score table');
 console.table(rows);
 const p = stats.pairedSummary;
 console.log(`Paired means (n=${p.n}): coverage A ${p.coverage.a.toFixed(4)} /70, B ${p.coverage.b.toFixed(4)} /70, delta ${(p.coverage.b - p.coverage.a).toFixed(4)}`);
@@ -4709,4 +4813,4 @@ for (const [label, groups] of Object.entries(stats.wholeGroup)) {
 }
 console.log('Sensitivity identifiers: references = ' + referenceIds.join(', '));
 console.log('Sensitivity identifiers: Tier 4 = ' + visibleWorks.filter(w => SITE.workTier(w) === 4).map(w => w.id).join(', '));
-console.log(`\nScore validation passed: ${WORKS.length} score records, ${visibleWorks.length} visible works, V4.1, canonical metadata, Tier 0, pairs, sensitivity, evidence max=106, uncapped one-line totals.`);
+console.log(`\nScore validation passed: ${WORKS.length} score records, ${visibleWorks.length} visible works, V4.1 / V5.0, canonical metadata, Tier 0, pairs, sensitivity, evidence max=106, uncapped one-line totals.`);

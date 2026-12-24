@@ -23,19 +23,34 @@
     return LEGACY_FATAL_NOTE_REWRITES[note] || note;
   };
   const tierLabel = tier => t(`tier.${tier}`);
-  // Only the detailed-spec board uses rank quotas.
-  const specTiers = new Map();
+  const specTier = total => total >= 98 ? 0 : total >= 93 ? 1 : total >= 85 ? 2 : 3;
+  const specReviews = new Map();
+  for (const [id, sample] of Object.entries(window.SOLAR_V5?.samples || {})) {
+    const sections = window.SOLAR_V5.groups.map((group, i) => {
+      const items = group.items.map(([zh, en, max], j) => {
+        const level = Number(sample.levels[i][j]);
+        return { label: I18N.en ? en : zh, max, value: max * level / (i === 2 ? 1 : 4) };
+      });
+      return { label: I18N.en ? group.en : group.zh, items,
+        max: items.reduce((n, item) => n + item.max, 0), value: items.reduce((n, item) => n + item.value, 0) };
+    });
+    const total = sections.reduce((n, section) => n + section.value, 0);
+    specReviews.set(id, { sections, exact: total, total, fatal: sample.fatal || null,
+      fatalReason: sample.zh, fatalReasonEn: sample.en, note: sample.note?.[I18N.en ? 1 : 0], reviewVersion: 'V5.0' });
+  }
   const workTier = work => {
+    const spec = specReviews.get(work.id);
+    if (spec) return spec.fatal ? 4 : specTier(spec.total);
     const record = window.SCORES?.[work.id];
     if (record?.fatal) return 4;
     if (work.group === 'A' && record && !isPendingReview(work)) return oneLineTier(scoreFor(work).exact);
-    return specTiers.get(work.id) ?? work.tier;
+    return work.tier;
   };
   const hiddenWorkIds = new Set(window.HIDDEN_WORK_IDS || []);
   const isArchivedWork = work => !!work && hiddenWorkIds.has(work.id);
   const isVisibleWork = work => !!work && !hiddenWorkIds.has(work.id);
   const visibleWorks = () => (window.WORKS || []).filter(isVisibleWork);
-  const isPendingReview = work => isArchivedWork(work) && (work.group !== 'A' || !window.SOLAR_V41?.samples[work.id]);
+  const isPendingReview = work => work.group === 'B' ? !specReviews.has(work.id) : isArchivedWork(work) && !window.SOLAR_V41?.samples[work.id];
   const archivedWorks = () => (window.WORKS || []).filter(isArchivedWork);
   const benchmark = (window.WORKS || []).find(w => w.group === 'A' && window.SCORES?.[w.id]?.reference);
   // Include the benchmark in both tables without duplicating the work or its statistics.
@@ -767,7 +782,9 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
     if (w.net && w.net.length)
       out.push(`<span class="chip warn" title="${esc(t('network.title', { hosts: w.net.join(I18N.en ? ', ' : '、') }))}">${t('network.required')}</span>`);
     if (w.incomplete) out.push(`<span class="chip bad">${t('work.incomplete')}</span>`);
-    if (w.issue) out.push(`<span class="chip bad" title="${esc(workText(w, 'issue'))}">${t('render.issue')}</span>`);
+    const review = specReviews.get(w.id);
+    if (review?.fatal) out.push(`<span class="chip bad" title="${esc(I18N.en ? review.fatalReasonEn : review.fatalReason)}">${tierLabel(4)} · ${review.fatal}</span>`);
+    else if (w.issue) out.push(`<span class="chip bad" title="${esc(workText(w, 'issue'))}">${t('render.issue')}</span>`);
     if (risk) out.push(`<span class="chip ${risk.lv}">${risk.t}</span>`);
     return `<div class="chips">${out.join('')}</div>`;
   }
@@ -786,7 +803,9 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
 
   function scoreFor(w) {
     const r = (window.SCORES || {})[w.id];
-    if (!r) return null;
+    const spec = specReviews.get(w.id);
+    if (!r) return spec || null;
+    // Keep the historical common base available for matched-pair comparisons.
     const effectiveMoons = Array.isArray(r.moonEvidence)
       ? r.moonEvidence.reduce((sum, moon) => sum + moon.quality, 0)
       : r.moons * (r.moonQuality ?? 1);
@@ -820,24 +839,42 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
     const exact = evidenceBase + quantity + precision + capabilities;
     const total = Number(exact.toFixed(2));
     return { ...r, parts, effectiveMoons, earthMoonValid, independenceMode, evidenceBase,
-      sample, quantity, precision, capabilities, exact, total, fatalCap: null };
+      sample, quantity, precision, capabilities, exact, total, fatalCap: null, ...spec };
   }
 
   const benchmarkExact = benchmark ? scoreFor(benchmark).exact : Infinity;
   const oneLineTier = exact => exact >= 130 ? 0 : exact > benchmarkExact ? 1 : exact > 85 ? 2 : 3;
 
-  // Folded variants receive a tier at their own score without consuming a leaderboard slot.
-  function assignRankedTiers(works) {
-    const leaders = collapseTableVariants(works).filter(w => !window.SCORES?.[w.id]?.fatal);
-    const scores = new Map(works.map(w => [w.id, scoreFor(w)?.exact ?? -1]));
-    for (const work of works) {
-      const place = leaders.filter(row => scores.get(row.id) > scores.get(work.id) ||
-        (scores.get(row.id) === scores.get(work.id) && entryOrder(row, work) < 0)).length + 1;
-      specTiers.set(work.id, place <= 5 ? 0 : place <= 15 ? 1 : place <= 25 ? 2 : 3);
-    }
+  function specWeights() {
+    const weightList = $('#specWeights');
+    if (!weightList) return;
+    weightList.innerHTML = window.SOLAR_V5.groups.map(g => {
+      const parts = g.items.map(([zh, en, max]) => esc(I18N.en ? en : zh) + ' ' + max);
+      return `<p><b>${esc(I18N.en ? g.en : g.zh)}</b>　${parts.join(' · ')}</p>`;
+    }).join('');
   }
 
-  if (window.SCORES) assignRankedTiers(visibleWorks().filter(w => w.group === 'B'));
+  function specBreakdown(w, s, full = false) {
+    const grid = s.sections.map(g =>
+      `<div><span>${esc(g.label)}</span><b>${scoreNum(g.value)}<i>/${g.max}</i></b></div>`).join('');
+    const losses = s.sections.flatMap(g => g.items).filter(item => item.value < item.max)
+      .map(item => `${item.label} −${scoreNum(item.max - item.value)}`);
+    const fatal = s.fatal ? `<p class="score-tip-fatal-reason"><b>${tierLabel(4)} · ${s.fatal}</b>　${esc(I18N.en ? s.fatalReasonEn : s.fatalReason)}</p>` : '';
+    const heading = full ? '' : `<div class="score-tip-head"><div><span>V5.0 · ${esc(t('group.document'))}</span>
+      <strong>${esc(w.model)}</strong></div><b>${s.total.toFixed(2)}<i>/100</i></b></div>`;
+    return `${heading}<div class="score-tip-grid">${grid}</div>${full ? '' : fatal}
+      ${s.note ? `<p class="score-tip-note">${esc(s.note)}</p>` : ''}
+      <p class="score-tip-note">${esc(losses.join(' · ') || (I18N.en ? 'Full credit across all eight categories.' : '八项均获满分。'))}</p>`;
+  }
+
+  function specDetail(w) {
+    const s = specReviews.get(w.id);
+    if (!s) return '';
+    const title = I18N.en ? 'Score breakdown' : '评分明细';
+    const reason = s.fatal ? ' · ' + s.fatal + ' · ' + esc(I18N.en ? s.fatalReasonEn : s.fatalReason) : '';
+    return `<details class="spec-review"><summary>${title} · V5.0　<b>${s.total.toFixed(2)} / 100</b>　${esc(compactTierLabel(w))}${reason}</summary>
+      ${specBreakdown(w, s, true)}</details>`;
+  }
 
   function scoreOrder(a, b, direction = -1) {
     const sa = scoreFor(a), sb = scoreFor(b);
@@ -852,6 +889,7 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
 
   function scoreTipHtml(w, s) {
     if (!s || isPendingReview(w)) return '';
+    if (s.sections) return specBreakdown(w, s);
     const part = (label, key, max) => `<div><span>${label}</span><b>${scoreNum(s.parts[key])}<i>/${max}</i></b></div>`;
     const extra = s.sample ? Object.entries(s.sample.levels).map(([id, level]) =>
       esc(window.SOLAR_V41[I18N.en ? 'en' : 'zh'][id - 1]) + ' ' + level).join(' · ') : '';
@@ -941,6 +979,11 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
       tip.innerHTML = scoreTipHtml(w, s);
       tip.classList.toggle('is-reference', s.reference);
       tip.hidden = false;
+      // Keep the breakdown above the native popover containing a folded run.
+      if (button.closest('.table-variants-popover') && tip.showPopover) {
+        tip.popover = 'manual';
+        if (!tip.matches(':popover-open')) tip.showPopover();
+      }
       button.setAttribute('aria-describedby', tip.id);
       button.setAttribute('aria-expanded', pinned ? 'true' : 'false');
       requestAnimationFrame(() => { tip.classList.add('show'); place(); });
@@ -953,6 +996,10 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
         active.removeAttribute('aria-describedby');
       }
       active = null;
+      if (tip.popover) {
+        tip.hidePopover();
+        tip.removeAttribute('popover');
+      }
       tip.classList.remove('show');
       tip.hidden = true;
     };
@@ -965,6 +1012,9 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
       const button = e.target.closest && e.target.closest('button.score-trigger[data-score-id]');
       if (button && !button.contains(e.relatedTarget) && !tip.contains(e.relatedTarget)) hide(false);
     });
+    document.addEventListener('toggle', e => {
+      if (active && e.newState === 'closed' && e.target.contains(active)) hide(true);
+    }, true);
     tip.addEventListener('pointerleave', e => {
       if (!active || active.contains(e.relatedTarget)) return;
       hide(false);
@@ -1056,7 +1106,7 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
         <p>${esc(t('table.testDate', { date: testDateFor(work) }))} · <span class="tier-cell-${workTier(work)}">${esc(compactTierLabel(work))}</span> · ${esc(environmentName(work))} · ${esc(renderer)}</p></div>${scoreCell(work)}</header>
       <a class="lh-shot" href="${link(work)}" aria-label="${esc(t('card.openAria', { name: work.model }))}">
         <img loading="lazy" src="${work.shot}" width="1440" height="900" alt="${esc(t('card.screenshotAlt', { name: work.model }))}"><span>${t('gap.open')}</span></a>
-      <div class="lh-score-meta">${t('lh.baseScore', { base: score.evidenceBase.toFixed(2), extra: (score.exact - score.evidenceBase).toFixed(2) })}</div>
+      <div class="lh-score-meta">${score.sections ? 'V5.0 · ' + score.total.toFixed(2) + ' / 100' : t('lh.baseScore', { base: score.evidenceBase.toFixed(2), extra: (score.exact - score.evidenceBase).toFixed(2) })}</div>
       <p class="lh-evidence">${t('lh.' + work.group + '.' + role)}</p>
       <p class="lh-recommend">${recommendationSymbols(recommendation)} <span class="lh-reason">${esc(recommendation && recommendation.reason)}</span></p>
     </div>`;
@@ -1070,7 +1120,7 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
         <a class="btn" href="${page('compare.html')}?c=luna-haiku&amp;g=${row.group}">${t('lh.run')} ↗</a></header>
       <div class="lh-sides">${lunaHaikuSide(row.luna, 'luna')}${lunaHaikuSide(row.haiku, 'haiku')}</div>
       <footer class="lh-delta"><strong>${t('lh.delta', { delta: signed(haiku.exact - luna.exact) })}</strong>
-        <span>${t('lh.deltaParts', { base: signed(haiku.evidenceBase - luna.evidenceBase), extra: signed((haiku.exact - haiku.evidenceBase) - (luna.exact - luna.evidenceBase)) })}</span></footer>
+        <span>${row.group === 'B' ? 'V5.0 · ' + t('group.document') : t('lh.deltaParts', { base: signed(haiku.evidenceBase - luna.evidenceBase), extra: signed((haiku.exact - haiku.evidenceBase) - (luna.exact - luna.evidenceBase)) })}</span></footer>
     </article>`;
   }
 
@@ -1282,7 +1332,7 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
   window.SITE = {
     tieredGallery, pairCollection,
     $, $$, kb, esc, t, page, workText, scoreNote, tierLabel, CAP, detect, renderProbe, workRisk, card, pairBlock, pairTitle, chips, techChip, link,
-    environmentTag, environmentName, personalRecommendationFor, recommendationSymbols, modelLogoFor, modelCell, codeSizeCell, priceFor, priceCell, tableScope, tableRows, tableDisplayRows, tableDisplayRowCount, installTableVariantPopovers, scoreFor, scoreOrder, scoreCell, scoreTipHtml, installScoreTooltip, scoreStats, oneLineTier, workTier, visibleWorks, isVisibleWork, archivedWorks, isArchivedWork, modelMatches, isDomesticModel,
+    environmentTag, environmentName, personalRecommendationFor, recommendationSymbols, modelLogoFor, modelCell, codeSizeCell, priceFor, priceCell, tableScope, tableRows, tableDisplayRows, tableDisplayRowCount, installTableVariantPopovers, scoreFor, scoreOrder, scoreCell, scoreTipHtml, installScoreTooltip, scoreStats, oneLineTier, specWeights, specTier, specDetail, workTier, visibleWorks, isVisibleWork, archivedWorks, isArchivedWork, modelMatches, isDomesticModel,
     modelGapComparisons, modelGapMatches, modelGapBlock,
     lunaHaikuComparisons, lunaHaikuMatches, lunaHaikuBlock, lunaHaikuPriceBlock, contextPriceFor,
     effortComparisonWorks, effortDocumentWorks, effortComparisonMatches, effortComparisonBlock,
