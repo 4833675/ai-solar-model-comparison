@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   const sources = {
+    sonnet56: "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
     opus56: "https://platform.claude.com/docs/en/models/opus-5-6/overview",
     astra63: "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
     minimax4: "https://code.minimax.io/tools/minimax-m4",
@@ -61,6 +62,7 @@
     ['Claude Opus 5', 5, 25, .5, 'claude'],
     ['Claude Opus 4.8', 5, 25, .5, 'claude'],
     ['Claude Sonnet 5', 2, 10, .2, 'claude'],
+    ['Claude Sonnet 5.6', 2, 10, .1, 'sonnet56', null, '2026-12-24'],
     ['Claude Sonnet 5.5', 2, 10, .2, 'claude', null, '2026-09-30'],
     ['Claude Haiku 5.5', .5, 2.5, .05, 'claude', 'haiku55Context', '2026-10-08'],
     ['GPT-6 Astra', 20, 75, 2, 'openai', null, '2026-09-05'],

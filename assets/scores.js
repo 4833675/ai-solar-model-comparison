@@ -3,6 +3,21 @@
   'use strict';
 
   window.SCORES = {
+    "Sonnet5.6(max·Ultracode)V1": {
+      reference: false,
+      featureMap: {"rings": 1, "belt": 1, "bloom": 1, "aces": 1, "atmo": 1},
+      orbitModel: {"geometry": 1, "kepler": 1, "elements": 1, "orientation": 1, "epoch": 1},
+      orbitRuntime: {"pathFit": 1, "stability": 1},
+      moons: 25,
+      hasEarthMoon: true,
+      halley: true,
+      otherComets: 8,
+      correctness: {"runtime": 5, "data": 5, "integrity": 5},
+      visualBase: null,
+      interaction: {"drag": 1, "zoom": 1, "focus": 1, "follow": 1, "pauseReset": 0.5},
+      fatal: null,
+      note: "暂停、正倒放和跟随正常。按 N 回到当前时间后仍跟随土星，复位项计一半。另计 8 颗彗星，含 2I/Borisov 和 3I/ATLAS。",
+    },
     "Opus5.6(xhigh·Ultracode)V1": {
       reference: false,
       featureMap: { rings: 1, belt: 1, bloom: 1, aces: 1, atmo: 1 },
@@ -17627,6 +17642,7 @@
       "MiniMaxM3.1FlashPreview(Max)V1": { error: 0.019957570281177693, levels: {"3":1} },
       "GPT6.1Sol(Ultra)V1": { error: 0.002759059191142996, levels: {"3":1,"19":1} },
       "GPT6Astra(Light)V1": { error: 0.0027590591911430934, levels: {"3":1} },
+      "Sonnet5.6(max·Ultracode)V1": { error: 1.4329001030776493e-06, levels: {"1": 5, "2": 5, "3": 5, "4": 1, "6": 5, "7": 5, "8": 5, "9": 5, "10": 5, "11": 5, "12": 5, "13": 5, "16": 1, "17": 5, "18": 5, "19": 1, "20": 1, "21": 1, "22": 1, "23": 1, "24": 5} },
       "Opus5.6(xhigh·Ultracode)V1": { error: 4.044313105934967e-06, levels: {"1": 1, "2": 1, "3": 1, "8": 1, "10": 5, "11": 5, "12": 5, "13": 5, "14": 3, "15": 3, "17": 5, "19": 1, "22": 1} },
       "kimik3.2flash(Max)V1": { error: 0.0027590591911429117, levels: {"1": 1, "2": 1, "3": 1, "4": 1, "5": 1, "6": 1, "8": 1, "19": 1, "25": 5} },
       "安天澜砥N2.7(Max)V3": { error: 0.002853286489913185, levels: {} },

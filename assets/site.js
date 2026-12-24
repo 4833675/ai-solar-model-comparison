@@ -67,6 +67,7 @@
     direction: 'up', count: 5, zh: '差点儿意思', en: 'It’s missing that little something.'
   };
   const PERSONAL_RECOMMENDATIONS = {
+    'Claude Sonnet 5.6 (Ultracode·Max)': { direction: 'up', count: 5, zh: '', en: '' },
     'Claude Opus 5.6 (Ultracode·xhigh)': { direction: 'up', count: 5, zh: '', en: '' },
     'Kimi K3.2 Flash (Max)': { direction: 'up', count: 4, zh: '', en: '' },
     'Gemini 4 Helium (xhigh)': { direction: 'up', count: 3, zh: 'Antigravity太他妈烂了', en: 'Antigravity is fucking awful' },

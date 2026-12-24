@@ -380,6 +380,7 @@
   };
 
   const SCORE_NOTES_EN = {
+    'Sonnet5.6(max·Ultracode)V1': 'Pause, forward and reverse playback, and tracking work. Pressing N restores the current time but keeps Saturn in focus, earning half credit for reset. The eight additional comets include 2I/Borisov and 3I/ATLAS.',
     'Opus5.6(xhigh·Ultracode)V1': 'AgX runs after bloom. Pause, reverse playback and tracking work. Returning to the present keeps Saturn in focus, earning partial reset credit.',
     'Fable5.2(Max)V1': 'Final ACES pass and 26 moons verified. Home restores time, camera, layers and experiment state.',
 "DeepSeekFlash1214(Max)V1":"Self-contained WebGL2. J2000 elements drive the planets and Pluto. The guides fit at both distance scales. Reciprocal Saturn ring shadows, 3,400 main-belt and 2,400 Kuiper-belt particles, four-level bloom and final ACES work. Atmospheres use rim glow. Thirteen of 14 moons qualify. Adding Earth’s tilt to the lunar inclination puts the Moon at 28.59° to the ecliptic. The Moon penalty is two points and the extra moons earn three. No comets. Drag, zoom, click focus, bidirectional tracking and pause work. Separate time and overview controls do not fully reset the scene.",
@@ -574,6 +575,7 @@
   };
 
   const WORK_TEXT_EN = {
+    "Sonnet5.6(max·Ultracode)V1": { "title": "Solar System · Real-Time Simulation" },
     "Opus5.6(xhigh·Ultracode)V1": { "title": "Solar System Orrery" },
 "kimik3.2flash(Max)V1":{
   "title": "HELIOS · Solar System Dynamics",
