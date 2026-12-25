@@ -27,6 +27,7 @@ window.WORK_CREATION_DATES={
  "MiniMaxM4(Max)V1":"261204",
  "ClaudeOpus5.5(high)V1":"261127",
  "ClaudeSonnet5.5(high)V1":"261126",
+ "OrchestratorGemini(Carbon·high-Neon·xhigh)V1":"261225",
  "Gemini4Carbon(high)V1":"261124",
  "Gemini4Neon(xhigh)V1":"261122",
  "Gemini4Hydrogen(xhigh)V1":"261122",
@@ -954,6 +955,44 @@ window.WORKS=[
   "rank": 0
 },
 
+{
+  "id": "OrchestratorGemini(Carbon·high-Neon·xhigh)V1",
+  "file": "models/OrchestratorGemini(Carbon·high-Neon·xhigh)V1.html",
+  "model": "Orchestrator Gemini (Carbon·high + Neon·xhigh)",
+  "group": "A",
+  "pair": null,
+  "featured": false,
+  "tech": "Three.js",
+  "bytes": 195800,
+  "lines": 4492,
+  "title": "SOLAR SYSTEM EPHEMERIS · 太阳系高精度天体力学仿真",
+  "needsFloat": true,
+  "msaa": true,
+  "feats": [
+    "kepler",
+    "rings",
+    "belt",
+    "bloom",
+    "aces",
+    "atmo",
+    "comet",
+    "moons"
+  ],
+  "weight": "medium",
+  "shot": "assets/shots/OrchestratorGemini(Carbon·high-Neon·xhigh)V1.jpg",
+  "jsErrors": 0,
+  "note": "通过 CDN 加载 Three.js。14 颗卫星中 13 颗有效，海卫一实际顺行。土星环双向投影、运动小天体带、Bloom 和 ACES 有效，大气为简化边缘散射。哈雷逆行，恩克独立运动。2061 年书签比模拟近日点晚约 52 天，真实比例下哈雷轨道折线偏离彗核。金星、天王星及冥王星自转反向。快进和倒放能跟随，滚轮可穿入地球，实时与总览分开复位。",
+  "issue": null,
+  "net": [
+    "cdn.jsdelivr.net"
+  ],
+  "fix": null,
+  "tags": [
+    "in Antigravity"
+  ],
+  "tier": 2,
+  "rank": 0
+},
 {
   "id": "Gemini4Carbon(high)V1",
   "file": "models/Gemini4Carbon(high)V1.html",

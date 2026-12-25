@@ -1,0 +1,4492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SOLAR SYSTEM EPHEMERIS · 太阳系高精度天体力学仿真</title>
+<style>
+  :root {
+    --bg-deep: #03060f;
+    --glass: rgba(7, 13, 27, 0.72);
+    --glass-strong: rgba(8, 15, 32, 0.86);
+    --border: rgba(125, 195, 255, 0.18);
+    --border-bright: rgba(135, 215, 255, 0.42);
+    --accent: #68d8ff;
+    --accent-warm: #ffbe5c;
+    --accent-emerald: #44e5a4;
+    --text: #eaf3ff;
+    --text-dim: #93abc9;
+    --text-muted: #5f7696;
+    --mono: 'JetBrains Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', 'Segoe UI', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg-deep); color: var(--text);
+    font-family: var(--sans); font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #canvas-wrap {
+    position: fixed; inset: 0; z-index: 1;
+    background: radial-gradient(circle at center, #081020 0%, #02040a 100%);
+  }
+  canvas { display: block; width: 100%; height: 100%; outline: none; }
+
+  /* 2D Projected Labels & Tactical Reticles */
+  #labels-layer {
+    position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden;
+  }
+  .body-label {
+    position: absolute; left: 0; top: 0;
+    transform: translate(-50%, -50%);
+    pointer-events: auto; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    transition: opacity 0.18s ease;
+    will-change: transform;
+  }
+  .body-label .reticle {
+    width: 10px; height: 10px; border-radius: 50%;
+    border: 1.5px solid var(--dot-color, #68d8ff);
+    box-shadow: 0 0 10px var(--dot-color, #68d8ff), inset 0 0 4px var(--dot-color, #68d8ff);
+    position: relative; flex-shrink: 0;
+    transition: transform 0.2s ease, width 0.2s ease, height 0.2s ease;
+  }
+  .body-label.tactical .reticle {
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--dot-color, #68d8ff);
+    background: rgba(10, 20, 40, 0.25);
+  }
+  .body-label.tactical .reticle::before,
+  .body-label.tactical .reticle::after {
+    content: ''; position: absolute; background: var(--dot-color, #68d8ff); opacity: 0.8;
+  }
+  .body-label.tactical .reticle::before { width: 6px; height: 1px; left: -5px; top: 50%; }
+  .body-label.tactical .reticle::after { width: 1px; height: 6px; left: 50%; top: -5px; }
+  .body-label .tag-text {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.03em;
+    color: rgba(235, 245, 255, 0.92);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95), 0 0 12px rgba(0, 0, 0, 0.8);
+    white-space: nowrap;
+    padding: 2px 6px; border-radius: 4px;
+    background: rgba(4, 9, 20, 0.45);
+    border: 1px solid rgba(140, 200, 255, 0.14);
+    backdrop-filter: blur(4px);
+  }
+  .body-label .tag-sub {
+    font-family: var(--mono); font-size: 9.5px; color: var(--text-dim); margin-left: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .body-label:hover .reticle { transform: scale(1.35); }
+  .body-label:hover .tag-text {
+    border-color: var(--dot-color, #68d8ff);
+    background: rgba(10, 20, 42, 0.85); color: #fff;
+  }
+  .body-label.is-moon .reticle { width: 7px; height: 7px; border-width: 1px; }
+  .body-label.is-moon .tag-text { font-size: 10px; padding: 1px 5px; opacity: 0.85; }
+  .body-label.is-selected .tag-text {
+    border-color: var(--accent); color: #fff;
+    box-shadow: 0 0 12px rgba(104, 216, 255, 0.35);
+  }
+  .body-label.lagrange-tag { pointer-events: none; }
+  .body-label.lagrange-tag .reticle {
+    width: 9px; height: 9px; border-radius: 1px; transform: rotate(45deg);
+    border-color: #44e5a4; box-shadow: 0 0 8px #44e5a4;
+  }
+  .body-label.lagrange-tag .tag-text {
+    font-family: var(--mono); font-size: 10px; color: #7ef7c5;
+    border-color: rgba(68, 229, 164, 0.35);
+  }
+
+  /* Loading Overlay */
+  #loader {
+    position: fixed; inset: 0; z-index: 100;
+    background: radial-gradient(ellipse at center, #0a1428 0%, #03060f 75%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; transition: opacity 0.65s ease, visibility 0.65s ease;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .loader-orbit {
+    width: 78px; height: 78px; position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .loader-sun {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: radial-gradient(circle, #fff8d6 10%, #ffb732 55%, #ff5a00 100%);
+    box-shadow: 0 0 28px #ff9d1c, 0 0 55px rgba(255, 130, 20, 0.6);
+  }
+  .loader-ring {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 1.5px solid rgba(104, 216, 255, 0.25);
+    border-top-color: var(--accent);
+    animation: spin 1.2s linear infinite;
+  }
+  .loader-ring.r2 {
+    inset: 11px; border-color: rgba(255, 190, 92, 0.2);
+    border-bottom-color: var(--accent-warm);
+    animation: spin 0.85s linear infinite reverse;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loader-title {
+    font-size: 17px; font-weight: 600; letter-spacing: 0.14em; color: #eef6ff;
+    text-transform: uppercase;
+  }
+  .loader-bar-wrap {
+    width: 300px; height: 4px; border-radius: 99px;
+    background: rgba(255, 255, 255, 0.08); overflow: hidden;
+  }
+  .loader-bar {
+    height: 100%; width: 0%; border-radius: 99px;
+    background: linear-gradient(90deg, #3ba4ff, #68d8ff, #ffbe5c);
+    transition: width 0.15s ease;
+  }
+  .loader-status {
+    font-family: var(--mono); font-size: 11.5px; color: var(--text-dim);
+    min-height: 16px;
+  }
+  .loader-error {
+    color: #ff7c7c; max-width: 460px; text-align: center; line-height: 1.6;
+    display: none; font-size: 12.5px; padding: 12px 16px; border-radius: 10px;
+    background: rgba(255, 60, 60, 0.12); border: 1px solid rgba(255, 100, 100, 0.35);
+  }
+
+  /* HUD Layout */
+  #hud {
+    position: fixed; inset: 0; z-index: 20; pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+  body.zen-mode #hud { opacity: 0; pointer-events: none !important; }
+  body.zen-mode #hud * { pointer-events: none !important; }
+  body.zen-mode #zen-restore { opacity: 1; pointer-events: auto; }
+
+  #zen-restore {
+    position: fixed; top: 14px; right: 14px; z-index: 35;
+    opacity: 0; pointer-events: none;
+    padding: 7px 13px; border-radius: 99px;
+    background: var(--glass-strong); border: 1px solid var(--border-bright);
+    color: var(--text); font-size: 12px; cursor: pointer;
+    backdrop-filter: blur(14px); transition: opacity 0.25s ease;
+  }
+  #zen-restore:hover { border-color: var(--accent); color: #fff; }
+
+  .glass {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    pointer-events: auto;
+  }
+
+  /* Top Observatory Bar */
+  #top-bar {
+    position: absolute; top: 12px; left: 12px; right: 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; pointer-events: none;
+  }
+  .brand-pill {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 14px; border-radius: 12px;
+  }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: radial-gradient(circle, #fff 15%, #ffbe5c 60%, #ff5500 100%);
+    box-shadow: 0 0 14px #ff9c2a;
+  }
+  .brand-title { font-weight: 600; font-size: 13px; letter-spacing: 0.04em; }
+  .brand-sub {
+    font-family: var(--mono); font-size: 10px; color: var(--accent);
+    letter-spacing: 0.08em; opacity: 0.9;
+  }
+  .scale-badge {
+    font-size: 10.5px; padding: 2px 8px; border-radius: 99px;
+    background: rgba(104, 216, 255, 0.14); border: 1px solid rgba(104, 216, 255, 0.34);
+    color: var(--accent); font-weight: 500;
+  }
+
+  /* Time Engine Bar */
+  .time-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 12px; border-radius: 12px; flex-wrap: wrap;
+  }
+  .clock-readout {
+    display: flex; flex-direction: column; padding-right: 8px;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  #utc-clock {
+    font-family: var(--mono); font-size: 12.5px; font-weight: 600;
+    color: #fff; font-variant-numeric: tabular-nums; letter-spacing: 0.02em;
+  }
+  #jd-readout {
+    font-family: var(--mono); font-size: 10px; color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .btn-icon, .btn-chip {
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(145, 205, 255, 0.16);
+    color: var(--text); border-radius: 8px; cursor: pointer;
+    transition: all 0.16s ease; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  }
+  .btn-icon { width: 30px; height: 28px; font-size: 13px; }
+  .btn-chip { padding: 4px 9px; font-size: 11.5px; height: 28px; white-space: nowrap; }
+  .btn-icon:hover, .btn-chip:hover {
+    background: rgba(104, 216, 255, 0.16); border-color: var(--border-bright); color: #fff;
+  }
+  .btn-chip.active, .btn-icon.active {
+    background: rgba(104, 216, 255, 0.24); border-color: var(--accent);
+    color: #fff; box-shadow: 0 0 12px rgba(104, 216, 255, 0.25);
+  }
+  .btn-chip.warm {
+    background: rgba(255, 190, 92, 0.14); border-color: rgba(255, 190, 92, 0.4); color: #ffd48a;
+  }
+  .btn-chip.warm:hover { background: rgba(255, 190, 92, 0.26); color: #fff; }
+
+  .speed-group { display: flex; align-items: center; gap: 6px; }
+  .speed-label {
+    font-family: var(--mono); font-size: 11px; color: var(--accent-warm);
+    min-width: 68px; text-align: center; font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; height: 4px;
+    border-radius: 99px; background: rgba(145, 200, 255, 0.2); outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 13px; height: 13px; border-radius: 50%;
+    background: var(--accent); border: 2px solid #09152b;
+    box-shadow: 0 0 8px var(--accent);
+  }
+  select.hud-select, input[type="date"].hud-date {
+    background: rgba(8, 17, 35, 0.85); color: var(--text);
+    border: 1px solid rgba(145, 205, 255, 0.22); border-radius: 8px;
+    padding: 4px 8px; height: 28px; font-size: 11.5px; font-family: inherit;
+    outline: none; cursor: pointer;
+  }
+  select.hud-select:hover, input[type="date"].hud-date:hover {
+    border-color: var(--accent);
+  }
+  input[type="date"].hud-date::-webkit-calendar-picker-indicator {
+    filter: invert(0.85) hue-rotate(175deg); cursor: pointer;
+  }
+
+  /* Light-Speed Pulse Banner */
+  #pulse-banner {
+    position: absolute; top: 68px; left: 50%; transform: translateX(-50%);
+    padding: 8px 16px; border-radius: 99px;
+    display: none; align-items: center; gap: 12px;
+    border-color: rgba(255, 198, 92, 0.55);
+    box-shadow: 0 0 28px rgba(255, 180, 60, 0.25);
+  }
+  #pulse-banner.visible { display: flex; }
+  .pulse-dot {
+    width: 9px; height: 9px; border-radius: 50%; background: #ffcf6e;
+    box-shadow: 0 0 12px #ffcf6e; animation: pulseAnim 1s ease-in-out infinite;
+  }
+  @keyframes pulseAnim { 50% { transform: scale(1.45); opacity: 0.6; } }
+  .pulse-stat {
+    font-family: var(--mono); font-size: 11.5px; color: #ffe3a8;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Left Control Panel */
+  #left-panel {
+    position: absolute; top: 68px; left: 12px; width: 258px;
+    border-radius: 14px; overflow: hidden;
+    transition: transform 0.26s ease, width 0.26s ease;
+    max-height: calc(100vh - 154px); display: flex; flex-direction: column;
+  }
+  #left-panel.collapsed { width: 128px; }
+  #left-panel.collapsed .panel-body { display: none; }
+  .panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    cursor: pointer; background: rgba(255, 255, 255, 0.025);
+  }
+  .panel-title {
+    font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em;
+    color: var(--accent); text-transform: uppercase;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .panel-toggle { color: var(--text-dim); font-size: 11px; }
+  .panel-body {
+    padding: 10px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px;
+  }
+  .panel-body::-webkit-scrollbar { width: 4px; }
+  .panel-body::-webkit-scrollbar-thumb { background: rgba(130, 195, 255, 0.25); border-radius: 4px; }
+
+  .ctrl-section { display: flex; flex-direction: column; gap: 6px; }
+  .ctrl-label {
+    font-size: 10.5px; color: var(--text-dim); letter-spacing: 0.06em;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .seg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .seg-grid.two { grid-template-columns: repeat(2, 1fr); }
+  .seg-btn {
+    padding: 5px 4px; font-size: 11px; border-radius: 7px; text-align: center;
+    background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(145, 205, 255, 0.14);
+    color: var(--text-dim); cursor: pointer; transition: all 0.16s ease;
+  }
+  .seg-btn:hover { color: #fff; border-color: var(--border-bright); }
+  .seg-btn.active {
+    background: linear-gradient(135deg, rgba(64, 170, 255, 0.28), rgba(104, 216, 255, 0.18));
+    border-color: var(--accent); color: #fff; font-weight: 500;
+  }
+  .seg-btn.tour-active {
+    background: linear-gradient(135deg, rgba(255, 175, 65, 0.3), rgba(255, 115, 45, 0.2));
+    border-color: var(--accent-warm); color: #ffe5b4;
+  }
+
+  .toggle-list { display: flex; flex-direction: column; gap: 4px; }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 6px; border-radius: 7px; cursor: pointer;
+    transition: background 0.15s ease; font-size: 11.5px; color: #d7e6fa;
+  }
+  .toggle-row:hover { background: rgba(255, 255, 255, 0.05); }
+  .switch {
+    width: 30px; height: 16px; border-radius: 99px; position: relative;
+    background: rgba(255, 255, 255, 0.14); transition: background 0.2s ease; flex-shrink: 0;
+  }
+  .switch::after {
+    content: ''; position: absolute; width: 12px; height: 12px; border-radius: 50%;
+    left: 2px; top: 2px; background: #cbd9ee; transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .toggle-row.on .switch { background: rgba(104, 216, 255, 0.45); }
+  .toggle-row.on .switch::after { transform: translateX(14px); background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+  .shortcuts-hint {
+    font-size: 10px; color: var(--text-muted); line-height: 1.55;
+    border-top: 1px solid rgba(255, 255, 255, 0.07); padding-top: 7px;
+  }
+  .kbd {
+    font-family: var(--mono); font-size: 9.5px; padding: 1px 4px; border-radius: 4px;
+    background: rgba(255, 255, 255, 0.08); color: var(--text-dim);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  /* Right Telemetry & Encyclopedia Card */
+  #right-panel {
+    position: absolute; top: 68px; right: 12px; width: 296px;
+    border-radius: 14px; overflow: hidden;
+    max-height: calc(100vh - 154px); display: flex; flex-direction: column;
+    transition: width 0.25s ease;
+  }
+  #right-panel.collapsed { width: 136px; }
+  #right-panel.collapsed .panel-body { display: none; }
+
+  .body-hero {
+    display: flex; align-items: center; gap: 11px;
+    padding-bottom: 9px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .body-orb {
+    width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+    box-shadow: inset -8px -6px 14px rgba(0, 0, 0, 0.65), 0 0 18px var(--orb-glow, rgba(104,216,255,0.4));
+    position: relative;
+  }
+  .body-name-zh { font-size: 16px; font-weight: 700; color: #fff; line-height: 1.2; }
+  .body-name-en {
+    font-family: var(--mono); font-size: 10.5px; color: var(--accent);
+    letter-spacing: 0.06em; margin-top: 2px;
+  }
+  .body-type-tag {
+    display: inline-block; margin-top: 3px; font-size: 10px;
+    padding: 1px 6px; border-radius: 4px;
+    background: rgba(255, 255, 255, 0.08); color: var(--text-dim);
+  }
+
+  .telemetry-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  .tel-box {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(140, 200, 255, 0.1);
+    border-radius: 8px; padding: 6px 8px;
+  }
+  .tel-box.full { grid-column: 1 / -1; }
+  .tel-k { font-size: 10px; color: var(--text-dim); margin-bottom: 2px; }
+  .tel-v {
+    font-family: var(--mono); font-size: 12px; font-weight: 600; color: #eef6ff;
+    font-variant-numeric: tabular-nums;
+  }
+  .tel-v.accent { color: var(--accent); }
+  .tel-v.warm { color: var(--accent-warm); }
+  .tel-sub { font-family: var(--mono); font-size: 9.5px; color: var(--text-muted); margin-top: 1px; }
+
+  .tilt-row {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255, 255, 255, 0.03); border-radius: 9px; padding: 7px 9px;
+    border: 1px solid rgba(140, 200, 255, 0.1);
+  }
+  #tilt-svg { width: 48px; height: 48px; flex-shrink: 0; }
+
+  .facts-table { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; }
+  .fact-row {
+    display: flex; justify-content: space-between; gap: 8px;
+    padding: 3px 0; border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+  }
+  .fact-row span:first-child { color: var(--text-dim); }
+  .fact-row span:last-child {
+    font-family: var(--mono); color: #e4f0ff; text-align: right;
+    font-variant-numeric: tabular-nums; font-size: 11px;
+  }
+  .science-note {
+    font-size: 11.5px; line-height: 1.58; color: #c4d7ef;
+    background: rgba(104, 216, 255, 0.06);
+    border-left: 2.5px solid var(--accent);
+    padding: 7px 9px; border-radius: 0 8px 8px 0;
+  }
+
+  /* Bottom Celestial Dock */
+  #bottom-area {
+    position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    max-width: calc(100vw - 24px); pointer-events: none;
+  }
+  #moon-dock {
+    display: none; align-items: center; gap: 5px;
+    padding: 5px 10px; border-radius: 99px;
+    flex-wrap: wrap; justify-content: center;
+  }
+  #moon-dock.visible { display: flex; }
+  .moon-dock-title {
+    font-size: 10.5px; color: var(--text-dim); padding-right: 5px;
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  #planet-dock {
+    display: flex; align-items: center; gap: 4px;
+    padding: 6px 8px; border-radius: 16px;
+    overflow-x: auto; max-width: calc(100vw - 24px);
+    scrollbar-width: none;
+  }
+  #planet-dock::-webkit-scrollbar { display: none; }
+  .dock-item {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 5px 8px; border-radius: 10px; cursor: pointer;
+    border: 1px solid transparent; background: transparent;
+    color: var(--text-dim); transition: all 0.16s ease; min-width: 50px;
+    flex-shrink: 0; font-family: inherit;
+  }
+  .dock-item:hover {
+    background: rgba(255, 255, 255, 0.07); color: #fff;
+  }
+  .dock-item.active {
+    background: rgba(104, 216, 255, 0.18);
+    border-color: rgba(104, 216, 255, 0.55); color: #fff;
+    box-shadow: 0 0 14px rgba(104, 216, 255, 0.22);
+  }
+  .dock-orb {
+    width: 17px; height: 17px; border-radius: 50%; position: relative;
+    box-shadow: inset -3px -2px 5px rgba(0, 0, 0, 0.55);
+  }
+  .dock-orb.has-ring::after {
+    content: ''; position: absolute; left: -5px; right: -5px; top: 6px; height: 5px;
+    border-radius: 50%; border: 1.5px solid rgba(235, 206, 155, 0.85);
+    transform: rotate(-18deg);
+  }
+  .dock-name { font-size: 10.5px; white-space: nowrap; }
+
+  .moon-pill {
+    padding: 3px 9px; border-radius: 99px; font-size: 11px;
+    background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(145, 205, 255, 0.16);
+    color: #d6e6fa; cursor: pointer; transition: all 0.15s ease;
+  }
+  .moon-pill:hover { border-color: var(--accent); color: #fff; }
+  .moon-pill.active {
+    background: rgba(104, 216, 255, 0.25); border-color: var(--accent); color: #fff;
+  }
+
+  /* Toast notification */
+  #toast {
+    position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%) translateY(10px);
+    z-index: 40; padding: 7px 15px; border-radius: 99px;
+    background: rgba(8, 17, 36, 0.9); border: 1px solid var(--border-bright);
+    color: #eef6ff; font-size: 12px; opacity: 0; pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    backdrop-filter: blur(12px);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 900px) {
+    #left-panel { width: 224px; }
+    #right-panel { width: 256px; }
+  }
+</style>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<div id="canvas-wrap"></div>
+<div id="labels-layer"></div>
+
+<!-- Startup Loader -->
+<div id="loader">
+  <div class="loader-orbit">
+    <div class="loader-ring"></div>
+    <div class="loader-ring r2"></div>
+    <div class="loader-sun"></div>
+  </div>
+  <div class="loader-title">Solar System Ephemeris</div>
+  <div class="loader-bar-wrap"><div class="loader-bar" id="loader-bar"></div></div>
+  <div class="loader-status" id="loader-status">正在初始化 WebGL2 HDR 管线与 J2000 星历引擎...</div>
+  <div class="loader-error" id="loader-error"></div>
+</div>
+
+<!-- Restore button in Zen mode -->
+<button id="zen-restore">👁 退出纯净模式 (H)</button>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- Main HUD -->
+<div id="hud">
+  <!-- Top Bar -->
+  <div id="top-bar">
+    <div class="brand-pill glass">
+      <div class="brand-dot"></div>
+      <div>
+        <div class="brand-title">太阳系高精度天体力学模型</div>
+        <div class="brand-sub">NASA/JPL J2000 EPHEMERIS · WEBGL2 HDR</div>
+      </div>
+      <span class="scale-badge" id="scale-badge">审美展示比例</span>
+    </div>
+
+    <div class="time-bar glass">
+      <div class="clock-readout">
+        <div id="utc-clock">2026-12-25 12:48:00 UTC</div>
+        <div id="jd-readout">JD 2461400.0333</div>
+      </div>
+
+      <button class="btn-icon" id="btn-rev" title="时间倒流">⏪</button>
+      <button class="btn-icon active" id="btn-play" title="播放 / 暂停 (Space)">⏸</button>
+      <button class="btn-icon" id="btn-fwd" title="时间加速">⏩</button>
+
+      <div class="speed-group">
+        <input type="range" id="speed-slider" min="-7" max="7" step="0.05" value="3.5" style="width:94px" title="对数时间流速滑块" />
+        <span class="speed-label" id="speed-label">1.0 天/秒</span>
+      </div>
+
+      <input type="date" id="date-picker" class="hud-date" min="1850-01-01" max="2150-12-31" title="跳转至指定日期" />
+      <button class="btn-chip" id="btn-now" title="同步至实时 UTC 时钟">实时</button>
+
+      <select id="bookmark-select" class="hud-select" title="著名天象时空书签">
+        <option value="">✨ 天象时空书签...</option>
+        <option value="now">此刻实时星历 (Live Now)</option>
+        <option value="voyager">1977-09-05 旅行者号四巨行星大巡游窗口</option>
+        <option value="syzygy1982">1982-03-10 九星扇区大汇聚 (Syzygy)</option>
+        <option value="halley1986">1986-02-09 哈雷彗星近日点飞掠</option>
+        <option value="encke2027">2027-02-09 恩克彗星近日点爆发</option>
+        <option value="grouping2040">2040-09-08 五星聚会天象</option>
+        <option value="halley2061">2061-07-28 哈雷彗星回归近日点</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Speed-of-Light Pulse Banner -->
+  <div id="pulse-banner" class="glass">
+    <div class="pulse-dot"></div>
+    <span class="pulse-stat" id="pulse-text">光速脉冲: 0.000 AU · 00:00:00 (c = 299,792 km/s)</span>
+    <button class="btn-chip" id="pulse-speed-btn" title="切换真实 1× 光速或 60× 观测加速">60× 演示</button>
+    <button class="btn-chip" id="pulse-stop-btn">关闭</button>
+  </div>
+
+  <!-- Left Controls -->
+  <div id="left-panel" class="glass">
+    <div class="panel-header" id="left-header">
+      <span class="panel-title">⚙ 观测控制台</span>
+      <span class="panel-toggle" id="left-toggle-icon">▾</span>
+    </div>
+    <div class="panel-body">
+      <div class="ctrl-section">
+        <div class="ctrl-label"><span>空间与天体比例</span><span style="color:var(--accent)">平滑变形</span></div>
+        <div class="seg-grid" id="scale-btns">
+          <div class="seg-btn active" data-scale="0">审美展示</div>
+          <div class="seg-btn" data-scale="1">真实天体比</div>
+          <div class="seg-btn" data-scale="2">1:1 天文</div>
+        </div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="ctrl-label"><span>观测视角</span></div>
+        <div class="seg-grid two" id="cam-btns">
+          <div class="seg-btn active" data-cam="free">自由环绕</div>
+          <div class="seg-btn" data-cam="chase">轨道伴飞</div>
+          <div class="seg-btn" data-cam="top">黄道俯视</div>
+          <div class="seg-btn" data-cam="edge">黄道侧视</div>
+          <div class="seg-btn" data-cam="geocentric">地心仰望</div>
+          <div class="seg-btn" id="btn-tour" data-cam="tour">🎬 自动巡航</div>
+        </div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="ctrl-label"><span>天文图层</span></div>
+        <div class="toggle-list" id="layer-toggles">
+          <div class="toggle-row on" data-layer="orbits"><span>轨道与渐变尾迹</span><div class="switch"></div></div>
+          <div class="toggle-row" data-layer="inclination"><span>轨道倾角立柱 / 近远日点</span><div class="switch"></div></div>
+          <div class="toggle-row on" data-layer="belts"><span>小行星带 · 特洛伊 · 柯伊伯带</span><div class="switch"></div></div>
+          <div class="toggle-row" data-layer="habitable"><span>宜居带 (0.95–1.67 AU)</span><div class="switch"></div></div>
+          <div class="toggle-row" data-layer="grid"><span>黄道 AU 极坐标网格</span><div class="switch"></div></div>
+          <div class="toggle-row" data-layer="lagrange"><span>拉格朗日点 (L1–L5)</span><div class="switch"></div></div>
+          <div class="toggle-row on" data-layer="labels"><span>天体标签与战术标尺</span><div class="switch"></div></div>
+          <div class="toggle-row on" data-layer="milkyway"><span>60.2° 银道面银河背景</span><div class="switch"></div></div>
+        </div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="ctrl-label"><span>HDR 辉光强度</span><span id="bloom-val" style="font-family:var(--mono)">0.78</span></div>
+        <input type="range" id="bloom-slider" min="0" max="1.6" step="0.02" value="0.78" />
+        <div style="display:flex; gap:6px; margin-top:4px;">
+          <button class="btn-chip" id="btn-audio" style="flex:1">🔇 深空声场</button>
+          <button class="btn-chip" id="btn-zen" style="flex:1">👁 纯净模式</button>
+        </div>
+      </div>
+
+      <div class="shortcuts-hint">
+        <span class="kbd">Space</span> 暂停 · <span class="kbd">0-9</span> 切换天体 · <span class="kbd">[ ]</span> 变速 · <span class="kbd">H</span> 隐藏UI · <span class="kbd">R</span> 全景
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Telemetry & Encyclopedia -->
+  <div id="right-panel" class="glass">
+    <div class="panel-header" id="right-header">
+      <span class="panel-title">📡 星历遥测档案</span>
+      <span class="panel-toggle" id="right-toggle-icon">▾</span>
+    </div>
+    <div class="panel-body">
+      <div class="body-hero">
+        <div class="body-orb" id="info-orb"></div>
+        <div>
+          <div class="body-name-zh" id="info-name-zh">太阳</div>
+          <div class="body-name-en" id="info-name-en">SUN · SOL (G2V)</div>
+          <div class="body-type-tag" id="info-type">G型主序恒星</div>
+        </div>
+      </div>
+
+      <div class="telemetry-grid">
+        <div class="tel-box">
+          <div class="tel-k">日心距离 (r)</div>
+          <div class="tel-v accent" id="tel-r-au">0.0000 AU</div>
+          <div class="tel-sub" id="tel-r-km">0.00 百万 km</div>
+        </div>
+        <div class="tel-box">
+          <div class="tel-k">距地距离 (Δ)</div>
+          <div class="tel-v" id="tel-e-au">1.0000 AU</div>
+          <div class="tel-sub" id="tel-e-km">149.60 百万 km</div>
+        </div>
+        <div class="tel-box">
+          <div class="tel-k">瞬时轨道速度 (Vis-Viva)</div>
+          <div class="tel-v warm" id="tel-speed">0.00 km/s</div>
+          <div class="tel-sub" id="tel-anomaly">真近点角 —</div>
+        </div>
+        <div class="tel-box">
+          <div class="tel-k">太阳光单程光行时</div>
+          <div class="tel-v" id="tel-light">0分 00秒</div>
+          <div class="tel-sub" id="tel-phase">实时 J2000 历表</div>
+        </div>
+      </div>
+
+      <button class="btn-chip warm" id="btn-light-pulse" style="width:100%; height:31px; font-weight:600;">
+        ⚡ 发射太阳光速电磁脉冲 (299,792 km/s)
+      </button>
+
+      <div class="tilt-row">
+        <svg id="tilt-svg" viewBox="0 0 60 60">
+          <line x1="6" y1="30" x2="54" y2="30" stroke="rgba(104,216,255,0.28)" stroke-dasharray="2 2" stroke-width="1"/>
+          <line x1="30" y1="5" x2="30" y2="55" stroke="rgba(255,255,255,0.16)" stroke-dasharray="2 2" stroke-width="1"/>
+          <g id="tilt-axis-g" transform="rotate(7.25 30 30)">
+            <circle cx="30" cy="30" r="14" fill="rgba(104,216,255,0.16)" stroke="rgba(104,216,255,0.6)" stroke-width="1.2"/>
+            <ellipse cx="30" cy="30" rx="14" ry="4.5" fill="none" stroke="rgba(255,190,92,0.55)" stroke-width="1"/>
+            <line x1="30" y1="7" x2="30" y2="53" stroke="#ffbe5c" stroke-width="1.6"/>
+            <polygon points="30,4 27.5,9.5 32.5,9.5" fill="#ffbe5c"/>
+          </g>
+        </svg>
+        <div style="flex:1">
+          <div style="font-size:10.5px; color:var(--text-dim)">自转轴倾角 & 恒星自转周期</div>
+          <div style="font-family:var(--mono); font-size:12px; color:#fff; margin-top:2px" id="info-tilt-rot">7.25° · 25.38 天</div>
+          <div style="font-size:10px; color:var(--text-muted); margin-top:2px" id="info-rot-dir">顺行自转 (西→东)</div>
+        </div>
+      </div>
+
+      <div class="facts-table" id="info-facts"></div>
+      <div class="science-note" id="info-note"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Dock -->
+  <div id="bottom-area">
+    <div id="moon-dock" class="glass"></div>
+    <div id="planet-dock" class="glass"></div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+// ============================================================================
+// 1. ASTRONOMICAL CONSTANTS, J2000 CATALOG, MOONS & BOOKMARKS
+// ============================================================================
+const AU_KM = 149597870.7;
+const C_KMS = 299792.458;
+const C_AU_PER_SEC = C_KMS / AU_KM; // 0.0020039888 AU/s -> 1 AU = 499.00478 s (8m 19s)
+const DEG2RAD = Math.PI / 180;
+const RAD2DEG = 180 / Math.PI;
+const J2000_JD = 2451545.0;
+const DAY_MS = 86400000;
+const SCALE_1TO1_AU = 1000.0; // 1 AU = 1000 WebGL units in 1:1 True Astronomical Scale
+
+function dateToJD(ms) { return ms / DAY_MS + 2440587.5; }
+function jdToDate(jd) { return new Date((jd - 2440587.5) * DAY_MS); }
+
+// NASA / JPL Standish 1992 J2000.0 Keplerian Elements + Secular Rates per Julian Century
+const BODIES_DATA = [
+  {
+    id: 'sun', nameZh: '太阳', nameEn: 'SUN · SOL', type: 'G2V 主序黄矮星',
+    color: '#ffb43b', orbCss: 'radial-gradient(circle at 35% 35%, #fffce6, #ffc44d 50%, #ff5a00 100%)',
+    radiusKm: 696340, massEarth: 332946, oblateness: 0.000009,
+    rotDays: 25.38, obliquity: 7.25, temp: '5,778 K (光球) / 1.5×10⁷ K (核心)',
+    gravity: '274.0 m/s²', escape: '617.7 km/s', density: '1.408 g/cm³',
+    periodText: '2.3亿年 (绕银心)',
+    visualR: 9.5,
+    note: '太阳占据了整个太阳系 99.86% 的总质量，其核心每秒将约 6 亿吨氢聚变为氦。本模型实时模拟光球层对流米粒组织、太阳黑子、物理临边昏暗及日冕辐射。'
+  },
+  {
+    id: 'mercury', nameZh: '水星', nameEn: 'MERCURY', type: '类地岩质行星',
+    color: '#b8b2aa', orbCss: 'radial-gradient(circle at 32% 32%, #d8d2ca, #8e877e 65%, #4b4743 100%)',
+    radiusKm: 2439.7, massEarth: 0.0553, oblateness: 0.0,
+    rotDays: 58.646, obliquity: 0.034, temp: '-180°C 至 +430°C',
+    gravity: '3.70 m/s²', escape: '4.25 km/s', density: '5.427 g/cm³',
+    periodText: '87.97 天',
+    visualR: 0.65, texKey: 'mercury', bumpScale: 0.28, atmoColor: [0.65, 0.72, 0.85], atmoStrength: 0.08,
+    orbit: {
+      a0: 0.38709927, aDot: 0.00000037, e0: 0.20563593, eDot: 0.00001906,
+      I0: 7.00497902, IDot: -0.00594749, L0: 252.25032350, LDot: 149472.67411175,
+      varpi0: 77.45779628, varpiDot: 0.16047689, Omega0: 48.33076593, OmegaDot: -0.12534081
+    },
+    note: '八大行星中偏心率最大 (0.2056) 且倾角最高 (7.0°) 的行星，呈 3:2 自转轨道共振。近日点速度高达 59 km/s，远日点降至 39 km/s，完美展现开普勒第二定律。'
+  },
+  {
+    id: 'venus', nameZh: '金星', nameEn: 'VENUS', type: '类地岩质行星',
+    color: '#eec87c', orbCss: 'radial-gradient(circle at 32% 32%, #fff0c2, #e5b865 60%, #9b6b2b 100%)',
+    radiusKm: 6051.8, massEarth: 0.815, oblateness: 0.0,
+    rotDays: -243.025, obliquity: 177.36, temp: '+464°C (失控温室效应)',
+    gravity: '8.87 m/s²', escape: '10.36 km/s', density: '5.243 g/cm³',
+    periodText: '224.70 天',
+    visualR: 1.25, texKey: 'venus', bumpScale: 0.06, atmoColor: [1.0, 0.82, 0.48], atmoStrength: 0.72,
+    orbit: {
+      a0: 0.72333566, aDot: 0.00000390, e0: 0.00677672, eDot: -0.00004107,
+      I0: 3.39467605, IDot: -0.00078890, L0: 181.97909950, LDot: 58517.81538729,
+      varpi0: 131.60246718, varpiDot: 0.00268329, Omega0: 76.67984255, OmegaDot: -0.27769418
+    },
+    note: '太阳系最炽热的行星，被浓密的二氧化碳大气与硫酸云层包裹，呈现独特的 V 形罗斯比波云带；自转轴倾角 177.36°，自东向西逆行自转，一天甚至长于一年。'
+  },
+  {
+    id: 'earth', nameZh: '地球', nameEn: 'EARTH · TERRA', type: '宜居海洋类地行星',
+    color: '#4ea8ff', orbCss: 'radial-gradient(circle at 32% 32%, #7bd3ff, #2266cc 58%, #0b2255 100%)',
+    radiusKm: 6371.0, massEarth: 1.0, oblateness: 0.00335,
+    rotDays: 0.99726968, obliquity: 23.439, temp: '均温 +15°C (-89°C ~ +57°C)',
+    gravity: '9.807 m/s²', escape: '11.186 km/s', density: '5.514 g/cm³',
+    periodText: '365.256 天',
+    visualR: 1.35, texKey: 'earth', bumpScale: 0.14, atmoColor: [0.32, 0.68, 1.0], atmoStrength: 0.85,
+    hasClouds: true, hasNightLights: true, emissiveColor: [1.0, 0.76, 0.36],
+    orbit: {
+      a0: 1.00000261, aDot: 0.00000562, e0: 0.01671123, eDot: -0.00004392,
+      I0: -0.00001531, IDot: -0.01294668, L0: 100.46457166, LDot: 35999.37244981,
+      varpi0: 102.93768193, varpiDot: 0.32327364, Omega0: 0.0, OmegaDot: 0.0
+    },
+    moons: [
+      {
+        id: 'moon', nameZh: '月球', nameEn: 'MOON · LUNA', type: '地球天然卫星',
+        color: '#cfd4dc', radiusKm: 1737.4, massEarth: 0.0123,
+        aKm: 384400, periodDays: 27.32166, incDeg: 5.145, eclipticPlane: true,
+        tidallyLocked: true, visualR: 0.37, visualDist: 3.45, mode1Dist: 2.0,
+        texKey: 'moon', bumpScale: 0.30, gravity: '1.62 m/s²', escape: '2.38 km/s',
+        temp: '-173°C 至 +127°C', rotDays: 27.32166, obliquity: 6.68,
+        note: '月球轨道相对黄道面倾斜 5.145°（而非地球赤道面），且已被潮汐锁定，永远以同一面朝向地球。其引力驱动地球海洋潮汐并稳定着地球的自转轴倾角。'
+      }
+    ],
+    note: '唯一已知孕育液态海洋与生命的世界，位于太阳宜居带核心。本模型渲染三层结构：带海洋太阳耀斑与夜半球万家灯火的地表层、独立旋转气旋云层及瑞利/米氏晨昏散射大气层。'
+  },
+  {
+    id: 'mars', nameZh: '火星', nameEn: 'MARS', type: '类地岩质行星',
+    color: '#e06c43', orbCss: 'radial-gradient(circle at 32% 32%, #ff986e, #c84b26 60%, #631e0d 100%)',
+    radiusKm: 3389.5, massEarth: 0.1074, oblateness: 0.00589,
+    rotDays: 1.025957, obliquity: 25.19, temp: '均温 -63°C (-140°C ~ +20°C)',
+    gravity: '3.721 m/s²', escape: '5.027 km/s', density: '3.933 g/cm³',
+    periodText: '686.98 天 (1.88 年)',
+    visualR: 0.88, texKey: 'mars', bumpScale: 0.24, atmoColor: [0.95, 0.56, 0.38], atmoStrength: 0.34,
+    orbit: {
+      a0: 1.52371034, aDot: 0.00001847, e0: 0.09339410, eDot: 0.00007882,
+      I0: 1.84969142, IDot: -0.00813131, L0: -4.55343205, LDot: 19140.30268499,
+      varpi0: -23.94362959, varpiDot: 0.44441088, Omega0: 49.55953891, OmegaDot: -0.29257343
+    },
+    moons: [
+      {
+        id: 'phobos', nameZh: '火卫一', nameEn: 'PHOBOS', type: '不规则岩石卫星',
+        color: '#a89a8e', radiusKm: 11.27, massEarth: 1.8e-9,
+        aKm: 9376, periodDays: 0.31891, incDeg: 1.09, eclipticPlane: false,
+        tidallyLocked: true, visualR: 0.11, visualDist: 1.58, mode1Dist: 0.28,
+        texKey: 'ceres', bumpScale: 0.35, gravity: '0.0057 m/s²', escape: '0.011 km/s',
+        temp: '-40°C', rotDays: 0.31891, obliquity: 0,
+        note: '火卫一公转周期仅 7 小时 39 分钟，比火星自转还快，在火星地表看它竟是西升东落！它正受潮汐减速缓慢逼近火星洛希极限。'
+      },
+      {
+        id: 'deimos', nameZh: '火卫二', nameEn: 'DEIMOS', type: '不规则岩石卫星',
+        color: '#b4a89e', radiusKm: 6.2, massEarth: 2.5e-10,
+        aKm: 23463, periodDays: 1.26244, incDeg: 0.93, eclipticPlane: false,
+        tidallyLocked: true, visualR: 0.085, visualDist: 2.18, mode1Dist: 0.45,
+        texKey: 'ceres', bumpScale: 0.3, gravity: '0.003 m/s²', escape: '0.0056 km/s',
+        temp: '-40°C', rotDays: 1.26244, obliquity: 0,
+        note: '太阳系已知最小的卫星之一，反照率极低，可能源于早期被火星引力捕获的小行星。'
+      }
+    ],
+    note: '表面富含氧化铁尘埃而呈锈红色，拥有太阳系最高火山奥林帕斯山、长达 4000 公里的水手号峡谷以及季节性干冰/水冰极冠。自转周期与轴倾角 (25.19°) 与地球惊人相似。'
+  },
+  {
+    id: 'ceres', nameZh: '谷神星', nameEn: '1 CERES', type: '主带矮行星',
+    color: '#9ca3ad', orbCss: 'radial-gradient(circle at 32% 32%, #c9cfd8, #7e8590 65%, #41464d 100%)',
+    radiusKm: 469.7, massEarth: 0.000157, oblateness: 0.072,
+    rotDays: 0.3781, obliquity: 4.0, temp: '均温 -105°C',
+    gravity: '0.28 m/s²', escape: '0.51 km/s', density: '2.162 g/cm³',
+    periodText: '4.60 年',
+    visualR: 0.42, texKey: 'ceres', bumpScale: 0.28, atmoColor: [0.6, 0.65, 0.72], atmoStrength: 0.04,
+    orbit: {
+      a0: 2.7675, aDot: 0, e0: 0.0758, eDot: 0,
+      I0: 10.593, IDot: 0, L0: 153.9, LDot: 7820.4,
+      varpi0: 153.97, varpiDot: 0, Omega0: 80.33, OmegaDot: 0
+    },
+    note: '火星与木星之间主小行星带内唯一达到流体静力平衡的矮行星，占小行星带总质量的约三分之一，其奥卡托撞击坑拥有明亮的碳酸钠盐卤水冰沉积亮斑。'
+  },
+  {
+    id: 'jupiter', nameZh: '木星', nameEn: 'JUPITER', type: '气态巨行星',
+    color: '#e0a972', orbCss: 'radial-gradient(circle at 32% 32%, #f9e3c0, #d48d55 58%, #7a4522 100%)',
+    radiusKm: 69911, massEarth: 317.83, oblateness: 0.06487,
+    rotDays: 0.41354, obliquity: 3.13, temp: '-110°C (1 bar 云顶)',
+    gravity: '24.79 m/s²', escape: '59.5 km/s', density: '1.326 g/cm³',
+    periodText: '11.86 年',
+    visualR: 4.2, texKey: 'jupiter', bumpScale: 0.07, atmoColor: [0.95, 0.78, 0.56], atmoStrength: 0.36,
+    hasRings: true, ringType: 'jupiter', ringInnerR: 1.28, ringOuterR: 1.72,
+    orbit: {
+      a0: 5.20288700, aDot: -0.00011607, e0: 0.04838624, eDot: -0.00013253,
+      I0: 1.30439695, IDot: -0.00183714, L0: 34.39644051, LDot: 3034.74612775,
+      varpi0: 14.72847983, varpiDot: 0.21252668, Omega0: 100.47390909, OmegaDot: 0.20469106
+    },
+    moons: [
+      {
+        id: 'io', nameZh: '木卫一', nameEn: 'IO', type: '伽利略火山卫星',
+        color: '#f2d34e', radiusKm: 1821.6, massEarth: 0.015,
+        aKm: 421700, periodDays: 1.76914, incDeg: 0.05, eclipticPlane: false,
+        tidallyLocked: true, visualR: 0.34, visualDist: 6.4, mode1Dist: 2.3,
+        texKey: 'io', bumpScale: 0.16, hasNightLights: true, emissiveColor: [1.0, 0.35, 0.06],
+        gravity: '1.796 m/s²', escape: '2.558 km/s', temp: '-143°C (火山口 1300°C)', rotDays: 1.76914, obliquity: 0,
+        note: '太阳系地质活动最剧烈的天体！受木星与木卫二/三的拉普拉斯 1:2:4 轨道共振潮汐加热，表面分布着逾 400 座活火山，在背阳面可见炽热的火山熔岩微光。'
+      },
+      {
+        id: 'europa', nameZh: '木卫二', nameEn: 'EUROPA', type: '冰下海洋卫星',
+        color: '#d8e4ec', radiusKm: 1560.8, massEarth: 0.008,
+        aKm: 671100, periodDays: 3.55118, incDeg: 0.47, eclipticPlane: false,
+        tidallyLocked: true, visualR: 0.30, visualDist: 8.0, mode1Dist: 3.1,
+        texKey: 'europa', bumpScale: 0.10, gravity: '1.314 m/s²', escape: '2.025 km/s',
+        temp: '-171°C', rotDays: 3.55118, obliquity: 0.1,
+        note: '光滑的水冰外壳遍布红棕色潮汐裂隙，其冰层下方蕴藏着深达百公里的全球咸水海洋，总水量超过地球所有海洋之和，是寻找地外生命的头号目标。'
+      },
+      {
+        id: 'ganymede', nameZh: '木卫三', nameEn: 'GANYMEDE', type: '太阳系最大卫星',
+        color: '#b6aba0', radiusKm: 2634.1, massEarth: 0.0248,
+        aKm: 1070400, periodDays: 7.15455, incDeg: 0.20, eclipticPlane: false,
+        tidallyLocked: true, visualR: 0.46, visualDist: 9.8, mode1Dist: 4.1,
+        texKey: 'ganymede', bumpScale: 0.18, gravity: '1.428 m/s²', escape: '2.741 km/s',
+        temp: '-163°C', rotDays: 7.15455, obliquity: 0.2,
+        note: '体积甚至超过水星的太阳系最大卫星，也是已知唯一拥有自身内禀磁层的卫星。'
+      },
+      {
+        id: 'callisto', nameZh: '木卫四', nameEn: 'CALLISTO', type: '古老冰岩卫星',
+        color: '#887f78', radiusKm: 2410.3, massEarth: 0.018,
+        aKm: 1882700, periodDays: 16.68902, incDeg: 0.19, eclipticPlane: false,
+        tidallyLocked: true, visualR: 0.42, visualDist: 12.1, mode1Dist: 5.5,
+        texKey: 'callisto', bumpScale: 0.24, gravity: '1.235 m/s²', escape: '2.44 km/s',
+        temp: '-139°C', rotDays: 16.68902, obliquity: 0,
+        note: '四颗伽利略卫星中最外侧的一颗，表面布满 40 亿年历史的密集陨石坑，位于木星强辐射带之外。'
+      }
+    ],
+    note: '太阳系行星之王，质量是其余所有行星总和的 2.5 倍。9 小时 55 分的极速自转使其呈明显扁球体 (扁率 6.5%)；其引力在主带刻画出柯克伍德空隙，并在轨道前后 ±60° (L4/L5) 捕获了庞大的特洛伊小行星群。'
+  },
+  {
+    id: 'saturn', nameZh: '土星', nameEn: 'SATURN', type: '光环气态巨行星',
+    color: '#edd29c', orbCss: 'radial-gradient(circle at 32% 32%, #fff2cf, #dfb876 62%, #8e6c38 100%)',
+    hasRingIcon: true,
+    radiusKm: 58232, massEarth: 95.16, oblateness: 0.09796,
+    rotDays: 0.44401, obliquity: 26.73, temp: '-140°C (1 bar 云顶)',
+    gravity: '10.44 m/s²', escape: '35.5 km/s', density: '0.687 g/cm³ (低于水)',
+    periodText: '29.45 年',
+    visualR: 3.55, texKey: 'saturn', bumpScale: 0.04, atmoColor: [0.96, 0.86, 0.65], atmoStrength: 0.34,
+    hasRings: true, ringType: 'saturn', ringInnerR: 1.15, ringOuterR: 2.33,
+    orbit: {
+      a0: 9.53667594, aDot: -0.00125060, e0: 0.05386179, eDot: -0.00050991,
+      I0: 2.48599187, IDot: 0.00193609, L0: 49.95424423, LDot: 1222.49362201,
+      varpi0: 92.59887831, varpiDot: -0.41897216, Omega0: 113.66242448, OmegaDot: -0.28867794
+    },
+    moons: [
+      {
+        id: 'enceladus', nameZh: '土卫二', nameEn: 'ENCELADUS', type: '冰羽喷发卫星',
+        color: '#eef7ff', radiusKm: 252.1, massEarth: 1.8e-5,
+        aKm: 238040, periodDays: 1.37022, incDeg: 0.02, eclipticPlane: false,
+        tidallyLocked: true, visualR: 0.22, visualDist: 9.4, mode1Dist: 3.0,
+        texKey: 'enceladus', bumpScale: 0.12, hasPlume: true,
+        gravity: '0.113 m/s²', escape: '0.239 km/s', temp: '-198°C', rotDays: 1.37022, obliquity: 0,
+        note: '反照率接近 99% 的雪白冰卫星，其南极“虎纹”裂隙正不断向太空喷射富含水冰与有机分子的羽流，直接补给了土星的 E 环。'
+      },
+      {
+        id: 'rhea', nameZh: '土卫五', nameEn: 'RHEA', type: '冰质中型卫星',
+        color: '#d0d2d6', radiusKm: 763.8, massEarth: 0.00039,
+        aKm: 527108, periodDays: 4.51821, incDeg: 0.35, eclipticPlane: false,
+        tidallyLocked: true, visualR: 0.28, visualDist: 11.4, mode1Dist: 3.9,
+        texKey: 'moon', bumpScale: 0.22, gravity: '0.264 m/s²', escape: '0.635 km/s',
+        temp: '-174°C', rotDays: 4.51821, obliquity: 0,
+        note: '土星第二大卫星，由约 75% 的水冰与 25% 的岩石构成，表面密布明亮的高地冰裂撞击坑。'
+      },
+      {
+        id: 'titan', nameZh: '土卫六', nameEn: 'TITAN', type: '浓密大气卫星',
+        color: '#e8a84a', radiusKm: 2574.7, massEarth: 0.0225,
+        aKm: 1221870, periodDays: 15.9454, incDeg: 0.35, eclipticPlane: false,
+        tidallyLocked: true, visualR: 0.48, visualDist: 14.2, mode1Dist: 5.4,
+        texKey: 'titan', bumpScale: 0.04, atmoColor: [1.0, 0.66, 0.24], atmoStrength: 0.85,
+        gravity: '1.352 m/s²', escape: '2.639 km/s', temp: '-179°C', rotDays: 15.9454, obliquity: 0,
+        note: '太阳系唯一拥有浓密氮气大气层（地表气压 1.45 倍地球）的卫星，表面存在由液态甲烷和乙烷组成的河流、湖泊与海洋。'
+      }
+    ],
+    note: '拥有太阳系最壮观的水冰光环系统（D/C/B 环、卡西尼缝、A 环、恩克缝与 F 环），平均密度低于液态水。本模型实时计算土星本体投射在光环上的本影/半影，以及光环投射在土星云层上的条纹阴影。'
+  },
+  {
+    id: 'uranus', nameZh: '天王星', nameEn: 'URANUS', type: '冰巨星',
+    color: '#7ee6eb', orbCss: 'radial-gradient(circle at 32% 32%, #c9ffff, #64ccd6 62%, #296b78 100%)',
+    radiusKm: 25362, massEarth: 14.54, oblateness: 0.0229,
+    rotDays: -0.71833, obliquity: 97.77, temp: '-195°C (最冷行星大气 -224°C)',
+    gravity: '8.69 m/s²', escape: '21.3 km/s', density: '1.27 g/cm³',
+    periodText: '84.02 年',
+    visualR: 2.25, texKey: 'uranus', bumpScale: 0.02, atmoColor: [0.48, 0.92, 0.96], atmoStrength: 0.56,
+    hasRings: true, ringType: 'uranus', ringInnerR: 1.52, ringOuterR: 2.02,
+    orbit: {
+      a0: 19.18916464, aDot: -0.00196176, e0: 0.04725744, eDot: -0.00004397,
+      I0: 0.77263783, IDot: -0.00242939, L0: 313.23810451, LDot: 428.48202785,
+      varpi0: 170.95427630, varpiDot: 0.40805281, Omega0: 74.01692503, OmegaDot: 0.04240589
+    },
+    moons: [
+      {
+        id: 'titania', nameZh: '天卫三', nameEn: 'TITANIA', type: '冰岩卫星',
+        color: '#c2cfd6', radiusKm: 788.4, massEarth: 0.00059,
+        aKm: 435910, periodDays: 8.70623, incDeg: 0.34, eclipticPlane: false,
+        tidallyLocked: true, visualR: 0.25, visualDist: 5.5, mode1Dist: 2.0,
+        texKey: 'moon', bumpScale: 0.2, gravity: '0.379 m/s²', escape: '0.773 km/s',
+        temp: '-203°C', rotDays: 8.70623, obliquity: 0,
+        note: '天王星最大卫星，连同天王星的 ε 暗环一起几乎垂直于黄道面公转。'
+      },
+      {
+        id: 'oberon', nameZh: '天卫四', nameEn: 'OBERON', type: '冰岩卫星',
+        color: '#b0b5be', radiusKm: 761.4, massEarth: 0.0005,
+        aKm: 583520, periodDays: 13.4632, incDeg: 0.06, eclipticPlane: false,
+        tidallyLocked: true, visualR: 0.23, visualDist: 6.9, mode1Dist: 2.7,
+        texKey: 'callisto', bumpScale: 0.22, gravity: '0.346 m/s²', escape: '0.727 km/s',
+        temp: '-200°C', rotDays: 13.4632, obliquity: 0,
+        note: '天王星最外侧的主要大型卫星，由半冰半岩构成，表面布满暗色撞击盆地。'
+      }
+    ],
+    note: '最奇特的“躺着公转”冰巨星！自转轴倾角高达 97.77°，其暗色窄环（以 ε 环最醒目）及主要卫星均随其赤道面近乎垂直地竖立运转，极昼与极夜各长达 42 年。'
+  },
+  {
+    id: 'neptune', nameZh: '海王星', nameEn: 'NEPTUNE', type: '冰巨星',
+    color: '#467dff', orbCss: 'radial-gradient(circle at 32% 32%, #7bb2ff, #2d5ce8 60%, #102472 100%)',
+    radiusKm: 24622, massEarth: 17.15, oblateness: 0.0171,
+    rotDays: 0.67125, obliquity: 28.32, temp: '-200°C (云顶)',
+    gravity: '11.15 m/s²', escape: '23.5 km/s', density: '1.638 g/cm³',
+    periodText: '164.79 年',
+    visualR: 2.18, texKey: 'neptune', bumpScale: 0.04, atmoColor: [0.30, 0.56, 1.0], atmoStrength: 0.62,
+    hasRings: true, ringType: 'neptune', ringInnerR: 1.65, ringOuterR: 2.52,
+    orbit: {
+      a0: 30.06992276, aDot: 0.00026291, e0: 0.00859048, eDot: 0.00005105,
+      I0: 1.77004347, IDot: 0.00035372, L0: -55.12002969, LDot: 218.45945325,
+      varpi0: 44.96476227, varpiDot: -0.32241464, Omega0: 131.78422574, OmegaDot: -0.00508664
+    },
+    moons: [
+      {
+        id: 'triton', nameZh: '海卫一', nameEn: 'TRITON', type: '逆行捕获柯伊伯带卫星',
+        color: '#e2c9cc', radiusKm: 1353.4, massEarth: 0.00359,
+        aKm: 354759, periodDays: -5.87685, incDeg: 156.8, eclipticPlane: true,
+        tidallyLocked: true, visualR: 0.32, visualDist: 5.5, mode1Dist: 2.3,
+        texKey: 'triton', bumpScale: 0.16, gravity: '0.779 m/s²', escape: '1.455 km/s',
+        temp: '-235°C', rotDays: -5.87685, obliquity: 0,
+        note: '太阳系唯一一颗呈逆行轨道的大型卫星（倾角 156.8°），几乎肯定是被海王星引力捕获的前柯伊伯带矮行星，表面存在活跃的液氮冰火山喷泉。'
+      }
+    ],
+    note: '第一颗通过牛顿万有引力数学预言而非偶然观测发现的行星。尽管距离太阳 30 AU（阳光需飞行 4 小时 10 分钟），其内部热流却驱动着高达 2,100 km/h 的太阳系最强超音速风暴。'
+  },
+  {
+    id: 'pluto', nameZh: '冥王星', nameEn: '134340 PLUTO', type: '柯伊伯带矮行星',
+    color: '#d8beaa', orbCss: 'radial-gradient(circle at 32% 32%, #f4e6d8, #bc9880 62%, #5c3e32 100%)',
+    radiusKm: 1188.3, massEarth: 0.00218, oblateness: 0.0,
+    rotDays: -6.38723, obliquity: 122.53, temp: '-229°C',
+    gravity: '0.62 m/s²', escape: '1.21 km/s', density: '1.854 g/cm³',
+    periodText: '247.94 年',
+    visualR: 0.56, texKey: 'pluto', bumpScale: 0.18, atmoColor: [0.55, 0.72, 0.95], atmoStrength: 0.22,
+    orbit: {
+      a0: 39.48211675, aDot: -0.00031596, e0: 0.24882730, eDot: 0.00005170,
+      I0: 17.14001206, IDot: 0.00004818, L0: 238.92903833, LDot: 145.20780515,
+      varpi0: 224.06891629, varpiDot: -0.04062942, Omega0: 110.30393684, OmegaDot: -0.01183482
+    },
+    moons: [
+      {
+        id: 'charon', nameZh: '冥卫一', nameEn: 'CHARON', type: '双矮行星伴星',
+        color: '#a9a29f', radiusKm: 606.0, massEarth: 0.000266,
+        aKm: 19591, periodDays: 6.38723, incDeg: 0.08, eclipticPlane: false,
+        tidallyLocked: true, visualR: 0.28, visualDist: 1.85, mode1Dist: 0.35,
+        texKey: 'moon', bumpScale: 0.2, gravity: '0.288 m/s²', escape: '0.59 km/s',
+        temp: '-220°C', rotDays: 6.38723, obliquity: 0,
+        note: '直径达冥王星的一半，两者质心位于冥王星体外且彼此双重潮汐锁定，宛如一对在深空共舞的双矮行星。'
+      }
+    ],
+    note: '轨道倾角高达 17.14°、偏心率 0.249，与海王星呈稳定的 2:3 轨道共振。2015 年新视野号揭示了其标志性的心形氮冰平原“斯普特尼克平原 (Sputnik Planitia)”。'
+  },
+  {
+    id: 'encke', nameZh: '恩克彗星', nameEn: '2P/ENCKE', type: '短周期活跃彗星',
+    color: '#67f2e3', orbCss: 'radial-gradient(circle at 35% 35%, #e6ffff, #45e2d5 60%, #155c6e 100%)',
+    isComet: true,
+    radiusKm: 2.4, massEarth: 1e-12, oblateness: 0.0,
+    rotDays: 0.46, obliquity: 0, temp: '近日点 > +350°C',
+    gravity: '0.0006 m/s²', escape: '0.002 km/s', density: '~0.6 g/cm³',
+    periodText: '3.30 年',
+    visualR: 0.22,
+    cometOrbit: {
+      jdPerihelion: 2460239.9, // 2023-10-22.4 TT -> next perihelion ~2027-02-09!
+      periodDays: 1205.32, a: 2.215, e: 0.8483, I: 11.78, omega: 186.54, Omega: 334.57
+    },
+    note: '已知公转周期最短的大彗星 (3.30 年)，也是金牛座流星雨的母体。2026 年底至 2027 年 2 月正飞速俯冲向近日点 (0.336 AU)，蓝色离子尾严格背向太阳，金色尘埃尾沿轨迹微弯！'
+  },
+  {
+    id: 'halley', nameZh: '哈雷彗星', nameEn: '1P/HALLEY', type: '逆行长周期著名彗星',
+    color: '#88d4ff', orbCss: 'radial-gradient(circle at 35% 35%, #f0faff, #69beff 60%, #1d4982 100%)',
+    isComet: true,
+    radiusKm: 5.5, massEarth: 3.7e-11, oblateness: 0.0,
+    rotDays: 2.2, obliquity: 0, temp: '-230°C 至 +100°C',
+    gravity: '0.001 m/s²', escape: '0.003 km/s', density: '~0.6 g/cm³',
+    periodText: '75.32 年 (逆行)',
+    visualR: 0.25,
+    cometOrbit: {
+      jdPerihelion: 2446470.958, // 1986-02-09.458 TT -> returns 2061!
+      periodDays: 27510.6, a: 17.83414, e: 0.967143, I: 162.2627, omega: 111.3325, Omega: 58.4201
+    },
+    note: '人类历史上最负盛名的周期彗星，轨道倾角 162.26°（逆行公转），偏心率高达 0.967。使用上方“时空书签”跳转至 1986 或 2061 年近日点，即可目睹它以 54.6 km/s 掠过内太阳系的双尾奇观！'
+  }
+];
+
+const BOOKMARKS = {
+  now: { label: '此刻实时星历', ms: () => Date.now(), speedDaysPerSec: 1.0, target: null },
+  voyager: { label: '1977-09-05 旅行者号大巡游窗口', ms: () => Date.UTC(1977, 8, 5, 12, 56, 0), speedDaysPerSec: 15.0, target: 'overview' },
+  syzygy1982: { label: '1982-03-10 行星扇区大汇聚', ms: () => Date.UTC(1982, 2, 10, 0, 0, 0), speedDaysPerSec: 3.0, target: 'overview' },
+  halley1986: { label: '1986-02-09 哈雷彗星近日点', ms: () => Date.UTC(1986, 1, 9, 11, 0, 0), speedDaysPerSec: 1.5, target: 'halley' },
+  encke2027: { label: '2027-02-09 恩克彗星近日点', ms: () => Date.UTC(2027, 1, 9, 10, 0, 0), speedDaysPerSec: 0.8, target: 'encke' },
+  grouping2040: { label: '2040-09-08 五星聚会', ms: () => Date.UTC(2040, 8, 8, 0, 0, 0), speedDaysPerSec: 1.0, target: 'overview' },
+  halley2061: { label: '2061-07-28 哈雷彗星回归', ms: () => Date.UTC(2061, 6, 28, 12, 0, 0), speedDaysPerSec: 1.5, target: 'halley' }
+};
+
+// ============================================================================
+// 2. KEPLERIAN EPHEMERIS SOLVER & 3-MODE SMOOTH SCALE MAPPER
+// ============================================================================
+function solveKepler(M, e) {
+  let m = M % (Math.PI * 2);
+  if (m > Math.PI) m -= Math.PI * 2;
+  if (m < -Math.PI) m += Math.PI * 2;
+  let E = e > 0.8 ? (m >= 0 ? Math.PI * 0.85 : -Math.PI * 0.85) : (m + e * Math.sin(m));
+  for (let i = 0; i < 20; i++) {
+    const f = E - e * Math.sin(E) - m;
+    const fp = 1 - e * Math.cos(E);
+    const dE = f / fp;
+    E -= dE;
+    if (Math.abs(dE) < 1e-11) break;
+  }
+  return E;
+}
+
+function elementsToEcliptic(a, e, Ideg, omegaDeg, OmegaDeg, E) {
+  const I = Ideg * DEG2RAD;
+  const w = omegaDeg * DEG2RAD;
+  const O = OmegaDeg * DEG2RAD;
+  const cosE = Math.cos(E), sinE = Math.sin(E);
+  const xp = a * (cosE - e);
+  const yp = a * Math.sqrt(Math.max(0, 1 - e * e)) * sinE;
+
+  const cw = Math.cos(w), sw = Math.sin(w);
+  const cO = Math.cos(O), sO = Math.sin(O);
+  const cI = Math.cos(I), sI = Math.sin(I);
+
+  const px = cw * cO - sw * sO * cI;
+  const qx = -sw * cO - cw * sO * cI;
+  const py = cw * sO + sw * cO * cI;
+  const qy = -sw * sO + cw * cO * cI;
+  const pz = sw * sI;
+  const qz = cw * sI;
+
+  const xEcl = px * xp + qx * yp;
+  const yEcl = py * xp + qy * yp;
+  const zEcl = pz * xp + qz * yp;
+
+  // Map Astronomy Ecliptic -> Three.js Right-Handed (North Ecliptic Pole = +Y, Prograde = CCW)
+  const r = Math.hypot(xEcl, yEcl, zEcl);
+  const nu = Math.atan2(Math.sqrt(Math.max(0, 1 - e * e)) * sinE, cosE - e);
+  const vKms = r > 1e-6 ? 29.78469 * Math.sqrt(Math.max(0, 2 / r - 1 / a)) : 0;
+
+  return { x: xEcl, y: zEcl, z: -yEcl, r, E, nu: (nu * RAD2DEG + 360) % 360, vKms, a, e, Ideg, omegaDeg, OmegaDeg };
+}
+
+function computeBodyStateAU(bodyData, jd) {
+  if (bodyData.id === 'sun') {
+    return { x: 0, y: 0, z: 0, r: 0, E: 0, nu: 0, vKms: 0, a: 0, e: 0, Ideg: 0, omegaDeg: 0, OmegaDeg: 0 };
+  }
+  if (bodyData.cometOrbit) {
+    const c = bodyData.cometOrbit;
+    const n = (Math.PI * 2) / c.periodDays;
+    const M = n * (jd - c.jdPerihelion);
+    const E = solveKepler(M, c.e);
+    return elementsToEcliptic(c.a, c.e, c.I, c.omega, c.Omega, E);
+  }
+  const T = (jd - J2000_JD) / 36525.0;
+  const o = bodyData.orbit;
+  const a = o.a0 + o.aDot * T;
+  const e = Math.min(0.999, Math.max(0, o.e0 + o.eDot * T));
+  const I = o.I0 + o.IDot * T;
+  const L = o.L0 + o.LDot * T;
+  const varpi = o.varpi0 + o.varpiDot * T;
+  const Omega = o.Omega0 + o.OmegaDot * T;
+  const omega = varpi - Omega;
+  const M = ((L - varpi) % 360) * DEG2RAD;
+  const E = solveKepler(M, e);
+  return elementsToEcliptic(a, e, I, omega, Omega, E);
+}
+
+// Smooth 3-mode Scale Weights [wShowcase, wTrueBody, wTrue1to1]
+const scaleState = {
+  targetMode: 0,
+  weights: new THREE.Vector3(1, 0, 0),
+  startWeights: new THREE.Vector3(1, 0, 0),
+  endWeights: new THREE.Vector3(1, 0, 0),
+  transition: 1.0
+};
+
+const D0_OFFSET = Math.pow(0.18, 0.56);
+function mapDistanceRaw(rAU, w) {
+  if (rAU <= 1e-8) return 0;
+  const d0 = 72.0 * (Math.pow(rAU + 0.18, 0.56) - D0_OFFSET);
+  const d1 = 1.28 * d0;
+  const d2 = SCALE_1TO1_AU * rAU;
+  return d0 * w.x + d1 * w.y + d2 * w.z;
+}
+
+function mapDistance(rAU) {
+  return mapDistanceRaw(rAU, scaleState.weights);
+}
+
+function getBodyRadius(data, w = scaleState.weights) {
+  const r0 = data.visualR;
+  const r1 = data.isComet ? 0.03 : Math.max(0.022, (data.radiusKm / 6371.0) * 0.12);
+  const r2 = Math.max(data.isComet ? 0.0025 : 0.0005, (data.radiusKm / AU_KM) * SCALE_1TO1_AU);
+  return r0 * w.x + r1 * w.y + r2 * w.z;
+}
+
+function getMoonOrbitRadius(moonData, w = scaleState.weights) {
+  const d0 = moonData.visualDist;
+  const d1 = moonData.mode1Dist;
+  const d2 = (moonData.aKm / AU_KM) * SCALE_1TO1_AU;
+  return d0 * w.x + d1 * w.y + d2 * w.z;
+}
+
+// ============================================================================
+// 3. FAST 3D SPHERICAL PROCEDURAL TEXTURE ENGINE (ZERO SEAMS, ZERO EXTERNAL URLS)
+// ============================================================================
+const PERM = new Uint8Array(512);
+const VAL = new Float32Array(256);
+(function initNoiseTables() {
+  let seed = 133742;
+  const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const p = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) { p[i] = i; VAL[i] = rand() * 2 - 1; }
+  for (let i = 255; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    const tmp = p[i]; p[i] = p[j]; p[j] = tmp;
+  }
+  for (let i = 0; i < 512; i++) PERM[i] = p[i & 255];
+})();
+
+function noise3(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  const xf = x - xi, yf = y - yi, zf = z - zi;
+  const u = xf * xf * (3 - 2 * xf);
+  const v = yf * yf * (3 - 2 * yf);
+  const w = zf * zf * (3 - 2 * zf);
+
+  const X = xi & 255, Y = yi & 255, Z = zi & 255;
+  const A = PERM[X] + Y, AA = PERM[A] + Z, AB = PERM[A + 1] + Z;
+  const B = PERM[X + 1] + Y, BA = PERM[B] + Z, BB = PERM[B + 1] + Z;
+
+  const v000 = VAL[PERM[AA]],     v100 = VAL[PERM[BA]];
+  const v010 = VAL[PERM[AB]],     v110 = VAL[PERM[BB]];
+  const v001 = VAL[PERM[AA + 1]], v101 = VAL[PERM[BA + 1]];
+  const v011 = VAL[PERM[AB + 1]], v111 = VAL[PERM[BB + 1]];
+
+  const x00 = v000 + u * (v100 - v000);
+  const x10 = v010 + u * (v110 - v010);
+  const x01 = v001 + u * (v101 - v001);
+  const x11 = v011 + u * (v111 - v011);
+
+  const y0 = x00 + v * (x10 - x00);
+  const y1 = x01 + v * (x11 - x01);
+  return y0 + w * (y1 - y0);
+}
+
+function fbm3(x, y, z, octaves = 4) {
+  let val = 0, amp = 0.5, freq = 1.0;
+  for (let i = 0; i < octaves; i++) {
+    val += amp * noise3(x * freq, y * freq, z * freq);
+    freq *= 2.07;
+    amp *= 0.5;
+  }
+  return val;
+}
+
+function ridged3(x, y, z, octaves = 4) {
+  let val = 0, amp = 0.5, freq = 1.0;
+  for (let i = 0; i < octaves; i++) {
+    const n = 1.0 - Math.abs(noise3(x * freq, y * freq, z * freq));
+    val += amp * n * n;
+    freq *= 2.1;
+    amp *= 0.5;
+  }
+  return val;
+}
+
+function makeCraterList(count, seedBase) {
+  let s = seedBase >>> 0;
+  const r = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  const list = [];
+  for (let i = 0; i < count; i++) {
+    const z = r() * 2 - 1;
+    const phi = r() * Math.PI * 2;
+    const rad = Math.sqrt(Math.max(0, 1 - z * z));
+    const size = 0.04 + Math.pow(r(), 2.8) * 0.24;
+    list.push({ cx: rad * Math.cos(phi), cy: z, cz: rad * Math.sin(phi), size, depth: 0.45 + r() * 0.55 });
+  }
+  return list;
+}
+
+const CRATERS_MERCURY = makeCraterList(95, 101);
+const CRATERS_MOON = makeCraterList(110, 202);
+const CRATERS_MARS = makeCraterList(48, 303);
+const CRATERS_CERES = makeCraterList(65, 404);
+const CRATERS_CALLISTO = makeCraterList(125, 505);
+
+let _crH = 0, _crBright = 0;
+function evalCraters(x, y, z, list) {
+  let h = 0, bright = 0;
+  for (let i = 0; i < list.length; i++) {
+    const c = list[i];
+    const dx = x - c.cx, dy = y - c.cy, dz = z - c.cz;
+    const d2 = dx * dx + dy * dy + dz * dz;
+    const rOuter = c.size * 1.45;
+    if (d2 > rOuter * rOuter) continue;
+    const d = Math.sqrt(d2) / c.size;
+    if (d < 1.0) {
+      const bowl = (d * d - 1.0) * c.depth * 0.52;
+      h += bowl;
+      if (d > 0.72) {
+        const rim = Math.sin(((d - 0.72) / 0.28) * Math.PI) * c.depth * 0.28;
+        h += rim;
+        bright += rim * 0.65;
+      }
+    } else if (d < 1.45) {
+      const t = 1.0 - (d - 1.0) / 0.45;
+      h += t * t * c.depth * 0.14;
+      bright += t * t * 0.18;
+    }
+  }
+  _crH = h; _crBright = bright;
+}
+
+function createMilkyWayTexture(width, height) {
+  const c = document.createElement('canvas');
+  c.width = width; c.height = height;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(width, height);
+  const d = img.data;
+  const tilt = 60.2 * DEG2RAD;
+  const ct = Math.cos(tilt), st = Math.sin(tilt);
+  const cosLat = new Float32Array(height), sinLat = new Float32Array(height);
+  for (let py = 0; py < height; py++) {
+    const lat = (0.5 - (py + 0.5) / height) * Math.PI;
+    cosLat[py] = Math.cos(lat); sinLat[py] = Math.sin(lat);
+  }
+  const cosLon = new Float32Array(width), sinLon = new Float32Array(width);
+  for (let px = 0; px < width; px++) {
+    const lon = ((px + 0.5) / width) * Math.PI * 2;
+    cosLon[px] = -Math.cos(lon); sinLon[px] = Math.sin(lon);
+  }
+  let idx = 0;
+  for (let py = 0; py < height; py++) {
+    const cl = cosLat[py], sl = sinLat[py];
+    for (let px = 0; px < width; px++) {
+      const vx = cl * cosLon[px], vy = sl, vz = cl * sinLon[px];
+      // Rotate into Galactic Plane tilted 60.2 deg to Ecliptic
+      const gx = vx;
+      const gy = vy * ct - vz * st;
+      const gz = vy * st + vz * ct;
+      const absGy = Math.abs(gy);
+      const wideBand = Math.exp(-absGy * 2.15);
+
+      let r = 2.0, g = 3.5, b = 8.0;
+      if (wideBand > 0.035) {
+        const band = Math.exp(-absGy * 5.8);
+        const n1 = fbm3(gx * 3.6, gy * 3.6, gz * 3.6, 3);
+        const n2 = fbm3(gx * 9.0 + n1 * 0.6, gy * 9.0, gz * 9.0 - n1 * 0.6, 3);
+        const dust = smoothstep(0.02, 0.54, fbm3(gx * 6.2 + 2.3, gy * 6.2 - 1.7, gz * 6.2 + 4.1, 3));
+        const coreDot = Math.max(0, gx * (-0.62) + gz * 0.78);
+        const core = Math.pow(coreDot, 3.8);
+        const neb = smoothstep(0.28, 0.72, n2) * band;
+        const dustAtten = 1.0 - dust * 0.76 * band;
+
+        const mwBlueR = 28 * wideBand * (0.55 + 0.45 * n1);
+        const mwBlueG = 46 * wideBand * (0.55 + 0.45 * n1);
+        const mwBlueB = 86 * wideBand * (0.55 + 0.45 * n1);
+
+        const mwCloud = band * smoothstep(-0.22, 0.62, n2);
+        const mwCore = band * core * (0.65 + 0.5 * n1);
+
+        r += (mwBlueR + mwCloud * 66 + mwCore * 135 + neb * 32) * dustAtten;
+        g += (mwBlueG + mwCloud * 72 + mwCore * 96  + neb * 14) * dustAtten;
+        b += (mwBlueB + mwCloud * 102 + mwCore * 56 + neb * 48) * dustAtten;
+      }
+      d[idx] = clamp255(r);
+      d[idx + 1] = clamp255(g);
+      d[idx + 2] = clamp255(b);
+      d[idx + 3] = 255;
+      idx += 4;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  return tex;
+}
+
+function clamp255(v) { return v < 0 ? 0 : (v > 255 ? 255 : v | 0); }
+function mix(a, b, t) { return a + (b - a) * t; }
+function smoothstep(e0, e1, x) {
+  const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+  return t * t * (3 - 2 * t);
+}
+
+function createPlanetTextures(key, width, height, maxAniso) {
+  const cAlbedo = document.createElement('canvas');
+  cAlbedo.width = width; cAlbedo.height = height;
+  const ctxA = cAlbedo.getContext('2d');
+  const imgA = ctxA.createImageData(width, height);
+  const dA = imgA.data;
+
+  const cPack = document.createElement('canvas');
+  cPack.width = width; cPack.height = height;
+  const ctxP = cPack.getContext('2d');
+  const imgP = ctxP.createImageData(width, height);
+  const dP = imgP.data;
+
+  // Precompute spherical lookup tables for speed
+  const cosLat = new Float32Array(height);
+  const sinLat = new Float32Array(height);
+  for (let py = 0; py < height; py++) {
+    const lat = (0.5 - (py + 0.5) / height) * Math.PI;
+    cosLat[py] = Math.cos(lat);
+    sinLat[py] = Math.sin(lat);
+  }
+  const cosLon = new Float32Array(width);
+  const sinLon = new Float32Array(width);
+  for (let px = 0; px < width; px++) {
+    const lon = ((px + 0.5) / width) * Math.PI * 2;
+    cosLon[px] = -Math.cos(lon);
+    sinLon[px] = Math.sin(lon);
+  }
+
+  const activeCraterList =
+    key === 'mercury' ? CRATERS_MERCURY :
+    key === 'moon' ? CRATERS_MOON :
+    key === 'mars' ? CRATERS_MARS :
+    key === 'callisto' ? CRATERS_CALLISTO :
+    (key === 'ceres' || key === 'ganymede') ? CRATERS_CERES : null;
+
+  let idx = 0;
+  for (let py = 0; py < height; py++) {
+    const cl = cosLat[py], sl = sinLat[py], absLat = Math.abs(sl);
+    // Per-scanline spatial culling cuts crater checks by ~10x!
+    let rowCraters = null;
+    if (activeCraterList) {
+      rowCraters = [];
+      for (let i = 0; i < activeCraterList.length; i++) {
+        const c = activeCraterList[i];
+        if (Math.abs(sl - c.cy) <= c.size * 1.45) rowCraters.push(c);
+      }
+    }
+    for (let px = 0; px < width; px++) {
+      const x = cl * cosLon[px];
+      const y = sl;
+      const z = cl * sinLon[px];
+
+      let r = 128, g = 128, b = 128;
+      let hVal = 0.5, specVal = 0.06, emisVal = 0.0;
+
+      if (key === 'earth') {
+        const w1 = fbm3(x * 1.9 + 2.1, y * 1.9 - 1.3, z * 1.9 + 0.7, 3) * 0.42;
+        const cont = fbm3(x * 2.15 + w1, y * 2.15 + w1, z * 2.15 - w1, 5);
+        const ridge = ridged3(x * 6.5, y * 6.5, z * 6.5, 4);
+        const moist = fbm3(x * 3.8 - 5.2, y * 3.8 + 4.1, z * 3.8 - 2.3, 3);
+        const seaLevel = 0.015;
+        const polarIce = smoothstep(0.84, 0.94, absLat + cont * 0.14);
+
+        if (polarIce > 0.55) {
+          r = 232; g = 240; b = 248; hVal = 0.65; specVal = 0.25;
+        } else if (cont < seaLevel) {
+          const depth = Math.min(1, (seaLevel - cont) * 3.2);
+          const shelf = smoothstep(0.32, 0.0, depth);
+          r = mix(10, 32, shelf);
+          g = mix(34, 118, shelf);
+          b = mix(86, 165, shelf);
+          hVal = 0.44;
+          specVal = 0.92;
+        } else {
+          const elev = Math.min(1, (cont - seaLevel) * 2.7 + ridge * 0.42);
+          const aridity = smoothstep(0.08, 0.55, 1.0 - Math.abs(absLat - 0.36) * 2.6) * smoothstep(-0.25, 0.35, -moist);
+          // Lush biome
+          let lr = mix(38, 92, elev), lg = mix(98, 114, elev), lb = mix(42, 52, elev);
+          // Desert biome
+          lr = mix(lr, 198, aridity);
+          lg = mix(lg, 164, aridity);
+          lb = mix(lb, 110, aridity);
+          // Boreal / high mountains / snow peaks
+          const rock = smoothstep(0.52, 0.78, elev);
+          lr = mix(lr, 128, rock); lg = mix(lg, 118, rock); lb = mix(lb, 108, rock);
+          const snow = smoothstep(0.78, 0.95, elev + absLat * 0.22);
+          r = mix(lr, 238, snow); g = mix(lg, 242, snow); b = mix(lb, 246, snow);
+          hVal = 0.5 + elev * 0.48;
+          specVal = 0.06;
+
+          // Coastal & temperate night-side city lights
+          const coastBoost = smoothstep(0.24, 0.01, elev);
+          const tempBelt = smoothstep(0.78, 0.15, absLat) * smoothstep(0.05, 0.18, absLat + 0.06);
+          const urban = fbm3(x * 16.0 + 3.1, y * 16.0, z * 16.0 - 2.4, 3);
+          const micro = noise3(x * 46.0, y * 46.0, z * 46.0);
+          const cityMask = smoothstep(0.16, 0.48, urban + coastBoost * 0.22 - aridity * 0.25) * tempBelt;
+          emisVal = cityMask * smoothstep(0.05, 0.65, micro + 0.35);
+        }
+        if (polarIce > 0.05 && polarIce <= 0.55) {
+          const t = (polarIce - 0.05) / 0.5;
+          r = mix(r, 232, t); g = mix(g, 240, t); b = mix(b, 248, t);
+        }
+      } else if (key === 'mercury') {
+        const base = fbm3(x * 4.2, y * 4.2, z * 4.2, 3);
+        const fine = fbm3(x * 16.0, y * 16.0, z * 16.0, 2);
+        evalCraters(x, y, z, rowCraters);
+        const shade = 0.52 + base * 0.24 + fine * 0.10 + _crH * 0.25 + _crBright * 0.35;
+        r = shade * 174; g = shade * 166; b = shade * 158;
+        hVal = Math.max(0, Math.min(1, 0.52 + base * 0.18 + _crH * 0.62 + fine * 0.08));
+        specVal = 0.04;
+      } else if (key === 'moon') {
+        const maria = smoothstep(-0.08, 0.26, fbm3(x * 2.2 + 1.4, y * 2.2 - 0.6, z * 2.2 + 0.9, 3));
+        const fine = fbm3(x * 13.0, y * 13.0, z * 13.0, 2);
+        evalCraters(x, y, z, rowCraters);
+        const albedo = mix(0.29, 0.66, maria) + fine * 0.09 + _crBright * 0.32 + _crH * 0.12;
+        r = albedo * 228; g = albedo * 226; b = albedo * 222;
+        hVal = Math.max(0, Math.min(1, 0.52 + maria * 0.12 + _crH * 0.68 + fine * 0.08));
+        specVal = 0.03;
+      } else if (key === 'venus') {
+        const shear = y * y * 2.2;
+        const wx = x * Math.cos(shear) - z * Math.sin(shear);
+        const wz = x * Math.sin(shear) + z * Math.cos(shear);
+        const n1 = fbm3(wx * 2.8, y * 6.5, wz * 2.8, 3);
+        const chevron = Math.sin((y * 5.2 + n1 * 1.4) * Math.PI) * 0.5 + 0.5;
+        const streak = fbm3(wx * 5.5 + n1, y * 11.0, wz * 5.5 - n1, 2);
+        const t = Math.max(0, Math.min(1, 0.45 + chevron * 0.28 + streak * 0.34));
+        r = mix(178, 245, t); g = mix(128, 214, t); b = mix(64, 146, t);
+        hVal = 0.5 + streak * 0.2; specVal = 0.10;
+      } else if (key === 'mars') {
+        const cont = fbm3(x * 2.7 - 1.2, y * 2.7 + 0.8, z * 2.7 + 1.5, 4);
+        const dark = smoothstep(0.06, 0.42, fbm3(x * 3.1 + 4.0, y * 3.1, z * 3.1 - 3.0, 3));
+        const fine = fbm3(x * 13.0, y * 13.0, z * 13.0, 2);
+        evalCraters(x, y, z, rowCraters);
+        // Valles-like equatorial rift
+        const riftMask = Math.exp(-Math.pow((y + 0.12) * 14, 2)) * smoothstep(0.25, 0.72, x) * smoothstep(0.55, 0.0, Math.abs(z));
+        const polar = smoothstep(0.91, 0.965, absLat + cont * 0.06);
+
+        let mr = mix(206, 118, dark) + cont * 36 + fine * 18 - riftMask * 55;
+        let mg = mix(106, 56, dark) + cont * 22 + fine * 12 - riftMask * 35;
+        let mb = mix(64, 38, dark) + cont * 12 + fine * 8 - riftMask * 20;
+        r = mix(mr, 240, polar); g = mix(mg, 238, polar); b = mix(mb, 236, polar);
+        hVal = Math.max(0, Math.min(1, 0.54 + cont * 0.28 + _crH * 0.45 - riftMask * 0.35 + fine * 0.08));
+        specVal = polar > 0.5 ? 0.25 : 0.04;
+      } else if (key === 'jupiter') {
+        const warp = fbm3(x * 3.8, y * 8.2, z * 3.8, 4) * 0.16;
+        const eddy = fbm3(x * 9.5 + warp * 4, y * 16.0, z * 9.5 - warp * 4, 4);
+        const latW = y + warp * 0.38 + eddy * 0.032;
+        const b1 = Math.sin(latW * 24.0);
+        const b2 = Math.cos(latW * 11.5 + 0.8);
+        const b3 = Math.sin(latW * 42.0 + eddy * 2.2);
+        const zone = Math.max(0, Math.min(1, 0.5 + b1 * 0.26 + b2 * 0.18 + b3 * 0.08));
+
+        // Base ammonia cream vs sienna/umber belts
+        let jr = mix(154, 238, zone);
+        let jg = mix(98, 214, zone);
+        let jb = mix(64, 176, zone);
+
+        // Equatorial dark rust belt
+        const eqBelt = Math.exp(-Math.pow((latW + 0.16) * 8.5, 2)) + Math.exp(-Math.pow((latW - 0.14) * 9.5, 2));
+        jr = mix(jr, 172, Math.min(1, eqBelt * 0.65));
+        jg = mix(jg, 88, Math.min(1, eqBelt * 0.65));
+        jb = mix(jb, 52, Math.min(1, eqBelt * 0.65));
+
+        // Polar blue-grey darkening
+        const pole = smoothstep(0.72, 0.98, absLat);
+        jr = mix(jr, 118, pole * 0.55); jg = mix(jg, 114, pole * 0.5); jb = mix(jb, 122, pole * 0.4);
+
+        // Great Red Spot around lat -22 deg (y ≈ -0.37), lon ~ 0.6 rad
+        const lon = Math.atan2(z, x);
+        let dLon = lon - 0.65;
+        if (dLon > Math.PI) dLon -= Math.PI * 2;
+        if (dLon < -Math.PI) dLon += Math.PI * 2;
+        const dLat = y + 0.36;
+        const grsD = Math.sqrt((dLon / 0.24) ** 2 + (dLat / 0.105) ** 2);
+        if (grsD < 1.35) {
+          const swirl = fbm3(x * 18 + Math.sin(grsD * 6), y * 18, z * 18 + Math.cos(grsD * 6), 3);
+          const spotMask = smoothstep(1.12, 0.35, grsD);
+          const rimRing = smoothstep(1.32, 0.95, grsD) * smoothstep(0.62, 0.95, grsD);
+          jr = mix(jr, 245, rimRing * 0.55); jg = mix(jg, 228, rimRing * 0.55); jb = mix(jb, 200, rimRing * 0.55);
+          jr = mix(jr, 208 + swirl * 26, spotMask);
+          jg = mix(jg, 78 + swirl * 22, spotMask);
+          jb = mix(jb, 48 + swirl * 14, spotMask);
+        }
+        r = jr; g = jg; b = jb;
+        hVal = 0.5 + zone * 0.22 + eddy * 0.12;
+        specVal = 0.08;
+      } else if (key === 'saturn') {
+        const warp = fbm3(x * 2.6, y * 6.5, z * 2.6, 3) * 0.055;
+        const latW = y + warp;
+        const band = 0.5 + Math.sin(latW * 26.0) * 0.18 + Math.cos(latW * 13.0) * 0.20 + Math.sin(latW * 52.0) * 0.05;
+        const t = Math.max(0, Math.min(1, band));
+        let sr = mix(186, 242, t), sg = mix(158, 222, t), sb = mix(112, 174, t);
+        // Subtle bluish-teal north-polar hexagon region
+        const nPole = smoothstep(0.84, 0.98, y);
+        sr = mix(sr, 128, nPole * 0.5); sg = mix(sg, 148, nPole * 0.42); sb = mix(sb, 152, nPole * 0.32);
+        r = sr; g = sg; b = sb;
+        hVal = 0.5 + t * 0.12; specVal = 0.08;
+      } else if (key === 'uranus') {
+        const band = 0.5 + Math.sin(y * 10.0) * 0.10 + fbm3(x * 3, y * 7, z * 3, 2) * 0.06;
+        const hood = smoothstep(0.45, 0.96, y) * 0.16;
+        r = mix(118, 176, band) + hood * 40;
+        g = mix(206, 238, band) + hood * 20;
+        b = mix(218, 246, band) + hood * 15;
+        hVal = 0.5; specVal = 0.12;
+      } else if (key === 'neptune') {
+        const warp = fbm3(x * 3.5, y * 7.0, z * 3.5, 4) * 0.09;
+        const band = 0.5 + Math.sin((y + warp) * 18.0) * 0.25 + Math.cos((y + warp) * 9.0) * 0.18;
+        const cirrus = smoothstep(0.32, 0.65, fbm3(x * 7.0, y * 24.0, z * 7.0, 3));
+        let nr = mix(32, 74, band), ng = mix(68, 134, band), nb = mix(188, 242, band);
+        // Great Dark Spot
+        const lon = Math.atan2(z, x);
+        let dLon = lon + 0.9;
+        if (dLon > Math.PI) dLon -= Math.PI * 2;
+        const gds = Math.sqrt((dLon / 0.22) ** 2 + ((y + 0.32) / 0.11) ** 2);
+        const darkM = smoothstep(1.0, 0.25, gds);
+        nr = mix(nr, 18, darkM * 0.7); ng = mix(ng, 34, darkM * 0.7); nb = mix(nb, 118, darkM * 0.55);
+        // High-altitude methane cirrus streaks
+        r = mix(nr, 224, cirrus * 0.55); g = mix(ng, 238, cirrus * 0.55); b = mix(nb, 255, cirrus * 0.55);
+        hVal = 0.5 + cirrus * 0.15; specVal = 0.14;
+      } else if (key === 'pluto') {
+        const base = fbm3(x * 3.2, y * 3.2, z * 3.2, 4);
+        const tholin = smoothstep(-0.08, 0.35, -Math.abs(y + 0.12) * 1.4 + base * 0.65);
+        let pr = mix(212, 118, tholin), pg = mix(194, 72, tholin), pb = mix(174, 58, tholin);
+        // Heart-shaped Tombaugh Regio / Sputnik Planitia bright nitrogen glacier
+        const lon = Math.atan2(z, x);
+        const heartX = lon * 2.4, heartY = (y - 0.08) * 2.5;
+        const hEq = Math.pow(heartX * heartX + heartY * heartY - 0.55, 3) - heartX * heartX * heartY * heartY * heartY;
+        const heartMask = smoothstep(0.08, -0.14, hEq) * smoothstep(1.3, 0.6, Math.hypot(heartX, heartY));
+        r = mix(pr, 240, heartMask); g = mix(pg, 232, heartMask); b = mix(pb, 222, heartMask);
+        hVal = 0.52 + base * 0.22 - heartMask * 0.16;
+        specVal = heartMask > 0.4 ? 0.38 : 0.06;
+      } else if (key === 'io') {
+        const n1 = fbm3(x * 4.5, y * 4.5, z * 4.5, 4);
+        const n2 = fbm3(x * 9.5 + 3, y * 9.5 - 2, z * 9.5, 3);
+        const caldera = smoothstep(0.46, 0.68, ridged3(x * 7.2, y * 7.2, z * 7.2, 3));
+        const t = Math.max(0, Math.min(1, 0.5 + n1 * 0.65));
+        r = mix(212, 248, t) - caldera * 115;
+        g = mix(118, 224, t) - caldera * 88;
+        b = mix(34, 84, t) - caldera * 20;
+        hVal = 0.5 + n2 * 0.25 - caldera * 0.25;
+        emisVal = smoothstep(0.68, 0.92, caldera + n2 * 0.35);
+      } else if (key === 'europa' || key === 'enceladus') {
+        const cracks1 = Math.pow(1.0 - Math.abs(noise3(x * 6.5, y * 6.5, z * 6.5)), 8.0);
+        const cracks2 = Math.pow(1.0 - Math.abs(noise3(x * 12.0 + 4, y * 12.0 - 3, z * 12.0 + 2)), 10.0);
+        const crack = Math.min(1, cracks1 * 0.85 + cracks2 * 0.7);
+        const baseN = fbm3(x * 4.0, y * 4.0, z * 4.0, 3);
+        if (key === 'europa') {
+          r = mix(226 + baseN * 18, 152, crack);
+          g = mix(228 + baseN * 14, 98, crack);
+          b = mix(232 + baseN * 12, 74, crack);
+          specVal = 0.45 * (1 - crack * 0.6);
+        } else {
+          r = mix(244 + baseN * 10, 174, crack * 0.7);
+          g = mix(248 + baseN * 8, 218, crack * 0.7);
+          b = mix(255, 245, crack * 0.7);
+          specVal = 0.58;
+        }
+        hVal = 0.55 - crack * 0.28 + baseN * 0.08;
+      } else if (key === 'titan') {
+        const haze = fbm3(x * 3.0, y * 5.0, z * 3.0, 3);
+        const eqDark = Math.exp(-y * y * 6.0) * 0.16;
+        r = 228 + haze * 18 - eqDark * 48;
+        g = 158 + haze * 16 - eqDark * 42;
+        b = 62 + haze * 12 - eqDark * 24;
+        hVal = 0.5; specVal = 0.10;
+      } else if (key === 'triton') {
+        const cantaloupe = ridged3(x * 9.0, y * 9.0, z * 9.0, 4);
+        const frost = smoothstep(-0.1, 0.5, -y + fbm3(x * 3.5, y * 3.5, z * 3.5, 3) * 0.4);
+        r = mix(188, 232, frost) + cantaloupe * 18;
+        g = mix(164, 210, frost) + cantaloupe * 12;
+        b = mix(170, 212, frost) + cantaloupe * 10;
+        hVal = 0.5 + cantaloupe * 0.25; specVal = 0.25;
+      } else {
+        // ceres, ganymede, callisto
+        const base = fbm3(x * 4.0, y * 4.0, z * 4.0, 3);
+        evalCraters(x, y, z, rowCraters);
+        const tone = key === 'ganymede' ? 178 : (key === 'callisto' ? 132 : 148);
+        const v = (0.55 + base * 0.22 + _crBright * 0.45 + _crH * 0.14) * tone;
+        r = v * 1.03; g = v * 0.99; b = v * 0.95;
+        hVal = Math.max(0, Math.min(1, 0.52 + _crH * 0.6 + base * 0.18));
+        specVal = key === 'ganymede' ? 0.14 : 0.04;
+      }
+
+      dA[idx] = clamp255(r);
+      dA[idx + 1] = clamp255(g);
+      dA[idx + 2] = clamp255(b);
+      dA[idx + 3] = 255;
+
+      dP[idx] = clamp255(hVal * 255);
+      dP[idx + 1] = clamp255(specVal * 255);
+      dP[idx + 2] = clamp255(emisVal * 255);
+      dP[idx + 3] = 255;
+      idx += 4;
+    }
+  }
+
+  ctxA.putImageData(imgA, 0, 0);
+  ctxP.putImageData(imgP, 0, 0);
+
+  const albedoTex = new THREE.CanvasTexture(cAlbedo);
+  albedoTex.colorSpace = THREE.SRGBColorSpace;
+  albedoTex.wrapS = THREE.RepeatWrapping;
+  albedoTex.wrapT = THREE.ClampToEdgeWrapping;
+  albedoTex.anisotropy = maxAniso;
+
+  const packTex = new THREE.CanvasTexture(cPack);
+  packTex.colorSpace = THREE.NoColorSpace;
+  packTex.wrapS = THREE.RepeatWrapping;
+  packTex.wrapT = THREE.ClampToEdgeWrapping;
+  packTex.anisotropy = maxAniso;
+
+  return { albedoTex, packTex };
+}
+
+function createEarthCloudsTexture(width, height, maxAniso) {
+  const c = document.createElement('canvas');
+  c.width = width; c.height = height;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(width, height);
+  const d = img.data;
+
+  const cosLat = new Float32Array(height), sinLat = new Float32Array(height);
+  for (let py = 0; py < height; py++) {
+    const lat = (0.5 - (py + 0.5) / height) * Math.PI;
+    cosLat[py] = Math.cos(lat); sinLat[py] = Math.sin(lat);
+  }
+  const cosLon = new Float32Array(width), sinLon = new Float32Array(width);
+  for (let px = 0; px < width; px++) {
+    const lon = ((px + 0.5) / width) * Math.PI * 2;
+    cosLon[px] = -Math.cos(lon); sinLon[px] = Math.sin(lon);
+  }
+
+  let idx = 0;
+  for (let py = 0; py < height; py++) {
+    const cl = cosLat[py], sl = sinLat[py];
+    for (let px = 0; px < width; px++) {
+      const x = cl * cosLon[px], y = sl, z = cl * sinLon[px];
+      const wx = fbm3(x * 3.0 + 1.5, y * 3.5, z * 3.0 - 2.1, 3) * 0.65;
+      const wz = fbm3(x * 3.0 - 2.4, y * 3.5 + 1.8, z * 3.0 + 0.9, 3) * 0.65;
+      const n = fbm3(x * 4.2 + wx, y * 5.2, z * 4.2 + wz, 5);
+      const alpha = smoothstep(0.03, 0.44, n);
+      d[idx] = 250; d[idx + 1] = 252; d[idx + 2] = 255;
+      d[idx + 3] = clamp255(alpha * 235);
+      idx += 4;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.anisotropy = maxAniso;
+  return tex;
+}
+
+function createRingTexture(type) {
+  const w = 1024, h = 4;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(w, h);
+  const d = img.data;
+
+  for (let px = 0; px < w; px++) {
+    const u = px / (w - 1); // 0 = inner, 1 = outer
+    let r = 220, g = 200, b = 170, a = 0;
+    if (type === 'saturn') {
+      // Maps u in [0, 1] -> [1.15 R_S, 2.33 R_S]
+      const rad = 1.15 + u * (2.33 - 1.15);
+      const ripple = Math.sin(u * 290) * 0.08 + Math.sin(u * 610) * 0.05 + Math.cos(u * 135) * 0.07;
+      if (rad < 1.24) { // D ring
+        a = 0.06 * smoothstep(1.15, 1.23, rad);
+        r = 165; g = 148; b = 128;
+      } else if (rad < 1.525) { // C crepe ring
+        a = 0.16 + 0.14 * ((rad - 1.24) / 0.285) + ripple * 0.4;
+        r = 175; g = 158; b = 136;
+      } else if (rad < 1.95) { // Bright dense B ring
+        a = 0.72 + 0.24 * Math.sin(((rad - 1.525) / 0.425) * Math.PI) + ripple;
+        r = 242 + ripple * 40; g = 222 + ripple * 35; b = 186 + ripple * 28;
+      } else if (rad < 2.025) { // Cassini Division!
+        a = 0.03 + 0.04 * Math.abs(ripple);
+        r = 120; g = 112; b = 104;
+      } else if (rad < 2.268) { // A ring + Encke Gap around 2.215
+        const encke = Math.exp(-Math.pow((rad - 2.215) / 0.0065, 2));
+        a = (0.58 - 0.14 * ((rad - 2.025) / 0.243) + ripple * 0.7) * (1.0 - encke * 0.94);
+        r = 222 + ripple * 25; g = 208 + ripple * 22; b = 182 + ripple * 18;
+      } else if (rad > 2.305 && rad < 2.326) { // Narrow F ring
+        a = 0.42 * Math.exp(-Math.pow((rad - 2.316) / 0.006, 2));
+        r = 235; g = 225; b = 205;
+      }
+    } else if (type === 'uranus') {
+      // Narrow delicate dark/icy rings dominated by Epsilon ring at outer edge
+      const peaks = [0.12, 0.24, 0.34, 0.45, 0.56, 0.68, 0.77, 0.85, 0.95];
+      let val = 0;
+      for (let i = 0; i < peaks.length; i++) {
+        const widthP = i === peaks.length - 1 ? 0.022 : 0.009;
+        const ampP = i === peaks.length - 1 ? 0.65 : 0.24;
+        val += ampP * Math.exp(-Math.pow((u - peaks[i]) / widthP, 2));
+      }
+      a = Math.min(0.72, val);
+      r = 165; g = 212; b = 225;
+    } else if (type === 'jupiter') {
+      a = 0.11 * Math.sin(u * Math.PI) * (0.7 + 0.3 * Math.sin(u * 60));
+      r = 210; g = 175; b = 135;
+    } else {
+      // Neptune Adams & Le Verrier faint rings
+      const p1 = 0.24 * Math.exp(-Math.pow((u - 0.32) / 0.02, 2));
+      const p2 = 0.34 * Math.exp(-Math.pow((u - 0.88) / 0.018, 2));
+      a = p1 + p2;
+      r = 155; g = 188; b = 245;
+    }
+    a = Math.max(0, Math.min(1, a));
+    for (let py = 0; py < h; py++) {
+      const i = (py * w + px) * 4;
+      d[i] = clamp255(r); d[i + 1] = clamp255(g); d[i + 2] = clamp255(b); d[i + 3] = clamp255(a * 255);
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  return tex;
+}
+
+// ============================================================================
+// 4. CUSTOM GLSL SHADERS (ALL WEBGL2 / THREE R160 CLEAN)
+// ============================================================================
+const GLSL_NOISE_3D = `
+vec3 mod289(vec3 x){return x - floor(x*(1.0/289.0))*289.0;}
+vec4 mod289(vec4 x){return x - floor(x*(1.0/289.0))*289.0;}
+vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}
+vec4 taylorInvSqrt(vec4 r){return 1.79284291400159 - 0.85373472095314*r;}
+float snoise(vec3 v){
+  const vec2 C = vec2(1.0/6.0, 1.0/3.0);
+  const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+  vec3 i = floor(v + dot(v, C.yyy));
+  vec3 x0 = v - i + dot(i, C.xxx);
+  vec3 g = step(x0.yzx, x0.xyz);
+  vec3 l = 1.0 - g;
+  vec3 i1 = min(g.xyz, l.zxy);
+  vec3 i2 = max(g.xyz, l.zxy);
+  vec3 x1 = x0 - i1 + C.xxx;
+  vec3 x2 = x0 - i2 + C.yyy;
+  vec3 x3 = x0 - D.yyy;
+  i = mod289(i);
+  vec4 p = permute(permute(permute(
+    i.z + vec4(0.0, i1.z, i2.z, 1.0))
+    + i.y + vec4(0.0, i1.y, i2.y, 1.0))
+    + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+  float n_ = 0.142857142857;
+  vec3 ns = n_ * D.wyz - D.xzx;
+  vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+  vec4 x_ = floor(j * ns.z);
+  vec4 y_ = floor(j - 7.0 * x_);
+  vec4 x = x_ * ns.x + ns.yyyy;
+  vec4 y = y_ * ns.x + ns.yyyy;
+  vec4 h = 1.0 - abs(x) - abs(y);
+  vec4 b0 = vec4(x.xy, y.xy);
+  vec4 b1 = vec4(x.zw, y.zw);
+  vec4 s0 = floor(b0)*2.0 + 1.0;
+  vec4 s1 = floor(b1)*2.0 + 1.0;
+  vec4 sh = -step(h, vec4(0.0));
+  vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy;
+  vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww;
+  vec3 p0 = vec3(a0.xy, h.x);
+  vec3 p1 = vec3(a0.zw, h.y);
+  vec3 p2 = vec3(a1.xy, h.z);
+  vec3 p3 = vec3(a1.zw, h.w);
+  vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));
+  p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+  vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+  m = m * m;
+  return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
+}
+float fbmS(vec3 p){
+  float v = 0.0, a = 0.5;
+  for(int i = 0; i < 3; i++){
+    v += a * snoise(p);
+    p = p * 2.12 + vec3(13.7, -7.3, 5.1);
+    a *= 0.5;
+  }
+  return v;
+}
+`;
+
+// 4.1 Living Sun Photosphere Shader
+const SUN_VERT = `
+varying vec3 vLocalPos;
+varying vec3 vWorldPos;
+varying vec3 vWorldNormal;
+void main() {
+  vLocalPos = normalize(position);
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vWorldPos = wp.xyz;
+  vWorldNormal = normalize(mat3(modelMatrix) * normal);
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}
+`;
+
+const SUN_FRAG = `
+uniform float uTime;
+varying vec3 vLocalPos;
+varying vec3 vWorldPos;
+varying vec3 vWorldNormal;
+${GLSL_NOISE_3D}
+void main() {
+  vec3 p = vLocalPos * 4.4;
+  float t = uTime * 0.14;
+  float w1 = fbmS(p + vec3(0.0, t, -t * 0.6));
+  float w2 = fbmS(p + vec3(5.2, -t * 0.8, 1.3));
+  vec3 q = vec3(w1, w2, w1 - w2);
+  float plasma = fbmS(p * 1.45 + q * 1.4 + vec3(0.0, 0.0, t * 0.45));
+  float gran = snoise(vLocalPos * 26.0 + q * 2.2 + vec3(t * 0.7)) * 0.17;
+
+  // Sunspots concentrated in active mid-latitude belts
+  float belt = exp(-pow((abs(vLocalPos.y) - 0.28) * 5.2, 2.0));
+  float spotN = snoise(vLocalPos * 5.8 + vec3(t * 0.05, 0.0, -t * 0.04));
+  float umbra = smoothstep(0.56, 0.78, spotN) * belt;
+
+  float heat = clamp(0.52 + plasma * 0.46 + gran - umbra * 0.65, 0.0, 1.0);
+
+  vec3 V = normalize(cameraPosition - vWorldPos);
+  float mu = max(dot(normalize(vWorldNormal), V), 0.0);
+  // Physical solar limb darkening
+  float limb = pow(mu, 0.52);
+
+  vec3 cDark  = vec3(0.55, 0.08, 0.01);
+  vec3 cMid   = vec3(1.65, 0.52, 0.05);
+  vec3 cHot   = vec3(2.85, 1.85, 0.58);
+  vec3 cCore  = vec3(4.1, 3.6, 2.45);
+
+  vec3 col = mix(cDark, cMid, smoothstep(0.0, 0.38, heat));
+  col = mix(col, cHot, smoothstep(0.35, 0.74, heat));
+  col = mix(col, cCore, smoothstep(0.72, 1.0, heat));
+
+  // Apply limb darkening color shift toward deep fiery orange at edge
+  vec3 edgeTint = vec3(1.9, 0.36, 0.04);
+  col = mix(edgeTint * (0.65 + 0.5 * heat), col, limb);
+
+  // Subtle faculae bright rim near sunspots
+  float faculae = smoothstep(0.42, 0.55, spotN) * (1.0 - umbra) * belt * 0.65;
+  col += vec3(1.2, 0.9, 0.4) * faculae;
+
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+// 4.2 Sun Volumetric Corona Glow & Streamers
+const CORONA_SHELL_VERT = `
+varying vec3 vWorldPos;
+varying vec3 vWorldNormal;
+void main() {
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vWorldPos = wp.xyz;
+  vWorldNormal = normalize(mat3(modelMatrix) * normal);
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}
+`;
+const CORONA_SHELL_FRAG = `
+uniform float uTime;
+uniform float uBoost;
+varying vec3 vWorldPos;
+varying vec3 vWorldNormal;
+void main() {
+  vec3 V = normalize(cameraPosition - vWorldPos);
+  float f = max(dot(-normalize(vWorldNormal), V), 0.0);
+  float glow = pow(f, 3.2) * (1.2 + 0.35 * uBoost);
+  vec3 col = mix(vec3(1.6, 0.38, 0.05), vec3(2.8, 1.9, 0.85), pow(f, 2.2));
+  gl_FragColor = vec4(col * glow, clamp(glow, 0.0, 1.0));
+}
+`;
+
+const SUN_FLARE_VERT = `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`;
+const SUN_FLARE_FRAG = `
+uniform float uTime;
+uniform float uEclipse;
+varying vec2 vUv;
+void main() {
+  vec2 p = vUv * 2.0 - 1.0;
+  float r = length(p);
+  if (r > 1.0) discard;
+  float ang = atan(p.y, p.x);
+
+  // Animated anisotropic coronal streamers
+  float rays = 0.62
+    + 0.22 * sin(ang * 7.0 + uTime * 0.28)
+    + 0.14 * cos(ang * 13.0 - uTime * 0.41)
+    + 0.10 * sin(ang * 23.0 + uTime * 0.65);
+
+  float core = exp(-r * 5.2) * 1.45;
+  float corona = pow(max(0.0, 1.0 - r), 3.6) * rays * (0.95 + 0.85 * uEclipse);
+
+  // Subtle horizontal anamorphic streak (dims during eclipse!)
+  float anamorphic = exp(-abs(p.y) * 28.0) * exp(-abs(p.x) * 2.4) * 0.55 * (1.0 - uEclipse * 0.9);
+  float vis = 1.0 - uEclipse * 0.55;
+
+  vec3 col = vec3(1.6, 0.92, 0.38) * corona
+           + vec3(2.4, 1.85, 1.15) * core * vis
+           + vec3(0.55, 0.82, 1.45) * anamorphic;
+
+  float alpha = clamp(core * vis + corona + anamorphic, 0.0, 1.0) * smoothstep(1.0, 0.72, r);
+  gl_FragColor = vec4(col, alpha);
+}
+`;
+
+// 4.3 Unified Planet Surface Shader (Bump + Ocean Specular + Night Lights + Ring Shadow + Terminator)
+const PLANET_VERT = `
+varying vec2 vUv;
+varying vec3 vWorldPos;
+varying vec3 vWorldNormal;
+varying vec3 vWorldTangent;
+varying vec3 vWorldBitangent;
+varying vec3 vLocalDir;
+void main() {
+  vUv = uv;
+  vLocalDir = normalize(position);
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vWorldPos = wp.xyz;
+
+  mat3 m3 = mat3(modelMatrix);
+  vec3 N = normalize(m3 * normal);
+  vec3 localT = length(position.xz) > 0.001 ? normalize(vec3(position.z, 0.0, -position.x)) : vec3(1.0, 0.0, 0.0);
+  vec3 T = normalize(m3 * localT);
+  T = normalize(T - N * dot(N, T));
+  vec3 B = normalize(cross(N, T));
+
+  vWorldNormal = N;
+  vWorldTangent = T;
+  vWorldBitangent = B;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}
+`;
+
+const PLANET_FRAG = `
+uniform sampler2D uAlbedoMap;
+uniform sampler2D uPackedMap;
+uniform vec3 uSunPos;
+uniform vec2 uTexelSize;
+uniform float uBumpScale;
+uniform vec3 uAtmoColor;
+uniform float uAtmoStrength;
+uniform float uHasNightLights;
+uniform vec3 uEmissiveColor;
+
+// Ring-on-planet shadow uniforms
+uniform float uHasRingShadow;
+uniform vec3 uPlanetPos;
+uniform vec3 uRingNormal;
+uniform float uRingInner;
+uniform float uRingOuter;
+uniform sampler2D uRingMap;
+
+varying vec2 vUv;
+varying vec3 vWorldPos;
+varying vec3 vWorldNormal;
+varying vec3 vWorldTangent;
+varying vec3 vWorldBitangent;
+varying vec3 vLocalDir;
+
+void main() {
+  vec3 albedo = texture2D(uAlbedoMap, vUv).rgb;
+  vec3 packed = texture2D(uPackedMap, vUv).rgb;
+  float specMask = packed.g;
+  float emisMask = packed.b;
+
+  // Analytical tangent-space bump mapping from height channel R
+  float poleFade = smoothstep(0.985, 0.91, abs(vLocalDir.y));
+  float hL = texture2D(uPackedMap, vUv - vec2(uTexelSize.x, 0.0)).r;
+  float hR = texture2D(uPackedMap, vUv + vec2(uTexelSize.x, 0.0)).r;
+  float hD = texture2D(uPackedMap, vUv - vec2(0.0, uTexelSize.y)).r;
+  float hU = texture2D(uPackedMap, vUv + vec2(0.0, uTexelSize.y)).r;
+
+  vec3 Ngeom = normalize(vWorldNormal);
+  vec3 N = normalize(
+    Ngeom
+    - (hR - hL) * uBumpScale * poleFade * normalize(vWorldTangent)
+    - (hU - hD) * uBumpScale * poleFade * normalize(vWorldBitangent)
+  );
+
+  vec3 L = normalize(uSunPos - vWorldPos);
+  vec3 V = normalize(cameraPosition - vWorldPos);
+
+  float NdotL = dot(N, L);
+  float geomNdotL = dot(Ngeom, L);
+
+  // Softened day-night terminator transition
+  float day = smoothstep(-0.08, 0.14, NdotL) * smoothstep(-0.14, 0.04, geomNdotL);
+
+  // Ring-on-planet shadow projection
+  float ringShadow = 1.0;
+  if (uHasRingShadow > 0.5 && geomNdotL > -0.05) {
+    float denom = dot(L, uRingNormal);
+    if (abs(denom) > 0.0005) {
+      float t = dot(uPlanetPos - vWorldPos, uRingNormal) / denom;
+      if (t > 0.0) {
+        vec3 hit = vWorldPos + L * t - uPlanetPos;
+        float hitR = length(hit);
+        float ru = (hitR - uRingInner) / max(0.0001, uRingOuter - uRingInner);
+        if (ru >= 0.0 && ru <= 1.0) {
+          float rAlpha = texture2D(uRingMap, vec2(ru, 0.5)).a;
+          ringShadow = 1.0 - rAlpha * 0.84;
+        }
+      }
+    }
+  }
+
+  // Diffuse solar lighting + subtle dark-side starlight ambient
+  vec3 col = albedo * (0.026 + day * ringShadow * 0.94);
+
+  // Specular sun glint (oceans on Earth, smooth ice on Europa/Enceladus/Pluto)
+  vec3 H = normalize(L + V);
+  float specPow = mix(24.0, 96.0, specMask);
+  float spec = pow(max(dot(N, H), 0.0), specPow) * specMask * day * ringShadow;
+  col += vec3(1.55, 1.48, 1.35) * spec * 0.72;
+
+  // Atmospheric limb Fresnel & warm sunset terminator scatter
+  float rim = pow(1.0 - max(dot(Ngeom, V), 0.0), 3.4);
+  float terminator = exp(-pow((geomNdotL - 0.02) * 5.8, 2.0));
+  vec3 sunsetTint = mix(uAtmoColor, vec3(1.0, 0.42, 0.15), 0.52);
+  col += uAtmoColor * rim * uAtmoStrength * (0.08 + 0.92 * smoothstep(-0.22, 0.35, geomNdotL)) * ringShadow;
+  col += sunsetTint * terminator * uAtmoStrength * 0.24 * ringShadow;
+
+  // Night-side city lights (Earth) or glowing lava calderas (Io)
+  if (uHasNightLights > 0.5) {
+    float nightMask = smoothstep(0.06, -0.20, geomNdotL);
+    col += uEmissiveColor * emisMask * nightMask * 1.45;
+  }
+
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+// 4.4 Earth Cloud Layer Shader
+const CLOUD_VERT = `
+varying vec2 vUv;
+varying vec3 vWorldPos;
+varying vec3 vWorldNormal;
+void main() {
+  vUv = uv;
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vWorldPos = wp.xyz;
+  vWorldNormal = normalize(mat3(modelMatrix) * normal);
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}
+`;
+const CLOUD_FRAG = `
+uniform sampler2D uCloudMap;
+uniform vec3 uSunPos;
+varying vec2 vUv;
+varying vec3 vWorldPos;
+varying vec3 vWorldNormal;
+void main() {
+  vec4 c = texture2D(uCloudMap, vUv);
+  if (c.a < 0.02) discard;
+  vec3 N = normalize(vWorldNormal);
+  vec3 L = normalize(uSunPos - vWorldPos);
+  float NdotL = dot(N, L);
+  float lit = smoothstep(-0.12, 0.24, NdotL);
+  float sunset = exp(-pow((NdotL - 0.01) * 7.0, 2.0));
+  vec3 col = mix(vec3(0.03, 0.04, 0.07), vec3(0.95, 0.97, 1.0), lit);
+  col = mix(col, vec3(1.0, 0.54, 0.28), sunset * 0.42);
+  gl_FragColor = vec4(col, c.a * 0.86);
+}
+`;
+
+// 4.5 Rayleigh / Mie Atmospheric Scattering Halo Shell (BackSide Additive)
+const ATMO_VERT = `
+varying vec3 vWorldPos;
+varying vec3 vWorldNormal;
+void main() {
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vWorldPos = wp.xyz;
+  vWorldNormal = normalize(mat3(modelMatrix) * normal);
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}
+`;
+const ATMO_FRAG = `
+uniform vec3 uSunPos;
+uniform vec3 uAtmoColor;
+uniform float uIntensity;
+varying vec3 vWorldPos;
+varying vec3 vWorldNormal;
+void main() {
+  vec3 N = normalize(vWorldNormal);
+  vec3 V = normalize(cameraPosition - vWorldPos);
+  vec3 L = normalize(uSunPos - vWorldPos);
+
+  // On BackSide sphere, dot(-N, V) is 1 at center, 0 at outer rim
+  float edge = clamp(dot(-N, V), 0.0, 1.0);
+  float shell = pow(edge, 3.6);
+  float NdotL = dot(N, L);
+  float daySide = smoothstep(-0.35, 0.45, NdotL);
+  float forwardScatter = pow(max(dot(-L, V), 0.0), 4.5) * 0.55;
+
+  float sunset = exp(-pow(NdotL * 4.2, 2.0));
+  vec3 col = mix(uAtmoColor, vec3(1.0, 0.48, 0.22), sunset * 0.45);
+  float a = shell * uIntensity * (0.06 + 0.94 * daySide + forwardScatter);
+  gl_FragColor = vec4(col * a * 1.15, clamp(a, 0.0, 1.0));
+}
+`;
+
+// 4.6 Physically Shaded Planetary Rings with Oblate Planet Umbra/Penumbra & Phase Scattering
+const RING_VERT = `
+varying vec2 vUv;
+varying vec3 vWorldPos;
+void main() {
+  vUv = uv;
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vWorldPos = wp.xyz;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}
+`;
+const RING_FRAG = `
+uniform sampler2D uRingMap;
+uniform vec3 uSunPos;
+uniform vec3 uPlanetPos;
+uniform vec3 uPlanetUp;
+uniform float uPlanetRadius;
+uniform float uOblateness;
+uniform float uInnerR;
+uniform float uOuterR;
+varying vec2 vUv;
+varying vec3 vWorldPos;
+void main() {
+  vec3 rel = vWorldPos - uPlanetPos;
+  float rDist = length(rel);
+  float u = (rDist - uInnerR) / max(0.0001, uOuterR - uInnerR);
+  if (u < 0.0 || u > 1.0) discard;
+
+  vec4 tex = texture2D(uRingMap, vec2(u, 0.5));
+  if (tex.a < 0.01) discard;
+
+  vec3 L = normalize(uSunPos - vWorldPos);
+  vec3 V = normalize(cameraPosition - vWorldPos);
+
+  // Oblate spheroid ray-intersection for planet-on-ring umbra & penumbra shadow
+  float invPole = 1.0 / max(0.5, 1.0 - uOblateness);
+  vec3 pS = rel + uPlanetUp * (dot(rel, uPlanetUp) * (invPole - 1.0));
+  vec3 LS = L   + uPlanetUp * (dot(L,   uPlanetUp) * (invPole - 1.0));
+  float a = dot(LS, LS);
+  float b = dot(pS, LS);
+  float tClosest = -b / a;
+
+  float shadow = 1.0;
+  if (tClosest > 0.0) {
+    vec3 closest = pS + LS * tClosest;
+    float dNorm = length(closest) / max(0.0001, uPlanetRadius);
+    shadow = mix(0.05, 1.0, smoothstep(0.975, 1.028, dNorm));
+  }
+
+  // Forward & back ice-crystal phase scattering
+  float phase = 0.78 + 0.28 * pow(max(dot(-L, V), 0.0), 3.0) + 0.16 * pow(max(dot(L, V), 0.0), 2.0);
+  vec3 col = tex.rgb * phase * shadow;
+  gl_FragColor = vec4(col, tex.a * 0.94);
+}
+`;
+
+// 4.7 Comet Coma & Dual Tail Shader
+const TAIL_VERT = `
+varying vec2 vUv;
+varying vec3 vNormal;
+varying vec3 vWorldPos;
+void main() {
+  vUv = uv;
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vWorldPos = wp.xyz;
+  vNormal = normalize(mat3(modelMatrix) * normal);
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}
+`;
+const TAIL_FRAG = `
+uniform vec3 uColor;
+uniform float uActivity;
+uniform float uTime;
+uniform float uIsIon;
+varying vec2 vUv;
+varying vec3 vNormal;
+varying vec3 vWorldPos;
+void main() {
+  // Cone UV: vUv.y = 1 near tip/head, 0 at wide tail end
+  float along = 1.0 - vUv.y;
+  vec3 V = normalize(cameraPosition - vWorldPos);
+  float edge = pow(abs(dot(normalize(vNormal), V)), 0.85);
+  float fadeHead = smoothstep(0.0, 0.08, along);
+  float fadeTail = pow(max(0.0, 1.0 - along), uIsIon > 0.5 ? 1.55 : 2.1);
+  float wave = 0.82 + 0.18 * sin(along * 22.0 - uTime * (uIsIon > 0.5 ? 5.5 : 1.5) + vUv.x * 12.56);
+  float alpha = fadeHead * fadeTail * edge * wave * clamp(uActivity, 0.0, 1.5) * (uIsIon > 0.5 ? 0.55 : 0.42);
+  gl_FragColor = vec4(uColor * (1.25 + 0.55 * (1.0 - along)), clamp(alpha, 0.0, 1.0));
+}
+`;
+
+// 4.8 GPU-Driven 6,000-Body Asteroid Belt + Jupiter Trojans + Kuiper Belt Shader
+const BELT_VERT = `
+attribute vec4 aOrbit1; // a, e, I(rad), omega(rad)
+attribute vec4 aOrbit2; // Omega(rad), M0(rad), meanMotion(rad/day), size
+attribute vec4 aStyle;  // r, g, b, beltType (0=main, 1=trojan, 2=kuiper)
+
+uniform float uDays;
+uniform vec3 uScaleWeights;
+uniform vec3 uSunPos;
+
+varying vec3 vColor;
+varying vec3 vWorldNormal;
+varying vec3 vWorldPos;
+
+float mapDistGLSL(float rAU, vec3 w) {
+  float d0 = 72.0 * (pow(rAU + 0.18, 0.56) - 0.3826259);
+  float d1 = 1.28 * d0;
+  float d2 = 1000.0 * rAU;
+  return d0 * w.x + d1 * w.y + d2 * w.z;
+}
+
+void main() {
+  float a = aOrbit1.x;
+  float e = aOrbit1.y;
+  float I = aOrbit1.z;
+  float w = aOrbit1.w;
+  float O = aOrbit2.x;
+  float M0 = aOrbit2.y;
+  float n = aOrbit2.z;
+  float sz = aOrbit2.w;
+
+  // Mean anomaly (with gentle tadpole libration for Jupiter Trojans)
+  float M = M0 + n * uDays;
+  if (aStyle.w > 0.5 && aStyle.w < 1.5) {
+    M += 0.11 * sin(uDays * 0.00012 + O * 3.0);
+  }
+  // 2-step Kepler approximation (accurate to < 1e-4 for e < 0.25)
+  float E = M + e * sin(M);
+  E = M + e * sin(E);
+
+  float xp = a * (cos(E) - e);
+  float yp = a * sqrt(max(0.0, 1.0 - e * e)) * sin(E);
+
+  float cw = cos(w), sw = sin(w);
+  float cO = cos(O), sO = sin(O);
+  float cI = cos(I), sI = sin(I);
+
+  float xEcl = (cw*cO - sw*sO*cI)*xp + (-sw*cO - cw*sO*cI)*yp;
+  float yEcl = (cw*sO + sw*cO*cI)*xp + (-sw*sO + cw*cO*cI)*yp;
+  float zEcl = (sw*sI)*xp + (cw*sI)*yp;
+
+  vec3 posAU = vec3(xEcl, zEcl, -yEcl);
+  float rAU = length(posAU);
+  float mappedR = mapDistGLSL(rAU, uScaleWeights);
+  vec3 centerLocal = (rAU > 1e-5 ? posAU / rAU : vec3(1.0, 0.0, 0.0)) * mappedR;
+
+  // Rock size adapts cleanly across scale modes
+  float sizeScale = sz * (uScaleWeights.x * 1.0 + uScaleWeights.y * 0.65 + uScaleWeights.z * 0.28);
+
+  // Tumbling spin per rock
+  float spin = uDays * 0.18 + M0 * 7.0;
+  float cs = cos(spin), ss = sin(spin);
+  vec3 p = position * sizeScale;
+  vec3 pRot = vec3(p.x * cs - p.z * ss, p.y, p.x * ss + p.z * cs);
+  vec3 nRot = vec3(normal.x * cs - normal.z * ss, normal.y, normal.x * ss + normal.z * cs);
+
+  vec4 wp = modelMatrix * vec4(centerLocal + pRot, 1.0);
+  vWorldPos = wp.xyz;
+  vWorldNormal = normalize(mat3(modelMatrix) * nRot);
+  vColor = aStyle.rgb;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}
+`;
+
+const BELT_FRAG = `
+uniform vec3 uSunPos;
+varying vec3 vColor;
+varying vec3 vWorldNormal;
+varying vec3 vWorldPos;
+void main() {
+  vec3 L = normalize(uSunPos - vWorldPos);
+  float diff = max(dot(normalize(vWorldNormal), L), 0.0);
+  vec3 col = vColor * (0.12 + diff * 0.92);
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+// 4.9 Galactic Sky Dome (60.2 deg Tilted Pre-Baked Milky Way Panorama — 1 texture fetch/px!)
+const SKY_VERT = `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`;
+const SKY_FRAG = `
+uniform sampler2D uSkyMap;
+uniform float uOpacity;
+varying vec2 vUv;
+void main() {
+  vec3 spaceBg = vec3(0.006, 0.011, 0.024);
+  vec3 skyCol = texture2D(uSkyMap, vUv).rgb;
+  gl_FragColor = vec4(mix(spaceBg, skyCol, uOpacity), 1.0);
+}
+`;
+
+// 4.10 Blackbody Spectral Starfield Shader
+const STAR_VERT = `
+attribute float aSize;
+attribute vec3 aColor;
+attribute float aPhase;
+uniform float uTime;
+uniform float uPixelRatio;
+varying vec3 vColor;
+varying float vTwinkle;
+void main() {
+  vColor = aColor;
+  vTwinkle = 0.82 + 0.18 * sin(uTime * 1.9 + aPhase);
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  gl_PointSize = clamp(aSize * uPixelRatio, 1.2, 6.5);
+  gl_Position = projectionMatrix * mv;
+}
+`;
+const STAR_FRAG = `
+varying vec3 vColor;
+varying float vTwinkle;
+void main() {
+  float d = length(gl_PointCoord - 0.5) * 2.0;
+  if (d > 1.0) discard;
+  float core = exp(-d * d * 5.2);
+  gl_FragColor = vec4(vColor * vTwinkle * (0.7 + 0.9 * core), core);
+}
+`;
+
+// 4.11 Fading Gradient Orbit Curve Shader
+const ORBIT_VERT = `
+attribute float aE;
+varying float vE;
+void main() {
+  vE = aE;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`;
+const ORBIT_FRAG = `
+uniform vec3 uColor;
+uniform float uCurrentE;
+uniform float uHighlight;
+varying float vE;
+void main() {
+  // Trailing distance behind planet's current eccentric anomaly
+  float diff = mod(uCurrentE - vE + 6.2831853, 6.2831853) / 6.2831853;
+  float trail = pow(1.0 - diff, 3.8);
+  float alpha = mix(0.14, 0.95, trail) * mix(0.62, 1.15, uHighlight);
+  vec3 col = uColor * (0.85 + 0.85 * trail * uHighlight);
+  gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
+}
+`;
+
+// ============================================================================
+// 5. PROCEDURAL WEB AUDIO COSMIC SOUNDSCAPE (OFF BY DEFAULT)
+// ============================================================================
+class CosmicAudioEngine {
+  constructor() {
+    this.ctx = null;
+    this.enabled = false;
+    this.master = null;
+    this.osc1 = null; this.osc2 = null; this.osc3 = null;
+    this.filter = null;
+  }
+  init() {
+    if (this.ctx) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    this.ctx = new AudioCtx();
+    this.master = this.ctx.createGain();
+    this.master.gain.value = 0.0001;
+    this.master.connect(this.ctx.destination);
+
+    this.filter = this.ctx.createBiquadFilter();
+    this.filter.type = 'lowpass';
+    this.filter.frequency.value = 240;
+    this.filter.Q.value = 2.4;
+    this.filter.connect(this.master);
+
+    // Deep cosmic harmonic drone (inspired by NASA Voyager plasma-wave recordings)
+    this.osc1 = this.ctx.createOscillator();
+    this.osc2 = this.ctx.createOscillator();
+    this.osc3 = this.ctx.createOscillator();
+    this.osc1.type = 'sine'; this.osc1.frequency.value = 55;
+    this.osc2.type = 'triangle'; this.osc2.frequency.value = 82.41;
+    this.osc3.type = 'sine'; this.osc3.frequency.value = 110.25;
+
+    const g1 = this.ctx.createGain(); g1.gain.value = 0.45;
+    const g2 = this.ctx.createGain(); g2.gain.value = 0.16;
+    const g3 = this.ctx.createGain(); g3.gain.value = 0.14;
+    this.osc1.connect(g1); g1.connect(this.filter);
+    this.osc2.connect(g2); g2.connect(this.filter);
+    this.osc3.connect(g3); g3.connect(this.filter);
+
+    // Slow LFO modulation on filter cutoff
+    const lfo = this.ctx.createOscillator();
+    const lfoG = this.ctx.createGain();
+    lfo.frequency.value = 0.08;
+    lfoG.gain.value = 75;
+    lfo.connect(lfoG);
+    lfoG.connect(this.filter.frequency);
+
+    this.osc1.start(); this.osc2.start(); this.osc3.start(); lfo.start();
+  }
+  toggle() {
+    this.init();
+    if (!this.ctx) return false;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.enabled = !this.enabled;
+    const now = this.ctx.currentTime;
+    this.master.gain.cancelScheduledValues(now);
+    this.master.gain.setTargetAtTime(this.enabled ? 0.16 : 0.0001, now, 0.35);
+    return this.enabled;
+  }
+  tuneForBody(bodyId) {
+    if (!this.enabled || !this.ctx) return;
+    const freqs = {
+      sun: [46, 69, 138, 320], mercury: [78, 117, 234, 340], venus: [65, 98, 196, 260],
+      earth: [64, 96, 128, 310], mars: [58, 87, 174, 240], jupiter: [41, 61.5, 82, 180],
+      saturn: [55, 82.4, 164.8, 360], uranus: [73, 110, 220, 420], neptune: [49, 73.5, 147, 230],
+      pluto: [52, 78, 156, 190], encke: [88, 132, 264, 480], halley: [82, 123, 246, 460]
+    };
+    const f = freqs[bodyId] || [55, 82.4, 110.2, 240];
+    const now = this.ctx.currentTime;
+    this.osc1.frequency.setTargetAtTime(f[0], now, 0.8);
+    this.osc2.frequency.setTargetAtTime(f[1], now, 0.8);
+    this.osc3.frequency.setTargetAtTime(f[2], now, 0.8);
+    this.filter.frequency.setTargetAtTime(f[3], now, 0.8);
+  }
+  ping(freq = 540) {
+    if (!this.enabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(freq, now);
+    o.frequency.exponentialRampToValueAtTime(freq * 1.35, now + 0.14);
+    g.gain.setValueAtTime(0.06, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+    o.connect(g); g.connect(this.ctx.destination);
+    o.start(now); o.stop(now + 0.24);
+  }
+}
+
+// ============================================================================
+// 6. MAIN APPLICATION BOOTSTRAP
+// ============================================================================
+const loaderEl = document.getElementById('loader');
+const loaderBar = document.getElementById('loader-bar');
+const loaderStatus = document.getElementById('loader-status');
+const loaderError = document.getElementById('loader-error');
+
+function setProgress(pct, msg) {
+  loaderBar.style.width = `${pct}%`;
+  loaderStatus.textContent = msg;
+}
+function nextFrame() { return new Promise(r => setTimeout(r, 0)); }
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+async function boot() {
+  try {
+    setProgress(4, '正在初始化 WebGL2 HDR 渲染管线...');
+    await nextFrame();
+
+    const container = document.getElementById('canvas-wrap');
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      logarithmicDepthBuffer: true
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.appendChild(renderer.domElement);
+
+    const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.05, 160000);
+    camera.position.set(0, 128, 225);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.065;
+    controls.rotateSpeed = 0.65;
+    controls.zoomSpeed = 1.05;
+    controls.minDistance = 0.008;
+    controls.maxDistance = 68000;
+
+    // Adaptive HDR MSAA EffectComposer (smooth on both high-DPI GPUs & software renderers)
+    const glCtx = renderer.getContext();
+    const glRendererStr = String(glCtx.getParameter(glCtx.RENDERER) || '');
+    const isSoftGL = /swiftshader|llvmpipe|software|angle.*swiftshader/i.test(glRendererStr);
+    if (isSoftGL) renderer.setPixelRatio(1);
+    const rt = new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight, {
+      type: THREE.HalfFloatType,
+      samples: isSoftGL ? 0 : 4
+    });
+    const composer = new EffectComposer(renderer, rt);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.78, 0.55, 0.92
+    );
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    // Floating-Origin Universe Root & Infinite Sky Root
+    const skyGroup = new THREE.Group();
+    scene.add(skyGroup);
+    const universeGroup = new THREE.Group();
+    scene.add(universeGroup);
+
+    // Shared Shader Uniforms (updated once per frame)
+    const sharedUniforms = {
+      uSunPos: { value: new THREE.Vector3(0, 0, 0) },
+      uTime: { value: 0 },
+      uDays: { value: 0 },
+      uScaleWeights: { value: scaleState.weights }
+    };
+
+    // ------------------------------------------------------------------------
+    // 6.1 Sky Dome (60.2° Galactic Plane Pre-Baked Panorama) + 12,000 Blackbody Stars
+    // ------------------------------------------------------------------------
+    setProgress(10, '正在烘焙 60.2° 银道面银河全景与 12,000 颗黑体光谱恒星...');
+    await nextFrame();
+
+    const milkyWayTex = createMilkyWayTexture(1024, 512);
+    const skyMat = new THREE.ShaderMaterial({
+      vertexShader: SKY_VERT,
+      fragmentShader: SKY_FRAG,
+      uniforms: { uSkyMap: { value: milkyWayTex }, uOpacity: { value: 1.0 } },
+      side: THREE.BackSide,
+      depthWrite: false
+    });
+    const skyDome = new THREE.Mesh(new THREE.SphereGeometry(28000, 48, 32), skyMat);
+    skyGroup.add(skyDome);
+
+    const starCount = 12000;
+    const starPos = new Float32Array(starCount * 3);
+    const starCol = new Float32Array(starCount * 3);
+    const starSize = new Float32Array(starCount);
+    const starPhase = new Float32Array(starCount);
+
+    // Stellar spectral blackbody colors: O, B, A, F, G, K, M
+    const spectralPalette = [
+      [0.62, 0.78, 1.35], // O/B blue-white HDR
+      [0.82, 0.90, 1.20], // B/A
+      [1.00, 1.00, 1.04], // A/F white
+      [1.05, 0.97, 0.84], // G yellow-white
+      [1.08, 0.82, 0.58], // K orange
+      [1.02, 0.62, 0.44]  // M red
+    ];
+    let sSeed = 987654321;
+    const sRand = () => { sSeed = (sSeed * 1664525 + 1013904223) >>> 0; return sSeed / 4294967296; };
+    const tiltRad = 60.2 * DEG2RAD;
+    const cT = Math.cos(tiltRad), sT = Math.sin(tiltRad);
+
+    for (let i = 0; i < starCount; i++) {
+      // 42% concentrated along the 60.2 deg Galactic Plane
+      const inBand = i < starCount * 0.42;
+      const u = sRand() * Math.PI * 2;
+      const gY = inBand ? (sRand() + sRand() + sRand() - 1.5) * 0.24 : (sRand() * 2 - 1);
+      const rXZ = Math.sqrt(Math.max(0, 1 - gY * gY));
+      const gx = rXZ * Math.cos(u), gz = rXZ * Math.sin(u);
+
+      // Rotate from galactic back to ecliptic (inverse of sky shader tilt)
+      const ex = gx;
+      const ey = gY * cT + gz * sT;
+      const ez = -gY * sT + gz * cT;
+      const dist = 24000;
+      starPos[i * 3] = ex * dist;
+      starPos[i * 3 + 1] = ey * dist;
+      starPos[i * 3 + 2] = ez * dist;
+
+      const spIdx = Math.min(5, Math.floor(Math.pow(sRand(), 1.25) * 6));
+      const baseC = spectralPalette[spIdx];
+      const mag = Math.pow(sRand(), 4.2); // Few bright magnitude-0/1 stars
+      const bright = 0.35 + mag * 1.65;
+      starCol[i * 3] = baseC[0] * bright;
+      starCol[i * 3 + 1] = baseC[1] * bright;
+      starCol[i * 3 + 2] = baseC[2] * bright;
+      starSize[i] = 1.2 + mag * 3.8;
+      starPhase[i] = sRand() * Math.PI * 2;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    starGeo.setAttribute('aColor', new THREE.BufferAttribute(starCol, 3));
+    starGeo.setAttribute('aSize', new THREE.BufferAttribute(starSize, 1));
+    starGeo.setAttribute('aPhase', new THREE.BufferAttribute(starPhase, 1));
+    const starMat = new THREE.ShaderMaterial({
+      vertexShader: STAR_VERT,
+      fragmentShader: STAR_FRAG,
+      uniforms: {
+        uTime: sharedUniforms.uTime,
+        uPixelRatio: { value: renderer.getPixelRatio() }
+      },
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const starPoints = new THREE.Points(starGeo, starMat);
+    skyGroup.add(starPoints);
+
+    // ------------------------------------------------------------------------
+    // 6.2 Procedural 3D-Spherical Textures (Sliced across animation frames)
+    // ------------------------------------------------------------------------
+    const texSpecs = [
+      ['earth', 1536, 768, '地球大陆、海洋高光与夜半球城市灯火'],
+      ['earthClouds', 1024, 512, '地球动态气旋云层'],
+      ['jupiter', 1536, 768, '木星湍流云带与大红斑'],
+      ['mars', 1024, 512, '火星氧化铁峡谷与极冠'],
+      ['venus', 1024, 512, '金星硫酸云带罗斯比波'],
+      ['mercury', 1024, 512, '水星多尺度撞击盆地'],
+      ['saturn', 1024, 512, '土星气态带纹与北极六边形'],
+      ['moon', 1024, 512, '月球月海与高地陨石坑'],
+      ['uranus', 512, 256, '天王星甲烷冰巨星大气'],
+      ['neptune', 512, 256, '海王星深蓝风暴与卷云'],
+      ['pluto', 512, 256, '冥王星心形氮冰平原'],
+      ['io', 384, 192, '木卫一硫磺活火山地貌'],
+      ['europa', 384, 192, '木卫二冰壳潮汐裂隙'],
+      ['ganymede', 384, 192, '木卫三冰岩撞击地形'],
+      ['callisto', 384, 192, '木卫四古老陨击地表'],
+      ['titan', 384, 192, '土卫六橙金有机雾霾'],
+      ['enceladus', 384, 192, '土卫二雪白冰壳'],
+      ['triton', 384, 192, '海卫一氮冰哈密瓜地形'],
+      ['ceres', 384, 192, '谷神星岩冰地貌']
+    ];
+
+    const texBank = {};
+    let earthCloudTex = null;
+    let lastYield = performance.now();
+    for (let i = 0; i < texSpecs.length; i++) {
+      const [key, w, h, desc] = texSpecs[i];
+      const pct = 14 + Math.round(((i + 1) / texSpecs.length) * 68);
+      setProgress(pct, `正在生成无接缝球面纹理 (${i + 1}/${texSpecs.length}): ${desc}...`);
+      if (performance.now() - lastYield > 18) {
+        await nextFrame();
+        lastYield = performance.now();
+      }
+      if (key === 'earthClouds') {
+        earthCloudTex = createEarthCloudsTexture(w, h, maxAniso);
+      } else {
+        texBank[key] = createPlanetTextures(key, w, h, maxAniso);
+      }
+    }
+
+    const ringTextures = {
+      saturn: createRingTexture('saturn'),
+      uranus: createRingTexture('uranus'),
+      jupiter: createRingTexture('jupiter'),
+      neptune: createRingTexture('neptune')
+    };
+
+    // ------------------------------------------------------------------------
+    // 6.3 Build Sun, Planets, Moons, Rings, Comets, Orbits & Inclination Poles
+    // ------------------------------------------------------------------------
+    setProgress(86, '正在组装天体几何体、光环阴影着色器与轨道系统...');
+    await nextFrame();
+
+    const sphereGeoHi = new THREE.SphereGeometry(1, 72, 48);
+    const sphereGeoMed = new THREE.SphereGeometry(1, 44, 32);
+    const sphereGeoAtmo = new THREE.SphereGeometry(1, 48, 32);
+
+    const bodiesMap = new Map();
+    const allSelectableBodies = [];
+    const pickableMeshes = [];
+
+    const orbitsGroup = new THREE.Group();
+    universeGroup.add(orbitsGroup);
+
+    const inclinationGroup = new THREE.Group();
+    inclinationGroup.visible = false;
+    universeGroup.add(inclinationGroup);
+
+    // Sun Flare uniforms (eclipsable!)
+    const sunFlareUniforms = {
+      uTime: sharedUniforms.uTime,
+      uEclipse: { value: 0.0 }
+    };
+    const sunCoronaUniforms = {
+      uTime: sharedUniforms.uTime,
+      uBoost: { value: 0.0 }
+    };
+
+    let sunCoronaBillboard = null;
+
+    for (const data of BODIES_DATA) {
+      const orbitNode = new THREE.Group();
+      universeGroup.add(orbitNode);
+
+      const tiltGroup = new THREE.Group();
+      tiltGroup.rotation.z = -data.obliquity * DEG2RAD;
+      orbitNode.add(tiltGroup);
+
+      const entry = {
+        id: data.id,
+        data,
+        isMoon: false,
+        parent: null,
+        orbitNode,
+        tiltGroup,
+        spinMesh: null,
+        cloudMesh: null,
+        atmoMesh: null,
+        ringMesh: null,
+        ringUniforms: null,
+        planetUniforms: null,
+        cometVisual: null,
+        orbitLine: null,
+        orbitUniforms: null,
+        orbitUnitPoints: null,
+        dropLine: null,
+        apsisGroup: null,
+        moons: [],
+        helioPosAU: new THREE.Vector3(),
+        helioPosMapped: new THREE.Vector3(),
+        stateAU: computeBodyStateAU(data, dateToJD(Date.now())),
+        currentRadius: data.visualR
+      };
+
+      if (data.id === 'sun') {
+        const sunMat = new THREE.ShaderMaterial({
+          vertexShader: SUN_VERT,
+          fragmentShader: SUN_FRAG,
+          uniforms: { uTime: sharedUniforms.uTime }
+        });
+        const sunMesh = new THREE.Mesh(sphereGeoHi, sunMat);
+        sunMesh.userData.bodyId = 'sun';
+        tiltGroup.add(sunMesh);
+        entry.spinMesh = sunMesh;
+        pickableMeshes.push(sunMesh);
+
+        // Volumetric Corona Shell
+        const coronaShellMat = new THREE.ShaderMaterial({
+          vertexShader: CORONA_SHELL_VERT,
+          fragmentShader: CORONA_SHELL_FRAG,
+          uniforms: sunCoronaUniforms,
+          side: THREE.BackSide,
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const coronaShell = new THREE.Mesh(sphereGeoAtmo, coronaShellMat);
+        coronaShell.scale.setScalar(1.26);
+        sunMesh.add(coronaShell);
+
+        // Eclipsable Billboard Coronal Streamers & Anamorphic Lens Flare
+        const flareMat = new THREE.ShaderMaterial({
+          vertexShader: SUN_FLARE_VERT,
+          fragmentShader: SUN_FLARE_FRAG,
+          uniforms: sunFlareUniforms,
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        sunCoronaBillboard = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), flareMat);
+        orbitNode.add(sunCoronaBillboard);
+      } else if (data.isComet) {
+        // Rocky dark comet nucleus + glowing cyan coma + dual Ion & Dust tails
+        const nucGeo = new THREE.IcosahedronGeometry(1, 2);
+        const posAttr = nucGeo.attributes.position;
+        for (let i = 0; i < posAttr.count; i++) {
+          const vx = posAttr.getX(i), vy = posAttr.getY(i), vz = posAttr.getZ(i);
+          const sc = 0.78 + 0.34 * Math.abs(noise3(vx * 2.5, vy * 2.5, vz * 2.5));
+          posAttr.setXYZ(i, vx * sc * 1.25, vy * sc * 0.85, vz * sc);
+        }
+        nucGeo.computeVertexNormals();
+        const nucMat = new THREE.MeshBasicMaterial({ color: 0xb8eeff });
+        const nucMesh = new THREE.Mesh(nucGeo, nucMat);
+        nucMesh.userData.bodyId = data.id;
+        tiltGroup.add(nucMesh);
+        entry.spinMesh = nucMesh;
+        pickableMeshes.push(nucMesh);
+
+        // Coma glow sphere
+        const comaMat = new THREE.ShaderMaterial({
+          vertexShader: CORONA_SHELL_VERT,
+          fragmentShader: `
+            uniform float uActivity;
+            varying vec3 vWorldPos;
+            varying vec3 vWorldNormal;
+            void main() {
+              vec3 V = normalize(cameraPosition - vWorldPos);
+              float f = pow(max(dot(-normalize(vWorldNormal), V), 0.0), 2.4);
+              vec3 col = vec3(0.42, 1.35, 1.45) * f * (0.4 + 1.1 * uActivity);
+              gl_FragColor = vec4(col, clamp(f * (0.35 + 0.65 * uActivity), 0.0, 1.0));
+            }
+          `,
+          uniforms: { uActivity: { value: 1.0 } },
+          side: THREE.BackSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const comaMesh = new THREE.Mesh(sphereGeoMed, comaMat);
+        orbitNode.add(comaMesh);
+
+        // Ion Tail (strictly anti-solar, narrow cyan-blue)
+        const ionGeo = new THREE.ConeGeometry(1.0, 1.0, 24, 1, true);
+        ionGeo.translate(0, -0.5, 0);
+        ionGeo.rotateX(Math.PI / 2); // Tip at origin, flares along +Z!
+        const ionMat = new THREE.ShaderMaterial({
+          vertexShader: TAIL_VERT,
+          fragmentShader: TAIL_FRAG,
+          uniforms: {
+            uColor: { value: new THREE.Color(0x3ec8ff) },
+            uActivity: { value: 1.0 },
+            uTime: sharedUniforms.uTime,
+            uIsIon: { value: 1.0 }
+          },
+          transparent: true, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false
+        });
+        const ionTail = new THREE.Mesh(ionGeo, ionMat);
+        orbitNode.add(ionTail);
+
+        // Dust Tail (broader, warm golden-cream, curves behind velocity)
+        const dustGeo = new THREE.ConeGeometry(1.0, 1.0, 24, 1, true);
+        dustGeo.translate(0, -0.5, 0);
+        dustGeo.rotateX(Math.PI / 2);
+        const dustMat = new THREE.ShaderMaterial({
+          vertexShader: TAIL_VERT,
+          fragmentShader: TAIL_FRAG,
+          uniforms: {
+            uColor: { value: new THREE.Color(0xffe1a6) },
+            uActivity: { value: 1.0 },
+            uTime: sharedUniforms.uTime,
+            uIsIon: { value: 0.0 }
+          },
+          transparent: true, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false
+        });
+        const dustTail = new THREE.Mesh(dustGeo, dustMat);
+        orbitNode.add(dustTail);
+
+        entry.cometVisual = { comaMesh, comaMat, ionTail, ionMat, dustTail, dustMat };
+      } else {
+        // Planet / Dwarf Planet
+        const texPair = texBank[data.texKey];
+        const ringTex = data.hasRings ? ringTextures[data.ringType] : ringTextures.saturn;
+        const pUniforms = {
+          uAlbedoMap: { value: texPair.albedoTex },
+          uPackedMap: { value: texPair.packTex },
+          uSunPos: sharedUniforms.uSunPos,
+          uTexelSize: { value: new THREE.Vector2(1 / texPair.packTex.image.width, 1 / texPair.packTex.image.height) },
+          uBumpScale: { value: data.bumpScale || 0.12 },
+          uAtmoColor: { value: new THREE.Color(...(data.atmoColor || [0.5, 0.7, 1.0])) },
+          uAtmoStrength: { value: data.atmoStrength || 0.12 },
+          uHasNightLights: { value: data.hasNightLights ? 1.0 : 0.0 },
+          uEmissiveColor: { value: new THREE.Color(...(data.emissiveColor || [1.0, 0.76, 0.36])) },
+          uHasRingShadow: { value: (data.ringType === 'saturn' || data.ringType === 'uranus') ? 1.0 : 0.0 },
+          uPlanetPos: { value: new THREE.Vector3() },
+          uRingNormal: { value: new THREE.Vector3(0, 1, 0) },
+          uRingInner: { value: 1.15 },
+          uRingOuter: { value: 2.33 },
+          uRingMap: { value: ringTex }
+        };
+        const pMat = new THREE.ShaderMaterial({
+          vertexShader: PLANET_VERT,
+          fragmentShader: PLANET_FRAG,
+          uniforms: pUniforms
+        });
+        const pMesh = new THREE.Mesh(sphereGeoHi, pMat);
+        pMesh.userData.bodyId = data.id;
+        tiltGroup.add(pMesh);
+        entry.spinMesh = pMesh;
+        entry.planetUniforms = pUniforms;
+        pickableMeshes.push(pMesh);
+
+        // Independent Cloud Layer for Earth
+        if (data.hasClouds) {
+          const cMat = new THREE.ShaderMaterial({
+            vertexShader: CLOUD_VERT,
+            fragmentShader: CLOUD_FRAG,
+            uniforms: { uCloudMap: { value: earthCloudTex }, uSunPos: sharedUniforms.uSunPos },
+            transparent: true, depthWrite: false
+          });
+          const cMesh = new THREE.Mesh(sphereGeoMed, cMat);
+          tiltGroup.add(cMesh);
+          entry.cloudMesh = cMesh;
+        }
+
+        // Rayleigh/Mie Atmosphere Scattering Halo
+        if ((data.atmoStrength || 0) >= 0.20) {
+          const aMat = new THREE.ShaderMaterial({
+            vertexShader: ATMO_VERT,
+            fragmentShader: ATMO_FRAG,
+            uniforms: {
+              uSunPos: sharedUniforms.uSunPos,
+              uAtmoColor: { value: new THREE.Color(...data.atmoColor) },
+              uIntensity: { value: data.atmoStrength * 0.92 }
+            },
+            side: THREE.BackSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+          });
+          const aMesh = new THREE.Mesh(sphereGeoAtmo, aMat);
+          tiltGroup.add(aMesh);
+          entry.atmoMesh = aMesh;
+        }
+
+        // Planetary Ring System
+        if (data.hasRings) {
+          const rGeo = new THREE.RingGeometry(data.ringInnerR, data.ringOuterR, 144, 1);
+          rGeo.rotateX(-Math.PI / 2);
+          const rUniforms = {
+            uRingMap: { value: ringTextures[data.ringType] },
+            uSunPos: sharedUniforms.uSunPos,
+            uPlanetPos: { value: new THREE.Vector3() },
+            uPlanetUp: { value: new THREE.Vector3(0, 1, 0) },
+            uPlanetRadius: { value: data.visualR },
+            uOblateness: { value: data.oblateness || 0 },
+            uInnerR: { value: data.ringInnerR * data.visualR },
+            uOuterR: { value: data.ringOuterR * data.visualR }
+          };
+          const rMat = new THREE.ShaderMaterial({
+            vertexShader: RING_VERT,
+            fragmentShader: RING_FRAG,
+            uniforms: rUniforms,
+            side: THREE.DoubleSide, transparent: true, depthWrite: false
+          });
+          const rMesh = new THREE.Mesh(rGeo, rMat);
+          tiltGroup.add(rMesh);
+          entry.ringMesh = rMesh;
+          entry.ringUniforms = rUniforms;
+        }
+
+        // Moons
+        if (data.moons) {
+          for (const mData of data.moons) {
+            const mParent = mData.eclipticPlane ? orbitNode : tiltGroup;
+            const mPlaneGroup = new THREE.Group();
+            mPlaneGroup.rotation.z = mData.incDeg * DEG2RAD;
+            mParent.add(mPlaneGroup);
+
+            const mNode = new THREE.Group();
+            mPlaneGroup.add(mNode);
+
+            const mTex = texBank[mData.texKey];
+            const mUniforms = {
+              uAlbedoMap: { value: mTex.albedoTex },
+              uPackedMap: { value: mTex.packTex },
+              uSunPos: sharedUniforms.uSunPos,
+              uTexelSize: { value: new THREE.Vector2(1 / mTex.packTex.image.width, 1 / mTex.packTex.image.height) },
+              uBumpScale: { value: mData.bumpScale || 0.18 },
+              uAtmoColor: { value: new THREE.Color(...(mData.atmoColor || [0.5, 0.7, 1.0])) },
+              uAtmoStrength: { value: mData.atmoStrength || 0.04 },
+              uHasNightLights: { value: mData.hasNightLights ? 1.0 : 0.0 },
+              uEmissiveColor: { value: new THREE.Color(...(mData.emissiveColor || [1.0, 0.35, 0.06])) },
+              uHasRingShadow: { value: 0.0 },
+              uPlanetPos: { value: new THREE.Vector3() },
+              uRingNormal: { value: new THREE.Vector3(0, 1, 0) },
+              uRingInner: { value: 1 }, uRingOuter: { value: 2 }, uRingMap: { value: ringTextures.saturn }
+            };
+            const mMesh = new THREE.Mesh(sphereGeoMed, new THREE.ShaderMaterial({
+              vertexShader: PLANET_VERT, fragmentShader: PLANET_FRAG, uniforms: mUniforms
+            }));
+            mMesh.userData.bodyId = mData.id;
+            mNode.add(mMesh);
+            pickableMeshes.push(mMesh);
+
+            let mAtmo = null;
+            if ((mData.atmoStrength || 0) > 0.3) {
+              mAtmo = new THREE.Mesh(sphereGeoAtmo, new THREE.ShaderMaterial({
+                vertexShader: ATMO_VERT, fragmentShader: ATMO_FRAG,
+                uniforms: {
+                  uSunPos: sharedUniforms.uSunPos,
+                  uAtmoColor: { value: new THREE.Color(...mData.atmoColor) },
+                  uIntensity: { value: mData.atmoStrength * 0.9 }
+                },
+                side: THREE.BackSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+              }));
+              mNode.add(mAtmo);
+            }
+
+            // South-polar cryo-plume cone for Enceladus!
+            if (mData.hasPlume) {
+              const plGeo = new THREE.ConeGeometry(0.45, 2.2, 16, 1, true);
+              plGeo.translate(0, -1.9, 0);
+              const plMat = new THREE.MeshBasicMaterial({
+                color: 0x9ceeff, transparent: true, opacity: 0.34,
+                blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false
+              });
+              mMesh.add(new THREE.Mesh(plGeo, plMat));
+            }
+
+            // Moon orbit ring
+            const mRingPts = [];
+            for (let k = 0; k <= 96; k++) {
+              const a = (k / 96) * Math.PI * 2;
+              mRingPts.push(new THREE.Vector3(Math.cos(a), 0, -Math.sin(a)));
+            }
+            const mOrbitLine = new THREE.Line(
+              new THREE.BufferGeometry().setFromPoints(mRingPts),
+              new THREE.LineBasicMaterial({ color: mData.color, transparent: true, opacity: 0.28 })
+            );
+            mPlaneGroup.add(mOrbitLine);
+
+            const mEntry = {
+              id: mData.id,
+              data: mData,
+              isMoon: true,
+              parent: entry,
+              orbitNode: mNode,
+              planeGroup: mPlaneGroup,
+              spinMesh: mMesh,
+              atmoMesh: mAtmo,
+              orbitLine: mOrbitLine,
+              helioPosAU: new THREE.Vector3(),
+              helioPosMapped: new THREE.Vector3(),
+              currentRadius: mData.visualR,
+              initPhase: (mData.id.charCodeAt(0) * 1.73 + mData.periodDays * 0.9) % (Math.PI * 2)
+            };
+            entry.moons.push(mEntry);
+            bodiesMap.set(mData.id, mEntry);
+            allSelectableBodies.push(mEntry);
+          }
+        }
+      }
+
+      // Build Osculating 3D Orbit Curve (360 steps in Eccentric Anomaly E -> ultra-smooth perihelion!)
+      if (data.id !== 'sun') {
+        const segs = 360;
+        const posArr = new Float32Array(segs * 3);
+        const eArr = new Float32Array(segs);
+        const unitPts = new Float32Array(segs * 4); // ux, uy, uz, rAU
+
+        const st0 = entry.stateAU;
+        for (let k = 0; k < segs; k++) {
+          const E = (k / segs) * Math.PI * 2;
+          const pt = elementsToEcliptic(st0.a, st0.e, st0.Ideg, st0.omegaDeg, st0.OmegaDeg, E);
+          const rInv = pt.r > 1e-6 ? 1 / pt.r : 0;
+          unitPts[k * 4] = pt.x * rInv;
+          unitPts[k * 4 + 1] = pt.y * rInv;
+          unitPts[k * 4 + 2] = pt.z * rInv;
+          unitPts[k * 4 + 3] = pt.r;
+
+          const md = mapDistance(pt.r);
+          posArr[k * 3] = unitPts[k * 4] * md;
+          posArr[k * 3 + 1] = unitPts[k * 4 + 1] * md;
+          posArr[k * 3 + 2] = unitPts[k * 4 + 2] * md;
+          eArr[k] = E;
+        }
+        const oGeo = new THREE.BufferGeometry();
+        oGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+        oGeo.setAttribute('aE', new THREE.BufferAttribute(eArr, 1));
+        const oUniforms = {
+          uColor: { value: new THREE.Color(data.color) },
+          uCurrentE: { value: 0 },
+          uHighlight: { value: 0 }
+        };
+        const oMat = new THREE.ShaderMaterial({
+          vertexShader: ORBIT_VERT,
+          fragmentShader: ORBIT_FRAG,
+          uniforms: oUniforms,
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const oLine = new THREE.LineLoop(oGeo, oMat);
+        orbitsGroup.add(oLine);
+        entry.orbitLine = oLine;
+        entry.orbitUniforms = oUniforms;
+        entry.orbitUnitPoints = unitPts;
+
+        // Vertical Inclination Drop-Line (planet -> Y=0 ecliptic plane) + Perihelion/Aphelion dots
+        const dGeo = new THREE.BufferGeometry();
+        dGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+        const dLine = new THREE.Line(
+          dGeo,
+          new THREE.LineBasicMaterial({ color: data.color, transparent: true, opacity: 0.72 })
+        );
+        inclinationGroup.add(dLine);
+        entry.dropLine = dLine;
+
+        const apsisG = new THREE.Group();
+        const pDot = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.42, 0),
+          new THREE.MeshBasicMaterial({ color: 0xffbe5c })
+        );
+        const aDot = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.36, 0),
+          new THREE.MeshBasicMaterial({ color: 0x68d8ff })
+        );
+        apsisG.add(pDot); apsisG.add(aDot);
+        inclinationGroup.add(apsisG);
+        entry.apsisGroup = { group: apsisG, pDot, aDot };
+      }
+
+      bodiesMap.set(data.id, entry);
+      allSelectableBodies.push(entry);
+    }
+
+    // ------------------------------------------------------------------------
+    // 6.4 GPU-Driven 6,000-Body Main Asteroid Belt + Jupiter Trojans + Kuiper Belt
+    // ------------------------------------------------------------------------
+    setProgress(93, '正在生成 6,000 颗 GPU 驱动小行星带、木星特洛伊群与柯伊伯带...');
+    await nextFrame();
+
+    const rockGeo = new THREE.IcosahedronGeometry(1, 1);
+    const rp = rockGeo.attributes.position;
+    for (let i = 0; i < rp.count; i++) {
+      const vx = rp.getX(i), vy = rp.getY(i), vz = rp.getZ(i);
+      const s = 0.68 + 0.45 * Math.abs(noise3(vx * 2.1 + 1.3, vy * 2.1, vz * 2.1 - 0.8));
+      rp.setXYZ(i, vx * s * 1.2, vy * s * 0.82, vz * s);
+    }
+    rockGeo.computeVertexNormals();
+
+    const MAIN_N = 3200, TROJAN_N = 600, KUIPER_N = 2200;
+    const TOTAL_BELT = MAIN_N + TROJAN_N + KUIPER_N;
+
+    const aOrbit1 = new Float32Array(TOTAL_BELT * 4);
+    const aOrbit2 = new Float32Array(TOTAL_BELT * 4);
+    const aStyle = new Float32Array(TOTAL_BELT * 4);
+
+    let bSeed = 20261225;
+    const bRand = () => { bSeed = (bSeed * 1664525 + 1013904223) >>> 0; return bSeed / 4294967296; };
+    const gauss = () => (bRand() + bRand() + bRand() - 1.5) * 0.85;
+
+    // Kirkwood resonance gaps in Main Asteroid Belt (3:1, 5:2, 7:3, 2:1 with Jupiter)
+    const kirkwood = [2.50, 2.825, 2.958, 3.278];
+    const jupData = BODIES_DATA.find(b => b.id === 'jupiter').orbit;
+    const jupMeanMotionRadDay = (jupData.LDot / 36525.0) * DEG2RAD;
+    const jupL0Rad = jupData.L0 * DEG2RAD;
+
+    for (let i = 0; i < TOTAL_BELT; i++) {
+      let a, e, I, w, O, M0, n, sz, cr, cg, cb, bType;
+      if (i < MAIN_N) {
+        // Main Asteroid Belt with realistic Kirkwood Gaps!
+        bType = 0;
+        let tries = 0;
+        do {
+          a = 2.08 + bRand() * 1.24;
+          tries++;
+        } while (tries < 6 && kirkwood.some(k => Math.abs(a - k) < 0.036));
+        e = 0.02 + Math.pow(bRand(), 1.6) * 0.19;
+        I = (Math.abs(gauss()) * 11.5) * DEG2RAD;
+        w = bRand() * Math.PI * 2;
+        O = bRand() * Math.PI * 2;
+        M0 = bRand() * Math.PI * 2;
+        n = (Math.PI * 2) / (Math.pow(a, 1.5) * 365.25);
+        sz = 0.09 + Math.pow(bRand(), 3.2) * 0.34;
+        const shade = 0.45 + bRand() * 0.32;
+        cr = shade * 1.06; cg = shade * 0.96; cb = shade * 0.88;
+      } else if (i < MAIN_N + TROJAN_N) {
+        // Jupiter L4 (+60 deg) & L5 (-60 deg) Trojan Asteroids!
+        bType = 1;
+        const isL4 = (i % 2 === 0);
+        a = 5.2029 + gauss() * 0.14;
+        e = 0.02 + bRand() * 0.08;
+        I = (Math.abs(gauss()) * 14.0) * DEG2RAD;
+        O = bRand() * Math.PI * 2;
+        w = bRand() * Math.PI * 2;
+        const targetLon = jupL0Rad + (isL4 ? Math.PI / 3 : -Math.PI / 3) + gauss() * 0.24;
+        M0 = targetLon - O - w;
+        n = jupMeanMotionRadDay;
+        sz = 0.14 + Math.pow(bRand(), 2.8) * 0.38;
+        cr = 0.62; cg = 0.56; cb = 0.48;
+      } else {
+        // Kuiper Belt icy objects (30.5 - 49.5 AU)
+        bType = 2;
+        a = 30.5 + bRand() * 19.0;
+        e = 0.01 + Math.pow(bRand(), 1.5) * 0.18;
+        I = (Math.abs(gauss()) * 18.0) * DEG2RAD;
+        w = bRand() * Math.PI * 2;
+        O = bRand() * Math.PI * 2;
+        M0 = bRand() * Math.PI * 2;
+        n = (Math.PI * 2) / (Math.pow(a, 1.5) * 365.25);
+        sz = 0.22 + Math.pow(bRand(), 2.8) * 0.55;
+        const icy = 0.50 + bRand() * 0.32;
+        cr = icy * 0.78; cg = icy * 0.90; cb = icy * 1.10;
+      }
+      aOrbit1[i * 4] = a; aOrbit1[i * 4 + 1] = e; aOrbit1[i * 4 + 2] = I; aOrbit1[i * 4 + 3] = w;
+      aOrbit2[i * 4] = O; aOrbit2[i * 4 + 1] = M0; aOrbit2[i * 4 + 2] = n; aOrbit2[i * 4 + 3] = sz;
+      aStyle[i * 4] = cr; aStyle[i * 4 + 1] = cg; aStyle[i * 4 + 2] = cb; aStyle[i * 4 + 3] = bType;
+    }
+
+    const instGeo = new THREE.InstancedBufferGeometry();
+    instGeo.index = rockGeo.index;
+    instGeo.attributes.position = rockGeo.attributes.position;
+    instGeo.attributes.normal = rockGeo.attributes.normal;
+    instGeo.setAttribute('aOrbit1', new THREE.InstancedBufferAttribute(aOrbit1, 4));
+    instGeo.setAttribute('aOrbit2', new THREE.InstancedBufferAttribute(aOrbit2, 4));
+    instGeo.setAttribute('aStyle', new THREE.InstancedBufferAttribute(aStyle, 4));
+
+    const beltMat = new THREE.ShaderMaterial({
+      vertexShader: BELT_VERT,
+      fragmentShader: BELT_FRAG,
+      uniforms: {
+        uDays: sharedUniforms.uDays,
+        uScaleWeights: sharedUniforms.uScaleWeights,
+        uSunPos: sharedUniforms.uSunPos
+      }
+    });
+    const beltsMesh = new THREE.Mesh(instGeo, beltMat);
+    beltsMesh.frustumCulled = false;
+    universeGroup.add(beltsMesh);
+
+    // ------------------------------------------------------------------------
+    // 6.5 Astronomical Overlays: Habitable Zone, Ecliptic AU Grid, Light Pulse, Lagrange L1-L5
+    // ------------------------------------------------------------------------
+    setProgress(97, '正在装配宜居带、黄道极坐标网格、拉格朗日点与光速脉冲引擎...');
+    await nextFrame();
+
+    // Habitable Zone Disc (0.95 - 1.67 AU dynamically mapped)
+    const hzGeo = new THREE.RingGeometry(0.95, 1.67, 128, 1);
+    hzGeo.rotateX(-Math.PI / 2);
+    const hzMat = new THREE.ShaderMaterial({
+      vertexShader: `varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: `
+        uniform float uInner;
+        uniform float uOuter;
+        varying vec3 vPos;
+        void main() {
+          float r = length(vPos.xz);
+          float u = (r - uInner) / max(0.001, uOuter - uInner);
+          float env = sin(clamp(u, 0.0, 1.0) * 3.14159265);
+          vec3 hot = vec3(0.95, 0.65, 0.25);
+          vec3 green = vec3(0.22, 0.90, 0.62);
+          vec3 cold = vec3(0.25, 0.68, 0.98);
+          vec3 col = u < 0.5 ? mix(hot, green, u * 2.0) : mix(green, cold, (u - 0.5) * 2.0);
+          float ringEdge = smoothstep(0.06, 0.0, abs(u - 0.02)) + smoothstep(0.06, 0.0, abs(u - 0.98));
+          gl_FragColor = vec4(col, env * 0.16 + ringEdge * 0.22);
+        }
+      `,
+      uniforms: { uInner: { value: 46 }, uOuter: { value: 70 } },
+      transparent: true, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
+    });
+    const habitableMesh = new THREE.Mesh(hzGeo, hzMat);
+    habitableMesh.visible = false;
+    universeGroup.add(habitableMesh);
+
+    // Ecliptic Polar AU Grid
+    const gridGroup = new THREE.Group();
+    gridGroup.visible = false;
+    universeGroup.add(gridGroup);
+    const gridAUs = [0.5, 1, 2, 5, 10, 20, 30, 40];
+    const gridRings = [];
+    for (const au of gridAUs) {
+      const pts = [];
+      for (let k = 0; k <= 128; k++) {
+        const ang = (k / 128) * Math.PI * 2;
+        pts.push(new THREE.Vector3(Math.cos(ang), 0, -Math.sin(ang)));
+      }
+      const line = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.LineBasicMaterial({ color: au === 1 ? 0x68d8ff : 0x3b6ca8, transparent: true, opacity: au === 1 ? 0.34 : 0.18 })
+      );
+      gridGroup.add(line);
+      gridRings.push({ au, line });
+    }
+    // 12 radial spokes (30 deg longitude intervals)
+    const spokePositions = new Float32Array(12 * 2 * 3);
+    const spokeGeo = new THREE.BufferGeometry();
+    spokeGeo.setAttribute('position', new THREE.BufferAttribute(spokePositions, 3));
+    const spokeLines = new THREE.LineSegments(
+      spokeGeo,
+      new THREE.LineBasicMaterial({ color: 0x366094, transparent: true, opacity: 0.16 })
+    );
+    gridGroup.add(spokeLines);
+
+    // Light-Speed Electromagnetic Pulse Wavefront
+    const pulseGroup = new THREE.Group();
+    pulseGroup.visible = false;
+    universeGroup.add(pulseGroup);
+    const pulseRingGeo = new THREE.RingGeometry(0.985, 1.0, 128);
+    pulseRingGeo.rotateX(-Math.PI / 2);
+    const pulseRing = new THREE.Mesh(
+      pulseRingGeo,
+      new THREE.MeshBasicMaterial({ color: 0xffd570, side: THREE.DoubleSide, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    const pulseSphere = new THREE.Mesh(
+      sphereGeoMed,
+      new THREE.ShaderMaterial({
+        vertexShader: CORONA_SHELL_VERT,
+        fragmentShader: `
+          varying vec3 vWorldPos; varying vec3 vWorldNormal;
+          void main() {
+            vec3 V = normalize(cameraPosition - vWorldPos);
+            float f = pow(1.0 - abs(dot(normalize(vWorldNormal), V)), 3.2);
+            gl_FragColor = vec4(vec3(1.6, 1.15, 0.42) * f, f * 0.45);
+          }
+        `,
+        transparent: true, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
+      })
+    );
+    pulseGroup.add(pulseRing);
+    pulseGroup.add(pulseSphere);
+
+    const lightPulse = { active: false, radiusAU: 0, elapsedSec: 0, speedMult: 60 };
+
+    // Lagrange Points (L1-L5) 3D Markers & HTML Labels
+    const lagrangeGroup = new THREE.Group();
+    lagrangeGroup.visible = false;
+    universeGroup.add(lagrangeGroup);
+    const lagrangeNames = ['L1 (日-行内点)', 'L2 (JWST外点)', 'L3 (对日点)', 'L4 (+60°特洛伊)', 'L5 (-60°特洛伊)'];
+    const lagrangeObjs = lagrangeNames.map((label, idx) => {
+      const m = new THREE.Mesh(
+        new THREE.OctahedronGeometry(1, 0),
+        new THREE.MeshBasicMaterial({ color: 0x44e5a4, wireframe: true })
+      );
+      lagrangeGroup.add(m);
+      const el = document.createElement('div');
+      el.className = 'body-label lagrange-tag';
+      el.innerHTML = `<div class="reticle"></div><div class="tag-text">${label}</div>`;
+      el.style.display = 'none';
+      document.getElementById('labels-layer').appendChild(el);
+      return { mesh: m, el, short: `L${idx + 1}` };
+    });
+
+    // Rebuild dynamic overlays & orbit curves whenever Scale Mode changes
+    function rebuildMappedGeometries() {
+      const w = scaleState.weights;
+      for (const entry of allSelectableBodies) {
+        if (entry.isMoon || entry.id === 'sun') continue;
+        const pos = entry.orbitLine.geometry.attributes.position;
+        const up = entry.orbitUnitPoints;
+        const count = pos.count;
+        for (let k = 0; k < count; k++) {
+          const md = mapDistanceRaw(up[k * 4 + 3], w);
+          pos.setXYZ(k, up[k * 4] * md, up[k * 4 + 1] * md, up[k * 4 + 2] * md);
+        }
+        pos.needsUpdate = true;
+        entry.orbitLine.geometry.computeBoundingSphere();
+
+        // Update Perihelion & Aphelion marker positions
+        if (entry.apsisGroup) {
+          const st = entry.stateAU;
+          const pPt = elementsToEcliptic(st.a, st.e, st.Ideg, st.omegaDeg, st.OmegaDeg, 0);
+          const aPt = elementsToEcliptic(st.a, st.e, st.Ideg, st.omegaDeg, st.OmegaDeg, Math.PI);
+          const pR = mapDistanceRaw(pPt.r, w), aR = mapDistanceRaw(aPt.r, w);
+          entry.apsisGroup.pDot.position.set(pPt.x / pPt.r * pR, pPt.y / pPt.r * pR, pPt.z / pPt.r * pR);
+          entry.apsisGroup.aDot.position.set(aPt.x / aPt.r * aR, aPt.y / aPt.r * aR, aPt.z / aPt.r * aR);
+        }
+      }
+
+      // Habitable zone
+      const hzIn = mapDistanceRaw(0.95, w), hzOut = mapDistanceRaw(1.67, w);
+      const hzNewGeo = new THREE.RingGeometry(hzIn, hzOut, 128, 1);
+      hzNewGeo.rotateX(-Math.PI / 2);
+      habitableMesh.geometry.dispose();
+      habitableMesh.geometry = hzNewGeo;
+      hzMat.uniforms.uInner.value = hzIn;
+      hzMat.uniforms.uOuter.value = hzOut;
+
+      // Ecliptic polar AU grid
+      for (const gr of gridRings) {
+        gr.line.scale.setScalar(mapDistanceRaw(gr.au, w));
+      }
+      const maxR = mapDistanceRaw(42, w);
+      const minR = mapDistanceRaw(0.35, w);
+      const sp = spokeGeo.attributes.position;
+      for (let k = 0; k < 12; k++) {
+        const ang = (k / 12) * Math.PI * 2;
+        const cx = Math.cos(ang), cz = -Math.sin(ang);
+        sp.setXYZ(k * 2, cx * minR, 0, cz * minR);
+        sp.setXYZ(k * 2 + 1, cx * maxR, 0, cz * maxR);
+      }
+      sp.needsUpdate = true;
+    }
+
+    // ------------------------------------------------------------------------
+    // 6.6 HTML Labels / Reticles & Bottom Celestial Dock
+    // ------------------------------------------------------------------------
+    const labelsLayer = document.getElementById('labels-layer');
+    const labelMap = new Map();
+    for (const entry of allSelectableBodies) {
+      const el = document.createElement('div');
+      el.className = 'body-label' + (entry.isMoon ? ' is-moon' : '');
+      el.style.setProperty('--dot-color', entry.data.color);
+      el.innerHTML = `<div class="reticle"></div><div class="tag-text">${entry.data.nameZh}<span class="tag-sub"></span></div>`;
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectBody(entry.id, true);
+      });
+      labelsLayer.appendChild(el);
+      labelMap.set(entry.id, { el, subEl: el.querySelector('.tag-sub') });
+    }
+
+    // Build Bottom Planet Dock
+    const planetDock = document.getElementById('planet-dock');
+    const moonDock = document.getElementById('moon-dock');
+
+    const overviewBtn = document.createElement('button');
+    overviewBtn.className = 'dock-item active';
+    overviewBtn.dataset.id = 'overview';
+    overviewBtn.innerHTML = `<div class="dock-orb" style="background:radial-gradient(circle,#72d6ff,#194085 65%,#091326)"></div><span class="dock-name">全景</span>`;
+    overviewBtn.addEventListener('click', () => goOverview());
+    planetDock.appendChild(overviewBtn);
+
+    for (const d of BODIES_DATA) {
+      const btn = document.createElement('button');
+      btn.className = 'dock-item';
+      btn.dataset.id = d.id;
+      btn.innerHTML = `<div class="dock-orb${d.hasRingIcon ? ' has-ring' : ''}" style="background:${d.orbCss}"></div><span class="dock-name">${d.nameZh}</span>`;
+      btn.addEventListener('click', () => selectBody(d.id, true));
+      planetDock.appendChild(btn);
+    }
+
+    // ------------------------------------------------------------------------
+    // 6.7 Simulation State, Floating Origin & Camera Modes
+    // ------------------------------------------------------------------------
+    const audio = new CosmicAudioEngine();
+
+    const sim = {
+      jd: dateToJD(Date.now()),
+      playing: true,
+      speedDaysPerSec: 1.0, // Default 1 day/sec so orbital motion is immediately captivating!
+      selectedId: 'sun',
+      isOverview: true,
+      cameraMode: 'free', // free | chase | top | edge | geocentric | tour
+      showLabels: true,
+      showLagrange: false,
+      tourIndex: 0,
+      tourTimer: 0
+    };
+    const tourOrder = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'io', 'saturn', 'titan', 'uranus', 'neptune', 'pluto', 'encke'];
+
+    // Floating origin & smooth camera transition state
+    const focusHelioPos = new THREE.Vector3(0, 0, 0);
+    const fly = {
+      active: false,
+      t: 0,
+      duration: 1.15,
+      startFocus: new THREE.Vector3(),
+      startCamPos: new THREE.Vector3(),
+      endCamOffset: new THREE.Vector3(0, 128, 225),
+      startTarget: new THREE.Vector3()
+    };
+
+    function getTargetHelioPos(id) {
+      if (!id || id === 'overview' || id === 'sun') return new THREE.Vector3(0, 0, 0);
+      const entry = bodiesMap.get(id);
+      return entry ? entry.helioPosMapped.clone() : new THREE.Vector3(0, 0, 0);
+    }
+
+    function computeIdealCamOffset(id) {
+      if (id === 'overview') {
+        const d = mapDistance(11.5);
+        return new THREE.Vector3(0, d * 0.56, d * 1.06);
+      }
+      const entry = bodiesMap.get(id);
+      if (!entry) return new THREE.Vector3(0, 120, 220);
+      const R = getBodyRadius(entry.data, scaleState.endWeights);
+      const mult = entry.id === 'sun' ? 4.8 : (entry.data.hasRings ? 5.6 : (entry.data.isComet ? 16.0 : 4.2));
+      const dist = Math.max(0.018, R * mult);
+      // Place camera on sunlit 3/4 terminator angle for maximum visual drama!
+      const sunDir = entry.id === 'sun'
+        ? new THREE.Vector3(0.4, 0.35, 1.0).normalize()
+        : entry.helioPosMapped.clone().negate().normalize();
+      if (sunDir.lengthSq() < 0.01) sunDir.set(0, 0, 1);
+      const side = new THREE.Vector3(-sunDir.z, 0.36, sunDir.x).normalize();
+      return sunDir.clone().multiplyScalar(0.68).add(side.multiplyScalar(0.75)).normalize().multiplyScalar(dist);
+    }
+
+    function startCameraFly(targetId, customOffset = null) {
+      fly.active = true;
+      fly.t = 0;
+      fly.startFocus.copy(focusHelioPos);
+      fly.startCamPos.copy(camera.position);
+      fly.startTarget.copy(controls.target);
+      fly.endCamOffset.copy(customOffset || computeIdealCamOffset(targetId));
+    }
+
+    function updateMoonSubDock(bodyId) {
+      const entry = bodiesMap.get(bodyId);
+      const host = entry ? (entry.isMoon ? entry.parent : entry) : null;
+      if (!host || !host.moons || host.moons.length === 0) {
+        moonDock.classList.remove('visible');
+        moonDock.innerHTML = '';
+        return;
+      }
+      moonDock.innerHTML = `<span class="moon-dock-title">${host.data.nameZh}卫星系</span>`;
+      const hostPill = document.createElement('button');
+      hostPill.className = 'moon-pill' + (bodyId === host.id ? ' active' : '');
+      hostPill.textContent = `${host.data.nameZh} 本体`;
+      hostPill.addEventListener('click', () => selectBody(host.id, true));
+      moonDock.appendChild(hostPill);
+
+      for (const m of host.moons) {
+        const pill = document.createElement('button');
+        pill.className = 'moon-pill' + (bodyId === m.id ? ' active' : '');
+        pill.textContent = m.data.nameZh;
+        pill.addEventListener('click', () => selectBody(m.id, true));
+        moonDock.appendChild(pill);
+      }
+      moonDock.classList.add('visible');
+    }
+
+    function updateInfoPanelStatic(bodyId) {
+      const entry = bodiesMap.get(bodyId) || bodiesMap.get('sun');
+      const d = entry.data;
+      document.getElementById('info-orb').style.background = d.orbCss || `radial-gradient(circle at 35% 35%, #fff, ${d.color} 60%, #111 100%)`;
+      document.getElementById('info-orb').style.setProperty('--orb-glow', d.color);
+      document.getElementById('info-name-zh').textContent = d.nameZh;
+      document.getElementById('info-name-en').textContent = d.nameEn;
+      document.getElementById('info-type').textContent = d.type;
+
+      const tiltDeg = d.obliquity ?? 0;
+      document.getElementById('tilt-axis-g').setAttribute('transform', `rotate(${tiltDeg} 30 30)`);
+      const absRot = Math.abs(d.rotDays || 0);
+      const rotStr = absRot < 1.5 ? `${(absRot * 24).toFixed(2)} 小时` : `${absRot.toFixed(2)} 天`;
+      document.getElementById('info-tilt-rot').textContent = `${tiltDeg.toFixed(2)}° · ${rotStr}`;
+      document.getElementById('info-rot-dir').textContent =
+        d.tidallyLocked ? '潮汐锁定 (始终一面朝向母星)' :
+        ((d.rotDays || 1) < 0 ? '逆行自转 (自东向西)' : '顺行自转 (自西向东)');
+
+      const rows = [
+        ['平均半径', `${d.radiusKm.toLocaleString('en-US')} km (${(d.radiusKm / 6371).toFixed(d.radiusKm < 100 ? 4 : 2)} R⊕)`],
+        ['质量', d.massEarth >= 0.01 ? `${d.massEarth.toLocaleString('en-US')} M⊕` : `${d.massEarth.toExponential(2)} M⊕`],
+        ['表面重力', d.gravity || '—'],
+        ['逃逸速度', d.escape || '—'],
+        ['表面/云顶温度', d.temp || '—'],
+        ['公转周期', d.periodText || (d.periodDays ? `${Math.abs(d.periodDays).toFixed(2)} 天${d.periodDays < 0 ? ' (逆行)' : ''}` : '—')]
+      ];
+      if (entry.stateAU && !entry.isMoon && entry.id !== 'sun') {
+        rows.push(['轨道偏心率 / 倾角', `e = ${entry.stateAU.e.toFixed(4)} · I = ${entry.stateAU.Ideg.toFixed(2)}°`]);
+      }
+      if (d.oblateness && d.oblateness > 0.005) {
+        rows.push(['扁率 (自转离心)', `${(d.oblateness * 100).toFixed(2)}%`]);
+      }
+
+      document.getElementById('info-facts').innerHTML = rows.map(([k, v]) =>
+        `<div class="fact-row"><span>${k}</span><span>${v}</span></div>`
+      ).join('');
+      document.getElementById('info-note').textContent = d.note || '';
+    }
+
+    function selectBody(id, flyTo = true) {
+      const entry = bodiesMap.get(id);
+      if (!entry) return;
+      sim.selectedId = id;
+      sim.isOverview = false;
+      if (sim.cameraMode === 'top' || sim.cameraMode === 'edge') {
+        setCameraMode('free', false);
+      }
+
+      // Highlight dock
+      const dockId = entry.isMoon ? entry.parent.id : entry.id;
+      planetDock.querySelectorAll('.dock-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.id === dockId);
+      });
+      for (const [k, obj] of labelMap) {
+        obj.el.classList.toggle('is-selected', k === id);
+      }
+      updateMoonSubDock(id);
+      updateInfoPanelStatic(id);
+      updateTelemetryDOM();
+      audio.tuneForBody(dockId);
+      audio.ping(entry.isMoon ? 680 : 520);
+
+      if (flyTo) startCameraFly(id);
+    }
+
+    function goOverview() {
+      sim.isOverview = true;
+      sim.selectedId = 'sun';
+      planetDock.querySelectorAll('.dock-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.id === 'overview');
+      });
+      moonDock.classList.remove('visible');
+      updateInfoPanelStatic('sun');
+      updateTelemetryDOM();
+      audio.tuneForBody('sun');
+      audio.ping(420);
+      startCameraFly('overview');
+    }
+
+    // ------------------------------------------------------------------------
+    // 6.8 Scale Mode, Camera Mode & Time Engine Controls
+    // ------------------------------------------------------------------------
+    const scaleNames = ['审美展示比例', '真实天体比例', '1:1 真实天文比例'];
+    function setScaleMode(modeIdx) {
+      scaleState.targetMode = modeIdx;
+      scaleState.startWeights.copy(scaleState.weights);
+      scaleState.endWeights.set(modeIdx === 0 ? 1 : 0, modeIdx === 1 ? 1 : 0, modeIdx === 2 ? 1 : 0);
+      scaleState.transition = 0;
+
+      document.getElementById('scale-badge').textContent = scaleNames[modeIdx];
+      document.querySelectorAll('#scale-btns .seg-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.scale) === modeIdx);
+      });
+      showToast(`已切换至「${scaleNames[modeIdx]}」${modeIdx === 2 ? ' · 远距行星自动启用战术标尺' : ''}`);
+      audio.ping(580 + modeIdx * 90);
+
+      // Re-frame camera cleanly for the new scale
+      setTimeout(() => {
+        if (sim.isOverview) {
+          const d = mapDistanceRaw(modeIdx === 2 ? 6.5 : 11.5, scaleState.endWeights);
+          startCameraFly('overview', new THREE.Vector3(0, d * 0.56, d * 1.05));
+        } else {
+          startCameraFly(sim.selectedId);
+        }
+      }, 60);
+    }
+
+    function setCameraMode(mode, notify = true) {
+      sim.cameraMode = mode;
+      document.querySelectorAll('#cam-btns .seg-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.cam === mode && mode !== 'tour');
+        b.classList.toggle('tour-active', b.dataset.cam === 'tour' && mode === 'tour');
+      });
+      if (mode === 'top') {
+        const d = mapDistance(sim.isOverview ? 18 : 6);
+        startCameraFly(sim.isOverview ? 'overview' : sim.selectedId, new THREE.Vector3(0.01, d * 1.65, 0.01));
+        if (notify) showToast('黄道北极俯视视角 (逆时针顺行公转)');
+      } else if (mode === 'edge') {
+        const d = mapDistance(sim.isOverview ? 16 : 6);
+        startCameraFly(sim.isOverview ? 'overview' : sim.selectedId, new THREE.Vector3(0, d * 0.03, d * 1.55));
+        if (notify) showToast('黄道面侧视视角 · 清晰展现各行星与冥王星轨道倾角');
+      } else if (mode === 'chase') {
+        if (sim.isOverview || sim.selectedId === 'sun') selectBody('earth', false);
+        if (notify) showToast('航天器轨道伴飞视角 · 沿行星公转速度矢量伴飞');
+      } else if (mode === 'geocentric') {
+        if (sim.selectedId === 'earth' || sim.isOverview) selectBody('mars', false);
+        if (notify) showToast('地心仰望视角 · 从地球轨道凝望目标行星');
+      } else if (mode === 'tour') {
+        sim.tourIndex = 0;
+        sim.tourTimer = 0;
+        selectBody(tourOrder[0], true);
+        if (notify) showToast('🎬 已启动太阳系自动巡航导览');
+      }
+    }
+
+    // Logarithmic Time Warp Slider Mapping (-7..+7 -> negative or positive days/sec)
+    function sliderToDaysPerSec(val) {
+      const sign = val < 0 ? -1 : 1;
+      const a = Math.abs(val);
+      if (a < 0.25) return 0;
+      if (a < 1.0) return sign / 86400; // Real-time 1x!
+      // Smooth exponential from 1 min/s up to ~365 days/s
+      return sign * Math.pow(10, (a - 3.5) * 0.76);
+    }
+    function daysPerSecToSlider(dps) {
+      if (Math.abs(dps) < 1e-7) return 0;
+      const sign = dps < 0 ? -1 : 1;
+      if (Math.abs(dps) <= 1.5 / 86400) return sign * 0.6;
+      return sign * Math.max(1.0, Math.min(7.0, 3.5 + Math.log10(Math.abs(dps)) / 0.76));
+    }
+    function formatSpeedLabel(dps) {
+      if (Math.abs(dps) < 1e-7) return '已暂停';
+      const s = dps < 0 ? '-' : '';
+      const a = Math.abs(dps);
+      const secPerSec = a * 86400;
+      if (secPerSec <= 1.25) return `${s}实时 1×`;
+      if (secPerSec < 120) return `${s}${secPerSec.toFixed(0)} 秒/秒`;
+      if (a * 1440 < 90) return `${s}${(a * 1440).toFixed(1)} 分/秒`;
+      if (a * 24 < 36) return `${s}${(a * 24).toFixed(1)} 小时/秒`;
+      if (a < 280) return `${s}${a.toFixed(a < 10 ? 1 : 0)} 天/秒`;
+      return `${s}${(a / 365.25).toFixed(2)} 年/秒`;
+    }
+
+    const speedSlider = document.getElementById('speed-slider');
+    const speedLabel = document.getElementById('speed-label');
+    const btnPlay = document.getElementById('btn-play');
+    const datePicker = document.getElementById('date-picker');
+
+    function setSimSpeed(dps) {
+      sim.speedDaysPerSec = dps;
+      speedSlider.value = daysPerSecToSlider(dps);
+      speedLabel.textContent = formatSpeedLabel(dps);
+      if (Math.abs(dps) > 1e-7) {
+        sim.playing = true;
+        btnPlay.textContent = '⏸';
+        btnPlay.classList.add('active');
+      }
+    }
+    setSimSpeed(1.0);
+
+    function syncDatePickerFromJD() {
+      const dt = jdToDate(sim.jd);
+      const y = dt.getUTCFullYear();
+      const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(dt.getUTCDate()).padStart(2, '0');
+      if (y >= 1850 && y <= 2150) datePicker.value = `${y}-${m}-${d}`;
+    }
+    syncDatePickerFromJD();
+
+    // Wire UI Events
+    btnPlay.addEventListener('click', () => {
+      sim.playing = !sim.playing;
+      btnPlay.textContent = sim.playing ? '⏸' : '▶';
+      btnPlay.classList.toggle('active', sim.playing);
+      speedLabel.textContent = sim.playing ? formatSpeedLabel(sim.speedDaysPerSec) : '已暂停';
+    });
+    document.getElementById('btn-rev').addEventListener('click', () => {
+      const next = sim.speedDaysPerSec > 0 ? -Math.max(1, sim.speedDaysPerSec) : Math.max(-365, sim.speedDaysPerSec * 2.5 - 1);
+      setSimSpeed(next);
+    });
+    document.getElementById('btn-fwd').addEventListener('click', () => {
+      const next = sim.speedDaysPerSec < 0 ? Math.max(1, -sim.speedDaysPerSec) : Math.min(365, Math.max(0.25, sim.speedDaysPerSec * 2.5));
+      setSimSpeed(next);
+    });
+    speedSlider.addEventListener('input', () => {
+      const dps = sliderToDaysPerSec(parseFloat(speedSlider.value));
+      sim.speedDaysPerSec = dps;
+      sim.playing = Math.abs(dps) > 1e-7;
+      btnPlay.textContent = sim.playing ? '⏸' : '▶';
+      btnPlay.classList.toggle('active', sim.playing);
+      speedLabel.textContent = formatSpeedLabel(dps);
+    });
+    function syncPositionsAtCurrentJD() {
+      const days = sim.jd - J2000_JD;
+      for (const entry of allSelectableBodies) {
+        if (entry.isMoon) continue;
+        const st = computeBodyStateAU(entry.data, sim.jd);
+        entry.stateAU = st;
+        entry.helioPosAU.set(st.x, st.y, st.z);
+        const mappedDist = mapDistance(st.r);
+        if (st.r > 1e-6) {
+          entry.helioPosMapped.set(
+            (st.x / st.r) * mappedDist,
+            (st.y / st.r) * mappedDist,
+            (st.z / st.r) * mappedDist
+          );
+        } else {
+          entry.helioPosMapped.set(0, 0, 0);
+        }
+        entry.orbitNode.position.copy(entry.helioPosMapped);
+        for (const m of entry.moons) {
+          const md = m.data;
+          const mDist = getMoonOrbitRadius(md);
+          const angle = m.initPhase + (days / md.periodDays) * Math.PI * 2;
+          const lx = Math.cos(angle) * mDist, lz = -Math.sin(angle) * mDist;
+          m.orbitNode.position.set(lx, 0, lz);
+          m.planeGroup.updateMatrix();
+          entry.tiltGroup.updateMatrix();
+          const v = new THREE.Vector3(lx, 0, lz).applyMatrix4(m.planeGroup.matrix);
+          if (!md.eclipticPlane) v.applyMatrix4(entry.tiltGroup.matrix);
+          m.helioPosMapped.copy(entry.helioPosMapped).add(v);
+          m.helioPosAU.copy(entry.helioPosAU).addScaledVector(v.normalize(), md.aKm / AU_KM);
+        }
+      }
+    }
+
+    datePicker.addEventListener('change', () => {
+      if (!datePicker.value) return;
+      const [y, m, d] = datePicker.value.split('-').map(Number);
+      sim.jd = dateToJD(Date.UTC(y, m - 1, d, 12, 0, 0));
+      syncPositionsAtCurrentJD();
+      updateTelemetryDOM();
+      showToast(`已跳转至星历日期 ${datePicker.value} UTC`);
+    });
+    document.getElementById('btn-now').addEventListener('click', () => {
+      sim.jd = dateToJD(Date.now());
+      setSimSpeed(1 / 86400);
+      syncDatePickerFromJD();
+      syncPositionsAtCurrentJD();
+      updateTelemetryDOM();
+      showToast('已同步至当前实时 UTC 星历 (1× 真实时间)');
+    });
+    document.getElementById('bookmark-select').addEventListener('change', (e) => {
+      const bm = BOOKMARKS[e.target.value];
+      if (!bm) return;
+      sim.jd = dateToJD(bm.ms());
+      setSimSpeed(bm.speedDaysPerSec);
+      syncDatePickerFromJD();
+      syncPositionsAtCurrentJD();
+      if (bm.target === 'overview') goOverview();
+      else if (bm.target) selectBody(bm.target, true);
+      else updateTelemetryDOM();
+      showToast(`✨ 时空书签：${bm.label}`);
+      e.target.value = '';
+    });
+
+    document.querySelectorAll('#scale-btns .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => setScaleMode(Number(btn.dataset.scale)));
+    });
+    document.querySelectorAll('#cam-btns .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.cam;
+        setCameraMode(mode === 'tour' && sim.cameraMode === 'tour' ? 'free' : mode);
+      });
+    });
+
+    // Layer Toggles
+    document.querySelectorAll('#layer-toggles .toggle-row').forEach(row => {
+      row.addEventListener('click', () => {
+        const on = row.classList.toggle('on');
+        const layer = row.dataset.layer;
+        if (layer === 'orbits') orbitsGroup.visible = on;
+        else if (layer === 'inclination') inclinationGroup.visible = on;
+        else if (layer === 'belts') beltsMesh.visible = on;
+        else if (layer === 'habitable') habitableMesh.visible = on;
+        else if (layer === 'grid') gridGroup.visible = on;
+        else if (layer === 'lagrange') {
+          sim.showLagrange = on;
+          lagrangeGroup.visible = on;
+          if (!on) lagrangeObjs.forEach(o => o.el.style.display = 'none');
+        } else if (layer === 'labels') {
+          sim.showLabels = on;
+          labelsLayer.style.display = on ? 'block' : 'none';
+        } else if (layer === 'milkyway') {
+          skyMat.uniforms.uOpacity.value = on ? 1.0 : 0.0;
+        }
+        audio.ping(on ? 640 : 420);
+      });
+    });
+
+    // Bloom slider, Audio & Zen Mode
+    const bloomSlider = document.getElementById('bloom-slider');
+    const bloomVal = document.getElementById('bloom-val');
+    bloomSlider.addEventListener('input', () => {
+      const v = parseFloat(bloomSlider.value);
+      bloomPass.strength = v;
+      bloomVal.textContent = v.toFixed(2);
+    });
+    const btnAudio = document.getElementById('btn-audio');
+    btnAudio.addEventListener('click', () => {
+      const on = audio.toggle();
+      btnAudio.textContent = on ? '🔊 深空声场' : '🔇 深空声场';
+      btnAudio.classList.toggle('active', on);
+      if (on) audio.tuneForBody(sim.selectedId);
+    });
+    function toggleZen() { document.body.classList.toggle('zen-mode'); }
+    document.getElementById('btn-zen').addEventListener('click', toggleZen);
+    document.getElementById('zen-restore').addEventListener('click', toggleZen);
+
+    // Collapsible Panels
+    document.getElementById('left-header').addEventListener('click', () => {
+      const p = document.getElementById('left-panel');
+      p.classList.toggle('collapsed');
+      document.getElementById('left-toggle-icon').textContent = p.classList.contains('collapsed') ? '▸' : '▾';
+    });
+    document.getElementById('right-header').addEventListener('click', () => {
+      const p = document.getElementById('right-panel');
+      p.classList.toggle('collapsed');
+      document.getElementById('right-toggle-icon').textContent = p.classList.contains('collapsed') ? '▸' : '▾';
+    });
+
+    // Light-Speed Pulse Button
+    const pulseBanner = document.getElementById('pulse-banner');
+    const pulseSpeedBtn = document.getElementById('pulse-speed-btn');
+    document.getElementById('btn-light-pulse').addEventListener('click', () => {
+      lightPulse.active = true;
+      lightPulse.radiusAU = 0.005;
+      lightPulse.elapsedSec = 0;
+      pulseGroup.visible = true;
+      pulseBanner.classList.add('visible');
+      audio.ping(860);
+      showToast('⚡ 已从太阳光球层发射光速电磁波脉冲 (c = 299,792.458 km/s)');
+    });
+    pulseSpeedBtn.addEventListener('click', () => {
+      lightPulse.speedMult = lightPulse.speedMult === 60 ? 1 : (lightPulse.speedMult === 1 ? 600 : 60);
+      pulseSpeedBtn.textContent = lightPulse.speedMult === 1 ? '1× 真实光速' : `${lightPulse.speedMult}× 演示`;
+    });
+    document.getElementById('pulse-stop-btn').addEventListener('click', () => {
+      lightPulse.active = false;
+      pulseGroup.visible = false;
+      pulseBanner.classList.remove('visible');
+    });
+
+    // Cancel camera auto-fly if user drags or scrolls
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      fly.active = false;
+      if (sim.cameraMode === 'tour') setCameraMode('free', false);
+      pointerDownPos.set(e.clientX, e.clientY);
+    });
+    renderer.domElement.addEventListener('wheel', () => { fly.active = false; }, { passive: true });
+
+    // Raycasting click on 3D planets/moons
+    const raycaster = new THREE.Raycaster();
+    const pointerDownPos = new THREE.Vector2();
+    const pointerNDC = new THREE.Vector2();
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 5) return;
+      pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hits = raycaster.intersectObjects(pickableMeshes, false);
+      if (hits.length > 0 && hits[0].object.userData.bodyId) {
+        selectBody(hits[0].object.userData.bodyId, true);
+      }
+    });
+
+    // Keyboard Shortcuts
+    const numKeys = ['sun', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.code === 'Space') { e.preventDefault(); btnPlay.click(); }
+      else if (e.key === 'h' || e.key === 'H') toggleZen();
+      else if (e.key === 'r' || e.key === 'R') goOverview();
+      else if (e.key === '[') document.getElementById('btn-rev').click();
+      else if (e.key === ']') document.getElementById('btn-fwd').click();
+      else if (e.key >= '0' && e.key <= '9') {
+        const id = numKeys[Number(e.key)];
+        if (id) selectBody(id, true);
+      }
+    });
+
+    // Resize Handler
+    window.addEventListener('resize', () => {
+      const w = window.innerWidth, h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+      bloomPass.setSize(w, h);
+      starMat.uniforms.uPixelRatio.value = renderer.getPixelRatio();
+    });
+
+    // Initial info & geometries
+    updateInfoPanelStatic('sun');
+    rebuildMappedGeometries();
+
+    // ------------------------------------------------------------------------
+    // 6.9 Helpers for Formatting & Telemetry
+    // ------------------------------------------------------------------------
+    function formatLightTime(au) {
+      const sec = au / C_AU_PER_SEC;
+      if (sec < 60) return `${sec.toFixed(1)} 秒`;
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = Math.floor(sec % 60);
+      if (h > 0) return `${h}时 ${String(m).padStart(2, '0')}分 ${String(s).padStart(2, '0')}秒`;
+      return `${m}分 ${String(s).padStart(2, '0')}秒`;
+    }
+
+    function formatUTC(jd) {
+      const dt = jdToDate(jd);
+      const y = dt.getUTCFullYear();
+      const mo = String(dt.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(dt.getUTCDate()).padStart(2, '0');
+      const hh = String(dt.getUTCHours()).padStart(2, '0');
+      const mm = String(dt.getUTCMinutes()).padStart(2, '0');
+      const ss = String(dt.getUTCSeconds()).padStart(2, '0');
+      return `${y}-${mo}-${d} ${hh}:${mm}:${ss} UTC`;
+    }
+
+    // Scratch vectors (zero per-frame GC!)
+    const tmpVecA = new THREE.Vector3();
+    const tmpVecB = new THREE.Vector3();
+    const tmpVecC = new THREE.Vector3();
+    const tmpUp = new THREE.Vector3(0, 1, 0);
+    const tmpQuat = new THREE.Quaternion();
+    const tmpProj = new THREE.Vector3();
+    const zAxis = new THREE.Vector3(0, 0, 1);
+
+    // ------------------------------------------------------------------------
+    // 6.10 Main 60fps Animation & Physics Loop
+    // ------------------------------------------------------------------------
+    setProgress(100, '星历引擎就绪 · 欢迎进入太阳系高精度观测台');
+    await nextFrame();
+    loaderEl.classList.add('hidden');
+
+    let lastTime = performance.now();
+    let uiTick = 0;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) * 0.001);
+      lastTime = now;
+
+      sharedUniforms.uTime.value += dt;
+
+      // Advance Julian Date
+      if (sim.playing) {
+        sim.jd += sim.speedDaysPerSec * dt;
+      }
+      const daysSinceJ2000 = sim.jd - J2000_JD;
+      sharedUniforms.uDays.value = daysSinceJ2000;
+
+      // Smooth Scale Mode Transition (cubic ease)
+      if (scaleState.transition < 1.0) {
+        scaleState.transition = Math.min(1.0, scaleState.transition + dt / 0.85);
+        const t = scaleState.transition;
+        const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        scaleState.weights.lerpVectors(scaleState.startWeights, scaleState.endWeights, ease);
+        rebuildMappedGeometries();
+      }
+
+      // 1. Update All Heliocentric Bodies & Moons
+      for (const entry of allSelectableBodies) {
+        if (entry.isMoon) continue;
+        const d = entry.data;
+        const st = computeBodyStateAU(d, sim.jd);
+        entry.stateAU = st;
+        entry.helioPosAU.set(st.x, st.y, st.z);
+
+        const mappedDist = mapDistance(st.r);
+        if (st.r > 1e-6) {
+          entry.helioPosMapped.set(
+            (st.x / st.r) * mappedDist,
+            (st.y / st.r) * mappedDist,
+            (st.z / st.r) * mappedDist
+          );
+        } else {
+          entry.helioPosMapped.set(0, 0, 0);
+        }
+        entry.orbitNode.position.copy(entry.helioPosMapped);
+
+        const R = getBodyRadius(d);
+        entry.currentRadius = R;
+        const flatY = 1.0 - (d.oblateness || 0);
+
+        if (entry.spinMesh) {
+          entry.spinMesh.scale.set(R, R * flatY, R);
+          if (Math.abs(d.rotDays) > 1e-4) {
+            entry.spinMesh.rotation.y = (daysSinceJ2000 / d.rotDays) * Math.PI * 2;
+          }
+        }
+        if (entry.cloudMesh) {
+          entry.cloudMesh.scale.set(R * 1.013, R * flatY * 1.013, R * 1.013);
+          entry.cloudMesh.rotation.y = (daysSinceJ2000 / (d.rotDays * 0.94)) * Math.PI * 2;
+        }
+        if (entry.atmoMesh) {
+          const atmoScale = d.id === 'earth' ? 1.046 : 1.042;
+          entry.atmoMesh.scale.set(R * atmoScale, R * flatY * atmoScale, R * atmoScale);
+        }
+        if (entry.ringMesh) {
+          entry.ringMesh.scale.setScalar(R);
+        }
+        if (entry.id === 'sun' && sunCoronaBillboard) {
+          sunCoronaBillboard.scale.setScalar(R * 6.8);
+        }
+
+        // Update Orbit Trail Shader & Inclination Drop-Line
+        if (entry.orbitUniforms) {
+          entry.orbitUniforms.uCurrentE.value = ((st.E % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          const isSel = sim.selectedId === entry.id || (bodiesMap.get(sim.selectedId)?.parent?.id === entry.id);
+          entry.orbitUniforms.uHighlight.value = isSel ? 1.0 : 0.0;
+        }
+        if (entry.dropLine && inclinationGroup.visible) {
+          const dp = entry.dropLine.geometry.attributes.position;
+          dp.setXYZ(0, entry.helioPosMapped.x, entry.helioPosMapped.y, entry.helioPosMapped.z);
+          dp.setXYZ(1, entry.helioPosMapped.x, 0, entry.helioPosMapped.z);
+          dp.needsUpdate = true;
+          const dotSc = Math.max(0.25, mapDistance(1) * 0.012);
+          entry.apsisGroup.pDot.scale.setScalar(dotSc);
+          entry.apsisGroup.aDot.scale.setScalar(dotSc);
+        }
+
+        // Active Comet Dual Tails (Anti-solar Ion Tail + Curved Velocity-Lagged Dust Tail)
+        if (entry.cometVisual) {
+          const cv = entry.cometVisual;
+          const activity = Math.max(0.03, Math.min(1.65, Math.pow(2.6 / Math.max(st.r, 0.28), 2.3)));
+          cv.comaMat.uniforms.uActivity.value = activity;
+          cv.ionMat.uniforms.uActivity.value = activity;
+          cv.dustMat.uniforms.uActivity.value = activity;
+          cv.comaMesh.scale.setScalar(R * (2.6 + activity * 3.8));
+
+          // Anti-solar unit direction
+          tmpVecA.copy(entry.helioPosMapped).normalize();
+          // Approximate orbital velocity vector via tiny forward delta-JD
+          const stNext = computeBodyStateAU(d, sim.jd + 0.08);
+          const mNext = mapDistance(stNext.r);
+          tmpVecB.set(stNext.x / stNext.r * mNext, stNext.y / stNext.r * mNext, stNext.z / stNext.r * mNext)
+            .sub(entry.helioPosMapped).normalize();
+
+          const baseTailLen = Math.max(R * 12, mapDistance(0.55) * 0.34 * activity);
+          cv.ionTail.scale.set(R * (1.8 + activity * 2.2), R * (1.8 + activity * 2.2), baseTailLen * 1.25);
+          tmpQuat.setFromUnitVectors(zAxis, tmpVecA);
+          cv.ionTail.quaternion.copy(tmpQuat);
+
+          // Dust tail curves smoothly between anti-solar direction and backward orbital velocity
+          tmpVecC.copy(tmpVecA).multiplyScalar(0.76).addScaledVector(tmpVecB, -0.52).normalize();
+          cv.dustTail.scale.set(R * (3.2 + activity * 4.5), R * (3.2 + activity * 4.5), baseTailLen * 0.92);
+          tmpQuat.setFromUnitVectors(zAxis, tmpVecC);
+          cv.dustTail.quaternion.copy(tmpQuat);
+        }
+
+        // Update Moons
+        for (const m of entry.moons) {
+          const md = m.data;
+          const mDist = getMoonOrbitRadius(md);
+          const mR = getBodyRadius(md);
+          m.currentRadius = mR;
+          const angle = m.initPhase + (daysSinceJ2000 / md.periodDays) * Math.PI * 2;
+          const lx = Math.cos(angle) * mDist;
+          const lz = -Math.sin(angle) * mDist;
+          m.orbitNode.position.set(lx, 0, lz);
+          m.spinMesh.scale.setScalar(mR);
+          if (m.atmoMesh) m.atmoMesh.scale.setScalar(mR * 1.07);
+          m.orbitLine.scale.setScalar(mDist);
+          m.orbitLine.visible = orbitsGroup.visible;
+
+          if (md.tidallyLocked) {
+            m.spinMesh.rotation.y = angle + Math.PI;
+          } else {
+            m.spinMesh.rotation.y = (daysSinceJ2000 / md.rotDays) * Math.PI * 2;
+          }
+
+          // Compute Moon's mapped heliocentric coordinates for Floating Origin focus!
+          m.planeGroup.updateMatrix();
+          entry.tiltGroup.updateMatrix();
+          tmpVecA.set(lx, 0, lz).applyMatrix4(m.planeGroup.matrix);
+          if (!md.eclipticPlane) {
+            tmpVecA.applyMatrix4(entry.tiltGroup.matrix);
+          }
+          m.helioPosMapped.copy(entry.helioPosMapped).add(tmpVecA);
+          const mAUOffset = md.aKm / AU_KM;
+          m.helioPosAU.copy(entry.helioPosAU).addScaledVector(tmpVecA.normalize(), mAUOffset);
+        }
+      }
+
+      // 2. Auto-Tour Mode
+      if (sim.cameraMode === 'tour') {
+        sim.tourTimer += dt;
+        if (sim.tourTimer > 8.5) {
+          sim.tourTimer = 0;
+          sim.tourIndex = (sim.tourIndex + 1) % tourOrder.length;
+          selectBody(tourOrder[sim.tourIndex], true);
+        }
+      }
+
+      // 3. Floating Origin Update & Camera Transitions
+      const desiredFocus = getTargetHelioPos(sim.isOverview ? 'overview' : sim.selectedId);
+      if (fly.active) {
+        fly.t = Math.min(1.0, fly.t + dt / fly.duration);
+        const e = 1 - Math.pow(1 - fly.t, 3);
+        focusHelioPos.lerpVectors(fly.startFocus, desiredFocus, e);
+        camera.position.lerpVectors(fly.startCamPos, fly.endCamOffset, e);
+        controls.target.lerpVectors(fly.startTarget, tmpVecC.set(0, 0, 0), e);
+        if (fly.t >= 1.0) fly.active = false;
+      } else {
+        focusHelioPos.copy(desiredFocus);
+      }
+
+      // Specialized Camera Modes (Chase & Geocentric)
+      if (!fly.active && sim.cameraMode === 'chase' && !sim.isOverview && sim.selectedId !== 'sun') {
+        const entry = bodiesMap.get(sim.selectedId);
+        if (entry) {
+          const base = entry.isMoon ? entry.parent : entry;
+          const stN = computeBodyStateAU(base.data, sim.jd + 0.05);
+          const mN = mapDistance(stN.r);
+          tmpVecA.set(stN.x / stN.r * mN, stN.y / stN.r * mN, stN.z / stN.r * mN).sub(base.helioPosMapped).normalize();
+          const sunDir = entry.helioPosMapped.clone().negate().normalize();
+          const dist = Math.max(0.02, entry.currentRadius * (entry.data.hasRings ? 5.6 : 4.2));
+          tmpVecB.copy(tmpVecA).multiplyScalar(-0.78).addScaledVector(sunDir, 0.45).add(new THREE.Vector3(0, 0.28, 0)).normalize().multiplyScalar(dist);
+          camera.position.lerp(tmpVecB, 1 - Math.exp(-dt * 4.5));
+          controls.target.lerp(tmpVecC.set(0, 0, 0), 1 - Math.exp(-dt * 6));
+        }
+      } else if (!fly.active && sim.cameraMode === 'geocentric' && !sim.isOverview && sim.selectedId !== 'earth') {
+        const earth = bodiesMap.get('earth');
+        const target = bodiesMap.get(sim.selectedId);
+        if (earth && target) {
+          tmpVecA.copy(earth.helioPosMapped).sub(target.helioPosMapped).normalize();
+          const dist = Math.max(0.03, target.currentRadius * (target.data.hasRings ? 6.5 : 5.0));
+          camera.position.lerp(tmpVecA.multiplyScalar(dist), 1 - Math.exp(-dt * 3.5));
+          controls.target.lerp(tmpVecC.set(0, 0, 0), 1 - Math.exp(-dt * 6));
+        }
+      } else if (!fly.active && sim.cameraMode === 'tour') {
+        // Gentle cinematic slow orbit during Auto-Tour
+        const angle = dt * 0.24;
+        const cx = camera.position.x, cz = camera.position.z;
+        camera.position.x = cx * Math.cos(angle) - cz * Math.sin(angle);
+        camera.position.z = cx * Math.sin(angle) + cz * Math.cos(angle);
+      }
+
+      // Apply Floating Origin shift to Universe Group & update shared uSunPos
+      universeGroup.position.copy(focusHelioPos).negate();
+      sharedUniforms.uSunPos.value.copy(universeGroup.position);
+
+      // Keep Sky Dome & Starfield infinitely distant around camera
+      skyGroup.position.copy(camera.position);
+
+      controls.update();
+
+      // Adaptive camera near/far for 1:1 Astronomical Scale close-ups without clipping
+      const camDist = camera.position.distanceTo(controls.target);
+      const desiredNear = Math.max(0.0004, Math.min(0.25, camDist * 0.004));
+      if (Math.abs(camera.near - desiredNear) / camera.near > 0.12) {
+        camera.near = desiredNear;
+        camera.far = Math.max(60000, camDist * 80 + 140000);
+        camera.updateProjectionMatrix();
+      }
+
+      // 4. Update World-Space Ring Shadows & Sun Corona Billboard Orientation
+      universeGroup.updateMatrixWorld(true);
+      for (const entry of allSelectableBodies) {
+        if (entry.isMoon || (!entry.ringUniforms && !entry.planetUniforms)) continue;
+        if (entry.ringUniforms || (entry.planetUniforms && entry.planetUniforms.uHasRingShadow.value > 0.5)) {
+          entry.orbitNode.getWorldPosition(tmpVecA);
+          tmpVecB.set(0, 1, 0).applyQuaternion(entry.tiltGroup.getWorldQuaternion(tmpQuat)).normalize();
+          const R = entry.currentRadius;
+          if (entry.ringUniforms) {
+            entry.ringUniforms.uPlanetPos.value.copy(tmpVecA);
+            entry.ringUniforms.uPlanetUp.value.copy(tmpVecB);
+            entry.ringUniforms.uPlanetRadius.value = R;
+            entry.ringUniforms.uInnerR.value = entry.data.ringInnerR * R;
+            entry.ringUniforms.uOuterR.value = entry.data.ringOuterR * R;
+          }
+          if (entry.planetUniforms && entry.planetUniforms.uHasRingShadow.value > 0.5) {
+            entry.planetUniforms.uPlanetPos.value.copy(tmpVecA);
+            entry.planetUniforms.uRingNormal.value.copy(tmpVecB);
+            entry.planetUniforms.uRingInner.value = entry.data.ringInnerR * R;
+            entry.planetUniforms.uRingOuter.value = entry.data.ringOuterR * R;
+          }
+        }
+      }
+
+      // Sun Corona Billboard faces camera + Real-time Solar Eclipse / Transit Occlusion Check!
+      if (sunCoronaBillboard) {
+        sunCoronaBillboard.quaternion.copy(camera.quaternion);
+        const sunW = sharedUniforms.uSunPos.value;
+        const toSun = tmpVecA.copy(sunW).sub(camera.position);
+        const distToSun = toSun.length();
+        const sunAngR = Math.atan2(bodiesMap.get('sun').currentRadius, Math.max(0.01, distToSun));
+        let eclipse = 0.0;
+        if (distToSun > bodiesMap.get('sun').currentRadius * 1.1) {
+          toSun.divideScalar(distToSun);
+          for (const entry of allSelectableBodies) {
+            if (entry.id === 'sun' || entry.data.isComet) continue;
+            entry.orbitNode.getWorldPosition(tmpVecB);
+            const toBody = tmpVecB.sub(camera.position);
+            const dBody = toBody.length();
+            if (dBody < 0.001 || dBody >= distToSun) continue;
+            const cosAng = toBody.dot(toSun) / dBody;
+            if (cosAng < 0.9) continue;
+            const sep = Math.acos(Math.min(1, cosAng));
+            const bodyAngR = Math.atan2(entry.currentRadius, dBody);
+            if (sep < bodyAngR + sunAngR) {
+              const cov = Math.min(1, Math.max(0, (bodyAngR + sunAngR - sep) / (2 * sunAngR)));
+              eclipse = Math.max(eclipse, cov);
+            }
+          }
+        }
+        sunFlareUniforms.uEclipse.value += (eclipse - sunFlareUniforms.uEclipse.value) * Math.min(1, dt * 10);
+        sunCoronaUniforms.uBoost.value = sunFlareUniforms.uEclipse.value;
+      }
+
+      // 5. Light-Speed Pulse Propagation (Exact c = 299,792.458 km/s)
+      if (lightPulse.active) {
+        const dtLight = dt * lightPulse.speedMult;
+        lightPulse.elapsedSec += dtLight;
+        lightPulse.radiusAU += C_AU_PER_SEC * dtLight;
+        if (lightPulse.radiusAU > 46) {
+          lightPulse.radiusAU = 0.005;
+          lightPulse.elapsedSec = 0;
+        }
+        const mappedP = mapDistance(lightPulse.radiusAU);
+        pulseRing.scale.setScalar(Math.max(0.1, mappedP));
+        pulseSphere.scale.setScalar(Math.max(0.1, mappedP));
+        const h = Math.floor(lightPulse.elapsedSec / 3600);
+        const m = Math.floor((lightPulse.elapsedSec % 3600) / 60);
+        const s = Math.floor(lightPulse.elapsedSec % 60);
+        const tStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        document.getElementById('pulse-text').textContent =
+          `光速脉冲前缘: ${lightPulse.radiusAU.toFixed(3)} AU (${(lightPulse.radiusAU * AU_KM / 1e6).toFixed(1)}M km) · 耗时 ${tStr}`;
+      }
+
+      // 6. Lagrange Points (L1-L5) Computation for Active Planet
+      if (sim.showLagrange) {
+        const sel = bodiesMap.get(sim.selectedId);
+        const host = (!sel || sel.id === 'sun' || sel.data.isComet) ? bodiesMap.get('earth') : (sel.isMoon ? sel.parent : sel);
+        const rVec = host.helioPosAU;
+        const rLen = rVec.length();
+        const mu = (host.data.massEarth || 1.0) / 332946.0;
+        const hill = Math.cbrt(mu / 3.0);
+        const rHat = tmpVecA.copy(rVec).normalize();
+        const rot60 = Math.PI / 3;
+        const lPointsAU = [
+          rHat.clone().multiplyScalar(rLen * (1 - hill)), // L1
+          rHat.clone().multiplyScalar(rLen * (1 + hill)), // L2
+          rHat.clone().multiplyScalar(-rLen * (1 - 5 * mu / 12)), // L3
+          rVec.clone().applyAxisAngle(tmpUp, rot60),  // L4 (+60 deg ahead CCW)
+          rVec.clone().applyAxisAngle(tmpUp, -rot60)  // L5 (-60 deg behind)
+        ];
+        const markerSc = Math.max(0.2, mapDistance(rLen) * 0.014);
+        for (let i = 0; i < 5; i++) {
+          const pt = lPointsAU[i];
+          const rr = pt.length();
+          const md = mapDistance(rr);
+          lagrangeObjs[i].mesh.position.set(pt.x / rr * md, pt.y / rr * md, pt.z / rr * md);
+          lagrangeObjs[i].mesh.scale.setScalar(markerSc);
+          lagrangeObjs[i].mesh.rotation.y += dt * 1.4;
+        }
+      }
+
+      // 7. Render HDR Scene + Bloom
+      composer.render();
+
+      // 8. Project 2D Labels & Tactical Reticles
+      if (sim.showLabels) {
+        const w = window.innerWidth, h = window.innerHeight;
+        const fovRad = camera.fov * DEG2RAD;
+        const focalPx = h / (2 * Math.tan(fovRad * 0.5));
+
+        for (const entry of allSelectableBodies) {
+          const item = labelMap.get(entry.id);
+          // Only show moon labels when zoomed close to parent or focused on parent/moon
+          if (entry.isMoon) {
+            const p = entry.parent;
+            p.orbitNode.getWorldPosition(tmpVecA);
+            const distToParent = camera.position.distanceTo(tmpVecA);
+            const showMoon = sim.selectedId === entry.id || sim.selectedId === p.id ||
+              (bodiesMap.get(sim.selectedId)?.parent?.id === p.id) ||
+              distToParent < getMoonOrbitRadius(entry.data) * 9.5;
+            if (!showMoon) { item.el.style.display = 'none'; continue; }
+          }
+
+          entry.orbitNode.getWorldPosition(tmpProj);
+          const dist = camera.position.distanceTo(tmpProj);
+          tmpProj.project(camera);
+          if (tmpProj.z > 1.0 || tmpProj.x < -1.12 || tmpProj.x > 1.12 || tmpProj.y < -1.12 || tmpProj.y > 1.12) {
+            item.el.style.display = 'none';
+            continue;
+          }
+          const sx = (tmpProj.x * 0.5 + 0.5) * w;
+          const sy = (-tmpProj.y * 0.5 + 0.5) * h;
+          const pxDiam = (2 * entry.currentRadius / Math.max(0.0001, dist)) * focalPx;
+
+          // Hide label directly on top of a huge close-up planet (except moons)
+          if (!entry.isMoon && pxDiam > 260 && entry.id === sim.selectedId) {
+            item.el.style.display = 'none';
+            continue;
+          }
+
+          item.el.style.display = 'flex';
+          const isTactical = pxDiam < 7.0 && !entry.isMoon;
+          item.el.classList.toggle('tactical', isTactical);
+          const yOff = isTactical ? 0 : Math.min(44, pxDiam * 0.55 + 14);
+          item.el.style.transform = `translate3d(${sx.toFixed(1)}px, ${(sy - yOff).toFixed(1)}px, 0) translate(-50%, -50%)`;
+          if (isTactical && entry.stateAU && entry.id !== 'sun') {
+            item.subEl.textContent = `${entry.stateAU.r.toFixed(2)} AU`;
+          } else {
+            item.subEl.textContent = '';
+          }
+        }
+
+        if (sim.showLagrange) {
+          for (let i = 0; i < 5; i++) {
+            lagrangeObjs[i].mesh.getWorldPosition(tmpProj);
+            tmpProj.project(camera);
+            if (tmpProj.z > 1.0) { lagrangeObjs[i].el.style.display = 'none'; continue; }
+            const sx = (tmpProj.x * 0.5 + 0.5) * w;
+            const sy = (-tmpProj.y * 0.5 + 0.5) * h;
+            lagrangeObjs[i].el.style.display = 'flex';
+            lagrangeObjs[i].el.style.transform = `translate3d(${sx.toFixed(1)}px, ${(sy - 14).toFixed(1)}px, 0) translate(-50%, -50%)`;
+          }
+        }
+      }
+
+      // 9. Update Live Ephemeris HUD (~15 Hz + immediate on selection change)
+      uiTick++;
+      if (uiTick % 4 === 0) updateTelemetryDOM();
+    }
+
+    function updateTelemetryDOM() {
+      document.getElementById('utc-clock').textContent = formatUTC(sim.jd);
+      document.getElementById('jd-readout').textContent = `JD ${sim.jd.toFixed(4)}`;
+
+      const sel = bodiesMap.get(sim.selectedId) || bodiesMap.get('sun');
+      const earth = bodiesMap.get('earth');
+      const rAU = sel.helioPosAU.length();
+      const dEarthAU = sel.id === 'earth' ? 0 : sel.helioPosAU.distanceTo(earth.helioPosAU);
+
+      document.getElementById('tel-r-au').textContent = `${rAU.toFixed(4)} AU`;
+      document.getElementById('tel-r-km').textContent = `${(rAU * AU_KM / 1e6).toFixed(2)} 百万 km`;
+      document.getElementById('tel-e-au').textContent = sel.id === 'earth' ? '0.0000 AU' : `${dEarthAU.toFixed(4)} AU`;
+      document.getElementById('tel-e-km').textContent = sel.id === 'earth' ? '观测基准行星' : `${(dEarthAU * AU_KM / 1e6).toFixed(2)} 百万 km`;
+
+      if (sel.isMoon) {
+        const orbV = (2 * Math.PI * sel.data.aKm) / (Math.abs(sel.data.periodDays) * 86400);
+        document.getElementById('tel-speed').textContent = `${orbV.toFixed(2)} km/s`;
+        document.getElementById('tel-anomaly').textContent = `绕${sel.parent.data.nameZh}公转`;
+      } else if (sel.id === 'sun') {
+        document.getElementById('tel-speed').textContent = '220.0 km/s';
+        document.getElementById('tel-anomaly').textContent = '绕银河系中心公转';
+      } else {
+        document.getElementById('tel-speed').textContent = `${sel.stateAU.vKms.toFixed(2)} km/s`;
+        document.getElementById('tel-anomaly').textContent = `真近点角 ν = ${sel.stateAU.nu.toFixed(1)}°`;
+      }
+      document.getElementById('tel-light').textContent = sel.id === 'sun' ? '光球辐射源' : formatLightTime(rAU);
+      document.getElementById('tel-phase').textContent = sel.id === 'earth'
+        ? `近日点差 ${Math.min(sel.stateAU.nu, 360 - sel.stateAU.nu).toFixed(1)}°`
+        : `距地光行时 ${formatLightTime(dEarthAU)}`;
+    }
+
+    syncPositionsAtCurrentJD();
+    requestAnimationFrame(animate);
+  } catch (err) {
+    console.error(err);
+    loaderStatus.textContent = '初始化遇到错误';
+    loaderError.style.display = 'block';
+    loaderError.innerHTML = `无法加载 3D 渲染引擎或 WebGL2 上下文。<br>请确保网络连接正常（需加载 jsDelivr Three.js 模块）且浏览器已开启硬件加速。<br><small>${String(err)}</small>`;
+  }
+}
+
+boot();
+</script>
+</body>
+</html>

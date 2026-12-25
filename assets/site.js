@@ -101,6 +101,7 @@
   "zh": "虽然不如在Claude Code中表现好，但是好用的脑子在哪里都好用",
   "en": "It performs better in Claude Code. A good brain is useful anywhere."
 },
+"OrchestratorGemini(Carbon·high-Neon·xhigh)V1": { direction: 'down', count: 3, zh: "白白浪费了Carbon的token", en: "A complete waste of Carbon’s tokens" },
 "Gemini4Carbon(high)V1":{
   "direction": "up",
   "count": 3,
@@ -318,7 +319,7 @@
     { pattern: /^安天澜砥\s/, logo: 'avlcode', country: 'CN' },
     { pattern: /^(?:Claude\b|Claude Fable\b)/, logo: 'anthropic' },
     { pattern: /^GPT-/, logo: 'openai' },
-    { pattern: /^Gemini\b/, logo: 'gemini' },
+    { pattern: /^(?:Orchestrator )?Gemini\b/, logo: 'gemini' },
     { pattern: /^Kimi\b/, logo: 'kimi', country: 'CN' },
     { pattern: /^DeepSeek\b/, logo: 'deepseek', country: 'CN' },
     { pattern: /^Qwen\b/, logo: 'qwen', country: 'CN' },

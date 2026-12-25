@@ -3,6 +3,189 @@
   'use strict';
 
   window.SCORES = {
+    "OrchestratorGemini(Carbon·high-Neon·xhigh)V1": {
+      "reference": false,
+      "featureMap": {
+        "rings": 1,
+        "belt": 1,
+        "bloom": 1,
+        "aces": 1,
+        "atmo": 0.4
+      },
+      "orbitModel": {
+        "geometry": 1,
+        "kepler": 1,
+        "elements": 1,
+        "orientation": 1,
+        "epoch": 1
+      },
+      "orbitRuntime": {
+        "pathFit": 0.5,
+        "stability": 1
+      },
+      "moons": 14,
+      "hasEarthMoon": true,
+      "earthMoonValid": true,
+      "moonEvidence": [
+        {
+          "id": "moon",
+          "parent": "earth",
+          "quality": 1,
+          "actualInclinationDeg": 5.145,
+          "expectedInclinationDeg": 5.145,
+          "periodDays": 27.32166,
+          "reference": "ecliptic",
+          "reason": "月球绕地顺行，与黄道夹角约 5.145°，周期正确。"
+        },
+        {
+          "id": "phobos",
+          "parent": "mars",
+          "quality": 1,
+          "actualInclinationDeg": 1.09,
+          "expectedInclinationDeg": 1.08,
+          "periodDays": 0.31891,
+          "reference": "parent equator",
+          "reason": "在三个历元核验母星、轨道倾角、运动方向与一周回归，采用近似圆轨道。"
+        },
+        {
+          "id": "deimos",
+          "parent": "mars",
+          "quality": 1,
+          "actualInclinationDeg": 0.93,
+          "expectedInclinationDeg": 0.93,
+          "periodDays": 1.26244,
+          "reference": "parent equator",
+          "reason": "在三个历元核验母星、轨道倾角、运动方向与一周回归，采用近似圆轨道。"
+        },
+        {
+          "id": "io",
+          "parent": "jupiter",
+          "quality": 1,
+          "actualInclinationDeg": 0.05,
+          "expectedInclinationDeg": 0.04,
+          "periodDays": 1.76914,
+          "reference": "parent equator",
+          "reason": "在三个历元核验母星、轨道倾角、运动方向与一周回归，采用近似圆轨道。"
+        },
+        {
+          "id": "europa",
+          "parent": "jupiter",
+          "quality": 1,
+          "actualInclinationDeg": 0.47,
+          "expectedInclinationDeg": 0.47,
+          "periodDays": 3.55118,
+          "reference": "parent equator",
+          "reason": "在三个历元核验母星、轨道倾角、运动方向与一周回归，采用近似圆轨道。"
+        },
+        {
+          "id": "ganymede",
+          "parent": "jupiter",
+          "quality": 1,
+          "actualInclinationDeg": 0.2,
+          "expectedInclinationDeg": 0.2,
+          "periodDays": 7.15455,
+          "reference": "parent equator",
+          "reason": "在三个历元核验母星、轨道倾角、运动方向与一周回归，采用近似圆轨道。"
+        },
+        {
+          "id": "callisto",
+          "parent": "jupiter",
+          "quality": 1,
+          "actualInclinationDeg": 0.19,
+          "expectedInclinationDeg": 0.19,
+          "periodDays": 16.68902,
+          "reference": "parent equator",
+          "reason": "在三个历元核验母星、轨道倾角、运动方向与一周回归，采用近似圆轨道。"
+        },
+        {
+          "id": "enceladus",
+          "parent": "saturn",
+          "quality": 1,
+          "actualInclinationDeg": 0.02,
+          "expectedInclinationDeg": 0.02,
+          "periodDays": 1.37022,
+          "reference": "parent equator",
+          "reason": "在三个历元核验母星、轨道倾角、运动方向与一周回归，采用近似圆轨道。"
+        },
+        {
+          "id": "rhea",
+          "parent": "saturn",
+          "quality": 1,
+          "actualInclinationDeg": 0.35,
+          "expectedInclinationDeg": 0.35,
+          "periodDays": 4.51821,
+          "reference": "parent equator",
+          "reason": "在三个历元核验母星、轨道倾角、运动方向与一周回归，采用近似圆轨道。"
+        },
+        {
+          "id": "titan",
+          "parent": "saturn",
+          "quality": 1,
+          "actualInclinationDeg": 0.35,
+          "expectedInclinationDeg": 0.35,
+          "periodDays": 15.9454,
+          "reference": "parent equator",
+          "reason": "在三个历元核验母星、轨道倾角、运动方向与一周回归，采用近似圆轨道。"
+        },
+        {
+          "id": "titania",
+          "parent": "uranus",
+          "quality": 1,
+          "actualInclinationDeg": 0.34,
+          "expectedInclinationDeg": 0.34,
+          "periodDays": 8.70623,
+          "reference": "parent equator",
+          "reason": "在三个历元核验母星、轨道倾角、运动方向与一周回归，采用近似圆轨道。"
+        },
+        {
+          "id": "oberon",
+          "parent": "uranus",
+          "quality": 1,
+          "actualInclinationDeg": 0.06,
+          "expectedInclinationDeg": 0.06,
+          "periodDays": 13.4632,
+          "reference": "parent equator",
+          "reason": "在三个历元核验母星、轨道倾角、运动方向与一周回归，采用近似圆轨道。"
+        },
+        {
+          "id": "triton",
+          "parent": "neptune",
+          "quality": 0,
+          "actualInclinationDeg": 5.12,
+          "expectedInclinationDeg": 156.885,
+          "periodDays": -5.87685,
+          "reference": "parent equator",
+          "reason": "负公转周期与高倾角叠加，且轨道以黄道为基准。实际角动量与海王星极轴夹角仅 5.12°，成为顺行。"
+        },
+        {
+          "id": "charon",
+          "parent": "pluto",
+          "quality": 1,
+          "actualInclinationDeg": 0.08,
+          "expectedInclinationDeg": 0.08,
+          "periodDays": 6.38723,
+          "reference": "parent equator",
+          "reason": "在三个历元核验母星、轨道倾角、运动方向与一周回归，采用近似圆轨道。"
+        }
+      ],
+      "halley": true,
+      "otherComets": 1,
+      "correctness": {
+        "runtime": 5,
+        "data": 3.5,
+        "integrity": 5
+      },
+      "visualBase": null,
+      "interaction": {
+        "drag": 1,
+        "zoom": 0.5,
+        "focus": 1,
+        "follow": 1,
+        "pauseReset": 0.5
+      },
+      "fatal": null,
+      "note": "通过 CDN 加载 Three.js。14 颗卫星中 13 颗有效，海卫一实际顺行。土星环双向投影、运动小天体带、Bloom 和 ACES 有效，大气为简化边缘散射。哈雷逆行，恩克独立运动。2061 年书签比模拟近日点晚约 52 天，真实比例下哈雷轨道折线偏离彗核。金星、天王星及冥王星自转反向。快进和倒放能跟随，滚轮可穿入地球，实时与总览分开复位。"
+    },
     "Sonnet5.6(max·Ultracode)V1": {
       reference: false,
       featureMap: {"rings": 1, "belt": 1, "bloom": 1, "aces": 1, "atmo": 1},
@@ -17674,6 +17857,7 @@
       "MiniMaxM3.1FlashPreview(Max)V1": { error: 0.019957570281177693, levels: {"3":1} },
       "GPT6.1Sol(Ultra)V1": { error: 0.002759059191142996, levels: {"3":1,"19":1} },
       "GPT6Astra(Light)V1": { error: 0.0027590591911430934, levels: {"3":1} },
+      "OrchestratorGemini(Carbon·high-Neon·xhigh)V1": { error: 0.0027590591911431776, levels: {"3": 1, "13": 1, "19": 1} },
       "Sonnet5.6(max·Ultracode)V1": { error: 1.4329001030776493e-06, levels: {"1": 5, "2": 5, "3": 5, "4": 1, "6": 5, "7": 5, "8": 5, "9": 5, "10": 5, "11": 5, "12": 5, "13": 5, "16": 1, "17": 5, "18": 5, "19": 1, "20": 1, "21": 1, "22": 1, "23": 1, "24": 5} },
       "Opus5.6(xhigh·Ultracode)V1": { error: 4.044313105934967e-06, levels: {"1": 1, "2": 1, "3": 1, "8": 1, "10": 5, "11": 5, "12": 5, "13": 5, "14": 3, "15": 3, "17": 5, "19": 1, "22": 1} },
       "kimik3.2flash(Max)V1": { error: 0.0027590591911429117, levels: {"1": 1, "2": 1, "3": 1, "4": 1, "5": 1, "6": 1, "8": 1, "19": 1, "25": 5} },
