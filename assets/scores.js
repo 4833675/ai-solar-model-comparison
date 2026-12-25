@@ -1100,6 +1100,38 @@
   "reviewedAt": "2026-12-17",
   "reviewVersion": "V3-20261217"
 },
+"GPT6.3Astra(Ultra)V1":{
+  "reference": false,
+  "featureMap": {"rings": 1, "belt": 1, "bloom": 0, "aces": 0.4, "atmo": 0.4},
+  "orbitModel": {"geometry": 1, "kepler": 1, "elements": 1, "orientation": 1, "epoch": 1},
+  "orbitRuntime": {"pathFit": 0.5, "stability": 1},
+  "moons": 7,
+  "hasEarthMoon": true,
+  "earthMoonValid": true,
+  "halley": false,
+  "otherComets": 0,
+  "correctness": {"runtime": 5, "data": 5, "integrity": 5},
+  "visualBase": null,
+  "interaction": {"drag": 1, "zoom": 1, "focus": 1, "follow": 1, "pauseReset": 0.5},
+  "fatal": null,
+  "note": "离线单文件内嵌 Three.js，采用 JPL 近似轨道根数。7 颗卫星有效，海卫一逆行。行星局部高光压缩通过九档测试。真实比例下海王星轨道折线偏离球心，2017-10-10 抽测约 1.53 个自身半径。回到现在与重置视角均保留当前焦点。大气为边缘辉光，无 Bloom、哈雷或其他彗星。"
+},
+"GPT6.3Astra(Persistent)V1":{
+  "reference": false,
+  "featureMap": {"rings": 1, "belt": 1, "bloom": 0, "aces": 0, "atmo": 0.4},
+  "orbitModel": {"geometry": 1, "kepler": 1, "elements": 1, "orientation": 1, "epoch": 1},
+  "orbitRuntime": {"pathFit": 1, "stability": 1},
+  "moons": 1,
+  "hasEarthMoon": true,
+  "earthMoonValid": true,
+  "halley": false,
+  "otherComets": 0,
+  "correctness": {"runtime": 5, "data": 5, "integrity": 5},
+  "visualBase": null,
+  "interaction": {"drag": 1, "zoom": 1, "focus": 1, "follow": 1, "pauseReset": 1},
+  "fatal": null,
+  "note": "原生离线 WebGL2，内嵌 Astronomy Engine。轨道线与天体位置贴合，月球是唯一卫星。日月食回放、土星环双向投影、正倒放与初始日期复位通过。太阳光晕直接绘制，大气为边缘辉光，无 Bloom、色调映射、哈雷或其他彗星。"
+},
 "GPT6.3Astra(high)V1":{
   "reference": false,
   "featureMap": {
@@ -17649,6 +17681,8 @@
       "Gemini4Helium(xhigh)V1": { error: 0.002759059191143093, levels: {"1": 1, "2": 1, "3": 1, "10": 1, "19": 1} },
       "安天澜砥N2.7(Max)V2": { error: 0.002759059191143093, levels: {} },
       "安天澜砥N2.7(Max)V1": { error: 0.0027590591911426333, levels: {"3": 1, "19": 1} },
+      "GPT6.3Astra(Ultra)V1": { error: 0.002759059191143492, levels: {"1": 1, "3": 1, "19": 1} },
+      "GPT6.3Astra(Persistent)V1": { error: 9.600414282727553e-05, levels: {"1": 1, "2": 1, "3": 1, "19": 1} },
       "GPT6.3Astra(high)V1": { error: 9.605418430298936e-05, levels: {"1": 1, "3": 1, "6": 1, "19": 1} },
       "GPT6.3Astra(light)V1": { error: 0.00275905919114296, levels: {} },
       "DeepSeekFlash1214(Max)V1": { error: 0.002759059191143262, levels: {"19": 1} },

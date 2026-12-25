@@ -16,6 +16,8 @@ window.WORK_CREATION_DATES={
  "安天澜砥N2.7(Max)V2":"261217",
  "安天澜砥N2.7(Max)V1":"261217",
  "安天澜砥N2.7(Max)V1-TasksAssignedByOpus5":"261217",
+ "GPT6.3Astra(Ultra)V1":"261225",
+ "GPT6.3Astra(Persistent)V1":"261225",
  "GPT6.3Astra(high)V1":"261212",
  "GPT6.3Astra(light)V1":"261212",
  "DeepSeekFlash1214(Max)V1":"261214",
@@ -557,6 +559,72 @@ window.WORKS=[
   "rank": 0
 },
 
+{
+  "id": "GPT6.3Astra(Ultra)V1",
+  "file": "models/GPT6.3Astra(Ultra)V1.html",
+  "model": "GPT-6.3 Astra (Ultra·Max)",
+  "group": "A",
+  "pair": null,
+  "featured": false,
+  "tech": "Three.js",
+  "bytes": 13010509,
+  "lines": 1471,
+  "title": "Astra · Solar System",
+  "needsFloat": false,
+  "msaa": true,
+  "feats": [
+    "kepler",
+    "rings",
+    "belt",
+    "atmo",
+    "moons"
+  ],
+  "weight": "medium",
+  "shot": "assets/shots/GPT6.3Astra(Ultra)V1.jpg",
+  "jsErrors": 0,
+  "note": "离线单文件内嵌 Three.js，采用 JPL 近似轨道根数。7 颗卫星有效，海卫一逆行。行星局部高光压缩通过九档测试。真实比例下海王星轨道折线偏离球心，2017-10-10 抽测约 1.53 个自身半径。回到现在与重置视角均保留当前焦点。大气为边缘辉光，无 Bloom、哈雷或其他彗星。",
+  "issue": null,
+  "net": [],
+  "fix": null,
+  "tags": [
+    "in Codex"
+  ],
+  "tier": 2,
+  "rank": 0
+},
+{
+  "id": "GPT6.3Astra(Persistent)V1",
+  "file": "models/GPT6.3Astra(Persistent)V1.html",
+  "model": "GPT-6.3 Astra (Persistent)",
+  "group": "A",
+  "pair": null,
+  "featured": false,
+  "tech": "WebGL2",
+  "bytes": 11357133,
+  "lines": 1906,
+  "title": "ASTRA · 太阳系模拟器",
+  "needsFloat": false,
+  "msaa": false,
+  "feats": [
+    "kepler",
+    "rings",
+    "belt",
+    "atmo",
+    "moons"
+  ],
+  "weight": "medium",
+  "shot": "assets/shots/GPT6.3Astra(Persistent)V1.jpg",
+  "jsErrors": 0,
+  "note": "原生离线 WebGL2，内嵌 Astronomy Engine。轨道线与天体位置贴合，月球是唯一卫星。日月食回放、土星环双向投影、正倒放与初始日期复位通过。太阳光晕直接绘制，大气为边缘辉光，无 Bloom、色调映射、哈雷或其他彗星。",
+  "issue": null,
+  "net": [],
+  "fix": null,
+  "tags": [
+    "in Codex"
+  ],
+  "tier": 2,
+  "rank": 0
+},
 {
   "id": "GPT6.3Astra(high)V1",
   "file": "models/GPT6.3Astra(high)V1.html",

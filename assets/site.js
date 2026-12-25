@@ -79,6 +79,8 @@
   "en": "Fast responses and frequent cache hits; slow work with heavy usage"
 },
 "GPT-6.3 Astra (Light)": astra63Recommendation,
+"GPT-6.3 Astra (Ultra·Max)": astra63Recommendation,
+"GPT-6.3 Astra (Persistent)": astra63Recommendation,
 "GPT-6.3 Astra (high)": astra63Recommendation,
 "GPT-6.3 Astra (Max)": astra63Recommendation,
 "MiniMaxM4(Max)V1":{
@@ -465,13 +467,13 @@
       return Object.assign({}, ranked[0], { tableVariantBase: bucket.base, tableVariantType: 'runs', tableAlternates: ranked.slice(1) });
     });
   }
-  const EFFORT_ORDER = { 'Ultra·Max': 0, Max: 1, xHigh: 2, high: 3, Medium: 4, Light: 5 };
+  const EFFORT_ORDER = { 'Ultra·Max': 0, Max: 1, xHigh: 2, high: 3, Medium: 4, Light: 5, Persistent: 6 };
   const EFFORT_FAMILIES = ['GPT-5.6 Sol', 'GPT-6 Astra', 'GPT-6.1 Sol', 'GPT-6.3 Astra'];
   const effortInfo = work => {
     const model = String(work && work.model || '').replace(/ \(\d{6}\)$/, '');
     for (const family of EFFORT_FAMILIES) {
       const prefix = family.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const match = model.match(new RegExp(`^${prefix} \\((Ultra·Max|Max|xHigh|high|Medium|Light)\\)(?: #\\d+)?$`));
+      const match = model.match(new RegExp(`^${prefix} \\((Ultra·Max|Max|xHigh|high|Medium|Light|Persistent)\\)(?: #\\d+)?$`));
       if (match) return { family, level: match[1] };
     }
     return null;
