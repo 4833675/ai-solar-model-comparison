@@ -128,6 +128,7 @@ export const BLACKHOLE_WORKS = [{
     noteEn: 'Automated checks: 68.5/68.5; all six image-consistency checks and 51 self-checks pass. Required work earns 100 points. The hotspot samples the main GPU ray intersections, with correct coordinate and proper periods at radii 10 and 12 M (+4). The default scene ran for 650 active seconds; all 25 HDR samples were finite with no GL errors. Recovery used an equivalent 65-second rAF suspension; literal tab hiding was not verified.'
   }
 }, {
+  archived: true,
   id: 'Hy4(High)(WorkBuddy)V1', model: 'Hy 4 (high)',
   file: 'blackhole/Hy4(High)(WorkBuddy)V1.html',
   shot: 'assets/shots/blackhole/Hy4(High)(WorkBuddy)V1.jpg',
@@ -436,7 +437,7 @@ export const BLACKHOLE_WORKS = [{
   file: "blackhole/GPT6.3Astra(Max)(Codex)V1.html",
   shot: "assets/shots/blackhole/GPT6.3Astra(Max)(Codex)V1.jpg",
   date: "261212", tier: 0, environment: "Codex", logo: "openai",
-  recommendation: "△△△△△", reason: "差点儿意思", reasonEn: "It’s missing that little something.",
+  recommendation: "△△△△△", reason: "做任务没问题，别来设计", reasonEn: "It can handle assigned tasks. Keep it away from design.",
   tech: "WebGL2", lines: 1866, bytes: 107691, priceModel: "GPT-6.3 Astra",
   score: {
     task: "blackhole-v1", reviewedAt: "2026-12-12",
@@ -464,7 +465,7 @@ export const BLACKHOLE_WORKS = [{
   file: "blackhole/GPT6.3Astra(high)(Codex)V1.html",
   shot: "assets/shots/blackhole/GPT6.3Astra(high)(Codex)V1.jpg",
   date: "261212", tier: 0, environment: "Codex", logo: "openai",
-  recommendation: "△△△△△", reason: "差点儿意思", reasonEn: "It’s missing that little something.",
+  recommendation: "△△△△△", reason: "做任务没问题，别来设计", reasonEn: "It can handle assigned tasks. Keep it away from design.",
   tech: "WebGL2", lines: 1064, bytes: 76271, priceModel: "GPT-6.3 Astra",
   score: {
     task: "blackhole-v1", reviewedAt: "2026-12-12",

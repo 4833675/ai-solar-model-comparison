@@ -3,6 +3,505 @@
   'use strict';
 
   window.SCORES = {
+    "GPT6.3Astra(Persistent)V2": {
+      "reference": false,
+      "featureMap": {
+        "rings": 1,
+        "belt": 1,
+        "bloom": 0,
+        "aces": 0,
+        "atmo": 0.4
+      },
+      "orbitModel": {
+        "geometry": 1,
+        "kepler": 1,
+        "elements": 1,
+        "orientation": 1,
+        "epoch": 1
+      },
+      "orbitRuntime": {
+        "pathFit": 0.5,
+        "stability": 1
+      },
+      "moons": 5,
+      "hasEarthMoon": true,
+      "earthMoonValid": true,
+      "moonEvidence": [
+        {
+          "id": "moon",
+          "parent": "earth",
+          "periodDays": 27.32166,
+          "quality": 1,
+          "reference": "ecliptic",
+          "actualInclinationDeg": 5.2403,
+          "expectedInclinationDeg": 5.145,
+          "reason": "月球绕地顺行，黄道倾角和公转周期通过。"
+        },
+        {
+          "id": "io",
+          "parent": "jupiter",
+          "periodDays": 1.76914,
+          "quality": 1,
+          "reference": "parent equator",
+          "actualInclinationDeg": 0.0365,
+          "expectedInclinationDeg": 0.04,
+          "reason": "三个历元的母星、周期、方向和相对木星赤道的倾角通过。"
+        },
+        {
+          "id": "europa",
+          "parent": "jupiter",
+          "periodDays": 3.55118,
+          "quality": 1,
+          "reference": "parent equator",
+          "actualInclinationDeg": 0.4613,
+          "expectedInclinationDeg": 0.47,
+          "reason": "三个历元的母星、周期、方向和相对木星赤道的倾角通过。"
+        },
+        {
+          "id": "ganymede",
+          "parent": "jupiter",
+          "periodDays": 7.15455,
+          "quality": 1,
+          "reference": "parent equator",
+          "actualInclinationDeg": 0.2081,
+          "expectedInclinationDeg": 0.2,
+          "reason": "三个历元的母星、周期、方向和相对木星赤道的倾角通过。"
+        },
+        {
+          "id": "callisto",
+          "parent": "jupiter",
+          "periodDays": 16.689,
+          "quality": 1,
+          "reference": "parent equator",
+          "actualInclinationDeg": 0.1976,
+          "expectedInclinationDeg": 0.19,
+          "reason": "三个历元的母星、周期、方向和相对木星赤道的倾角通过。"
+        }
+      ],
+      "halley": false,
+      "otherComets": 0,
+      "correctness": {
+        "runtime": 5,
+        "data": 5,
+        "integrity": 5
+      },
+      "visualBase": null,
+      "interaction": {
+        "drag": 1,
+        "zoom": 1,
+        "focus": 1,
+        "follow": 1,
+        "pauseReset": 0.5
+      },
+      "fatal": null,
+      "note": "离线内嵌 Three.js 和星历，月球与四颗木卫有效。日月食、内行星凌日、太阳绕质心运动、光速测距、等时扫掠面积与双向环影通过。真实比例下冥王星轨道折线有偏差。大气为边缘散射，太阳辉光直接绘制，局部亮度曲线未通过灰阶测试。无彗星。正倒放跟随稳定，当前时间和镜头分开复位。"
+    },
+    "Grok4.7(xhigh)V2": {
+      "reference": false,
+      "featureMap": {
+        "rings": 1,
+        "belt": 1,
+        "bloom": 1,
+        "aces": 1,
+        "atmo": 0.4
+      },
+      "orbitModel": {
+        "geometry": 1,
+        "kepler": 1,
+        "elements": 1,
+        "orientation": 1,
+        "epoch": 1
+      },
+      "orbitRuntime": {
+        "pathFit": 0.5,
+        "stability": 1
+      },
+      "moons": 6,
+      "hasEarthMoon": true,
+      "earthMoonValid": true,
+      "moonEvidence": [
+        {
+          "id": "moon",
+          "parent": "earth",
+          "periodDays": 27.321661,
+          "quality": 1,
+          "reference": "ecliptic",
+          "actualInclinationDeg": 5.145,
+          "expectedInclinationDeg": 5.145,
+          "reason": "月球绕地顺行，黄道倾角和公转周期通过。"
+        },
+        {
+          "id": "io",
+          "parent": "jupiter",
+          "periodDays": 1.769138,
+          "quality": 0,
+          "reference": "parent equator",
+          "actualInclinationDeg": 3.08,
+          "expectedInclinationDeg": 0.04,
+          "reason": "轨道元素相对黄道直接使用，未转入母星赤道。实测相对母星赤道约 3.080°。"
+        },
+        {
+          "id": "europa",
+          "parent": "jupiter",
+          "periodDays": 3.551181,
+          "quality": 0,
+          "reference": "parent equator",
+          "actualInclinationDeg": 2.6931,
+          "expectedInclinationDeg": 0.47,
+          "reason": "轨道元素相对黄道直接使用，未转入母星赤道。实测相对母星赤道约 2.693°。"
+        },
+        {
+          "id": "ganymede",
+          "parent": "jupiter",
+          "periodDays": 7.154553,
+          "quality": 0,
+          "reference": "parent equator",
+          "actualInclinationDeg": 2.9796,
+          "expectedInclinationDeg": 0.2,
+          "reason": "轨道元素相对黄道直接使用，未转入母星赤道。实测相对母星赤道约 2.980°。"
+        },
+        {
+          "id": "callisto",
+          "parent": "jupiter",
+          "periodDays": 16.689018,
+          "quality": 0,
+          "reference": "parent equator",
+          "actualInclinationDeg": 3.0385,
+          "expectedInclinationDeg": 0.19,
+          "reason": "轨道元素相对黄道直接使用，未转入母星赤道。实测相对母星赤道约 3.039°。"
+        },
+        {
+          "id": "titan",
+          "parent": "saturn",
+          "periodDays": 15.945,
+          "quality": 0,
+          "reference": "parent equator",
+          "actualInclinationDeg": 26.4051,
+          "expectedInclinationDeg": 0.33,
+          "reason": "轨道元素相对黄道直接使用，未转入母星赤道。实测相对母星赤道约 26.405°。"
+        }
+      ],
+      "halley": false,
+      "otherComets": 0,
+      "correctness": {
+        "runtime": 5,
+        "data": 4,
+        "integrity": 4.5
+      },
+      "visualBase": null,
+      "interaction": {
+        "drag": 1,
+        "zoom": 0.5,
+        "focus": 1,
+        "follow": 0.5,
+        "pauseReset": 0.5
+      },
+      "fatal": null,
+      "note": "依赖 CDN 的 Three.js 和在线字体。6 颗卫星中仅月球通过，4 颗木卫和土卫六未从黄道转到母星赤道。哈雷虽逆行，近日点却落在 1991 和 2067 年，1986 年 2 月 9 日距太阳 15.74 AU。金星、天王星和冥王星自转反向。接近真实比例下云层缩放异常、轨道折线偏离天体。快进时地球移出视野，滚轮可穿入球体，复位分开。双向环影、运动主带、Bloom 和 ACES 有效。"
+    },
+    "Hy4.1flash(high)V1": {
+      "reference": false,
+      "featureMap": {
+        "rings": 1,
+        "belt": 1,
+        "bloom": 1,
+        "aces": 1,
+        "atmo": 0.4
+      },
+      "orbitModel": {
+        "geometry": 1,
+        "kepler": 1,
+        "elements": 1,
+        "orientation": 1,
+        "epoch": 1
+      },
+      "orbitRuntime": {
+        "pathFit": 0.5,
+        "stability": 1
+      },
+      "moons": 1,
+      "hasEarthMoon": true,
+      "earthMoonValid": true,
+      "moonEvidence": [
+        {
+          "id": "moon",
+          "parent": "earth",
+          "quality": 1,
+          "reference": "ecliptic",
+          "actualInclinationDeg": 5.23,
+          "expectedInclinationDeg": 5.145,
+          "reason": "月球地心向量和顺行方向成立。月轨错位和压缩模式遮挡分别在轨道拟合与完整性项处理。"
+        }
+      ],
+      "halley": false,
+      "otherComets": 0,
+      "correctness": {
+        "runtime": 2,
+        "data": 2.5,
+        "integrity": 3.5
+      },
+      "visualBase": null,
+      "interaction": {
+        "drag": 1,
+        "zoom": 0.5,
+        "focus": 1,
+        "follow": 0.5,
+        "pauseReset": 0.5
+      },
+      "fatal": "L2",
+      "fatalReason": "切换天体后深度缓冲残留，行星本体持续缺失。选中旅行者 1 号后切换到线性比例，相机矩阵变成 NaN，切换天体、复位或切回压缩比例均无法恢复。",
+      "fatalReasonEn": "Stale depth hides planets after switching targets. Selecting Voyager 1 and switching to linear scale leaves the camera matrix invalid even after resetting the view.",
+      "note": "离线 WebGL2，八大行星星历有效。月球顺行，默认模式被地球包住，月轨错位。哈雷调用调换了历元与当前日期，实际顺行。线性模式太阳矩阵无效。月球日心距离和速度单位、哈雷速度、旅行者距地读数有误。高速跟随丢失，滚轮可进入地球，时间和视角分开复位。"
+    },
+    "Hy4.1flash(high)V1-TasksAssignedByOpus5": {
+      "reference": false,
+      "featureMap": {
+        "rings": 1,
+        "belt": 1,
+        "bloom": 1,
+        "aces": 1,
+        "atmo": 1
+      },
+      "orbitModel": {
+        "geometry": 1,
+        "kepler": 1,
+        "elements": 1,
+        "orientation": 1,
+        "epoch": 1
+      },
+      "orbitRuntime": {
+        "pathFit": 0,
+        "stability": 1
+      },
+      "moons": 8,
+      "hasEarthMoon": true,
+      "earthMoonValid": false,
+      "moonEvidence": [
+        {
+          "id": "moon",
+          "quality": 0,
+          "reason": "球体绘制时遗漏母星平移，实际绕场景原点运行。"
+        },
+        {
+          "id": "io",
+          "quality": 0,
+          "reason": "球体绘制时遗漏母星平移，实际绕场景原点运行。"
+        },
+        {
+          "id": "europa",
+          "quality": 0,
+          "reason": "球体绘制时遗漏母星平移，实际绕场景原点运行。"
+        },
+        {
+          "id": "ganymede",
+          "quality": 0,
+          "reason": "球体绘制时遗漏母星平移，实际绕场景原点运行。"
+        },
+        {
+          "id": "callisto",
+          "quality": 0,
+          "reason": "球体绘制时遗漏母星平移，实际绕场景原点运行。"
+        },
+        {
+          "id": "titan",
+          "quality": 0,
+          "reason": "球体绘制时遗漏母星平移，实际绕场景原点运行。"
+        },
+        {
+          "id": "triton",
+          "quality": 0,
+          "reason": "球体绘制时遗漏母星平移，实际绕场景原点运行。"
+        },
+        {
+          "id": "charon",
+          "quality": 0,
+          "reason": "球体绘制时遗漏母星平移，实际绕场景原点运行。"
+        }
+      ],
+      "halley": true,
+      "otherComets": 0,
+      "correctness": {
+        "runtime": 5,
+        "data": 4.5,
+        "integrity": 4.5
+      },
+      "visualBase": null,
+      "interaction": {
+        "drag": 1,
+        "zoom": 0.5,
+        "focus": 1,
+        "follow": 0.5,
+        "pauseReset": 1
+      },
+      "fatal": null,
+      "note": "8 颗卫星的实体位置缺少母星平移，全部绕太阳系原点运动。行星和哈雷的轨道线使用了另一套坐标轴。高倍速跟随会丢失目标，窄屏存在控件遮挡。"
+    },
+    "Gemini4Carbon(high)V1-TasksAssignedByOpus5": {
+      "reference": false,
+      "featureMap": {
+        "rings": 1,
+        "belt": 1,
+        "bloom": 1,
+        "aces": 1,
+        "atmo": 1
+      },
+      "orbitModel": {
+        "geometry": 1,
+        "kepler": 1,
+        "elements": 1,
+        "orientation": 1,
+        "epoch": 1
+      },
+      "orbitRuntime": {
+        "pathFit": 0.5,
+        "stability": 1
+      },
+      "moons": 8,
+      "hasEarthMoon": true,
+      "earthMoonValid": true,
+      "moonEvidence": [
+        {
+          "id": "moon",
+          "quality": 1,
+          "reason": "两档比例下母星、位置、周期与有向倾角均通过。"
+        },
+        {
+          "id": "io",
+          "quality": 1,
+          "reason": "两档比例下母星、位置、周期与有向倾角均通过。"
+        },
+        {
+          "id": "europa",
+          "quality": 1,
+          "reason": "两档比例下母星、位置、周期与有向倾角均通过。"
+        },
+        {
+          "id": "ganymede",
+          "quality": 1,
+          "reason": "两档比例下母星、位置、周期与有向倾角均通过。"
+        },
+        {
+          "id": "callisto",
+          "quality": 1,
+          "reason": "两档比例下母星、位置、周期与有向倾角均通过。"
+        },
+        {
+          "id": "titan",
+          "quality": 1,
+          "reason": "两档比例下母星、位置、周期与有向倾角均通过。"
+        },
+        {
+          "id": "triton",
+          "quality": 1,
+          "reason": "两档比例下母星、位置、周期与有向倾角均通过。"
+        },
+        {
+          "id": "charon",
+          "quality": 1,
+          "reason": "两档比例下母星、位置、周期与有向倾角均通过。"
+        }
+      ],
+      "halley": true,
+      "otherComets": 0,
+      "correctness": {
+        "runtime": 5,
+        "data": 5,
+        "integrity": 5
+      },
+      "visualBase": null,
+      "interaction": {
+        "drag": 1,
+        "zoom": 1,
+        "focus": 1,
+        "follow": 1,
+        "pauseReset": 1
+      },
+      "fatal": null,
+      "note": "行星和哈雷轨道线的黄道 Y 分量有误，土星等天体偏离轨道线。窄屏下显示开关会遮住时间控件。"
+    },
+    "Gemini4Neon(xhigh)V1-TasksAssignedByOpus5": {
+      "reference": false,
+      "featureMap": {
+        "rings": 1,
+        "belt": 1,
+        "bloom": 1,
+        "aces": 1,
+        "atmo": 1
+      },
+      "orbitModel": {
+        "geometry": 1,
+        "kepler": 1,
+        "elements": 1,
+        "orientation": 1,
+        "epoch": 1
+      },
+      "orbitRuntime": {
+        "pathFit": 1,
+        "stability": 1
+      },
+      "moons": 8,
+      "hasEarthMoon": true,
+      "earthMoonValid": true,
+      "moonEvidence": [
+        {
+          "id": "moon",
+          "quality": 1,
+          "reason": "两档比例下母星、位置、周期与有向倾角均通过。"
+        },
+        {
+          "id": "io",
+          "quality": 1,
+          "reason": "两档比例下母星、位置、周期与有向倾角均通过。"
+        },
+        {
+          "id": "europa",
+          "quality": 1,
+          "reason": "两档比例下母星、位置、周期与有向倾角均通过。"
+        },
+        {
+          "id": "ganymede",
+          "quality": 1,
+          "reason": "两档比例下母星、位置、周期与有向倾角均通过。"
+        },
+        {
+          "id": "callisto",
+          "quality": 1,
+          "reason": "两档比例下母星、位置、周期与有向倾角均通过。"
+        },
+        {
+          "id": "titan",
+          "quality": 1,
+          "reason": "两档比例下母星、位置、周期与有向倾角均通过。"
+        },
+        {
+          "id": "triton",
+          "quality": 1,
+          "reason": "两档比例下母星、位置、周期与有向倾角均通过。"
+        },
+        {
+          "id": "charon",
+          "quality": 1,
+          "reason": "两档比例下母星、位置、周期与有向倾角均通过。"
+        }
+      ],
+      "halley": true,
+      "otherComets": 0,
+      "correctness": {
+        "runtime": 5,
+        "data": 4.5,
+        "integrity": 5
+      },
+      "visualBase": null,
+      "interaction": {
+        "drag": 1,
+        "zoom": 1,
+        "focus": 1,
+        "follow": 1,
+        "pauseReset": 1
+      },
+      "fatal": null,
+      "note": "木卫一等卫星的日心距离和部分距地读数取自母星。窄屏下天体列表和显示开关会隐藏。"
+    },
     "OrchestratorGemini(Carbon·high-Neon·xhigh)V1": {
       "reference": false,
       "featureMap": {
@@ -17858,6 +18357,9 @@
       "GPT6.1Sol(Ultra)V1": { error: 0.002759059191142996, levels: {"3":1,"19":1} },
       "GPT6Astra(Light)V1": { error: 0.0027590591911430934, levels: {"3":1} },
       "OrchestratorGemini(Carbon·high-Neon·xhigh)V1": { error: 0.0027590591911431776, levels: {"3": 1, "13": 1, "19": 1} },
+      "GPT6.3Astra(Persistent)V2": { error: 1.436614299372475e-06, levels: {"1":1,"2":1,"3":1,"13":5,"17":5,"19":1,"25":5} },
+      "Grok4.7(xhigh)V2": { error: 0.004558944123447428, levels: {"19":1} },
+      "Hy4.1flash(high)V1": { error: 0.002759059191142863, levels: {"1":1,"2":1,"6":1,"10":1,"19":1} },
       "Sonnet5.6(max·Ultracode)V1": { error: 1.4329001030776493e-06, levels: {"1": 5, "2": 5, "3": 5, "4": 1, "6": 5, "7": 5, "8": 5, "9": 5, "10": 5, "11": 5, "12": 5, "13": 5, "16": 1, "17": 5, "18": 5, "19": 1, "20": 1, "21": 1, "22": 1, "23": 1, "24": 5} },
       "Opus5.6(xhigh·Ultracode)V1": { error: 4.044313105934967e-06, levels: {"1": 1, "2": 1, "3": 1, "8": 1, "10": 5, "11": 5, "12": 5, "13": 5, "14": 3, "15": 3, "17": 5, "19": 1, "22": 1} },
       "kimik3.2flash(Max)V1": { error: 0.0027590591911429117, levels: {"1": 1, "2": 1, "3": 1, "4": 1, "5": 1, "6": 1, "8": 1, "19": 1, "25": 5} },

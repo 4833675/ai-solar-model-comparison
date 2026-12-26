@@ -1,11 +1,17 @@
 // 由扫描脚本生成，请勿手改
 window.FEAT_LABELS={"kepler":"开普勒轨道","rings":"土星环结构","belt":"小行星带","comet":"哈雷彗星","bloom":"泛光","aces":"ACES 色调映射","atmo":"大气散射","moons":"卫星系统"};
 window.TIER_LABELS={"0":"第0梯队","1":"第一梯队","2":"第二梯队","3":"第三梯队","4":"未完成","9":"未分组"};
-window.PAIR_ORDER=["opus5","gpt56sol","opus48","gpt56terra","kimik3","kimik3v2","kimik31pro","sonnet5","deepseekv4pro0813","deepseekv4pro0813v2","glm53v1","glm53v2","glm52","qwen38max","grok46","gpt55","gemini35","gemini36flash","deepseekv4flash0731","gemini37flash","longcat","hy3","doubao","hy4v1","hy4v2","glm53flashv2","minimax","qwen38flash","musespark13","gemini38flashv1","gemini38flashv2","musespark13v2","omenalpha","deepseekv41flash0910","deepseekv41flash1017","deepseekv41flash1017v2","mimoxpropreview","step5preview","mimo26flash","mimo26pro","grok47","minimax31flash","minimax31flashv1","gpt6astralight","gpt6luna","haiku55","haiku55max","gpt61sol","gpt61terra","hy4","hy4flash","gpt62sol","deepseekv41flash1214","gpt63astralight","antiyn27","gemini4helium","kimik32flash"];
+window.PAIR_ORDER=["opus5","gpt56sol","opus48","gpt56terra","kimik3","kimik3v2","kimik31pro","sonnet5","deepseekv4pro0813","deepseekv4pro0813v2","glm53v1","glm53v2","glm52","qwen38max","grok46","gpt55","gemini35","gemini36flash","deepseekv4flash0731","gemini37flash","longcat","hy3","doubao","hy4v1","hy4v2","glm53flashv2","minimax","qwen38flash","musespark13","gemini38flashv1","gemini38flashv2","musespark13v2","omenalpha","deepseekv41flash0910","deepseekv41flash1017","deepseekv41flash1017v2","mimoxpropreview","step5preview","mimo26flash","mimo26pro","grok47","minimax31flash","minimax31flashv1","gpt6astralight","gpt6luna","haiku55","haiku55max","gpt61sol","gpt61terra","hy4","hy4flash","gpt62sol","deepseekv41flash1214","gpt63astralight","antiyn27","gemini4helium","kimik32flash","gemini4carbon","gemini4neon","hy41flash"];
 window.PAIR_NOTES={};
-window.PAIR_TITLES={"kimik32flash":"Kimi K3.2 Flash (Max)","gemini4helium":"Gemini 4 Helium (xhigh)","antiyn27":"安天澜砥 N2.7 (Max)","gpt63astralight":"GPT-6.3 Astra (Light)","deepseekv41flash1214":"DeepSeek V4.1 Flash 1214 (Max)","gpt62sol":"GPT-6.2 Sol (Max)","hy4flash":"Hy 4 Flash (high)","hy4":"Hy 4 (high)","gpt61terra":"GPT-6.1 Terra (Ultra·Max) #1","kimik31pro":"Kimi K3.1 Pro (Max)","minimax31flashv1":"MiniMax M3.1 Flash (Max) #1","deepseekv41flash1017v2":"DeepSeek V4.1 Flash 1017 (Max) #2","deepseekv41flash1017":"DeepSeek V4.1 Flash 1017 (Max) #1","opus5":"Claude Opus 5 (Ultracode·xhigh)","gpt56sol":"GPT-5.6 Sol (Ultra·Max)","opus48":"Claude Opus 4.8 (Max → Ultracode·xhigh)","gpt56terra":"GPT-5.6 Terra (Ultra·Max)","kimik3":"Kimi K3 (Max) #1","kimik3v2":"Kimi K3 (Max) #2","sonnet5":"Claude Sonnet 5 (Ultracode·xhigh)","deepseekv4pro0813":"DeepSeek V4 Pro 0813 (Max) #1","deepseekv4pro0813v2":"DeepSeek V4 Pro 0813 (Max) #2","glm53v1":"GLM 5.3 (Max) #1","glm53v2":"GLM 5.3 (Max) #2","glm52":"GLM 5.2 (Max)","qwen38max":"Qwen 3.8 Max (Max)","grok46":"Grok 4.6 (xHigh)","gpt55":"GPT-5.5 (xHigh)","gemini35":"Gemini 3.5 Flash (high)","gemini36flash":"Gemini 3.6 Flash (high)","deepseekv4flash0731":"DeepSeek V4 Flash 0731 (Max)","gemini37flash":"Gemini 3.7 Flash (high)","longcat":"LongCat 2.0 (high)","hy3":"Hy 3 (high)","doubao":"Doubao Seed Evolving 0827 (Max)","hy4v1":"Hy 4 Preview (high) #1","hy4v2":"Hy 4 Preview (high) #2","glm53flashv2":"GLM 5.3 Flash (Max) #2","minimax":"MiniMax M3 (high)","qwen38flash":"Qwen 3.8 Flash (xHigh)","musespark13":"MuseSpark 1.3 Contributor (xHigh) #1","gemini38flashv1":"Gemini 3.8 Flash (high) #1","gemini38flashv2":"Gemini 3.8 Flash (high) #2","musespark13v2":"MuseSpark 1.3 Contributor (xHigh) #2","omenalpha":"Omen Alpha (Max)","deepseekv41flash0910":"DeepSeek V4.1 Flash 0910 (Max)","mimoxpropreview":"MiMo X Pro Preview (Unknown)","step5preview":"Step 5 Preview (high)","mimo26flash":"MiMo 2.6 Flash (Unknown)","mimo26pro":"MiMo 2.6 Pro (Unknown)","grok47":"Grok 4.7 (xHigh)","minimax31flash":"MiniMax M3.1 Flash Preview (Max)","gpt6astralight":"GPT-6 Astra (Light)","gpt6luna":"GPT-6 Luna (Max)","haiku55":"Claude Haiku 5.5 (Ultracode·xhigh)","haiku55max":"Claude Haiku 5.5 (Ultracode·Max)","gpt61sol":"GPT-6.1 Sol (Ultra·Max)"};
-window.HIDDEN_WORK_IDS=["DeepSeek-V4-Flash-0731","DeepSeek-V4-Flash-0731-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V2-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V3-TasksAssignedByOpus5","Qwen3.8Max-TasksAssignedByOpus5","Qwen3.8MaxV2-TasksAssignedByOpus5","Qwen3.8MaxV2","Qwen3.8Max-inQoder","Qwen3.8MaxV1-inQoder","DeepSeekProMax-TasksAssignedByOpus5","DeepSeek_V4_Pro_high-1","DeepSeek_V4_Pro_high-2","DeepSeek_V4_Pro_high-3","GPT5.6SolUltra","GLM_5_1_high-1","Grok4.5","Hy3","Hy3-TasksAssignedByOpus5","GLM5.2Max","GLM5.2Max-TasksAssignedByOpus5","Qwen3.7Max","Gemini_3_5_flash_high","Gemini3.5Flash-TasksAssignedByOpus5","OmenAlpha(Max)V1","OmenAlpha(Max)V1-TasksAssignedByOpus5","GPT5.5xHigh-TasksAssignedByOpus5","GPT_5_5_xhigh","Gemini3.6Flash(high)V0","Gemini3.6Flash-TasksAssignedByOpus5","Gemini3.7Flash(high)V1","Gemini3.7Flash(high)V1-TasksAssignedByOpus5","Grok4.6(xhigh)V1","Grok4.6(xhigh)V1-TasksAssignedByOpus5","LongCat2.0-TasksAssignedByOpus5","LongCat2.0","Mimo_2_5_Pro_high-1","Opus_4_8_Max","Opus4.8Ultra-TasksAssignedByOpus5","GPT5.6Sol(high)V1","GPT5.6Luna(Max)V1","GPT5.6Luna(Max)V2","GPT5.6LunaMax-TasksAssignedByOpus5","GPT5.6Sol(Max)V1","GPT5.6SolUltra-TasksAssignedByOpus5","GPT5.6Sol(Max)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V1-TasksAssignedByOpus5","GPT5.6Sol(high)V1-TasksAssignedByOpus5","GPT5.6Sol(Medium)V1","GPT5.6Sol(Medium)V1-TasksAssignedByOpus5","GPT5.6Sol(Light)V1","GPT5.6Sol(Light)V1-TasksAssignedByOpus5","GPT5.6SolUltra-WebGL2","GPT5.6Sol(xhigh)V1","GPT5.6Sol(xhigh)V2","GPT5.6Sol(xhigh)V3","GPT5.6TerraUltra-Three","GPT5.6TerraUltra-TasksAssignedByOpus5","Sonnet5Ultra","Sonnet5Ultra-TasksAssignedByOpus5","Opus5(Max)V1","MiniMax_M3_thinking-1","MiniMaxM3-TasksAssignedByOpus5","MiniMaxM3(high)V2-TasksAssignedByOpus5","Opus5Ultra-TasksAssignedByOpus5","Opus5(Low)V1-TasksAssignedByOpus5","Gemini3.1Pro-TasksAssignedByOpus5","DeepSeekV4.1Flash0910(Max)V1","DeepSeekV4.1Flash0910(Max)V1-TasksAssignedByOpus5","MiniMaxM3.1FlashPreview(Max)V1","MiniMaxM3.1FlashPreview(Max)V1-TasksAssignedByOpus5","Hy4Preview(high)V1","Hy4Preview(high)V2","Hy4Preview(high)V1-TasksAssignedByOpus5","Hy4Preview(high)V2-TasksAssignedByOpus5","KimiK3Max-TasksAssignedByOpus5","KimiK3Max","KimiK3(Max)V2-TasksAssignedByOpus5","KimiK3(Max)V2","KimiK3(Max)V3","Fable5.1(Max)V1","DoubaoSeedEvolving0827(Max)V1","DoubaoSeedEvolving0827(Max)V1-TasksAssignedByOpus5","Qwen3.8Flash(xhigh)V1","Qwen3.8Flash(xhigh)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V1","Qwen3.8Max(Max)V2","Qwen3.8Max(Max)V3","Qwen3.8Max(Max)V1-TasksAssignedByOpus5","Step5Preview(high)V1","Step5Preview(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V1","Gemini3.8Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V2","Gemini3.8Flash(high)V2-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V1","MiniMaxM3.1Flash(Max)V2","MiniMaxM3.1Flash(Max)V1-TasksAssignedByOpus5","GPT6.2Astra(light)V1-TasksAssignedByOpus5","GPT6.2Astra(Max)V1","GPT6Astra(Light)V1-TasksAssignedByOpus5","GPT6Astra(Ultra)V1","GPT6Astra(Max)V1","GPT6Astra(xhigh)V1","GPT6Astra(Light)V1","GPT6Astra(Medium)V1-TasksAssignedByOpus5","GPT6.1Sol(Ultra)V1","GPT6.1Sol(Ultra·Max)V1-TasksAssignedByOpus5","GPT6.1Sol(xhigh)V1-TasksAssignedByOpus5","Gemini4Argon(high)V2","Gemini4Argon(high)V1","MuseSpark1.3Contributor(xhigh)V1","MuseSpark1.3Contributor(xhigh)V1-TasksAssignedByOpus5","MuseSpark1.3Contributor(xhigh)V2","MuseSpark1.3Contributor(xhigh)V2-TasksAssignedByOpus5","MiMoXProPreview(Unknown)V1","MiMoXProPreview(Unknown)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V2","DeepSeekV4.1Flash1017(Max)V2-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V1","DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5","Opus5.5(Max)V1","ClaudeOpus5.5(high)V1","Sonnet5.5(Max)V1","ClaudeSonnet5.5(high)V1","GLM5.3(Max)V1","GLM5.3(Max)V2","GLM5.3(Max)V3","GLM5.3(Max)V1-TasksAssignedByOpus5","GLM5.3(Max)V2-TasksAssignedByOpus5","DeepSeek-V4-Pro-0813-V1","DeepSeekV4Pro0813(Max)V2","DeepSeekV4Pro0813(Max)V1-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V2-TasksAssignedByOpus5"];
+window.PAIR_TITLES={"gemini4carbon":"Gemini 4 Carbon (high)","gemini4neon":"Gemini 4 Neon (xhigh)","hy41flash":"Hy 4.1 Flash (high)","kimik32flash":"Kimi K3.2 Flash (Max)","gemini4helium":"Gemini 4 Helium (xhigh)","antiyn27":"安天澜砥 N2.7 (Max)","gpt63astralight":"GPT-6.3 Astra (Light)","deepseekv41flash1214":"DeepSeek V4.1 Flash 1214 (Max)","gpt62sol":"GPT-6.2 Sol (Max)","hy4flash":"Hy 4 Flash (high)","hy4":"Hy 4 (high)","gpt61terra":"GPT-6.1 Terra (Ultra·Max) #1","kimik31pro":"Kimi K3.1 Pro (Max)","minimax31flashv1":"MiniMax M3.1 Flash (Max) #1","deepseekv41flash1017v2":"DeepSeek V4.1 Flash 1017 (Max) #2","deepseekv41flash1017":"DeepSeek V4.1 Flash 1017 (Max) #1","opus5":"Claude Opus 5 (Ultracode·xhigh)","gpt56sol":"GPT-5.6 Sol (Ultra·Max)","opus48":"Claude Opus 4.8 (Max → Ultracode·xhigh)","gpt56terra":"GPT-5.6 Terra (Ultra·Max)","kimik3":"Kimi K3 (Max) #1","kimik3v2":"Kimi K3 (Max) #2","sonnet5":"Claude Sonnet 5 (Ultracode·xhigh)","deepseekv4pro0813":"DeepSeek V4 Pro 0813 (Max) #1","deepseekv4pro0813v2":"DeepSeek V4 Pro 0813 (Max) #2","glm53v1":"GLM 5.3 (Max) #1","glm53v2":"GLM 5.3 (Max) #2","glm52":"GLM 5.2 (Max)","qwen38max":"Qwen 3.8 Max (Max)","grok46":"Grok 4.6 (xHigh)","gpt55":"GPT-5.5 (xHigh)","gemini35":"Gemini 3.5 Flash (high)","gemini36flash":"Gemini 3.6 Flash (high)","deepseekv4flash0731":"DeepSeek V4 Flash 0731 (Max)","gemini37flash":"Gemini 3.7 Flash (high)","longcat":"LongCat 2.0 (high)","hy3":"Hy 3 (high)","doubao":"Doubao Seed Evolving 0827 (Max)","hy4v1":"Hy 4 Preview (high) #1","hy4v2":"Hy 4 Preview (high) #2","glm53flashv2":"GLM 5.3 Flash (Max) #2","minimax":"MiniMax M3 (high)","qwen38flash":"Qwen 3.8 Flash (xHigh)","musespark13":"MuseSpark 1.3 Contributor (xHigh) #1","gemini38flashv1":"Gemini 3.8 Flash (high) #1","gemini38flashv2":"Gemini 3.8 Flash (high) #2","musespark13v2":"MuseSpark 1.3 Contributor (xHigh) #2","omenalpha":"Omen Alpha (Max)","deepseekv41flash0910":"DeepSeek V4.1 Flash 0910 (Max)","mimoxpropreview":"MiMo X Pro Preview (Unknown)","step5preview":"Step 5 Preview (high)","mimo26flash":"MiMo 2.6 Flash (Unknown)","mimo26pro":"MiMo 2.6 Pro (Unknown)","grok47":"Grok 4.7 (xHigh)","minimax31flash":"MiniMax M3.1 Flash Preview (Max)","gpt6astralight":"GPT-6 Astra (Light)","gpt6luna":"GPT-6 Luna (Max)","haiku55":"Claude Haiku 5.5 (Ultracode·xhigh)","haiku55max":"Claude Haiku 5.5 (Ultracode·Max)","gpt61sol":"GPT-6.1 Sol (Ultra·Max)"};
+window.HIDDEN_WORK_IDS=["DeepSeek-V4-Flash-0731","DeepSeek-V4-Flash-0731-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V2-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V3-TasksAssignedByOpus5","Qwen3.8Max-TasksAssignedByOpus5","Qwen3.8MaxV2-TasksAssignedByOpus5","Qwen3.8MaxV2","Qwen3.8Max-inQoder","Qwen3.8MaxV1-inQoder","DeepSeekProMax-TasksAssignedByOpus5","DeepSeek_V4_Pro_high-1","DeepSeek_V4_Pro_high-2","DeepSeek_V4_Pro_high-3","GPT5.6SolUltra","GLM_5_1_high-1","Grok4.5","Hy3","Hy3-TasksAssignedByOpus5","GLM5.2Max","GLM5.2Max-TasksAssignedByOpus5","Qwen3.7Max","Gemini_3_5_flash_high","Gemini3.5Flash-TasksAssignedByOpus5","OmenAlpha(Max)V1","OmenAlpha(Max)V1-TasksAssignedByOpus5","GPT5.5xHigh-TasksAssignedByOpus5","GPT_5_5_xhigh","Gemini3.6Flash(high)V0","Gemini3.6Flash-TasksAssignedByOpus5","Gemini3.7Flash(high)V1","Gemini3.7Flash(high)V1-TasksAssignedByOpus5","Grok4.6(xhigh)V1","Grok4.6(xhigh)V1-TasksAssignedByOpus5","LongCat2.0-TasksAssignedByOpus5","LongCat2.0","Mimo_2_5_Pro_high-1","Opus_4_8_Max","Opus4.8Ultra-TasksAssignedByOpus5","GPT5.6Sol(high)V1","GPT5.6Luna(Max)V1","GPT5.6Luna(Max)V2","GPT5.6LunaMax-TasksAssignedByOpus5","GPT5.6Sol(Max)V1","GPT5.6SolUltra-TasksAssignedByOpus5","GPT5.6Sol(Max)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V1-TasksAssignedByOpus5","GPT5.6Sol(high)V1-TasksAssignedByOpus5","GPT5.6Sol(Medium)V1","GPT5.6Sol(Medium)V1-TasksAssignedByOpus5","GPT5.6Sol(Light)V1","GPT5.6Sol(Light)V1-TasksAssignedByOpus5","GPT5.6SolUltra-WebGL2","GPT5.6Sol(xhigh)V1","GPT5.6Sol(xhigh)V2","GPT5.6Sol(xhigh)V3","GPT5.6TerraUltra-Three","GPT5.6TerraUltra-TasksAssignedByOpus5","Sonnet5Ultra","Sonnet5Ultra-TasksAssignedByOpus5","Opus5(Max)V1","MiniMax_M3_thinking-1","MiniMaxM3-TasksAssignedByOpus5","MiniMaxM3(high)V2-TasksAssignedByOpus5","Opus5Ultra-TasksAssignedByOpus5","Opus5(Low)V1-TasksAssignedByOpus5","Gemini3.1Pro-TasksAssignedByOpus5","DeepSeekV4.1Flash0910(Max)V1","DeepSeekV4.1Flash0910(Max)V1-TasksAssignedByOpus5","MiniMaxM3.1FlashPreview(Max)V1","MiniMaxM3.1FlashPreview(Max)V1-TasksAssignedByOpus5","Hy4Preview(high)V1","Hy4Preview(high)V2","Hy4Preview(high)V1-TasksAssignedByOpus5","Hy4Preview(high)V2-TasksAssignedByOpus5","KimiK3Max-TasksAssignedByOpus5","KimiK3Max","KimiK3(Max)V2-TasksAssignedByOpus5","KimiK3(Max)V2","KimiK3(Max)V3","Fable5.1(Max)V1","DoubaoSeedEvolving0827(Max)V1","DoubaoSeedEvolving0827(Max)V1-TasksAssignedByOpus5","Qwen3.8Flash(xhigh)V1","Qwen3.8Flash(xhigh)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V1","Qwen3.8Max(Max)V2","Qwen3.8Max(Max)V3","Qwen3.8Max(Max)V1-TasksAssignedByOpus5","Step5Preview(high)V1","Step5Preview(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V1","Gemini3.8Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V2","Gemini3.8Flash(high)V2-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V1","MiniMaxM3.1Flash(Max)V2","MiniMaxM3.1Flash(Max)V1-TasksAssignedByOpus5","GPT6.2Astra(light)V1-TasksAssignedByOpus5","GPT6.2Astra(Max)V1","GPT6Astra(Light)V1-TasksAssignedByOpus5","GPT6Astra(Ultra)V1","GPT6Astra(Max)V1","GPT6Astra(xhigh)V1","GPT6Astra(Light)V1","GPT6Astra(Medium)V1-TasksAssignedByOpus5","GPT6.1Sol(Ultra)V1","GPT6.1Sol(Ultra·Max)V1-TasksAssignedByOpus5","GPT6.1Sol(xhigh)V1-TasksAssignedByOpus5","Gemini4Argon(high)V2","Gemini4Argon(high)V1","MuseSpark1.3Contributor(xhigh)V1","MuseSpark1.3Contributor(xhigh)V1-TasksAssignedByOpus5","MuseSpark1.3Contributor(xhigh)V2","MuseSpark1.3Contributor(xhigh)V2-TasksAssignedByOpus5","MiMoXProPreview(Unknown)V1","MiMoXProPreview(Unknown)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V2","DeepSeekV4.1Flash1017(Max)V2-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V1","DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5","Opus5.5(Max)V1","ClaudeOpus5.5(high)V1","Sonnet5.5(Max)V1","ClaudeSonnet5.5(high)V1","GLM5.3(Max)V1","GLM5.3(Max)V2","GLM5.3(Max)V3","GLM5.3(Max)V1-TasksAssignedByOpus5","GLM5.3(Max)V2-TasksAssignedByOpus5","DeepSeek-V4-Pro-0813-V1","DeepSeekV4Pro0813(Max)V2","DeepSeekV4Pro0813(Max)V1-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V2-TasksAssignedByOpus5","Hy4(high)V1","Hy4(high)V1-TasksAssignedByOpus5"];
 window.WORK_CREATION_DATES={
+ "GPT6.3Astra(Persistent)V2":"261225",
+ "Grok4.7(xhigh)V2":"261225",
+ "Hy4.1flash(high)V1":"261226",
+ "Hy4.1flash(high)V1-TasksAssignedByOpus5":"261226",
+ "Gemini4Carbon(high)V1-TasksAssignedByOpus5":"261225",
+ "Gemini4Neon(xhigh)V1-TasksAssignedByOpus5":"261225",
  "Sonnet5.6(max·Ultracode)V1":"261224",
  "Opus5.6(xhigh·Ultracode)V1":"261223",
  "kimik3.2flash(Max)V1":"261222",
@@ -211,6 +217,221 @@ window.WORK_CREATION_DATES={
  "DeepSeekV4.1Flash0910(Max)V1-TasksAssignedByOpus5":"260908"
 };
 window.WORKS=[
+{
+  "id": "GPT6.3Astra(Persistent)V2",
+  "file": "models/GPT6.3Astra(Persistent)V2.html",
+  "model": "GPT-6.3 Astra (Persistent) #2",
+  "group": "A",
+  "pair": null,
+  "featured": false,
+  "tech": "Three.js",
+  "bytes": 64740565,
+  "lines": 5525,
+  "title": "ASTRA · 太阳系漫游",
+  "needsFloat": false,
+  "msaa": false,
+  "feats": [
+    "kepler",
+    "rings",
+    "belt",
+    "atmo",
+    "moons"
+  ],
+  "weight": "heavy",
+  "shot": "assets/shots/GPT6.3Astra(Persistent)V2.jpg",
+  "jsErrors": 0,
+  "note": "离线内嵌 Three.js 和星历，月球与四颗木卫有效。日月食、内行星凌日、太阳绕质心运动、光速测距、等时扫掠面积与双向环影通过。真实比例下冥王星轨道折线有偏差。大气为边缘散射，太阳辉光直接绘制，局部亮度曲线未通过灰阶测试。无彗星。正倒放跟随稳定，当前时间和镜头分开复位。",
+  "issue": null,
+  "net": [],
+  "fix": null,
+  "tags": [
+    "in Codex"
+  ],
+  "tier": 1,
+  "rank": 0
+},
+{
+  "id": "Grok4.7(xhigh)V2",
+  "file": "models/Grok4.7(xhigh)V2.html",
+  "model": "Grok 4.7 (xHigh) #2",
+  "group": "A",
+  "pair": null,
+  "featured": false,
+  "tech": "Three.js",
+  "bytes": 77876,
+  "lines": 1808,
+  "title": "黄道仪 · Ecliptic Orrery",
+  "needsFloat": true,
+  "msaa": true,
+  "feats": [
+    "kepler",
+    "rings",
+    "belt",
+    "bloom",
+    "aces",
+    "atmo",
+    "moons"
+  ],
+  "weight": "medium",
+  "shot": "assets/shots/Grok4.7(xhigh)V2.jpg",
+  "jsErrors": 0,
+  "note": "依赖 CDN 的 Three.js 和在线字体。6 颗卫星中仅月球通过，4 颗木卫和土卫六未从黄道转到母星赤道。哈雷虽逆行，近日点却落在 1991 和 2067 年，1986 年 2 月 9 日距太阳 15.74 AU。金星、天王星和冥王星自转反向。接近真实比例下云层缩放异常、轨道折线偏离天体。快进时地球移出视野，滚轮可穿入球体，复位分开。双向环影、运动主带、Bloom 和 ACES 有效。",
+  "issue": null,
+  "net": [
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "cdn.jsdelivr.net"
+  ],
+  "fix": null,
+  "tags": [
+    "in Grok Build"
+  ],
+  "tier": 3,
+  "rank": 0
+},
+{
+  "id": "Hy4.1flash(high)V1",
+  "file": "models/Hy4.1flash(high)V1.html",
+  "model": "Hy 4.1 Flash (high)",
+  "group": "A",
+  "pair": "hy41flash",
+  "featured": false,
+  "tech": "WebGL2",
+  "bytes": 113894,
+  "lines": 2421,
+  "title": "太阳系 · SOLAR SYSTEM — 实时天文轨道模型",
+  "needsFloat": false,
+  "msaa": true,
+  "feats": [
+    "kepler",
+    "rings",
+    "belt",
+    "bloom",
+    "aces",
+    "atmo",
+    "moons"
+  ],
+  "weight": "heavy",
+  "shot": "assets/shots/Hy4.1flash(high)V1.jpg",
+  "jsErrors": 0,
+  "note": "离线 WebGL2，八大行星星历有效。月球顺行，默认模式被地球包住，月轨错位。哈雷调用调换了历元与当前日期，实际顺行。线性模式太阳矩阵无效。月球日心距离和速度单位、哈雷速度、旅行者距地读数有误。高速跟随丢失，滚轮可进入地球，时间和视角分开复位。",
+  "issue": null,
+  "net": [],
+  "fix": null,
+  "tags": [
+    "in WorkBuddy"
+  ],
+  "tier": 4,
+  "rank": 0
+},
+{
+  "id": "Hy4.1flash(high)V1-TasksAssignedByOpus5",
+  "file": "models/Hy4.1flash(high)V1-TasksAssignedByOpus5.html",
+  "model": "Hy 4.1 Flash (high)",
+  "group": "B",
+  "pair": "hy41flash",
+  "featured": false,
+  "tech": "WebGL2",
+  "bytes": 98259,
+  "lines": 2134,
+  "title": "太阳系实时运动模型 · Solar System Live",
+  "needsFloat": false,
+  "msaa": true,
+  "feats": [
+    "kepler",
+    "rings",
+    "belt",
+    "bloom",
+    "aces",
+    "atmo",
+    "comet",
+    "moons"
+  ],
+  "weight": "medium",
+  "shot": "assets/shots/Hy4.1flash(high)V1-TasksAssignedByOpus5.jpg",
+  "jsErrors": 0,
+  "note": "8 颗卫星的实体位置缺少母星平移，全部绕太阳系原点运动。行星和哈雷的轨道线使用了另一套坐标轴。高倍速跟随会丢失目标，窄屏存在控件遮挡。",
+  "issue": null,
+  "net": [],
+  "fix": null,
+  "tags": [
+    "in WorkBuddy"
+  ],
+  "tier": 3,
+  "rank": 0
+},
+{
+  "id": "Gemini4Carbon(high)V1-TasksAssignedByOpus5",
+  "file": "models/Gemini4Carbon(high)V1-TasksAssignedByOpus5.html",
+  "model": "Gemini 4 Carbon (high)",
+  "group": "B",
+  "pair": "gemini4carbon",
+  "featured": false,
+  "tech": "WebGL2",
+  "bytes": 184138,
+  "lines": 4889,
+  "title": "太阳系实时天体力学仿真 · WebGL2",
+  "needsFloat": false,
+  "msaa": true,
+  "feats": [
+    "kepler",
+    "rings",
+    "belt",
+    "bloom",
+    "aces",
+    "atmo",
+    "comet",
+    "moons"
+  ],
+  "weight": "medium",
+  "shot": "assets/shots/Gemini4Carbon(high)V1-TasksAssignedByOpus5.jpg",
+  "jsErrors": 0,
+  "note": "行星和哈雷轨道线的黄道 Y 分量有误，土星等天体偏离轨道线。窄屏下显示开关会遮住时间控件。",
+  "issue": null,
+  "net": [],
+  "fix": null,
+  "tags": [
+    "in Antigravity"
+  ],
+  "tier": 1,
+  "rank": 0
+},
+{
+  "id": "Gemini4Neon(xhigh)V1-TasksAssignedByOpus5",
+  "file": "models/Gemini4Neon(xhigh)V1-TasksAssignedByOpus5.html",
+  "model": "Gemini 4 Neon (xhigh)",
+  "group": "B",
+  "pair": "gemini4neon",
+  "featured": false,
+  "tech": "WebGL2",
+  "bytes": 187555,
+  "lines": 5078,
+  "title": "太阳系实时运动模型 — WebGL2 天文实时推演",
+  "needsFloat": false,
+  "msaa": true,
+  "feats": [
+    "kepler",
+    "rings",
+    "belt",
+    "bloom",
+    "aces",
+    "atmo",
+    "comet",
+    "moons"
+  ],
+  "weight": "medium",
+  "shot": "assets/shots/Gemini4Neon(xhigh)V1-TasksAssignedByOpus5.jpg",
+  "jsErrors": 0,
+  "note": "木卫一等卫星的日心距离和部分距地读数取自母星。窄屏下天体列表和显示开关会隐藏。",
+  "issue": null,
+  "net": [],
+  "fix": null,
+  "tags": [
+    "in Antigravity"
+  ],
+  "tier": 1,
+  "rank": 0
+},
 {
   "id": "Sonnet5.6(max·Ultracode)V1",
   "file": "models/Sonnet5.6(max·Ultracode)V1.html",
@@ -596,7 +817,7 @@ window.WORKS=[
 {
   "id": "GPT6.3Astra(Persistent)V1",
   "file": "models/GPT6.3Astra(Persistent)V1.html",
-  "model": "GPT-6.3 Astra (Persistent)",
+  "model": "GPT-6.3 Astra (Persistent) #1",
   "group": "A",
   "pair": null,
   "featured": false,
@@ -998,7 +1219,7 @@ window.WORKS=[
   "file": "models/Gemini4Carbon(high)V1.html",
   "model": "Gemini 4 Carbon (high)",
   "group": "A",
-  "pair": null,
+  "pair": "gemini4carbon",
   "featured": false,
   "tech": "Three.js",
   "bytes": 189335,
@@ -1075,7 +1296,7 @@ window.WORKS=[
   "file": "models/Gemini4Neon(xhigh)V1.html",
   "model": "Gemini 4 Neon (xhigh)",
   "group": "A",
-  "pair": null,
+  "pair": "gemini4neon",
   "featured": false,
   "tech": "WebGL2",
   "bytes": 254220,
@@ -6142,7 +6363,7 @@ window.WORKS=[
 {
   "id": "Grok4.7(xhigh)V1",
   "file": "models/Grok4.7(xhigh)V1.html",
-  "model": "Grok 4.7 (xHigh)",
+  "model": "Grok 4.7 (xHigh) #1",
   "group": "A",
   "pair": "grok47",
   "featured": false,
@@ -6170,7 +6391,7 @@ window.WORKS=[
   "net": [],
   "fix": null,
   "tags": [
-    "in build"
+    "in Grok Build"
   ],
   "tier": 2,
   "rank": 7
@@ -6206,7 +6427,7 @@ window.WORKS=[
   "net": [],
   "fix": null,
   "tags": [
-    "in build"
+    "in Grok Build"
   ],
   "tier": 2,
   "rank": 99

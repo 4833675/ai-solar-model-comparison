@@ -64,8 +64,10 @@
     return !key || modelSearchKey(work && work.model).includes(key);
   };
   const astra63Recommendation = {
-    direction: 'up', count: 5, zh: '差点儿意思', en: 'It’s missing that little something.'
+    direction: 'up', count: 5, zh: '做任务没问题，别来设计', en: 'It can handle assigned tasks. Keep it away from design.'
   };
+  const hyFlashPrompt = {"direction":"down","count":3,"zh":"弱智一个","en":"An idiot"};
+  const hyFlashSpec = {"direction":"down","count":3,"zh":"这东西放出来毫无意义","en":"There is no point releasing this"};
   const PERSONAL_RECOMMENDATIONS = {
     'Claude Sonnet 5.6 (Ultracode·Max)': { direction: 'up', count: 5, zh: '', en: '' },
     'Claude Opus 5.6 (Ultracode·xhigh)': { direction: 'up', count: 5, zh: '', en: '' },
@@ -102,7 +104,7 @@
   "en": "It performs better in Claude Code. A good brain is useful anywhere."
 },
 "OrchestratorGemini(Carbon·high-Neon·xhigh)V1": { direction: 'down', count: 3, zh: "白白浪费了Carbon的token", en: "A complete waste of Carbon’s tokens" },
-"Gemini4Carbon(high)V1":{
+"Gemini 4 Carbon (high)":{
   "direction": "up",
   "count": 3,
   "zh": "Antigravity太他妈烂了",
@@ -114,7 +116,7 @@
   "zh": "Antigravity太他妈烂了",
   "en": "Antigravity is fucking awful"
 },
-"Gemini4Neon(xhigh)V1":{
+"Gemini 4 Neon (xhigh)":{
   "direction": "up",
   "count": 3,
   "zh": "Antigravity太他妈烂了",
@@ -156,18 +158,10 @@
   "zh": "这到底是个什么东西啊",
   "en": "What even is this?"
 },
-"Hy4flash(high)V1":{
-  "direction": "down",
-  "count": 3,
-  "zh": "弱智一个",
-  "en": "An idiot"
-},
-"Hy4flash(high)V1-TasksAssignedByOpus5":{
-  "direction": "down",
-  "count": 3,
-  "zh": "这东西放出来毫无意义",
-  "en": "There is no point releasing this"
-},
+"Hy4flash(high)V1": hyFlashPrompt,
+"Hy4.1flash(high)V1": hyFlashPrompt,
+"Hy4flash(high)V1-TasksAssignedByOpus5": hyFlashSpec,
+"Hy4.1flash(high)V1-TasksAssignedByOpus5": hyFlashSpec,
 "Qwen4Max(xhigh)V1":{
   "direction": "up",
   "count": 1,
@@ -494,10 +488,16 @@
       const ordered = items.slice().sort((a, b) => rankedByScore
         ? scoreOrder(a.row, b.row) : EFFORT_ORDER[a.level] - EFFORT_ORDER[b.level]);
       const primary = rankedByScore ? ordered[0] : ordered.find(item => item.level === 'Ultra·Max') || ordered[0];
+      const alternates = ordered.filter(item => item !== primary).map(item => item.row);
+      // Keep earlier runs of the winning effort in the same popover.
+      if (primary.row.tableAlternates?.length) {
+        alternates.push(...primary.row.tableAlternates);
+        if (rankedByScore) alternates.sort((a, b) => scoreOrder(a, b));
+      }
       regular.push(Object.assign({}, primary.row, {
         tableVariantBase: primary.family,
         tableVariantType: 'effort',
-        tableAlternates: ordered.filter(item => item !== primary).map(item => item.row),
+        tableAlternates: alternates,
       }));
     });
     return regular;
