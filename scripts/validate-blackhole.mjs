@@ -354,8 +354,8 @@ assert.equal((await readFile(m4.file, 'utf8')).split('\n').length - 1, m4.lines)
 
 assert.deepEqual(blackholeRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,astra63High.id,astra63.id,sonnet.id,opus56.id,neon.id,haiku.id,carbon.id,helium.id,astraV2.id,n27.id,kimi32.id,hydrogen.id,astraId,argon.id,sol.id,sol62Id,hy.id,d.id,flash1214.id,m4.id,kimiId,m.id]);
 assert.deepEqual(blackholeRows(BLACKHOLE_WORKS,'score',1).map(w=>w.id),[w.id,m.id,kimiId,m4.id,d.id,flash1214.id,hy.id,sol.id,sol62Id,argon.id,astraId,hydrogen.id,kimi32.id,n27.id,helium.id,astraV2.id,carbon.id,neon.id,haiku.id,opus56.id,astra63High.id,astra63.id,sonnet.id,o.id]);
-assert.deepEqual(BLACKHOLE_WORKS.filter(work=>work.archived),[d,m,sol,hy,argon],'Keep archived submissions accessible by direct URL and out of the table');
-assert.deepEqual(blackholeTableRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,astra63.id,sonnet.id,opus56.id,neon.id,haiku.id,carbon.id,helium.id,astraV2.id,n27.id,kimi32.id,hydrogen.id,sol62Id,flash1214.id,m4.id,kimiId]);
+assert.deepEqual(BLACKHOLE_WORKS.filter(work=>work.archived),[d,m,sol,argon],'Keep archived submissions accessible by direct URL and out of the table');
+assert.deepEqual(blackholeTableRows(BLACKHOLE_WORKS).map(w=>w.id),[w.id,o.id,astra63.id,sonnet.id,opus56.id,neon.id,haiku.id,carbon.id,helium.id,astraV2.id,n27.id,kimi32.id,hydrogen.id,sol62Id,hy.id,flash1214.id,m4.id,kimiId]);
 for(const key of ['score','tier','model','date','recommendation','lines','environment','tech'])for(const direction of [-1,1]){
  const other=structuredClone(flash1214);other.id='sort-fixture';other.model='A';other.date='250101';other.tier=3;
  assert.equal(blackholeRows([other,d,w],key,direction)[0].id,w.id,'Example stays pinned outside every sort');

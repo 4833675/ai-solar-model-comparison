@@ -937,7 +937,8 @@ const archiveBaselineIds = [
 ].sort();
 const retiredDeepSeek0910Ids = new Set(["DeepSeekV4.1Flash0910(Max)V1","DeepSeekV4.1Flash0910(Max)V1-TasksAssignedByOpus5"]);
 const RETIRED_AFTER_REVIEW = new Set([
-  ...HY4_IDS,
+  "Hy4flash(high)V1",
+  "Hy4flash(high)V1-TasksAssignedByOpus5",
   "Opus5.5(Max)V1",
   "ClaudeOpus5.5(high)V1",
   "Sonnet5.5(Max)V1",
@@ -973,9 +974,8 @@ const currentReviewIds = new Set([
   ...[...RECENT_SOLAR_IDS].filter(id => !RETIRED_AFTER_REVIEW.has(id) && !FIRST_RATED_V41.has(id) && !RETIRED_ARGON_MUSE_MIMO_IDS.has(id)),
   "GPT6.2Sol(Max)V1",
   "GPT6.2Sol(Max)V1-TasksAssignedByOpus5",
-"Hy4flash(high)V1",
-"Hy4flash(high)V1-TasksAssignedByOpus5",
-"Qwen4Max(xhigh)V1",
+  ...HY4_IDS,
+  "Qwen4Max(xhigh)V1",
   "Fable5.2(Low)V1-TasksAssignedByOpus5",
   "GPT6.1Terra(Ultra)V1",
   "GPT6.1Terra(Ultra)V2",
@@ -1006,7 +1006,7 @@ const currentSpecReviewIds = new Set([
   FLASH1214_B,
   ASTRA63_LIGHT_ID,
   "GPT6.2Sol(Max)V1-TasksAssignedByOpus5",
-"Hy4flash(high)V1-TasksAssignedByOpus5",
+  "Hy4(high)V1-TasksAssignedByOpus5",
   "Fable5.2(Low)V1-TasksAssignedByOpus5",
   "GPT6.1Terra(Ultra)V1-TasksAssignedByOpus5",
   "KimiK3.1Pro(Max)V1-TasksAssignedByOpus5",
@@ -1449,7 +1449,7 @@ check(digest(Object.fromEntries(Object.entries(context.window.MODEL_PRICES).filt
 for(const expected of [{"id":"Hy4Preview(high)V1","reason":"绝版测试。已经降智。"},{"id":"Hy4Preview(high)V2","reason":"绝版测试。已经降智。"},{"id":"Hy4Preview(high)V1-TasksAssignedByOpus5","reason":"绝版测试。已经降智。"},{"id":"Hy4Preview(high)V2-TasksAssignedByOpus5","reason":"绝版测试。已经降智。"}]){const w=SITE.byId(expected.id),r=SITE.personalRecommendationFor(w);check(SITE.isArchivedWork(w)&&!SITE.isVisibleWork(w)&&r.direction==='legacy'&&r.symbols==='-'&&r.count===0&&r.sortValue===0&&r.reason===expected.reason&&r.tooltip==='老模型都不推荐使用',expected.id+': archive Preview, retain author reason and use dash recommendation');}
 check(!SITE.pairs().some(p=>['hy4v1','hy4v2'].includes(p.a.pair))&&SITE.pairs(archivedWorks).filter(p=>['hy4v1','hy4v2'].includes(p.a.pair)).length===2,'Only historical Hy4 Preview pairs move to archived comparisons');
 check(PAIR_ORDER[49]==='hy4'&&context.window.PAIR_TITLES.hy4==='Hy 4 (high)','New Hy4 pair uses a separate canonical key and title');
-const hy4Pair=SITE.pairs(archivedWorks).find(p=>p.a.pair==='hy4');check(hy4Pair?.a.id==="Hy4(high)V1"&&hy4Pair?.b.id==="Hy4(high)V1-TasksAssignedByOpus5",'Hy4 comparison pairs exactly the matching new A/B files');
+const hy4Pair=SITE.pairs().find(p=>p.a.pair==='hy4');check(hy4Pair?.a.id==="Hy4(high)V1"&&hy4Pair?.b.id==="Hy4(high)V1-TasksAssignedByOpus5",'Hy4 comparison pairs exactly the matching new A/B files');
 for(const expected of [
   {
     "id": "Hy4(high)V1",
@@ -1499,13 +1499,13 @@ for(const expected of [
   }
 ]){
  const w=SITE.byId(expected.id),score=SITE.scoreFor(w),r=SITE.personalRecommendationFor(w);
- check(w&&SITE.isArchivedWork(w)&&w.group===expected.group&&w.tier===expected.tier&&w.pair==='hy4',expected.id+': archived group/tier/pair');
+ check(w&&SITE.isVisibleWork(w)&&w.group===expected.group&&w.tier===expected.tier&&w.pair==='hy4',expected.id+': active group/tier/pair');
  for(const key of ['file','shot','tech','bytes','lines','needsFloat','msaa','jsErrors'])check(w[key]===expected[key],expected.id+': supplied '+key);
  check(WORK_CREATION_DATES[w.id]==='261104'&&stripCreationDate(w.model)===expected.model&&w.net.length===0,expected.id+': canonical name, filesystem date and no external dependencies');
  check(createHash('sha256').update(fs.readFileSync(asset(w.file))).digest('hex')===expected.sourceSHA&&createHash('sha256').update(fs.readFileSync(asset(w.shot))).digest('hex')===expected.shotSHA,expected.id+': unchanged original source and reused screenshot');
  check(digest(SCORES[w.id])===expected.scoreDigest&&SCORES[w.id].reviewedAt==='2026-11-04'&&SCORES[w.id].reviewVersion==='V3-20261104'&&score.fatal===null,expected.id+': completed scientific review is reused unchanged');
  close(score.exact,EXPECTED_EXACT[expected.id],expected.id+': evidence score');
- check(SITE.environmentName(w)==='WorkBuddy'&&r.direction==='legacy'&&r.count===0&&r.symbols==='-'&&r.reason==='对付用吧',expected.id+': literal author environment/recommendation/reason');
+ check(SITE.environmentName(w)==='WorkBuddy'&&r.direction==='up'&&r.count===2&&r.symbols==='△△'&&r.reason==='对付用吧',expected.id+': literal author environment/recommendation/reason');
  const price=SITE.priceFor(w);check(price.input===.834&&price.output===2.501&&price.cache===.042&&price.date==='2026-11-04'&&price.source==='https://www.tencentcloud.com/document/product/1300/78937'&&price.note===null,expected.id+': official standard USD pricing excludes the temporary50percent discount');
  check(SITE.priceCell(w).includes('0.834 / 2.501 / 0.042')&&SITE.modelLogoFor(w)==='assets/logos/hy.png',expected.id+': price cell and existing Hy logo');
 }
@@ -1516,7 +1516,7 @@ const kimik3AllAssets=WORKS.filter(w=>!FIRST_RATED_V41.has(w.id) && !RECENT_SOLA
 check(digest(WORKS.filter(w=>!FIRST_RATED_V41.has(w.id) && !RECENT_SOLAR_IDS.has(w.id) && !GPT62_SOLAR_IDS.has(w.id) && !SOLAR261116_IDS.has(w.id) && !FABLE52_IDS.has(w.id)))==="82f7a9d4a40022b1a7b5ad0e9d11fd9819f08175c9daec16adf2580e01060993"&&digest(Object.fromEntries(Object.entries(SCORES).filter(([id])=>!FIRST_RATED_V41.has(id) && !RECENT_SOLAR_IDS.has(id) && !GPT62_SOLAR_IDS.has(id) && !SOLAR261116_IDS.has(id) && !FABLE52_IDS.has(id))))==="74f4a8f617e02d46470edd09c7e0e3b44a1bc30d0028466e825e245c3909bd69"&&digest(Object.fromEntries(Object.entries(WORK_CREATION_DATES).filter(([id])=>!FIRST_RATED_V41.has(id) && !RECENT_SOLAR_IDS.has(id) && !GPT62_SOLAR_IDS.has(id) && !SOLAR261116_IDS.has(id) && !FABLE52_IDS.has(id))))==="bcddc338dcaa22cb65be25d9195bc62854d84f6795c7d8524a928e8cc80d3868",'Kimi K3 retirement preserves all151 work records, complete scientific scores, notes and filesystem dates');
 check(kimik3AllAssets.length===302&&digest(kimik3AllAssets)==="709439b731bce10d4c4d238b9ff6552c553f73a2fba45c26cd8e7d741e516795",'Kimi K3 retirement preserves every302 original model/screenshot file');
 check(digest(Object.fromEntries(Object.entries(context.window.MODEL_PRICES).filter(([family])=>!RECENT_PRICE_FAMILIES.has(family) && !GPT62_PRICE_FAMILIES.has(family)&&family!=='Hy 4 Flash'&&family!=='Qwen 4 Max'&&family!=='Claude Fable 5.2')))==="315cf9c5fc060758a38fe4835258899b4efd9df95cfa669be8d71b47ef6a21c4"&&digest(context.window.MODEL_CONTEXT_PRICES)==="0265511afa5ff143446f074803e0b96c25048a92e108af8a1ab004341e23bad8"&&digest(PAIR_ORDER.filter(key=>key!=='hy4flash'&&key!=='gpt62sol'&&key!=='deepseekv41flash1214'&&key!=='gpt63astralight'&&key!=='antiyn27'&&key!=='gemini4helium'&&key!=='kimik32flash'&&!['gemini4carbon','gemini4neon','hy41flash'].includes(key)))==="d5f2b1ad51a878eef95845f407890ca2a8b4f7bf4dd071ab4c6a978db1c0f540"&&digest(Object.fromEntries(Object.entries(context.window.PAIR_TITLES).filter(([key])=>key!=='hy4flash'&&key!=='gpt62sol'&&key!=='deepseekv41flash1214'&&key!=='gpt63astralight'&&key!=='antiyn27'&&key!=='gemini4helium'&&key!=='kimik32flash'&&!['gemini4carbon','gemini4neon','hy41flash'].includes(key))))==="7e2216715a18a9eec2fd02d5a4a3a8236ba0f6ff37440b89643ecfa6b2869faf",'Kimi K3 retirement preserves all saved prices and historical pair definitions');
-check(digest(["DeepSeek-V4-Flash-0731","DeepSeek-V4-Flash-0731-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V2-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V3-TasksAssignedByOpus5","DeepSeek-V4-Pro-0813-V1","DeepSeekProMax-TasksAssignedByOpus5","DeepSeekV4.1Flash0910(Max)V1","DeepSeekV4.1Flash0910(Max)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V1","DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V2","DeepSeekV4.1Flash1017(Max)V2-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V1-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V2","DeepSeekV4Pro0813(Max)V2-TasksAssignedByOpus5","DeepSeek_V4_Pro_high-1","DeepSeek_V4_Pro_high-2","DeepSeek_V4_Pro_high-3","DoubaoSeedEvolving0827(Max)V1","DoubaoSeedEvolving0827(Max)V1-TasksAssignedByOpus5","Fable5.1(Max)V1","GLM5.2Max","GLM5.2Max-TasksAssignedByOpus5","GLM5.3(Max)V1","GLM5.3(Max)V1-TasksAssignedByOpus5","GLM5.3(Max)V2","GLM5.3(Max)V2-TasksAssignedByOpus5","GLM5.3(Max)V3","GLM5.3Flash(Max)V1","GLM5.3Flash(Max)V1-TasksAssignedByOpus5","GLM5.3Flash(Max)V2","GLM5.3Flash(Max)V2-TasksAssignedByOpus5","GLM_5_1_high-1","GPT5.5xHigh-TasksAssignedByOpus5","GPT5.6Luna(Max)V1","GPT5.6Luna(Max)V2","GPT5.6LunaMax-TasksAssignedByOpus5","GPT5.6Sol(Light)V1","GPT5.6Sol(Light)V1-TasksAssignedByOpus5","GPT5.6Sol(Max)V1","GPT5.6Sol(Max)V1-TasksAssignedByOpus5","GPT5.6Sol(Medium)V1","GPT5.6Sol(Medium)V1-TasksAssignedByOpus5","GPT5.6Sol(high)V1","GPT5.6Sol(high)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V1","GPT5.6Sol(xhigh)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V2","GPT5.6Sol(xhigh)V3","GPT5.6SolUltra","GPT5.6SolUltra-TasksAssignedByOpus5","GPT5.6SolUltra-WebGL2","GPT5.6TerraUltra-TasksAssignedByOpus5","GPT5.6TerraUltra-Three","GPT6.1Sol(Ultra)V1","GPT6.1Sol(Ultra·Max)V1-TasksAssignedByOpus5","GPT6.1Sol(xhigh)V1-TasksAssignedByOpus5","GPT6.1Terra(Ultra)V1","GPT6.1Terra(Ultra)V1-TasksAssignedByOpus5","GPT6.1Terra(Ultra)V2","GPT6Astra(Light)V1","GPT6Astra(Light)V1-TasksAssignedByOpus5","GPT6Astra(Max)V1","GPT6Astra(Medium)V1-TasksAssignedByOpus5","GPT6Astra(Ultra)V1","GPT6Astra(xhigh)V1","GPT6Luna(Max)V1","GPT6Luna(Max)V1-TasksAssignedByOpus5","GPT_5_5_xhigh","Gemini3.1Pro-TasksAssignedByOpus5","Gemini3.5Flash-TasksAssignedByOpus5","Gemini3.6Flash(high)V0","Gemini3.6Flash-TasksAssignedByOpus5","Gemini3.7Flash(high)V1","Gemini3.7Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V1","Gemini3.8Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V2","Gemini3.8Flash(high)V2-TasksAssignedByOpus5","Gemini_3_5_flash_high","Grok4.5","Grok4.6(xhigh)V1","Grok4.6(xhigh)V1-TasksAssignedByOpus5","Grok4.7(xhigh)V1","Grok4.7(xhigh)V1-TasksAssignedByOpus5","Haiku5.5(Ultracode)V1","Haiku5.5(Ultracode)V1-TasksAssignedByOpus5","Haiku5.5(Ultracode·Max)V1","Haiku5.5(Ultracode·Max)V1-TasksAssignedByOpus5","Hy3","Hy3-TasksAssignedByOpus5","Hy4(high)V1","Hy4(high)V1-TasksAssignedByOpus5","Hy4Preview(high)V1","Hy4Preview(high)V1-TasksAssignedByOpus5","Hy4Preview(high)V2","Hy4Preview(high)V2-TasksAssignedByOpus5","KimiK3.1Pro(Max)V1","KimiK3.1Pro(Max)V1-TasksAssignedByOpus5","LongCat2.0","LongCat2.0-TasksAssignedByOpus5","MiMo2.6Flash(Unknown)V1","MiMo2.6Flash(Unknown)V1-TasksAssignedByOpus5","MiMo2.6Pro(Unknown)V1","MiMo2.6Pro(Unknown)V1-TasksAssignedByOpus5","MiMoXProPreview(Unknown)V1","MiMoXProPreview(Unknown)V1-TasksAssignedByOpus5","Mimo_2_5_Pro_high-1","MiniMaxM3(high)V2-TasksAssignedByOpus5","MiniMaxM3-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V1","MiniMaxM3.1Flash(Max)V1-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V2","MiniMaxM3.1FlashPreview(Max)V1","MiniMaxM3.1FlashPreview(Max)V1-TasksAssignedByOpus5","MiniMax_M3_thinking-1","MuseSpark1.3Contributor(xhigh)V1","MuseSpark1.3Contributor(xhigh)V1-TasksAssignedByOpus5","MuseSpark1.3Contributor(xhigh)V2","MuseSpark1.3Contributor(xhigh)V2-TasksAssignedByOpus5","OmenAlpha(Max)V1","OmenAlpha(Max)V1-TasksAssignedByOpus5","Opus4.8Ultra-TasksAssignedByOpus5","Opus5(Low)V1-TasksAssignedByOpus5","Opus5(Max)V1","Opus5.5(Max)V1","Opus5Ultra-TasksAssignedByOpus5","Opus5Ultra-WebGL2","Opus_4_8_Max","Qwen3.7Max","Qwen3.8Flash(xhigh)V1","Qwen3.8Flash(xhigh)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V1","Qwen3.8Max(Max)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V2","Qwen3.8Max(Max)V3","Qwen3.8Max-TasksAssignedByOpus5","Qwen3.8Max-inQoder","Qwen3.8MaxV1-inQoder","Qwen3.8MaxV2","Qwen3.8MaxV2-TasksAssignedByOpus5","Sonnet5.5(Max)V1","Sonnet5Ultra","Sonnet5Ultra-TasksAssignedByOpus5","Step5Preview(high)V1","Step5Preview(high)V1-TasksAssignedByOpus5"].filter(id=>!MINIMAX_FLASH_IDS.has(id)).map(id=>[id,SITE.personalRecommendationFor(SITE.byId(id))]))==="b01a65bbe97e95b4e201f0b2f4d86de68d9a95f4f589edcbcd2695f1aeb8f033",'Preserve the 143 recommendation records outside old K3 with the authorized archive dashes');
+check(digest(["DeepSeek-V4-Flash-0731","DeepSeek-V4-Flash-0731-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V2-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V3-TasksAssignedByOpus5","DeepSeek-V4-Pro-0813-V1","DeepSeekProMax-TasksAssignedByOpus5","DeepSeekV4.1Flash0910(Max)V1","DeepSeekV4.1Flash0910(Max)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V1","DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V2","DeepSeekV4.1Flash1017(Max)V2-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V1-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V2","DeepSeekV4Pro0813(Max)V2-TasksAssignedByOpus5","DeepSeek_V4_Pro_high-1","DeepSeek_V4_Pro_high-2","DeepSeek_V4_Pro_high-3","DoubaoSeedEvolving0827(Max)V1","DoubaoSeedEvolving0827(Max)V1-TasksAssignedByOpus5","Fable5.1(Max)V1","GLM5.2Max","GLM5.2Max-TasksAssignedByOpus5","GLM5.3(Max)V1","GLM5.3(Max)V1-TasksAssignedByOpus5","GLM5.3(Max)V2","GLM5.3(Max)V2-TasksAssignedByOpus5","GLM5.3(Max)V3","GLM5.3Flash(Max)V1","GLM5.3Flash(Max)V1-TasksAssignedByOpus5","GLM5.3Flash(Max)V2","GLM5.3Flash(Max)V2-TasksAssignedByOpus5","GLM_5_1_high-1","GPT5.5xHigh-TasksAssignedByOpus5","GPT5.6Luna(Max)V1","GPT5.6Luna(Max)V2","GPT5.6LunaMax-TasksAssignedByOpus5","GPT5.6Sol(Light)V1","GPT5.6Sol(Light)V1-TasksAssignedByOpus5","GPT5.6Sol(Max)V1","GPT5.6Sol(Max)V1-TasksAssignedByOpus5","GPT5.6Sol(Medium)V1","GPT5.6Sol(Medium)V1-TasksAssignedByOpus5","GPT5.6Sol(high)V1","GPT5.6Sol(high)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V1","GPT5.6Sol(xhigh)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V2","GPT5.6Sol(xhigh)V3","GPT5.6SolUltra","GPT5.6SolUltra-TasksAssignedByOpus5","GPT5.6SolUltra-WebGL2","GPT5.6TerraUltra-TasksAssignedByOpus5","GPT5.6TerraUltra-Three","GPT6.1Sol(Ultra)V1","GPT6.1Sol(Ultra·Max)V1-TasksAssignedByOpus5","GPT6.1Sol(xhigh)V1-TasksAssignedByOpus5","GPT6.1Terra(Ultra)V1","GPT6.1Terra(Ultra)V1-TasksAssignedByOpus5","GPT6.1Terra(Ultra)V2","GPT6Astra(Light)V1","GPT6Astra(Light)V1-TasksAssignedByOpus5","GPT6Astra(Max)V1","GPT6Astra(Medium)V1-TasksAssignedByOpus5","GPT6Astra(Ultra)V1","GPT6Astra(xhigh)V1","GPT6Luna(Max)V1","GPT6Luna(Max)V1-TasksAssignedByOpus5","GPT_5_5_xhigh","Gemini3.1Pro-TasksAssignedByOpus5","Gemini3.5Flash-TasksAssignedByOpus5","Gemini3.6Flash(high)V0","Gemini3.6Flash-TasksAssignedByOpus5","Gemini3.7Flash(high)V1","Gemini3.7Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V1","Gemini3.8Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V2","Gemini3.8Flash(high)V2-TasksAssignedByOpus5","Gemini_3_5_flash_high","Grok4.5","Grok4.6(xhigh)V1","Grok4.6(xhigh)V1-TasksAssignedByOpus5","Grok4.7(xhigh)V1","Grok4.7(xhigh)V1-TasksAssignedByOpus5","Haiku5.5(Ultracode)V1","Haiku5.5(Ultracode)V1-TasksAssignedByOpus5","Haiku5.5(Ultracode·Max)V1","Haiku5.5(Ultracode·Max)V1-TasksAssignedByOpus5","Hy3","Hy3-TasksAssignedByOpus5","Hy4(high)V1","Hy4(high)V1-TasksAssignedByOpus5","Hy4Preview(high)V1","Hy4Preview(high)V1-TasksAssignedByOpus5","Hy4Preview(high)V2","Hy4Preview(high)V2-TasksAssignedByOpus5","KimiK3.1Pro(Max)V1","KimiK3.1Pro(Max)V1-TasksAssignedByOpus5","LongCat2.0","LongCat2.0-TasksAssignedByOpus5","MiMo2.6Flash(Unknown)V1","MiMo2.6Flash(Unknown)V1-TasksAssignedByOpus5","MiMo2.6Pro(Unknown)V1","MiMo2.6Pro(Unknown)V1-TasksAssignedByOpus5","MiMoXProPreview(Unknown)V1","MiMoXProPreview(Unknown)V1-TasksAssignedByOpus5","Mimo_2_5_Pro_high-1","MiniMaxM3(high)V2-TasksAssignedByOpus5","MiniMaxM3-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V1","MiniMaxM3.1Flash(Max)V1-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V2","MiniMaxM3.1FlashPreview(Max)V1","MiniMaxM3.1FlashPreview(Max)V1-TasksAssignedByOpus5","MiniMax_M3_thinking-1","MuseSpark1.3Contributor(xhigh)V1","MuseSpark1.3Contributor(xhigh)V1-TasksAssignedByOpus5","MuseSpark1.3Contributor(xhigh)V2","MuseSpark1.3Contributor(xhigh)V2-TasksAssignedByOpus5","OmenAlpha(Max)V1","OmenAlpha(Max)V1-TasksAssignedByOpus5","Opus4.8Ultra-TasksAssignedByOpus5","Opus5(Low)V1-TasksAssignedByOpus5","Opus5(Max)V1","Opus5.5(Max)V1","Opus5Ultra-TasksAssignedByOpus5","Opus5Ultra-WebGL2","Opus_4_8_Max","Qwen3.7Max","Qwen3.8Flash(xhigh)V1","Qwen3.8Flash(xhigh)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V1","Qwen3.8Max(Max)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V2","Qwen3.8Max(Max)V3","Qwen3.8Max-TasksAssignedByOpus5","Qwen3.8Max-inQoder","Qwen3.8MaxV1-inQoder","Qwen3.8MaxV2","Qwen3.8MaxV2-TasksAssignedByOpus5","Sonnet5.5(Max)V1","Sonnet5Ultra","Sonnet5Ultra-TasksAssignedByOpus5","Step5Preview(high)V1","Step5Preview(high)V1-TasksAssignedByOpus5"].filter(id=>!MINIMAX_FLASH_IDS.has(id)).map(id=>[id,SITE.personalRecommendationFor(SITE.byId(id))]))==="b6f0778c5801c49a356d54c7c581eb61f6e6bf1027fc2f83b0290c33ed479963",'Preserve the 143 recommendation records outside old K3 with the authorized archive dashes');
 for(const id of RETIRED_KIMIK3_IDS){const w=SITE.byId(id),r=SITE.personalRecommendationFor(w);check(SITE.isArchivedWork(w)&&!SITE.isVisibleWork(w)&&r.symbols==='-'&&r.direction==='legacy'&&r.count===0&&r.sortValue===0&&r.reason==='性价比不够'&&r.tooltip==='老模型都不推荐使用',id+': archive all old K3 runs with dash recommendation and original reason');check((w.group === 'A' ? isArchiveV41(SCORES[id]) : SCORES[id].reviewedAt==='2026-10-17'&&SCORES[id].reviewVersion==='V3-20261017'),id+': completed review provenance stays unchanged');}
 check(!SITE.pairs().some(p=>['kimik3','kimik3v2'].includes(p.a.pair))&&SITE.pairs(archivedWorks).filter(p=>['kimik3','kimik3v2'].includes(p.a.pair)).length===2,'Both old K3 comparison pairs move to the archive');
 for(const id of ["KimiK3.1Pro(Max)V1","KimiK3.1Pro(Max)V1-TasksAssignedByOpus5"])check(SITE.isVisibleWork(SITE.byId(id))&&!SITE.isArchivedWork(SITE.byId(id)),id+': exact K3 scope must retain K3.1 Pro as current');
@@ -1591,7 +1591,7 @@ check(SITE.scoreStats().wholeGroup.all.a.n === 37, 'All current one-line entries
 // 2026-11-16 solar additions: frozen originals, reused screenshots and literal author metadata.
 const solar261116PreviousWorks=WORKS.filter(w=>!RECENT_SOLAR_IDS.has(w.id) && !GPT62_SOLAR_IDS.has(w.id) && !SOLAR261116_IDS.has(w.id));
 check(solar261116PreviousWorks.length===153&&digest(solar261116PreviousWorks)==="053a3f3a0d7e252c5e13471445552fdeadf1b57189e139809698ce7054e3723d"&&digest(Object.fromEntries(Object.entries(SCORES).filter(([id])=>!RECENT_SOLAR_IDS.has(id) && !GPT62_SOLAR_IDS.has(id) && !SOLAR261116_IDS.has(id))))==="2213cbb256a560d4fbae1f6bb1b24310a618908e38887751ed1a9ddab2136f67"&&digest(Object.fromEntries(Object.entries(WORK_CREATION_DATES).filter(([id])=>!RECENT_SOLAR_IDS.has(id) && !GPT62_SOLAR_IDS.has(id) && !SOLAR261116_IDS.has(id))))==="54639e0c5033feff0af363276df3c15a4d11a20272e2ab4698ca648dc0bc0f8f",'Preserve all153 prior metadata, score evidence and filesystem dates');
-check(digest(["DeepSeek-V4-Flash-0731","DeepSeek-V4-Flash-0731-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V2-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V3-TasksAssignedByOpus5","DeepSeek-V4-Pro-0813-V1","DeepSeekProMax-TasksAssignedByOpus5","DeepSeekV4.1Flash0910(Max)V1","DeepSeekV4.1Flash0910(Max)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V1","DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V2","DeepSeekV4.1Flash1017(Max)V2-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V1-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V2","DeepSeekV4Pro0813(Max)V2-TasksAssignedByOpus5","DeepSeek_V4_Pro_high-1","DeepSeek_V4_Pro_high-2","DeepSeek_V4_Pro_high-3","DoubaoSeedEvolving0827(Max)V1","DoubaoSeedEvolving0827(Max)V1-TasksAssignedByOpus5","Fable5.1(Max)V1","Fable5.2(Low)V1-TasksAssignedByOpus5","Fable5.2(Max)V1","GLM5.2Max","GLM5.2Max-TasksAssignedByOpus5","GLM5.3(Max)V1","GLM5.3(Max)V1-TasksAssignedByOpus5","GLM5.3(Max)V2","GLM5.3(Max)V2-TasksAssignedByOpus5","GLM5.3(Max)V3","GLM5.3Flash(Max)V1","GLM5.3Flash(Max)V1-TasksAssignedByOpus5","GLM5.3Flash(Max)V2","GLM5.3Flash(Max)V2-TasksAssignedByOpus5","GLM_5_1_high-1","GPT5.5xHigh-TasksAssignedByOpus5","GPT5.6Luna(Max)V1","GPT5.6Luna(Max)V2","GPT5.6LunaMax-TasksAssignedByOpus5","GPT5.6Sol(Light)V1","GPT5.6Sol(Light)V1-TasksAssignedByOpus5","GPT5.6Sol(Max)V1","GPT5.6Sol(Max)V1-TasksAssignedByOpus5","GPT5.6Sol(Medium)V1","GPT5.6Sol(Medium)V1-TasksAssignedByOpus5","GPT5.6Sol(high)V1","GPT5.6Sol(high)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V1","GPT5.6Sol(xhigh)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V2","GPT5.6Sol(xhigh)V3","GPT5.6SolUltra","GPT5.6SolUltra-TasksAssignedByOpus5","GPT5.6SolUltra-WebGL2","GPT5.6TerraUltra-TasksAssignedByOpus5","GPT5.6TerraUltra-Three","GPT6.1Sol(Ultra)V1","GPT6.1Sol(Ultra·Max)V1-TasksAssignedByOpus5","GPT6.1Sol(xhigh)V1-TasksAssignedByOpus5","GPT6.1Terra(Ultra)V1","GPT6.1Terra(Ultra)V1-TasksAssignedByOpus5","GPT6.1Terra(Ultra)V2","GPT6Astra(Light)V1","GPT6Astra(Light)V1-TasksAssignedByOpus5","GPT6Astra(Max)V1","GPT6Astra(Medium)V1-TasksAssignedByOpus5","GPT6Astra(Ultra)V1","GPT6Astra(xhigh)V1","GPT6Luna(Max)V1","GPT6Luna(Max)V1-TasksAssignedByOpus5","GPT_5_5_xhigh","Gemini3.1Pro-TasksAssignedByOpus5","Gemini3.5Flash-TasksAssignedByOpus5","Gemini3.6Flash(high)V0","Gemini3.6Flash-TasksAssignedByOpus5","Gemini3.7Flash(high)V1","Gemini3.7Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V1","Gemini3.8Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V2","Gemini3.8Flash(high)V2-TasksAssignedByOpus5","Gemini_3_5_flash_high","Grok4.5","Grok4.6(xhigh)V1","Grok4.6(xhigh)V1-TasksAssignedByOpus5","Grok4.7(xhigh)V1","Grok4.7(xhigh)V1-TasksAssignedByOpus5","Haiku5.5(Ultracode)V1","Haiku5.5(Ultracode)V1-TasksAssignedByOpus5","Haiku5.5(Ultracode·Max)V1","Haiku5.5(Ultracode·Max)V1-TasksAssignedByOpus5","Hy3","Hy3-TasksAssignedByOpus5","Hy4(high)V1","Hy4(high)V1-TasksAssignedByOpus5","Hy4Preview(high)V1","Hy4Preview(high)V1-TasksAssignedByOpus5","Hy4Preview(high)V2","Hy4Preview(high)V2-TasksAssignedByOpus5","KimiK3(Max)V2","KimiK3(Max)V2-TasksAssignedByOpus5","KimiK3(Max)V3","KimiK3.1Pro(Max)V1","KimiK3.1Pro(Max)V1-TasksAssignedByOpus5","KimiK3Max","KimiK3Max-TasksAssignedByOpus5","LongCat2.0","LongCat2.0-TasksAssignedByOpus5","MiMo2.6Flash(Unknown)V1","MiMo2.6Flash(Unknown)V1-TasksAssignedByOpus5","MiMo2.6Pro(Unknown)V1","MiMo2.6Pro(Unknown)V1-TasksAssignedByOpus5","MiMoXProPreview(Unknown)V1","MiMoXProPreview(Unknown)V1-TasksAssignedByOpus5","Mimo_2_5_Pro_high-1","MiniMaxM3(high)V2-TasksAssignedByOpus5","MiniMaxM3-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V1","MiniMaxM3.1Flash(Max)V1-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V2","MiniMaxM3.1FlashPreview(Max)V1","MiniMaxM3.1FlashPreview(Max)V1-TasksAssignedByOpus5","MiniMax_M3_thinking-1","MuseSpark1.3Contributor(xhigh)V1","MuseSpark1.3Contributor(xhigh)V1-TasksAssignedByOpus5","MuseSpark1.3Contributor(xhigh)V2","MuseSpark1.3Contributor(xhigh)V2-TasksAssignedByOpus5","OmenAlpha(Max)V1","OmenAlpha(Max)V1-TasksAssignedByOpus5","Opus4.8Ultra-TasksAssignedByOpus5","Opus5(Low)V1-TasksAssignedByOpus5","Opus5(Max)V1","Opus5.5(Max)V1","Opus5Ultra-TasksAssignedByOpus5","Opus5Ultra-WebGL2","Opus_4_8_Max","Qwen3.7Max","Qwen3.8Flash(xhigh)V1","Qwen3.8Flash(xhigh)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V1","Qwen3.8Max(Max)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V2","Qwen3.8Max(Max)V3","Qwen3.8Max-TasksAssignedByOpus5","Qwen3.8Max-inQoder","Qwen3.8MaxV1-inQoder","Qwen3.8MaxV2","Qwen3.8MaxV2-TasksAssignedByOpus5","Sonnet5.5(Max)V1","Sonnet5Ultra","Sonnet5Ultra-TasksAssignedByOpus5","Step5Preview(high)V1","Step5Preview(high)V1-TasksAssignedByOpus5"].filter(id=>!MINIMAX_FLASH_IDS.has(id)).map(id=>[id,SITE.personalRecommendationFor(SITE.byId(id))]))==="8bc91150f335116d22a2ed2311bfef92323af100009bcd505d3fb5e4c301f21a",'Preserve the 150 prior author reasons and current archive dashes');
+check(digest(["DeepSeek-V4-Flash-0731","DeepSeek-V4-Flash-0731-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V2-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V3-TasksAssignedByOpus5","DeepSeek-V4-Pro-0813-V1","DeepSeekProMax-TasksAssignedByOpus5","DeepSeekV4.1Flash0910(Max)V1","DeepSeekV4.1Flash0910(Max)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V1","DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V2","DeepSeekV4.1Flash1017(Max)V2-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V1-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V2","DeepSeekV4Pro0813(Max)V2-TasksAssignedByOpus5","DeepSeek_V4_Pro_high-1","DeepSeek_V4_Pro_high-2","DeepSeek_V4_Pro_high-3","DoubaoSeedEvolving0827(Max)V1","DoubaoSeedEvolving0827(Max)V1-TasksAssignedByOpus5","Fable5.1(Max)V1","Fable5.2(Low)V1-TasksAssignedByOpus5","Fable5.2(Max)V1","GLM5.2Max","GLM5.2Max-TasksAssignedByOpus5","GLM5.3(Max)V1","GLM5.3(Max)V1-TasksAssignedByOpus5","GLM5.3(Max)V2","GLM5.3(Max)V2-TasksAssignedByOpus5","GLM5.3(Max)V3","GLM5.3Flash(Max)V1","GLM5.3Flash(Max)V1-TasksAssignedByOpus5","GLM5.3Flash(Max)V2","GLM5.3Flash(Max)V2-TasksAssignedByOpus5","GLM_5_1_high-1","GPT5.5xHigh-TasksAssignedByOpus5","GPT5.6Luna(Max)V1","GPT5.6Luna(Max)V2","GPT5.6LunaMax-TasksAssignedByOpus5","GPT5.6Sol(Light)V1","GPT5.6Sol(Light)V1-TasksAssignedByOpus5","GPT5.6Sol(Max)V1","GPT5.6Sol(Max)V1-TasksAssignedByOpus5","GPT5.6Sol(Medium)V1","GPT5.6Sol(Medium)V1-TasksAssignedByOpus5","GPT5.6Sol(high)V1","GPT5.6Sol(high)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V1","GPT5.6Sol(xhigh)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V2","GPT5.6Sol(xhigh)V3","GPT5.6SolUltra","GPT5.6SolUltra-TasksAssignedByOpus5","GPT5.6SolUltra-WebGL2","GPT5.6TerraUltra-TasksAssignedByOpus5","GPT5.6TerraUltra-Three","GPT6.1Sol(Ultra)V1","GPT6.1Sol(Ultra·Max)V1-TasksAssignedByOpus5","GPT6.1Sol(xhigh)V1-TasksAssignedByOpus5","GPT6.1Terra(Ultra)V1","GPT6.1Terra(Ultra)V1-TasksAssignedByOpus5","GPT6.1Terra(Ultra)V2","GPT6Astra(Light)V1","GPT6Astra(Light)V1-TasksAssignedByOpus5","GPT6Astra(Max)V1","GPT6Astra(Medium)V1-TasksAssignedByOpus5","GPT6Astra(Ultra)V1","GPT6Astra(xhigh)V1","GPT6Luna(Max)V1","GPT6Luna(Max)V1-TasksAssignedByOpus5","GPT_5_5_xhigh","Gemini3.1Pro-TasksAssignedByOpus5","Gemini3.5Flash-TasksAssignedByOpus5","Gemini3.6Flash(high)V0","Gemini3.6Flash-TasksAssignedByOpus5","Gemini3.7Flash(high)V1","Gemini3.7Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V1","Gemini3.8Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V2","Gemini3.8Flash(high)V2-TasksAssignedByOpus5","Gemini_3_5_flash_high","Grok4.5","Grok4.6(xhigh)V1","Grok4.6(xhigh)V1-TasksAssignedByOpus5","Grok4.7(xhigh)V1","Grok4.7(xhigh)V1-TasksAssignedByOpus5","Haiku5.5(Ultracode)V1","Haiku5.5(Ultracode)V1-TasksAssignedByOpus5","Haiku5.5(Ultracode·Max)V1","Haiku5.5(Ultracode·Max)V1-TasksAssignedByOpus5","Hy3","Hy3-TasksAssignedByOpus5","Hy4(high)V1","Hy4(high)V1-TasksAssignedByOpus5","Hy4Preview(high)V1","Hy4Preview(high)V1-TasksAssignedByOpus5","Hy4Preview(high)V2","Hy4Preview(high)V2-TasksAssignedByOpus5","KimiK3(Max)V2","KimiK3(Max)V2-TasksAssignedByOpus5","KimiK3(Max)V3","KimiK3.1Pro(Max)V1","KimiK3.1Pro(Max)V1-TasksAssignedByOpus5","KimiK3Max","KimiK3Max-TasksAssignedByOpus5","LongCat2.0","LongCat2.0-TasksAssignedByOpus5","MiMo2.6Flash(Unknown)V1","MiMo2.6Flash(Unknown)V1-TasksAssignedByOpus5","MiMo2.6Pro(Unknown)V1","MiMo2.6Pro(Unknown)V1-TasksAssignedByOpus5","MiMoXProPreview(Unknown)V1","MiMoXProPreview(Unknown)V1-TasksAssignedByOpus5","Mimo_2_5_Pro_high-1","MiniMaxM3(high)V2-TasksAssignedByOpus5","MiniMaxM3-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V1","MiniMaxM3.1Flash(Max)V1-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V2","MiniMaxM3.1FlashPreview(Max)V1","MiniMaxM3.1FlashPreview(Max)V1-TasksAssignedByOpus5","MiniMax_M3_thinking-1","MuseSpark1.3Contributor(xhigh)V1","MuseSpark1.3Contributor(xhigh)V1-TasksAssignedByOpus5","MuseSpark1.3Contributor(xhigh)V2","MuseSpark1.3Contributor(xhigh)V2-TasksAssignedByOpus5","OmenAlpha(Max)V1","OmenAlpha(Max)V1-TasksAssignedByOpus5","Opus4.8Ultra-TasksAssignedByOpus5","Opus5(Low)V1-TasksAssignedByOpus5","Opus5(Max)V1","Opus5.5(Max)V1","Opus5Ultra-TasksAssignedByOpus5","Opus5Ultra-WebGL2","Opus_4_8_Max","Qwen3.7Max","Qwen3.8Flash(xhigh)V1","Qwen3.8Flash(xhigh)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V1","Qwen3.8Max(Max)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V2","Qwen3.8Max(Max)V3","Qwen3.8Max-TasksAssignedByOpus5","Qwen3.8Max-inQoder","Qwen3.8MaxV1-inQoder","Qwen3.8MaxV2","Qwen3.8MaxV2-TasksAssignedByOpus5","Sonnet5.5(Max)V1","Sonnet5Ultra","Sonnet5Ultra-TasksAssignedByOpus5","Step5Preview(high)V1","Step5Preview(high)V1-TasksAssignedByOpus5"].filter(id=>!MINIMAX_FLASH_IDS.has(id)).map(id=>[id,SITE.personalRecommendationFor(SITE.byId(id))]))==="571ac95f2a19e05c4ece98c779c1007b5c634ac155281b25ce0c5db6484bac7d",'Preserve the 150 prior author reasons and current archive dashes');
 const solar261116PreviousAssets=solar261116PreviousWorks.flatMap(w=>[w.file,w.shot]).sort().map(path=>({path,sha256:createHash('sha256').update(fs.readFileSync(asset(path))).digest('hex')}));
 check(solar261116PreviousAssets.length===306&&digest(solar261116PreviousAssets)==="4f7c871a04a85f848f370549392cb7a9ed70700c0d93ceddfdc112db2ef7e084",'Preserve all306 prior source files and reused screenshots');
 check(digest(HIDDEN_WORK_IDS.filter(id=>!RETIRED_AFTER_REVIEW.has(id)&&!RETIRED_FLASH1017_IDS.has(id)&&!RETIRED_ARGON_MUSE_MIMO_IDS.has(id)&&!RETIRED_SOL61_IDS.has(id)&&!RETIRED_ASTRA_IDS.has(id)&&!RETIRED_SOLAR_261118_IDS.has(id)&&!MINIMAX_FLASH_IDS.has(id)))==="5a6df8d3d422ac699a684fd3ead2a647057029e3645c3c912ef856a361136ca9"&&digest(PAIR_ORDER.slice(0,50))==="d5f2b1ad51a878eef95845f407890ca2a8b4f7bf4dd071ab4c6a978db1c0f540"&&PAIR_ORDER[50]==='hy4flash'&&context.window.PAIR_TITLES.hy4flash==='Hy 4 Flash (high)','Retain prior offline membership and the Hy4 Flash pair position');
@@ -1715,7 +1715,8 @@ for(const expected of [
   }
 ]){
  const w=SITE.byId(expected.id),score=SITE.scoreFor(w),rec=SITE.personalRecommendationFor(w);
- check(w&&SITE.isVisibleWork(w)&&!SITE.isArchivedWork(w)&&w.group===expected.group&&w.tier===expected.tier&&w.pair===expected.pair,expected.id+': authorized current membership, tier and pair');
+ const archived = expected.pair === 'hy4flash';
+ check(w && SITE.isArchivedWork(w) === archived && w.group === expected.group && w.tier === expected.tier && w.pair === expected.pair, expected.id + ': membership, tier and pair');
  for(const key of ['file','shot','bytes','lines'])check(w[key]===expected[key],expected.id+': frozen file metadata '+key);
  for(const key of ['tech','msaa','needsFloat','jsErrors','issue'])check(w[key]===expected.metadata[key],expected.id+': observed renderer metadata '+key);
  check(digest(w.net)===digest(expected.metadata.net)&&WORK_CREATION_DATES[w.id]==='261116'&&stripCreationDate(w.model)===expected.model,expected.id+': source dependencies and filesystem creation date');
@@ -1723,10 +1724,12 @@ for(const expected of [
  check(digest(SCORES[w.id])===expected.scoreDigest&&SCORES[w.id].reviewedAt==='2026-11-16'&&SCORES[w.id].reviewVersion==='V3-20261116',expected.id+': reuse the completed review');
  close(score.evidenceBase,expected.base,expected.id+': independent objective score'); close(score.exact,EXPECTED_EXACT[expected.id],expected.id+': evidence score');
  check(score.fatalCap===null&&score.total===Number(score.exact.toFixed(2)),expected.id+': no tier correction');
- check(SITE.environmentName(w)===expected.environment&&rec.direction===expected.direction&&rec.count===expected.count&&rec.reason===expected.zh&&rec.symbols===(expected.direction==='down'?'▽':'△').repeat(expected.count),expected.id+': literal author environment, symbols and reason');
+ check(SITE.environmentName(w) === expected.environment && rec.reason === expected.zh, expected.id + ': author environment and reason');
+ check(archived ? rec.direction === 'legacy' && rec.symbols === '-' && rec.count === 0
+   : rec.direction === expected.direction && rec.count === expected.count && rec.symbols === '△'.repeat(expected.count), expected.id + ': recommendation by status');
  const price=SITE.priceFor(w);for(const key of ['input','output','cache','source','date','note'])check(price[key]===expected.price[key],expected.id+': official standard price '+key);
 }
-const hyFlashPair=SITE.pairs().find(p=>p.a.pair==='hy4flash');check(hyFlashPair?.a.id==="Hy4flash(high)V1"&&hyFlashPair?.b.id==="Hy4flash(high)V1-TasksAssignedByOpus5",'New pair uses exactly the matching reviewed Hy4 Flash A/B originals');
+const hyFlashPair=SITE.pairs(archivedWorks).find(p=>p.a.pair==='hy4flash');check(hyFlashPair?.a.id==="Hy4flash(high)V1"&&hyFlashPair?.b.id==="Hy4flash(high)V1-TasksAssignedByOpus5",'New pair uses exactly the matching reviewed Hy4 Flash A/B originals');
 check(SCORES["Hy4flash(high)V1-TasksAssignedByOpus5"].fatal==='L1'&&SITE.workTier(SITE.byId("Hy4flash(high)V1-TasksAssignedByOpus5"))===4&&SITE.scoreFor(SITE.byId("Hy4flash(high)V1-TasksAssignedByOpus5")).total===62.25,'Fatal Hy4 Flash stays gray Incomplete with its uncapped 62.25');
 check(!SCORES["Qwen4Max(xhigh)V1"].halley&&SCORES["Qwen4Max(xhigh)V1"].otherComets===0&&SCORES["Qwen4Max(xhigh)V1"].note.includes('与行星同向'),'Incorrect prograde Halley earns neither Halley credit nor a reclassified extra-comet bonus');
 
@@ -4043,13 +4046,13 @@ for (const lang of ['zh', 'en']) {
 
 
   tabs[0].listeners.click();one('#modelSearchInput').value='Hy 4 (high)';one('#modelSearchInput').listeners.input();
-  for(const [index,id,total,tier]of[[2,"Hy4(high)V1",79.07,3],[3,"Hy4(high)V1-TasksAssignedByOpus5",'97.50',1]]){
+  for(const [index,id,total,tier]of[[0,"Hy4(high)V1",79.07,3],[1,"Hy4(high)V1-TasksAssignedByOpus5",'97.50',1]]){
     tabs[index].listeners.click();const html=body(),reason=lang==='zh'?'对付用吧':'It will do';
     check(countRows()===1&&html.includes(id)&&html.includes('<tr data-tier="'+tier+'">')&&html.includes('>'+total+'<')&&html.includes('261104')&&html.includes('WorkBuddy')&&html.includes(reason)&&!html.includes('Hy4Preview'),lang+': new Hy4 exact score/tier/date/environment/author reason');
-    check(html.includes('recommend-symbol-legacy')&&!html.includes('recommend-symbol-up'),lang+': retired Hy 4 shows a dash');
+    check((html.match(/recommend-symbol-up/g)||[]).length===2&&!html.includes('recommend-symbol-down')&&!html.includes('score-pill is-high'),lang+': new Hy4 has exactly two green triangles and a neutral score');
     check(html.includes('0.834 / 2.501 / 0.042')&&html.includes('assets/logos/hy.png'),lang+': new Hy4 standard price and Hy logo');
   }
-  for(const index of[0,1]){tabs[index].listeners.click();check(countRows()===0,lang+': retired Hy 4 stays off active tabs');}
+  for(const index of[2,3]){tabs[index].listeners.click();check(countRows()===0,lang+': new Hy4 cannot enter offline tabs');}
   one('#modelSearchInput').value='Hy 4 Preview';one('#modelSearchInput').listeners.input();
   for(const index of[0,1]){tabs[index].listeners.click();check(countRows()===0,lang+': retired Hy4 Preview cannot enter either current tab');}
   for(const [index,primary,alternate]of[[2,'Hy4Preview(high)V2','Hy4Preview(high)V1'],[3,'Hy4Preview(high)V2-TasksAssignedByOpus5','Hy4Preview(high)V1-TasksAssignedByOpus5']]){
@@ -4057,7 +4060,7 @@ for (const lang of ['zh', 'en']) {
     check(html.match(/<a class="table-model" href="([^"]+)"/)?.[1]==='view'+(lang==='en'?'.en':'')+'.html?w='+encodeURIComponent(primary),lang+': Preview archive primary still follows reviewed exact scores');
   }
   check(!one('#gridA').innerHTML.includes('Hy4Preview')&&!one('#gridB').innerHTML.includes('Hy4Preview'),lang+': Preview leaves current galleries');
-  one('#modelSearchInput').value='Hy 4 (high)';one('#modelSearchInput').listeners.input();check(!one('#gridA').innerHTML.includes("Hy4(high)V1")&&!one('#gridB').innerHTML.includes("Hy4(high)V1-TasksAssignedByOpus5"),lang+': Hy 4 is absent from current galleries');
+  one('#modelSearchInput').value='Hy 4 (high)';one('#modelSearchInput').listeners.input();check(one('#gridA').innerHTML.includes("Hy4(high)V1")&&one('#gridB').innerHTML.includes("Hy4(high)V1-TasksAssignedByOpus5"),lang+': both new saved screenshots appear in current galleries');
   one('#modelSearchInput').value='';one('#modelSearchInput').listeners.input();tabs[0].listeners.click();
 
   one('#modelSearchInput').value='Fable 5.2 (Max)';one('#modelSearchInput').listeners.input();tabs[0].listeners.click();
@@ -4072,12 +4075,15 @@ for (const lang of ['zh', 'en']) {
 
 
   // Both languages retain the author's differing A/B reasons and fatal gray tier.
-  for(const [term,tabIndex,id,tier,total,direction,count,zh,en,env,logo,price] of [["Hy 4 Flash (high)",0,"Hy4flash(high)V1",3,77.82,"down",3,"弱智一个","An idiot","WorkBuddy","hy","0.07 / 0.281 / 0.003"],["Hy 4 Flash (high)",1,"Hy4flash(high)V1-TasksAssignedByOpus5",4,62.25,"down",3,"这东西放出来毫无意义","There is no point releasing this","WorkBuddy","hy","0.07 / 0.281 / 0.003"],["Qwen 4 Max (xHigh)",0,"Qwen4Max(xhigh)V1",3,84.73,"up",1,"阿里云计费有问题，千万别用","Alibaba Cloud billing has problems. Do not use it","ZCode","qwen","1.5 / 4.5 / 0.075"]]){
+  for(const [term,tabIndex,id,tier,total,direction,count,zh,en,env,logo,price] of [["Hy 4 Flash (high)",2,"Hy4flash(high)V1",3,77.82,"down",3,"弱智一个","An idiot","WorkBuddy","hy","0.07 / 0.281 / 0.003"],["Hy 4 Flash (high)",3,"Hy4flash(high)V1-TasksAssignedByOpus5",4,62.25,"down",3,"这东西放出来毫无意义","There is no point releasing this","WorkBuddy","hy","0.07 / 0.281 / 0.003"],["Qwen 4 Max (xHigh)",0,"Qwen4Max(xhigh)V1",3,84.73,"up",1,"阿里云计费有问题，千万别用","Alibaba Cloud billing has problems. Do not use it","ZCode","qwen","1.5 / 4.5 / 0.075"]]){
    tabs[tabIndex].listeners.click();one('#modelSearchInput').value=term;one('#modelSearchInput').listeners.input();const html=body();
    check(countRows()===1&&html.includes(id)&&html.includes('<tr data-tier="'+tier+'">')&&html.includes('>'+total+'<')&&html.includes('261116')&&html.includes(env)&&html.includes(lang==='zh'?zh:en),lang+': new solar row preserves requested metadata '+id);
-   check((html.match(new RegExp('recommend-symbol-'+direction,'g'))||[]).length===count&&!html.includes('recommend-symbol-'+(direction==='up'?'down':'up')),lang+': exact colored recommendation symbols '+id);
+   const archived = tabIndex >= 2;
+   check(archived ? html.includes('recommend-symbol-legacy') && !html.includes('recommend-symbol-down')
+     : (html.match(new RegExp('recommend-symbol-'+direction,'g'))||[]).length===count && !html.includes('recommend-symbol-down'),
+     lang + ': recommendation by status ' + id);
    check(html.includes(price)&&html.includes('assets/logos/'+logo+'.png')&&!html.includes('score-pill is-high'),lang+': official price/logo and ordinary numeric badge '+id);
-   for(const index of[2,3]){tabs[index].listeners.click();check(countRows()===0,lang+': new solar model stays out of archive '+id);}
+   for (const index of archived ? [0,1] : [2,3]) { tabs[index].listeners.click(); check(countRows()===0,lang+': entry only in the correct tabs '+id); }
   }
   one('#modelSearchInput').value = 'Grok 4.7';
   one('#modelSearchInput').listeners.input();
@@ -4762,7 +4768,7 @@ check(enHome.includes('100 points plus up to 3') && enHome.includes('the shared 
 for(const [page,label]of[[zhHome,'回到首页 cognitiveboundary.cc'],[enHome,'Back to homepage: cognitiveboundary.cc']])check(page.includes('<a href="https://cognitiveboundary.cc/">'+label+'</a>')&&page.includes('mailto:4833675@gmail.com')&&(page.match(/class="footer-egg"/g)||[]).length===2,'Footer adds the parent homepage while retaining email and both pendulum links');
 check(zhHome.includes('id="aAll">37') && enHome.includes('id="aAll">37') && zhHome.includes('id="bAll">21') && enHome.includes('id="bAll">21') && zhHome.includes('id="tAll">193') && enHome.includes('id="tAll">193'), 'Both home pages must publish 37/21 active counts and 193 retained entries before JavaScript runs');
 check(zhHome.includes('一句话组 37 件和文档组 21 件') && enHome.includes('prefer the 19 paired results over treating the 37 rated one-line and 21 rated detailed-spec works'), 'Both full summaries must use the current paired and group counts');
-check(zhHome.includes('19 组同模型') && enHome.includes('19 same-model') && ["50.65 / 70","61.53 / 70","31.84 / 36","32.86 / 36"].every(value => zhHome.includes(value) && enHome.includes(value)), 'Both home pages must publish all four independently calculated V3 17-pair statistics');
+check(zhHome.includes('19 组同模型') && enHome.includes('19 same-model') && ["50.86 / 70","62.24 / 70","31.70 / 36","33.39 / 36"].every(value => zhHome.includes(value) && enHome.includes(value)), 'Both home pages must publish all four independently calculated V3 17-pair statistics');
 check(zhHome.includes('照题面实现和正确修正均认可') && enHome.includes('faithful and corrected implementations count') && [zhHome,enHome].every(s=>s.includes('V5.0') && s.includes('2061') && s.includes('spec-scores.js')), 'Both languages publish the task-compliance rule and Halley exception');
 check(!zhHome.includes('没有显示稳定提升') && !zhHome.includes('没有显示出稳定提升') && !enHome.includes('no stable lift'), 'The revised sample summaries must not retain a stale claim that execution failed to improve after the corrected task-attribution review');
 check(zhHome.includes('标杆按相同公式计分') && enHome.includes('benchmark uses the same formula'), 'Benchmark competes in both locales');
@@ -4827,71 +4833,71 @@ close(stats.maxima.coverage + stats.maxima.execution, 106, 'Score maxima');
 check(stats.maxima.coverage === 70 && stats.maxima.execution === 36 && stats.maxima.total === 106, 'Max definition must be 70 coverage + 36 execution = 106, including both three-point bonuses');
 check(stats.maxima.final === null, 'One-line scores are uncapped');
 check(stats.pairedSummary.n === 19, 'Paired statistics must use 19 active pairs');
-close(stats.pairedSummary.coverage.a, 50.649473684210534, 'Paired a coverage mean');
-close(stats.pairedSummary.coverage.b, 61.52578947368421, 'Paired b coverage mean');
+close(stats.pairedSummary.coverage.a, 50.86000000000001, 'Paired a coverage mean');
+close(stats.pairedSummary.coverage.b, 62.24315789473684, 'Paired b coverage mean');
 check(JSON.stringify(stats.pairedSummary.coverage.outcomes) === JSON.stringify({"improve": 16, "tie": 1, "decline": 2}), 'coverage paired outcomes must match the independent evidence');
-close(stats.pairedSummary.execution.a, 31.843859649122813, 'Paired a execution mean');
-close(stats.pairedSummary.execution.b, 32.857894736842105, 'Paired b execution mean');
-check(JSON.stringify(stats.pairedSummary.execution.outcomes) === JSON.stringify({"improve": 13, "tie": 0, "decline": 6}), 'execution paired outcomes must match the independent evidence');
-close(stats.pairedSummary.exact.a, 86.74633238561132, 'Paired a exact mean');
-close(stats.pairedSummary.exact.b, 89.9342105263158, 'Paired b exact mean');
-check(JSON.stringify(stats.pairedSummary.exact.outcomes) === JSON.stringify({"improve": 12, "tie": 0, "decline": 7}), 'exact paired outcomes must match the independent evidence');
+close(stats.pairedSummary.execution.a, 31.69912280701755, 'Paired a execution mean');
+close(stats.pairedSummary.execution.b, 33.39473684210527, 'Paired b execution mean');
+check(JSON.stringify(stats.pairedSummary.execution.outcomes) === JSON.stringify({"improve": 14, "tie": 0, "decline": 5}), 'execution paired outcomes must match the independent evidence');
+close(stats.pairedSummary.exact.a, 86.81212185929553, 'Paired a exact mean');
+close(stats.pairedSummary.exact.b, 91.78947368421052, 'Paired b exact mean');
+check(JSON.stringify(stats.pairedSummary.exact.outcomes) === JSON.stringify({"improve": 13, "tie": 0, "decline": 6}), 'exact paired outcomes must match the independent evidence');
 
 const EXPECTED_WHOLE_GROUP = {
   "all": {
     "a": [
       37,
-      51.68729729729728,
-      32.377927927927935,
-      91.91222609891427
+      51.79540540540539,
+      32.30360360360361,
+      91.94600988269806
     ],
     "b": [
       21,
-      61.12142857142857,
-      33.01111111111112,
-      89.33333333333333
+      61.77047619047618,
+      33.4968253968254,
+      91.01190476190476
     ]
   },
   "withoutReferences": {
     "a": [
       36,
-      51.34527777777776,
-      32.27731481481482,
-      91.62871910264319
+      51.456388888888874,
+      32.20092592592593,
+      91.66344132486542
     ],
     "b": [
       21,
-      61.12142857142857,
-      33.01111111111112,
-      89.33333333333333
+      61.77047619047618,
+      33.4968253968254,
+      91.01190476190476
     ]
   },
   "withoutTier4": {
     "a": [
       36,
-      51.81583333333331,
-      32.67962962962964,
-      92.4325498389255
+      51.92694444444442,
+      32.603240740740745,
+      92.46727206114772
     ],
     "b": [
-      18,
-      62.145555555555546,
-      34.00833333333333,
-      92.94444444444444
+      19,
+      62.24315789473684,
+      33.9280701754386,
+      93.1842105263158
     ]
   },
   "withoutReferencesOrTier4": {
     "a": [
       35,
-      51.467714285714266,
-      32.58476190476191,
-      92.15580903533271
+      51.58199999999998,
+      32.50619047619048,
+      92.19152332104699
     ],
     "b": [
-      18,
-      62.145555555555546,
-      34.00833333333333,
-      92.94444444444444
+      19,
+      62.24315789473684,
+      33.9280701754386,
+      93.1842105263158
     ]
   }
 };
@@ -4907,7 +4913,7 @@ for (const [label, groups] of Object.entries(EXPECTED_WHOLE_GROUP)) {
 }
 
 // Tiers are a property of the full, folded board, independent of filters.
-for (const [group, quotas, archived] of [['A', [3,6,8,9,1]], ['B', [1,9,4,4,2]], ['B', [0,6,9,18,7], true], ['A', [2,4,9,31,3], true]]) {
+for (const [group, quotas, archived] of [['A', [3,6,8,9,1]], ['B', [1,10,4,4,1]], ['B', [0,5,9,18,8], true], ['A', [2,4,9,31,3], true]]) {
   const entries = SITE.tableScope(WORKS, group, archived ? 'offline' : 'active');
   const rows = SITE.tableDisplayRows(entries, 'tier', 1, 'zh');
   const tiers = quotas.flatMap((count, tier) => Array(count).fill(tier));

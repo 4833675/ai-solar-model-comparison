@@ -128,7 +128,6 @@ export const BLACKHOLE_WORKS = [{
     noteEn: 'Automated checks: 68.5/68.5; all six image-consistency checks and 51 self-checks pass. Required work earns 100 points. The hotspot samples the main GPU ray intersections, with correct coordinate and proper periods at radii 10 and 12 M (+4). The default scene ran for 650 active seconds; all 25 HDR samples were finite with no GL errors. Recovery used an equivalent 65-second rAF suspension; literal tab hiding was not verified.'
   }
 }, {
-  archived: true,
   id: 'Hy4(High)(WorkBuddy)V1', model: 'Hy 4 (high)',
   file: 'blackhole/Hy4(High)(WorkBuddy)V1.html',
   shot: 'assets/shots/blackhole/Hy4(High)(WorkBuddy)V1.jpg',
