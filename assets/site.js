@@ -73,6 +73,7 @@
     'Claude Opus 5.6 (Ultracode·xhigh)': { direction: 'up', count: 5, zh: '', en: '' },
     'Kimi K3.2 Flash (Max)': { direction: 'up', count: 4, zh: '', en: '' },
     'Gemini 4 Helium (xhigh)': { direction: 'up', count: 3, zh: 'Antigravity太他妈烂了', en: 'Antigravity is fucking awful' },
+    '安天澜砥 N2.8 (Max)': { direction: 'up', count: 3, zh: '这个模型有别的用处…', en: 'This model has other uses…' },
     '安天澜砥 N2.7 (Max)': { direction: 'up', count: 3, zh: '这个模型有别的用处…', en: 'This model has other uses…' },
 "DeepSeek V4.1 Flash 1214 (Max)":{
   "direction": "up",

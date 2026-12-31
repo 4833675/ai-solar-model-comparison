@@ -60,6 +60,10 @@ const RETIRED_FLASH1017_IDS = new Set([
   "DeepSeekV4.1Flash1017(Max)V1",
   "DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5"
 ]);
+const N28_A = "安天澜砥N2.8(Max)V1";
+const N28_A2 = "安天澜砥N2.8(Max)V2";
+const N28_B = "安天澜砥N2.8(Max)V1-TasksAssignedByOpus5";
+const N28_IDS = new Set([N28_A, N28_A2, N28_B]);
 const N27_A = "安天澜砥N2.7(Max)V1";
 const N27_A2 = "安天澜砥N2.7(Max)V2";
 const N27_A3 = "安天澜砥N2.7(Max)V3";
@@ -76,14 +80,14 @@ const RELEASE_261226 = new Set([ASTRA63_PERSISTENT_V2, GROK47_V2, HY41_A, HY41_B
 const ORCHESTRATOR_A = "OrchestratorGemini(Carbon·high-Neon·xhigh)V1";
 const SONNET56_A = "Sonnet5.6(max·Ultracode)V1";
 const OPUS56_A = "Opus5.6(xhigh·Ultracode)V1";
-const RECENT_SOLAR_IDS = new Set([...RELEASE_261226, ORCHESTRATOR_A, ASTRA63_ULTRA_A, ASTRA63_PERSISTENT_A, SONNET56_A, OPUS56_A, KIMI32_A, KIMI32_B, N27_A, N27_A2, N27_A3, N27_B, FLASH1214_A, FLASH1214_B, ...GEMINI4_IDS, ...CLAUDE55_HIGH_IDS, MINIMAX_M4_ID, ASTRA63_ID, ASTRA63_LIGHT_ID, ASTRA63_HIGH_A, ASTRA63_LIGHT_A]);
+const RECENT_SOLAR_IDS = new Set([...N28_IDS, ...RELEASE_261226, ORCHESTRATOR_A, ASTRA63_ULTRA_A, ASTRA63_PERSISTENT_A, SONNET56_A, OPUS56_A, KIMI32_A, KIMI32_B, N27_A, N27_A2, N27_A3, N27_B, FLASH1214_A, FLASH1214_B, ...GEMINI4_IDS, ...CLAUDE55_HIGH_IDS, MINIMAX_M4_ID, ASTRA63_ID, ASTRA63_LIGHT_ID, ASTRA63_HIGH_A, ASTRA63_LIGHT_A]);
 const RECENT_PRICE_FAMILIES = new Set(["Hy 4.1 Flash", "Claude Sonnet 5.6", "Claude Opus 5.6", "Gemini 4 Helium", "DeepSeek V4.1 Flash 1214", "GPT-6.3 Astra", "MiniMax M4", "Gemini 4 Carbon","Gemini 4 Neon","Gemini 4 Hydrogen","Gemini 4 Argon"]);
 const GPT62_PRICE_FAMILIES = new Set(["GPT-6.2 Astra","GPT-6.2 Sol"]);
 const GPT62_SPEC_IDS = new Set(["GPT6.2Astra(light)V1-TasksAssignedByOpus5","GPT6.2Sol(Max)V1-TasksAssignedByOpus5"]);
 const GPT62_SOLAR_IDS = new Set(["GPT6.2Astra(Max)V1","GPT6.2Sol(Max)V1",...GPT62_SPEC_IDS]);
 const SOLAR261116_IDS = new Set(["Hy4flash(high)V1","Hy4flash(high)V1-TasksAssignedByOpus5","Qwen4Max(xhigh)V1"]);
 // The latest one-line and detailed submissions have no historical V3 review record.
-const FIRST_RATED_V41 = new Set([...RELEASE_261226, ORCHESTRATOR_A, ASTRA63_ULTRA_A, ASTRA63_PERSISTENT_A, SONNET56_A, OPUS56_A, "Fable5.2(Max)V1"]);
+const FIRST_RATED_V41 = new Set([...N28_IDS, ...RELEASE_261226, ORCHESTRATOR_A, ASTRA63_ULTRA_A, ASTRA63_PERSISTENT_A, SONNET56_A, OPUS56_A, "Fable5.2(Max)V1"]);
 const FABLE52_IDS = new Set(["Fable5.2(Low)V1-TasksAssignedByOpus5"]);
 const HY4_IDS = new Set(["Hy4(high)V1","Hy4(high)V1-TasksAssignedByOpus5"]);
 const RETIRED_HY4_PREVIEW_IDS = new Set(["Hy4Preview(high)V1","Hy4Preview(high)V2","Hy4Preview(high)V1-TasksAssignedByOpus5","Hy4Preview(high)V2-TasksAssignedByOpus5"]);
@@ -121,6 +125,9 @@ const canonical = value => Array.isArray(value) ? value.map(canonical)
 const digest = value => createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
 
 const CANONICAL_NAMES = {
+  [N28_B]: "安天澜砥 N2.8 (Max)",
+  [N28_A2]: "安天澜砥 N2.8 (Max) #2",
+  [N28_A]: "安天澜砥 N2.8 (Max) #1",
   [NEON_B]: "Gemini 4 Neon (xhigh)",
   [CARBON_B]: "Gemini 4 Carbon (high)",
   [HY41_B]: "Hy 4.1 Flash (high)",
@@ -324,8 +331,11 @@ const CANONICAL_NAMES = {
 };
 
 const ORIGINAL_EXACT = {
+  [N28_A2]: 76.34514463134009,
+  [N28_A]: 76.59514463134015,
   [HY41_B]: 79.71666666666667,
   [CARBON_B]: 98,
+  [N28_B]: 94.48333333333333,
   [NEON_B]: 99.23333333333333,
   [HY41_A]: 73.18057145851031,
   [GROK47_V2]: 76.69227146136365,
@@ -526,6 +536,7 @@ const ORIGINAL_EXACT = {
   "DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5": 97.026666666667
 };
 const EXPECTED_SPEC = {
+  [N28_B]: [95.25, null],
   [NEON_B]: [98, null],
   [CARBON_B]: [97, null],
   [HY41_B]: [80, null],
@@ -615,6 +626,9 @@ const EXPECTED_EXACT = { ...ORIGINAL_EXACT, ...Object.fromEntries(
 // correctness(3) | legacy visualBase (not scored) | interaction(5) | fatal | fatalReason.
 // This is deliberately independent of the score formula: compensated field drift must still fail.
 const EXPECTED_AUDIT_FINGERPRINT = {
+  [N28_B]: "0|1|1|1|1|1|1|1|1|1|1|0.5|1|8|1|1|0|5|4.5|5|-|1|0.5|1|0.5|1|-|-|moonEvidence:c379a7bc6d4fb52cae744e544671f594d7d33ce6680de18b810fd16c4e60ae85",
+  [N28_A2]: "0|1|1|1|1|0.4|1|1|1|1|1|0.5|1|6|1|0|0|5|3|4.5|-|1|1|1|0.5|0.5|-|-|moonEvidence:fe2c9dc1f524d33c90187565d9d14beba2121674d5f7a957635f530dc6807298",
+  [N28_A]: "0|1|1|1|1|0.4|1|1|1|1|1|0.5|1|7|1|0|0|5|3|4.5|-|1|0.5|1|0.5|0.5|-|-|moonEvidence:00741c850addc4b117d29c7a2952f8bad88446ee29f5db2bdfd6799bdf20a1ae",
   [NEON_B]: "0|1|1|1|1|1|1|1|1|1|1|1|1|8|1|1|0|5|4.5|5|-|1|1|1|1|1|-|-|moonEvidence:de218277a82b7d440991083593280af77f71c3b779352c714fb9757a2114eaca",
   [CARBON_B]: "0|1|1|1|1|1|1|1|1|1|1|0.5|1|8|1|1|0|5|5|5|-|1|1|1|1|1|-|-|moonEvidence:de218277a82b7d440991083593280af77f71c3b779352c714fb9757a2114eaca",
   [HY41_B]: "0|1|1|1|1|1|1|1|1|1|1|0|1|8|1|1|0|5|4.5|4.5|-|1|0.5|1|0.5|1|-|-|moonEvidence:595cf417cb20a91ed02aa3c8a9b7ce1d98ec049e616d7a860defe1c245a52a28",
@@ -829,10 +843,10 @@ const auditFingerprint = score => [
   score.fatal ?? '-', score.fatalReason ?? '-',
 ].join('|') + (Array.isArray(score.moonEvidence) ? '|moonEvidence:' + digest(score.moonEvidence) : '');
 
-check(Array.isArray(WORKS) && WORKS.length === 193, `WORKS count must be 193, got ${WORKS?.length}`);
-check(Object.keys(SCORES).length === 193, `SCORES count must be 193, got ${Object.keys(SCORES).length}`);
-check(new Set(WORKS.map(w => w.id)).size === 193, 'WORKS IDs must be unique');
-check(new Set(Object.keys(SCORES)).size === 193, 'SCORES IDs must be unique');
+check(Array.isArray(WORKS) && WORKS.length === 196, `WORKS count must be 196, got ${WORKS?.length}`);
+check(Object.keys(SCORES).length === 196, `SCORES count must be 196, got ${Object.keys(SCORES).length}`);
+check(new Set(WORKS.map(w => w.id)).size === 196, 'WORKS IDs must be unique');
+check(new Set(Object.keys(SCORES)).size === 196, 'SCORES IDs must be unique');
 const workIds = [...WORKS.map(w => w.id)].sort();
 const scoreIds = Object.keys(SCORES).sort();
 check(JSON.stringify(workIds) === JSON.stringify(scoreIds), 'WORKS/SCORES IDs have missing or extra entries');
@@ -863,8 +877,8 @@ for (const [family, ids] of Object.entries(renamedUltraIds)) {
 }
 check(JSON.stringify(WORKS.filter(work => /^Claude Haiku 5\.5 \(Ultracode·xhigh\)/.test(work.model)).map(work => work.id).sort()) === JSON.stringify([...renamedHaikuIds].sort()), 'The two existing Haiku records must use Ultracode·xhigh while preserving their original IDs');
 check(WORK_CREATION_DATES['DeepSeekV4Pro0813(Max)V2'] === '260814' && WORK_CREATION_DATES['DeepSeekV4Pro0813(Max)V2-TasksAssignedByOpus5'] === '260814', 'DeepSeek V4 Pro 0813 #2 must use its actual 260814 filesystem creation date');
-check(WORKS.filter(w => w.group === 'A').length === 114, 'Group A must contain all 114 one-line entries');
-check(WORKS.filter(w => w.group === 'B').length === 79, 'Group B must include all 79 detailed-spec works');
+check(WORKS.filter(w => w.group === 'A').length === 116, 'Group A must contain all 116 one-line entries');
+check(WORKS.filter(w => w.group === 'B').length === 80, 'Group B must include all 80 detailed-spec works');
 const newlyArchivedIds = ['Opus5(Max)V1', 'MiniMax_M3_thinking-1', 'MiniMaxM3-TasksAssignedByOpus5', 'MiniMaxM3(high)V2-TasksAssignedByOpus5'];
 const newlyArchivedDocIds = ['Opus5Ultra-TasksAssignedByOpus5', 'Opus5(Low)V1-TasksAssignedByOpus5', 'Gemini3.1Pro-TasksAssignedByOpus5'];
 const restoredIds = new Set(['KimiK3(Max)V3']);
@@ -937,6 +951,7 @@ const archiveBaselineIds = [
 ].sort();
 const retiredDeepSeek0910Ids = new Set(["DeepSeekV4.1Flash0910(Max)V1","DeepSeekV4.1Flash0910(Max)V1-TasksAssignedByOpus5"]);
 const RETIRED_AFTER_REVIEW = new Set([
+  N27_A, N27_A2, N27_A3, N27_B,
   "Hy4flash(high)V1",
   "Hy4flash(high)V1-TasksAssignedByOpus5",
   "Opus5.5(Max)V1",
@@ -1002,7 +1017,7 @@ const currentReviewIds = new Set([
 const currentSpecReviewIds = new Set([
   KIMI32_B,
   HELIUM_B,
-  N27_B,
+  N28_B,
   FLASH1214_B,
   ASTRA63_LIGHT_ID,
   "GPT6.2Sol(Max)V1-TasksAssignedByOpus5",
@@ -1024,7 +1039,7 @@ const originalWorks = WORKS.filter(work => !FIRST_RATED_V41.has(work.id) && !REC
 const originalAssets = originalWorks.flatMap(work => [work.file, work.shot]).sort()
   .map(path => ({path, sha256: createHash('sha256').update(fs.readFileSync(asset(path))).digest('hex')}));
 check(originalAssets.length === 278 && digest(originalAssets) === '65c0d06a691930614fb636b9737294a20a13a6ff8cd2eb9a6c3fc7f481fb1e8a', 'All 278 existing model originals and saved screenshots must remain unchanged');
-check(currentReviewIds.size === 45 && currentSpecReviewIds.size === 21 && originalWorks.length === 139, 'Completed review provenance must cover every non-protected current record');
+check(currentReviewIds.size === 41 && currentSpecReviewIds.size === 21 && originalWorks.length === 139, 'Completed review provenance must cover every non-protected current record');
 check(JSON.stringify([...currentReviewIds].sort()) === JSON.stringify(visibleWorks.filter(w=>!FIRST_RATED_V41.has(w.id)&&!Object.hasOwn(protectedScoreDigests,w.id)).map(w=>w.id).sort()), 'Current source review must cover exactly all eligible current records, including folded runs');
 for (const id of currentSpecReviewIds) check(SITE.isVisibleWork(SITE.byId(id)) && SITE.byId(id).group === 'B', id + ': task-attribution scope must contain only current detailed-spec works');
 // The 2026-10-15 independent archive review covers 65 records; the manually scored Opus 5 Max remains protected.
@@ -1033,15 +1048,15 @@ const archivedEvidence = archiveEvidenceIds.map(id => [id,
   Object.fromEntries(Object.entries(SCORES[id]).filter(([key]) => key !== 'note'))])
   .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
 check(digest(archivedEvidence) === 'fece539467271d7d1951ebf01638245ffb809d9bf8bac5581e2a402bcb22831b', 'The archive ledger must match the archived V4.1 one-line and V3 detailed reviews');
-check(archiveBaselineIds.length === 67 && archiveEvidenceIds.length === 66 && archivedWorks.length === 135 && archivedWorks.filter(w => w.group === 'A').length === 77 && archivedWorks.filter(w => w.group === 'B').length === 58, 'All 135 archived entries must remain available across their prompt formats');
+check(archiveBaselineIds.length === 67 && archiveEvidenceIds.length === 66 && archivedWorks.length === 139 && archivedWorks.filter(w => w.group === 'A').length === 80 && archivedWorks.filter(w => w.group === 'B').length === 59, 'All 139 archived entries must remain available across their prompt formats');
 check(archivedWorks.every(work => SITE.personalRecommendationFor(work)?.symbols === '-' && SITE.isArchivedWork(work)), 'Every offline model must use a dash recommendation');
-check(SITE.tableDisplayRowCount(archivedWorks.filter(w => w.group === 'A')) === 48 && SITE.tableDisplayRowCount(archivedWorks.filter(w => w.group === 'B')) === 40, 'Both offline tabs preserve numbered reruns and folded counts');
+check(SITE.tableDisplayRowCount(archivedWorks.filter(w => w.group === 'A')) === 49 && SITE.tableDisplayRowCount(archivedWorks.filter(w => w.group === 'B')) === 41, 'Both offline tabs preserve numbered reruns and folded counts');
 for (const group of ['A','B']) {
   const sol=SITE.tableDisplayRows(archivedWorks.filter(w=>w.group===group),'tier',1,'zh').find(w=>w.tableVariantBase==='GPT-5.6 Sol');
   check(sol?.id === (group==='A'?'GPT5.6SolUltra-WebGL2':'GPT5.6SolUltra-TasksAssignedByOpus5') && sol.tableAlternates.length === (group==='A'?6:5) && stripCreationDate(sol.model) === 'GPT-5.6 Sol (Ultra·Max)', `${group}: archived Sol must retain Ultra·Max as primary and all other efforts/runs`);
 }
-check(visibleWorks.length === 58, 'Active WORKS count must be 58');
-check(visibleWorks.filter(w => w.group === 'A').length === 37, 'Active Group A count must be 37');
+check(visibleWorks.length === 57, 'Active WORKS count must be 57');
+check(visibleWorks.filter(w => w.group === 'A').length === 36, 'Active Group A count must be 36');
 check(visibleWorks.filter(w => w.group === 'B').length === 21, 'Active Group B count must be 21');
 check(JSON.stringify(WORKS.filter(work => /^(?:Claude Opus 5 \(Max\)|MiniMax M3 \(high\))/.test(stripCreationDate(work.model))).map(work => work.id).sort()) === JSON.stringify([...newlyArchivedIds].sort()), 'Archiving must cover exactly the requested Opus 5 Max and MiniMax M3 high families');
 for (const id of [...newlyArchivedIds, ...newlyArchivedDocIds]) {
@@ -1053,7 +1068,7 @@ check(SITE.isVisibleWork(SITE.byId('Opus5Ultra-WebGL2')), 'The one-line benchmar
 check(visibleWorks.every(w => !w.model.includes('Qwen 3.8 Max Preview')), 'No retired Qwen Preview work may remain on visible site surfaces');
 check(visibleWorks.every(w => !/^DeepSeek V4 Pro \(Max\)/.test(w.model)), 'No retired DeepSeek V4 Pro work may remain on visible site surfaces');
 for (const id of expectedHiddenIds) { const work=SITE.byId(id); check(SITE.isArchivedWork(work) && !SITE.isVisibleWork(work) && fs.existsSync(asset(work.file)) && fs.existsSync(asset(work.shot)), id + ': archive lookup must open the retained original and screenshot without entering active lists'); }
-check(PAIR_ORDER.length === 60 && new Set(PAIR_ORDER).size === 60, 'PAIR_ORDER must contain 60 configured keys, including GPT-6.2 Sol');
+check(PAIR_ORDER.length === 61 && new Set(PAIR_ORDER).size === 61, 'PAIR_ORDER must contain 61 configured keys, including GPT-6.2 Sol');
 check(!PAIR_ORDER.includes('qwen38') && !Object.hasOwn(context.window.PAIR_TITLES, 'qwen38'), 'The Preview comparison must be absent from visible pair metadata');
 check(!PAIR_ORDER.includes('deepseek') && !Object.hasOwn(context.window.PAIR_TITLES, 'deepseek'), 'The retired DeepSeek V4 Pro comparison must be absent from visible pair metadata');
 check(SITE.pairs().length === 19, 'Expected 19 complete active pairs including GPT-6.2 Sol');
@@ -1515,7 +1530,7 @@ for(const expected of [
 const kimik3AllAssets=WORKS.filter(w=>!FIRST_RATED_V41.has(w.id) && !RECENT_SOLAR_IDS.has(w.id) && !GPT62_SOLAR_IDS.has(w.id) && !SOLAR261116_IDS.has(w.id) && !FABLE52_IDS.has(w.id)).flatMap(w=>[w.file,w.shot]).sort().map(path=>({path,sha256:createHash('sha256').update(fs.readFileSync(asset(path))).digest('hex')}));
 check(digest(WORKS.filter(w=>!FIRST_RATED_V41.has(w.id) && !RECENT_SOLAR_IDS.has(w.id) && !GPT62_SOLAR_IDS.has(w.id) && !SOLAR261116_IDS.has(w.id) && !FABLE52_IDS.has(w.id)))==="82f7a9d4a40022b1a7b5ad0e9d11fd9819f08175c9daec16adf2580e01060993"&&digest(Object.fromEntries(Object.entries(SCORES).filter(([id])=>!FIRST_RATED_V41.has(id) && !RECENT_SOLAR_IDS.has(id) && !GPT62_SOLAR_IDS.has(id) && !SOLAR261116_IDS.has(id) && !FABLE52_IDS.has(id))))==="74f4a8f617e02d46470edd09c7e0e3b44a1bc30d0028466e825e245c3909bd69"&&digest(Object.fromEntries(Object.entries(WORK_CREATION_DATES).filter(([id])=>!FIRST_RATED_V41.has(id) && !RECENT_SOLAR_IDS.has(id) && !GPT62_SOLAR_IDS.has(id) && !SOLAR261116_IDS.has(id) && !FABLE52_IDS.has(id))))==="bcddc338dcaa22cb65be25d9195bc62854d84f6795c7d8524a928e8cc80d3868",'Kimi K3 retirement preserves all151 work records, complete scientific scores, notes and filesystem dates');
 check(kimik3AllAssets.length===302&&digest(kimik3AllAssets)==="709439b731bce10d4c4d238b9ff6552c553f73a2fba45c26cd8e7d741e516795",'Kimi K3 retirement preserves every302 original model/screenshot file');
-check(digest(Object.fromEntries(Object.entries(context.window.MODEL_PRICES).filter(([family])=>!RECENT_PRICE_FAMILIES.has(family) && !GPT62_PRICE_FAMILIES.has(family)&&family!=='Hy 4 Flash'&&family!=='Qwen 4 Max'&&family!=='Claude Fable 5.2')))==="315cf9c5fc060758a38fe4835258899b4efd9df95cfa669be8d71b47ef6a21c4"&&digest(context.window.MODEL_CONTEXT_PRICES)==="0265511afa5ff143446f074803e0b96c25048a92e108af8a1ab004341e23bad8"&&digest(PAIR_ORDER.filter(key=>key!=='hy4flash'&&key!=='gpt62sol'&&key!=='deepseekv41flash1214'&&key!=='gpt63astralight'&&key!=='antiyn27'&&key!=='gemini4helium'&&key!=='kimik32flash'&&!['gemini4carbon','gemini4neon','hy41flash'].includes(key)))==="d5f2b1ad51a878eef95845f407890ca2a8b4f7bf4dd071ab4c6a978db1c0f540"&&digest(Object.fromEntries(Object.entries(context.window.PAIR_TITLES).filter(([key])=>key!=='hy4flash'&&key!=='gpt62sol'&&key!=='deepseekv41flash1214'&&key!=='gpt63astralight'&&key!=='antiyn27'&&key!=='gemini4helium'&&key!=='kimik32flash'&&!['gemini4carbon','gemini4neon','hy41flash'].includes(key))))==="7e2216715a18a9eec2fd02d5a4a3a8236ba0f6ff37440b89643ecfa6b2869faf",'Kimi K3 retirement preserves all saved prices and historical pair definitions');
+check(digest(Object.fromEntries(Object.entries(context.window.MODEL_PRICES).filter(([family])=>!RECENT_PRICE_FAMILIES.has(family) && !GPT62_PRICE_FAMILIES.has(family)&&family!=='Hy 4 Flash'&&family!=='Qwen 4 Max'&&family!=='Claude Fable 5.2')))==="315cf9c5fc060758a38fe4835258899b4efd9df95cfa669be8d71b47ef6a21c4"&&digest(context.window.MODEL_CONTEXT_PRICES)==="0265511afa5ff143446f074803e0b96c25048a92e108af8a1ab004341e23bad8"&&digest(PAIR_ORDER.filter(key=>key!=='hy4flash'&&key!=='gpt62sol'&&key!=='deepseekv41flash1214'&&key!=='gpt63astralight'&&key!=='antiyn28'&&key!=='antiyn27'&&key!=='gemini4helium'&&key!=='kimik32flash'&&!['gemini4carbon','gemini4neon','hy41flash'].includes(key)))==="d5f2b1ad51a878eef95845f407890ca2a8b4f7bf4dd071ab4c6a978db1c0f540"&&digest(Object.fromEntries(Object.entries(context.window.PAIR_TITLES).filter(([key])=>key!=='hy4flash'&&key!=='gpt62sol'&&key!=='deepseekv41flash1214'&&key!=='gpt63astralight'&&key!=='antiyn28'&&key!=='antiyn27'&&key!=='gemini4helium'&&key!=='kimik32flash'&&!['gemini4carbon','gemini4neon','hy41flash'].includes(key))))==="7e2216715a18a9eec2fd02d5a4a3a8236ba0f6ff37440b89643ecfa6b2869faf",'Kimi K3 retirement preserves all saved prices and historical pair definitions');
 check(digest(["DeepSeek-V4-Flash-0731","DeepSeek-V4-Flash-0731-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V2-TasksAssignedByOpus5","DeepSeek-V4-Flash-0731-V3-TasksAssignedByOpus5","DeepSeek-V4-Pro-0813-V1","DeepSeekProMax-TasksAssignedByOpus5","DeepSeekV4.1Flash0910(Max)V1","DeepSeekV4.1Flash0910(Max)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V1","DeepSeekV4.1Flash1017(Max)V1-TasksAssignedByOpus5","DeepSeekV4.1Flash1017(Max)V2","DeepSeekV4.1Flash1017(Max)V2-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V1-TasksAssignedByOpus5","DeepSeekV4Pro0813(Max)V2","DeepSeekV4Pro0813(Max)V2-TasksAssignedByOpus5","DeepSeek_V4_Pro_high-1","DeepSeek_V4_Pro_high-2","DeepSeek_V4_Pro_high-3","DoubaoSeedEvolving0827(Max)V1","DoubaoSeedEvolving0827(Max)V1-TasksAssignedByOpus5","Fable5.1(Max)V1","GLM5.2Max","GLM5.2Max-TasksAssignedByOpus5","GLM5.3(Max)V1","GLM5.3(Max)V1-TasksAssignedByOpus5","GLM5.3(Max)V2","GLM5.3(Max)V2-TasksAssignedByOpus5","GLM5.3(Max)V3","GLM5.3Flash(Max)V1","GLM5.3Flash(Max)V1-TasksAssignedByOpus5","GLM5.3Flash(Max)V2","GLM5.3Flash(Max)V2-TasksAssignedByOpus5","GLM_5_1_high-1","GPT5.5xHigh-TasksAssignedByOpus5","GPT5.6Luna(Max)V1","GPT5.6Luna(Max)V2","GPT5.6LunaMax-TasksAssignedByOpus5","GPT5.6Sol(Light)V1","GPT5.6Sol(Light)V1-TasksAssignedByOpus5","GPT5.6Sol(Max)V1","GPT5.6Sol(Max)V1-TasksAssignedByOpus5","GPT5.6Sol(Medium)V1","GPT5.6Sol(Medium)V1-TasksAssignedByOpus5","GPT5.6Sol(high)V1","GPT5.6Sol(high)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V1","GPT5.6Sol(xhigh)V1-TasksAssignedByOpus5","GPT5.6Sol(xhigh)V2","GPT5.6Sol(xhigh)V3","GPT5.6SolUltra","GPT5.6SolUltra-TasksAssignedByOpus5","GPT5.6SolUltra-WebGL2","GPT5.6TerraUltra-TasksAssignedByOpus5","GPT5.6TerraUltra-Three","GPT6.1Sol(Ultra)V1","GPT6.1Sol(Ultra·Max)V1-TasksAssignedByOpus5","GPT6.1Sol(xhigh)V1-TasksAssignedByOpus5","GPT6.1Terra(Ultra)V1","GPT6.1Terra(Ultra)V1-TasksAssignedByOpus5","GPT6.1Terra(Ultra)V2","GPT6Astra(Light)V1","GPT6Astra(Light)V1-TasksAssignedByOpus5","GPT6Astra(Max)V1","GPT6Astra(Medium)V1-TasksAssignedByOpus5","GPT6Astra(Ultra)V1","GPT6Astra(xhigh)V1","GPT6Luna(Max)V1","GPT6Luna(Max)V1-TasksAssignedByOpus5","GPT_5_5_xhigh","Gemini3.1Pro-TasksAssignedByOpus5","Gemini3.5Flash-TasksAssignedByOpus5","Gemini3.6Flash(high)V0","Gemini3.6Flash-TasksAssignedByOpus5","Gemini3.7Flash(high)V1","Gemini3.7Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V1","Gemini3.8Flash(high)V1-TasksAssignedByOpus5","Gemini3.8Flash(high)V2","Gemini3.8Flash(high)V2-TasksAssignedByOpus5","Gemini_3_5_flash_high","Grok4.5","Grok4.6(xhigh)V1","Grok4.6(xhigh)V1-TasksAssignedByOpus5","Grok4.7(xhigh)V1","Grok4.7(xhigh)V1-TasksAssignedByOpus5","Haiku5.5(Ultracode)V1","Haiku5.5(Ultracode)V1-TasksAssignedByOpus5","Haiku5.5(Ultracode·Max)V1","Haiku5.5(Ultracode·Max)V1-TasksAssignedByOpus5","Hy3","Hy3-TasksAssignedByOpus5","Hy4(high)V1","Hy4(high)V1-TasksAssignedByOpus5","Hy4Preview(high)V1","Hy4Preview(high)V1-TasksAssignedByOpus5","Hy4Preview(high)V2","Hy4Preview(high)V2-TasksAssignedByOpus5","KimiK3.1Pro(Max)V1","KimiK3.1Pro(Max)V1-TasksAssignedByOpus5","LongCat2.0","LongCat2.0-TasksAssignedByOpus5","MiMo2.6Flash(Unknown)V1","MiMo2.6Flash(Unknown)V1-TasksAssignedByOpus5","MiMo2.6Pro(Unknown)V1","MiMo2.6Pro(Unknown)V1-TasksAssignedByOpus5","MiMoXProPreview(Unknown)V1","MiMoXProPreview(Unknown)V1-TasksAssignedByOpus5","Mimo_2_5_Pro_high-1","MiniMaxM3(high)V2-TasksAssignedByOpus5","MiniMaxM3-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V1","MiniMaxM3.1Flash(Max)V1-TasksAssignedByOpus5","MiniMaxM3.1Flash(Max)V2","MiniMaxM3.1FlashPreview(Max)V1","MiniMaxM3.1FlashPreview(Max)V1-TasksAssignedByOpus5","MiniMax_M3_thinking-1","MuseSpark1.3Contributor(xhigh)V1","MuseSpark1.3Contributor(xhigh)V1-TasksAssignedByOpus5","MuseSpark1.3Contributor(xhigh)V2","MuseSpark1.3Contributor(xhigh)V2-TasksAssignedByOpus5","OmenAlpha(Max)V1","OmenAlpha(Max)V1-TasksAssignedByOpus5","Opus4.8Ultra-TasksAssignedByOpus5","Opus5(Low)V1-TasksAssignedByOpus5","Opus5(Max)V1","Opus5.5(Max)V1","Opus5Ultra-TasksAssignedByOpus5","Opus5Ultra-WebGL2","Opus_4_8_Max","Qwen3.7Max","Qwen3.8Flash(xhigh)V1","Qwen3.8Flash(xhigh)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V1","Qwen3.8Max(Max)V1-TasksAssignedByOpus5","Qwen3.8Max(Max)V2","Qwen3.8Max(Max)V3","Qwen3.8Max-TasksAssignedByOpus5","Qwen3.8Max-inQoder","Qwen3.8MaxV1-inQoder","Qwen3.8MaxV2","Qwen3.8MaxV2-TasksAssignedByOpus5","Sonnet5.5(Max)V1","Sonnet5Ultra","Sonnet5Ultra-TasksAssignedByOpus5","Step5Preview(high)V1","Step5Preview(high)V1-TasksAssignedByOpus5"].filter(id=>!MINIMAX_FLASH_IDS.has(id)).map(id=>[id,SITE.personalRecommendationFor(SITE.byId(id))]))==="b6f0778c5801c49a356d54c7c581eb61f6e6bf1027fc2f83b0290c33ed479963",'Preserve the 143 recommendation records outside old K3 with the authorized archive dashes');
 for(const id of RETIRED_KIMIK3_IDS){const w=SITE.byId(id),r=SITE.personalRecommendationFor(w);check(SITE.isArchivedWork(w)&&!SITE.isVisibleWork(w)&&r.symbols==='-'&&r.direction==='legacy'&&r.count===0&&r.sortValue===0&&r.reason==='性价比不够'&&r.tooltip==='老模型都不推荐使用',id+': archive all old K3 runs with dash recommendation and original reason');check((w.group === 'A' ? isArchiveV41(SCORES[id]) : SCORES[id].reviewedAt==='2026-10-17'&&SCORES[id].reviewVersion==='V3-20261017'),id+': completed review provenance stays unchanged');}
 check(!SITE.pairs().some(p=>['kimik3','kimik3v2'].includes(p.a.pair))&&SITE.pairs(archivedWorks).filter(p=>['kimik3','kimik3v2'].includes(p.a.pair)).length===2,'Both old K3 comparison pairs move to the archive');
@@ -1538,7 +1553,7 @@ for(const id of ["KimiK3.1Pro(Max)V1","KimiK3.1Pro(Max)V1-TasksAssignedByOpus5"]
 // Preserve earlier asset and provenance checks as new scores are published.
 const ratedPreviousWorks=WORKS.filter(w=>!RECENT_SOLAR_IDS.has(w.id) && !GPT62_SOLAR_IDS.has(w.id) && !SOLAR261116_IDS.has(w.id)&&!FIRST_RATED_V41.has(w.id));
 check(ratedPreviousWorks.length===152&&digest(ratedPreviousWorks)==="37270871861c116335c47ebdfa2eea8e0f1e55c0b2a7706b79cfdac15f6ecb3f"&&digest(Object.fromEntries(Object.entries(SCORES).filter(([id])=>!RECENT_SOLAR_IDS.has(id) && !GPT62_SOLAR_IDS.has(id) && !SOLAR261116_IDS.has(id)&&!FIRST_RATED_V41.has(id))))==="7a1e0da853539bb02e9923fd09d144a7d29842727f2724d04d9a91ed352276fd"&&digest(Object.fromEntries(Object.entries(WORK_CREATION_DATES).filter(([id])=>!RECENT_SOLAR_IDS.has(id) && !GPT62_SOLAR_IDS.has(id) && !SOLAR261116_IDS.has(id)&&!FIRST_RATED_V41.has(id))))==="4e318f1b4fb66812d066825a0fa5897f5d4191ad7505473a1a214dcf70d571d4",'Unrated addition preserves all152 prior metadata, scores and dates');
-check(SITE.scoreStats().wholeGroup.all.a.n === 37, 'All current one-line entries must contribute to statistics');
+check(SITE.scoreStats().wholeGroup.all.a.n === 36, 'All current one-line entries must contribute to statistics');
 {
   const w = SITE.byId(ORCHESTRATOR_A);
   check(w.group === 'A' && w.pair === null && SITE.isVisibleWork(w) && SITE.workTier(w) === 2
@@ -1918,7 +1933,7 @@ for (const [id, total, original, screenshot] of [
   }
 }
 
-const n27Pair = SITE.pairs().find(pair => pair.a.pair === 'antiyn27');
+const n27Pair = SITE.pairs(archivedWorks).find(pair => pair.a.pair === 'antiyn27');
 check(n27Pair?.a.id === N27_A && n27Pair?.b.id === N27_B && context.window.PAIR_TITLES.antiyn27 === '安天澜砥 N2.7 (Max)',
   'N2.7 keeps the original V1 pair');
 for (const [id, tier, total, original, screenshot] of [
@@ -1928,7 +1943,7 @@ for (const [id, tier, total, original, screenshot] of [
   [N27_B, 1, 91, 'f0dcc6bfdc662356d40b6f7a4915a1323378d80f01f420cfdac1a3acaf20e176', '88473e4ce5cbc3eb9d3e53150deea5ab0310c15d082de8a4b2838fba5efe51f7'],
 ]) {
   const work = SITE.byId(id), score = SITE.scoreFor(work);
-  check(SITE.isVisibleWork(work) && SITE.isDomesticModel(work) && work.tier === tier && WORK_CREATION_DATES[id] === (id === N27_A3 ? '261218' : '261217')
+  check(SITE.isArchivedWork(work) && SITE.isDomesticModel(work) && work.tier === tier && WORK_CREATION_DATES[id] === (id === N27_A3 ? '261218' : '261217')
     && SITE.environmentName(work) === (id === N27_A3 ? 'Pi' : 'AVLCode') && work.tech === (id === N27_A2 ? 'WebGL' : 'WebGL2') && !work.net.length, id + ': N2.7 release metadata');
   close(score.exact, EXPECTED_EXACT[id], id + ': exact score without tier adjustment');
   check(!SITE.priceFor(work) && SITE.priceCell(work).includes('—'), id + ': no verified per-token price');
@@ -1938,7 +1953,7 @@ for (const [id, tier, total, original, screenshot] of [
 }
 
 const flash1214Pair = SITE.pairs().find(pair => pair.a.pair === 'deepseekv41flash1214');
-check(PAIR_ORDER.at(-8) === 'deepseekv41flash1214' && flash1214Pair?.a.id === FLASH1214_A && flash1214Pair?.b.id === FLASH1214_B,
+check(PAIR_ORDER.at(-9) === 'deepseekv41flash1214' && flash1214Pair?.a.id === FLASH1214_A && flash1214Pair?.b.id === FLASH1214_B,
   'Flash 1214 pairs the new solar submissions');
 for (const [id,total,original,shot] of [
   [FLASH1214_A, 96, 'bff13eab64624a59bf7d8cc966665a8bdedfee1b80255b1c1870e7a076a546d9', '6db570a04194edb6cf2328a3a5aa8d0411344c003a5f55f5e65036ca28331c37'],
@@ -1952,9 +1967,18 @@ for (const [id,total,original,shot] of [
 
 const gpt62SolPair = SITE.pairs().find(pair => pair.a.pair === "gpt62sol");
 check(gpt62SolPair?.a.id === "GPT6.2Sol(Max)V1" && gpt62SolPair?.b.id === "GPT6.2Sol(Max)V1-TasksAssignedByOpus5"
-  && PAIR_ORDER.at(-9) === "gpt62sol" && context.window.PAIR_TITLES.gpt62sol === "GPT-6.2 Sol (Max)", 'GPT-6.2 Sol Max pairs only the matching reasoning level');
+  && PAIR_ORDER.at(-10) === "gpt62sol" && context.window.PAIR_TITLES.gpt62sol === "GPT-6.2 Sol (Max)", 'GPT-6.2 Sol Max pairs only the matching reasoning level');
 
 for (const [id, date, environment, renderer, lines, bytes, tier, sourceHash, imageHash] of [
+  [N28_A, '261231', 'AVLCode', 'WebGL2', 2070, 69892, 3,
+    '57771611206b417e09ac917ec2906e22f48876d7b0dab57c8184eabfa2989ad7',
+    '26f1c699d81f1979a66c39eb3b34b121feae879650e882bf95b79e5c9168ec30'],
+  [N28_A2, '261231', 'AVLCode', 'WebGL2', 2255, 83436, 3,
+    '8962421c094e8a175d50bd97f4af053d242f0b0b3ac52f6e20b3717c67392799',
+    '7beac6b8754cc077b06465d7ab06328ce41821c42ef1c06d25212b9e69fd587c'],
+  [N28_B, '261231', 'AVLCode', 'WebGL2', 3405, 133566, 1,
+    '25917ce5d0d2c12d4ef107be9a97827161405d0b5ae66fd610fb513601593447',
+    '13f64597d52e65e813bf63319346b638c2a674238f35dc92d4db88ad4c138de8'],
   [ASTRA63_PERSISTENT_V2, '261225', 'Codex', 'Three.js', 5525, 64740565, 1,
     '74a674d2b62c6b7943cf456a01eb151c051182a07eca30a489debba56369ffce',
     'a445357b684152e9ba907219a7deec21240e4b67f2daceb2059718132a7fd53f'],
@@ -1982,7 +2006,7 @@ for (const [id, date, environment, renderer, lines, bytes, tier, sourceHash, ima
     check(createHash('sha256').update(fs.readFileSync(asset(file))).digest('hex') === hash, file + ': preserve original reviewed bytes');
   }
 }
-for (const [pairKey, id] of [['hy41flash', HY41_B], ['gemini4carbon', CARBON_B], ['gemini4neon', NEON_B]]) {
+for (const [pairKey, id] of [['antiyn28', N28_B], ['hy41flash', HY41_B], ['gemini4carbon', CARBON_B], ['gemini4neon', NEON_B]]) {
   const match = SITE.pairs().find(pair => pair.a.pair === pairKey);
   check(match?.b.id === id && match.a.id + '-TasksAssignedByOpus5' === id, pairKey + ': pair matching submissions');
 }
@@ -2381,7 +2405,7 @@ for (const [row, expected] of lunaHaikuRows.map(row => [row, row.group === 'A' ?
   for (const query of ['', 'Luna', 'Haiku']) check(SITE.lunaHaikuMatches(row, query), row.group + ': either model search must retain the comparison');
   check(!SITE.lunaHaikuMatches(row, 'no-such-model'), row.group + ': unrelated model search must not match the comparison');
 }
-check(visibleWorks.filter(work => !work.id.startsWith('OmenAlpha') && !work.id.startsWith('MiMoXProPreview') && !work.id.startsWith('MiniMaxM3.1FlashPreview') && ![ORCHESTRATOR_A, N27_A, N27_A2, N27_A3, N27_B, KIMI32_A, KIMI32_B].includes(work.id)).every(work=>SITE.priceFor(work)), 'Every visible identified work with published pricing must map to a saved price family');
+check(visibleWorks.filter(work => !work.id.startsWith('OmenAlpha') && !work.id.startsWith('MiMoXProPreview') && !work.id.startsWith('MiniMaxM3.1FlashPreview') && ![ORCHESTRATOR_A, ...N28_IDS, KIMI32_A, KIMI32_B].includes(work.id)).every(work=>SITE.priceFor(work)), 'Every visible identified work with published pricing must map to a saved price family');
 check(!SITE.priceFor(omenA) && !SITE.priceFor(omenB) && SITE.priceCell(omenA).includes('—'), 'Anonymous Omen Alpha pricing must remain undisclosed');
 check(SITE.priceFor(gpt6Astra).date === '2026-09-05' && SITE.priceCell(gpt6Astra).includes('20 / 75 / 2') && SITE.priceCell(gpt6Astra).includes('developers.openai.com/api/docs/pricing'), 'GPT-6 Astra must show its official long-context price and source date');
 for (const id of ['MiMoXProPreview(Unknown)V1', 'MiMoXProPreview(Unknown)V1-TasksAssignedByOpus5']) {
@@ -2516,7 +2540,8 @@ for (const [group, expectedCount] of [['A', 27], ['B', 20]]) {
     {family: ORCHESTRATOR_A, type: null, id: ORCHESTRATOR_A, exact: 98.24395518209325, alternates: []},
     {family: SONNET56_A, type: null, id: SONNET56_A, exact: 164.6775145074994, alternates: []},
     {family: OPUS56_A, type: null, id: OPUS56_A, exact: null, alternates: []},
-    {family: '安天澜砥 N2.7 (Max)', type: 'runs', id: N27_A, exact: 74.77666666666667, alternates: [N27_A2, N27_A3]},
+    {family: '安天澜砥 N2.8 (Max)', type: 'runs', id: N28_A, exact: 76.59514463134015, alternates: [N28_A2]},
+    {family: '安天澜砥 N2.7 (Max)', type: 'runs', id: N27_A, exact: 80.89514463134, alternates: [N27_A2, N27_A3]},
     {family: 'GPT-6.3 Astra', type: 'effort', id: ASTRA63_PERSISTENT_V2, exact: 107.43074645741302, alternates: [ASTRA63_ID, ASTRA63_ULTRA_A, ASTRA63_PERSISTENT_A, ASTRA63_HIGH_A, ASTRA63_LIGHT_A]},
 {"family":"Hy4flash(high)V1","type":null,"id":"Hy4flash(high)V1","exact":74.82,"alternates":[]},
 {"family":"Qwen4Max(xhigh)V1","type":null,"id":"Qwen4Max(xhigh)V1","exact":79.35333333333334,"alternates":[]},
@@ -2768,6 +2793,7 @@ for (const [family, id] of Object.entries(expectedDocPrimaries)) check((RETIRED_
 const recordKeys = ['reference', 'featureMap', 'orbitModel', 'orbitRuntime', 'moons', 'hasEarthMoon', 'halley', 'otherComets', 'correctness', 'visualBase', 'interaction', 'fatal', 'note'];
 const optionalRecordKeys = ['fatalReason', 'fatalReasonEn', 'moonQuality', 'earthMoonValid', 'moonEvidence', 'reviewedAt', 'reviewVersion'];
 const expectedMoonAdjustments = {
+  [N28_A2]: {earthMoonValid: false},
   [HY41_B]: {earthMoonValid:false},
   [N27_A]: {earthMoonValid: false},
   [N27_A3]: {earthMoonValid: false},
@@ -3934,7 +3960,7 @@ for (const lang of ['zh', 'en']) {
   tabs[2].listeners.click();
   check(countRows() === 1 && body().includes('view'+(lang==='en'?'.en':'')+'.html?w=OmenAlpha(Max)V1'), lang + ': offline one-line tab must open the retained Omen original');
   tabs[3].listeners.click();
-  check(countRows() === 1 && body().includes('OmenAlpha(Max)V1-TasksAssignedByOpus5') && one('#tableCountOfflineA').textContent === '1 / 49' && one('#tableCountOfflineB').textContent === '1 / 40', lang + ': offline detailed-spec tab must preserve search and update both archive counts');
+  check(countRows() === 1 && body().includes('OmenAlpha(Max)V1-TasksAssignedByOpus5') && one('#tableCountOfflineA').textContent === '1 / 50' && one('#tableCountOfflineB').textContent === '1 / 41', lang + ': offline detailed-spec tab must preserve search and update both archive counts');
   check(!one('#gridA').innerHTML.includes('OmenAlpha') && !one('#gridB').innerHTML.includes('OmenAlpha'), lang + ': archived search matches must stay out of active galleries');
   tabs[1].listeners.click();
   one('#modelSearchInput').value = 'no-such-model';
@@ -4204,14 +4230,14 @@ for (const lang of ['zh', 'en']) {
     one('#tableOriginFilter').listeners.change();
   };
   selectDomestic(true);
-  check(one('#tAll').textContent === '93 / 193', lang + ': filtered count includes the one-line benchmark');
+  check(one('#tAll').textContent === '96 / 196', lang + ': filtered count includes the one-line benchmark');
   check(body().includes('class="score-trigger score-benchmark" data-score-id="Opus5Ultra-WebGL2"'),
     lang + ': the one-line benchmark remains visible with its gold badge when filtering by origin');
   const domesticTabs = [
     ['A', 12, 27, KIMI32_A, 'ClaudeOpus5.5(high)V1'],
     ['B', 9, 20, KIMI32_B, 'GPT6.2Sol(Max)V1-TasksAssignedByOpus5'],
-    ['OfflineA', 25, 49, 'MiniMaxM3.1Flash(Max)V2', 'OmenAlpha(Max)V1'],
-    ['OfflineB', 21, 40, 'MiniMaxM3.1Flash(Max)V1-TasksAssignedByOpus5', 'Opus5Ultra-TasksAssignedByOpus5'],
+    ['OfflineA', 26, 50, 'MiniMaxM3.1Flash(Max)V2', 'OmenAlpha(Max)V1'],
+    ['OfflineB', 22, 41, 'MiniMaxM3.1Flash(Max)V1-TasksAssignedByOpus5', 'Opus5Ultra-TasksAssignedByOpus5'],
   ];
   for (const [i, [key, shown, total, domestic, excluded]] of domesticTabs.entries()) {
     tabs[i].listeners.click();
@@ -4219,7 +4245,7 @@ for (const lang of ['zh', 'en']) {
       && body().includes(domestic) && !body().includes(excluded), lang + ': correct domestic rows in ' + key);
   }
   selectDomestic(false);
-  check(countRows() === 40 && tabs[3].attributes['aria-selected'] === 'true', lang + ': restoring all models keeps the selected tab');
+  check(countRows() === 41 && tabs[3].attributes['aria-selected'] === 'true', lang + ': restoring all models keeps the selected tab');
   tabs[0].listeners.click();
   buttons[0].onclick();
   const priceDirection = buttons[0].dataset.direction;
@@ -4227,11 +4253,11 @@ for (const lang of ['zh', 'en']) {
   search.value = 'Claude';
   search.listeners.input();
   selectDomestic(true);
-  check(countRows() === 1 && body().includes('Opus5Ultra-WebGL2') && one('#tAll').textContent === '1 / 193',
+  check(countRows() === 1 && body().includes('Opus5Ultra-WebGL2') && one('#tAll').textContent === '1 / 196',
     lang + ': the benchmark is the only Claude match in the domestic filter');
   search.value = 'Gemini';
   search.listeners.input();
-  check(countRows() === 0 && one('#tAll').textContent === '0 / 193', lang + ': the benchmark still follows the name query');
+  check(countRows() === 0 && one('#tAll').textContent === '0 / 196', lang + ': the benchmark still follows the name query');
   search.value = 'Claude';
   search.listeners.input();
   selectDomestic(false);
@@ -4286,7 +4312,7 @@ for (const lang of ['zh', 'en']) {
     const brief = lang === 'zh' ? (row.group === 'A' ? '同一句话任务' : '同一份详细文档') : (row.group === 'A' ? 'Same one-line prompt' : 'Same detailed specification');
     check(actual.nodes.get('#compareContext').textContent === brief && actual.frames.every(frame => frame.attributes.title.includes(lang === 'zh' ? (row.group === 'A' ? '一句话' : '详细文档') : (row.group === 'A' ? 'one-line prompt' : 'detailed specification'))), lang + ': both cross-model iframe titles must identify the selected brief');
   }
-  for (const pairName of ['hy4', 'hy41flash', 'gemini4carbon', 'gemini4neon', 'gpt6luna', 'haiku55', 'haiku55max', 'gpt61sol', 'gpt62sol', 'gpt63astralight', 'antiyn27', 'gemini4helium', 'kimik32flash', 'deepseekv41flash1017', 'deepseekv41flash1017v2', 'deepseekv41flash1214', 'musespark13', 'musespark13v2', 'mimoxpropreview']) {
+  for (const pairName of ['hy4', 'hy41flash', 'gemini4carbon', 'gemini4neon', 'gpt6luna', 'haiku55', 'haiku55max', 'gpt61sol', 'gpt62sol', 'gpt63astralight', 'antiyn27', 'antiyn28', 'gemini4helium', 'kimik32flash', 'deepseekv41flash1017', 'deepseekv41flash1017v2', 'deepseekv41flash1214', 'musespark13', 'musespark13v2', 'mimoxpropreview']) {
     const actual = simulateCompare(lang, '?p=' + pairName), pair = SITE.pairs(WORKS).find(pair => pair.a.pair === pairName);
     check(!actual.notFound && !actual.split.dataset.crossGroup && JSON.stringify(actual.frames.map(frame => frame.src)) === JSON.stringify([pair.a.file, pair.b.file]), lang + ': legacy pair route must retain one-line versus detailed-spec originals');
     check(actual.nodes.get('.back').href === home + '#pairs' && actual.nodes.get('.lbl.a').textContent === (lang === 'zh' ? '一句话提示' : 'One-line prompt') && actual.nodes.get('.lbl.b').textContent === (lang === 'zh' ? '详细文档' : 'Detailed specification'), lang + ': legacy pair route must preserve its original labels and return anchor');
@@ -4313,6 +4339,7 @@ check(typeof SITE.personalRecommendationFor === 'function' && typeof SITE.recomm
 check(typeof SITE.modelLogoFor === 'function' && typeof SITE.modelCell === 'function', 'SITE must expose shared model-logo rendering');
 const expectedModelLogos = {
   [CANONICAL_NAMES[ORCHESTRATOR_A]]: 'gemini',
+  '安天澜砥 N2.8 (Max)': 'avlcode',
   '安天澜砥 N2.7 (Max)': 'avlcode',
   'Claude Haiku 5.5 (Ultracode·Max)': 'anthropic',
   'Claude Opus 5 (Ultracode·xhigh)': 'anthropic',
@@ -4344,6 +4371,7 @@ const expectedRecommendations = {
   [ORCHESTRATOR_A]: ["down", 3, "白白浪费了Carbon的token"],
   "Claude Opus 5.6 (Ultracode·xhigh)": ["up",5,""],
   "Kimi K3.2 Flash (Max)": ["up", 4, ""],
+  '安天澜砥 N2.8 (Max)': ['up', 3, '这个模型有别的用处…'],
   '安天澜砥 N2.7 (Max)': ['up', 3, '这个模型有别的用处…'],
   [ASTRA63_LIGHT_A]: ['up', 5, '做任务没问题，别来设计'],
   'GPT-6.3 Astra (Ultra·Max)': ['up', 5, '做任务没问题，别来设计'],
@@ -4766,9 +4794,9 @@ check([zhHome,enHome].every(s => s.includes('V4.1') && s.includes('log₂(1 + S/
 check(zhHome.includes('基础 100 分') && zhHome.includes('共同基础分上限为 106') && zhHome.includes('哈雷彗星仍单独计 3 分'), 'Chinese scoring rules must explain the 100+3+3 structure and separate Halley score');
 check(enHome.includes('100 points plus up to 3') && enHome.includes('the shared base is capped at 106') && enHome.includes('Halley’s Comet remains a separate 3-point item'), 'English scoring rules must explain the 100+3+3 structure and separate Halley score');
 for(const [page,label]of[[zhHome,'回到首页 cognitiveboundary.cc'],[enHome,'Back to homepage: cognitiveboundary.cc']])check(page.includes('<a href="https://cognitiveboundary.cc/">'+label+'</a>')&&page.includes('mailto:4833675@gmail.com')&&(page.match(/class="footer-egg"/g)||[]).length===2,'Footer adds the parent homepage while retaining email and both pendulum links');
-check(zhHome.includes('id="aAll">37') && enHome.includes('id="aAll">37') && zhHome.includes('id="bAll">21') && enHome.includes('id="bAll">21') && zhHome.includes('id="tAll">193') && enHome.includes('id="tAll">193'), 'Both home pages must publish 37/21 active counts and 193 retained entries before JavaScript runs');
-check(zhHome.includes('一句话组 37 件和文档组 21 件') && enHome.includes('prefer the 19 paired results over treating the 37 rated one-line and 21 rated detailed-spec works'), 'Both full summaries must use the current paired and group counts');
-check(zhHome.includes('19 组同模型') && enHome.includes('19 same-model') && ["50.86 / 70","62.24 / 70","31.70 / 36","33.39 / 36"].every(value => zhHome.includes(value) && enHome.includes(value)), 'Both home pages must publish all four independently calculated V3 17-pair statistics');
+check(zhHome.includes('id="aAll">36') && enHome.includes('id="aAll">36') && zhHome.includes('id="bAll">21') && enHome.includes('id="bAll">21') && zhHome.includes('id="tAll">196') && enHome.includes('id="tAll">196'), 'Both home pages must publish 36/21 active counts and 196 retained entries before JavaScript runs');
+check(zhHome.includes('一句话组 36 件和文档组 21 件') && enHome.includes('prefer the 19 paired results over treating the 36 rated one-line and 21 rated detailed-spec works'), 'Both full summaries must use the current paired and group counts');
+check(zhHome.includes('19 组同模型') && enHome.includes('19 same-model') && ["50.94 / 70","62.24 / 70","31.50 / 36","33.56 / 36"].every(value => zhHome.includes(value) && enHome.includes(value)), 'Both home pages must publish all four independently calculated V3 17-pair statistics');
 check(zhHome.includes('照题面实现和正确修正均认可') && enHome.includes('faithful and corrected implementations count') && [zhHome,enHome].every(s=>s.includes('V5.0') && s.includes('2061') && s.includes('spec-scores.js')), 'Both languages publish the task-compliance rule and Halley exception');
 check(!zhHome.includes('没有显示稳定提升') && !zhHome.includes('没有显示出稳定提升') && !enHome.includes('no stable lift'), 'The revised sample summaries must not retain a stale claim that execution failed to improve after the corrected task-attribution review');
 check(zhHome.includes('标杆按相同公式计分') && enHome.includes('benchmark uses the same formula'), 'Benchmark competes in both locales');
@@ -4833,71 +4861,71 @@ close(stats.maxima.coverage + stats.maxima.execution, 106, 'Score maxima');
 check(stats.maxima.coverage === 70 && stats.maxima.execution === 36 && stats.maxima.total === 106, 'Max definition must be 70 coverage + 36 execution = 106, including both three-point bonuses');
 check(stats.maxima.final === null, 'One-line scores are uncapped');
 check(stats.pairedSummary.n === 19, 'Paired statistics must use 19 active pairs');
-close(stats.pairedSummary.coverage.a, 50.86000000000001, 'Paired a coverage mean');
+close(stats.pairedSummary.coverage.a, 50.93894736842106, 'Paired a coverage mean');
 close(stats.pairedSummary.coverage.b, 62.24315789473684, 'Paired b coverage mean');
 check(JSON.stringify(stats.pairedSummary.coverage.outcomes) === JSON.stringify({"improve": 16, "tie": 1, "decline": 2}), 'coverage paired outcomes must match the independent evidence');
-close(stats.pairedSummary.execution.a, 31.69912280701755, 'Paired a execution mean');
-close(stats.pairedSummary.execution.b, 33.39473684210527, 'Paired b execution mean');
-check(JSON.stringify(stats.pairedSummary.execution.outcomes) === JSON.stringify({"improve": 14, "tie": 0, "decline": 5}), 'execution paired outcomes must match the independent evidence');
-close(stats.pairedSummary.exact.a, 86.81212185929553, 'Paired a exact mean');
-close(stats.pairedSummary.exact.b, 91.78947368421052, 'Paired b exact mean');
+close(stats.pairedSummary.execution.a, 31.499122807017546, 'Paired a execution mean');
+close(stats.pairedSummary.execution.b, 33.5561403508772, 'Paired b execution mean');
+check(JSON.stringify(stats.pairedSummary.execution.outcomes) === JSON.stringify({"improve": 15, "tie": 0, "decline": 4}), 'execution paired outcomes must match the independent evidence');
+close(stats.pairedSummary.exact.a, 86.58580606982184, 'Paired a exact mean');
+close(stats.pairedSummary.exact.b, 91.8157894736842, 'Paired b exact mean');
 check(JSON.stringify(stats.pairedSummary.exact.outcomes) === JSON.stringify({"improve": 13, "tie": 0, "decline": 6}), 'exact paired outcomes must match the independent evidence');
 
 const EXPECTED_WHOLE_GROUP = {
   "all": {
     "a": [
-      37,
-      51.79540540540539,
-      32.30360360360361,
-      91.94600988269806
+      36,
+      51.93638888888887,
+      32.42592592592594,
+      92.34147378944239
     ],
     "b": [
       21,
       61.77047619047618,
-      33.4968253968254,
-      91.01190476190476
+      33.642857142857146,
+      91.03571428571429
     ]
   },
   "withoutReferences": {
     "a": [
-      36,
-      51.456388888888874,
-      32.20092592592593,
-      91.66344132486542
+      35,
+      51.59171428571427,
+      32.32380952380954,
+      92.06213081300722
     ],
     "b": [
       21,
       61.77047619047618,
-      33.4968253968254,
-      91.01190476190476
+      33.642857142857146,
+      91.03571428571429
     ]
   },
   "withoutTier4": {
     "a": [
-      36,
-      51.92694444444442,
-      32.603240740740745,
-      92.46727206114772
+      35,
+      52.07571428571427,
+      32.737619047619056,
+      92.88892814175475
     ],
     "b": [
       19,
       62.24315789473684,
-      33.9280701754386,
-      93.1842105263158
+      34.08947368421053,
+      93.21052631578948
     ]
   },
   "withoutReferencesOrTier4": {
     "a": [
-      35,
-      51.58199999999998,
-      32.50619047619048,
-      92.19152332104699
+      34,
+      51.72499999999998,
+      32.64166666666668,
+      92.61747079402186
     ],
     "b": [
       19,
       62.24315789473684,
-      33.9280701754386,
-      93.1842105263158
+      34.08947368421053,
+      93.21052631578948
     ]
   }
 };
@@ -4913,7 +4941,7 @@ for (const [label, groups] of Object.entries(EXPECTED_WHOLE_GROUP)) {
 }
 
 // Tiers are a property of the full, folded board, independent of filters.
-for (const [group, quotas, archived] of [['A', [3,6,8,9,1]], ['B', [1,10,4,4,1]], ['B', [0,5,9,18,8], true], ['A', [2,4,9,31,3], true]]) {
+for (const [group, quotas, archived] of [['A', [3,6,8,9,1]], ['B', [1,11,3,4,1]], ['B', [0,5,10,18,8], true], ['A', [2,4,9,32,3], true]]) {
   const entries = SITE.tableScope(WORKS, group, archived ? 'offline' : 'active');
   const rows = SITE.tableDisplayRows(entries, 'tier', 1, 'zh');
   const tiers = quotas.flatMap((count, tier) => Array(count).fill(tier));
@@ -4936,7 +4964,7 @@ const rubric = context.window.SOLAR_V41;
 check(rubric.zh.length === 25 && rubric.en.length === 25 && rubric.groups.length === 15, 'Localized capability catalog');
 check(rubric.groups.flat().sort((a,b)=>a-b).every((k,i)=>k===i+1) && rubric.groups.flat().length === 25, 'Unique capability groups');
 const archiveA = archivedWorks.filter(w => w.group === 'A');
-check(archiveA.length === 77 && archiveA.filter(w => rubric.samples[w.id].error === null).length === 21, 'Archived one-line review coverage');
+check(archiveA.length === 80 && archiveA.filter(w => rubric.samples[w.id].error === null).length === 21, 'Archived one-line review coverage');
 for (const [id, sample] of Object.entries(rubric.samples)) {
   if (sample.error === null) {
     const work = SITE.byId(id), score = SITE.scoreFor(work);

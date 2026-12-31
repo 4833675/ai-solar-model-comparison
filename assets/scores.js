@@ -3,6 +3,313 @@
   'use strict';
 
   window.SCORES = {
+    "安天澜砥N2.8(Max)V1": {
+      "reference": false,
+      "featureMap": {
+        "rings": 1,
+        "belt": 1,
+        "bloom": 1,
+        "aces": 1,
+        "atmo": 0.4
+      },
+      "orbitModel": {
+        "geometry": 1,
+        "kepler": 1,
+        "elements": 1,
+        "orientation": 1,
+        "epoch": 1
+      },
+      "orbitRuntime": {
+        "pathFit": 0.5,
+        "stability": 1
+      },
+      "moons": 7,
+      "hasEarthMoon": true,
+      "earthMoonValid": true,
+      "moonEvidence": [
+        {
+          "id": "moon",
+          "parent": "earth",
+          "periodDays": 27.3217,
+          "quality": 1,
+          "reference": "ecliptic",
+          "actualInclinationDeg": 5.14,
+          "expectedInclinationDeg": 5.145,
+          "reason": "绕地顺行，黄道倾角 5.14° 和周期正确。"
+        },
+        {
+          "id": "io",
+          "parent": "jupiter",
+          "periodDays": 1.769,
+          "quality": 0,
+          "reference": "parent equator",
+          "actualInclinationDeg": 3.0862,
+          "expectedInclinationDeg": 0.04,
+          "reason": "倾角相对黄道直接使用，未转到母星赤道。"
+        },
+        {
+          "id": "europa",
+          "parent": "jupiter",
+          "periodDays": 3.551,
+          "quality": 0,
+          "reference": "parent equator",
+          "actualInclinationDeg": 2.7269,
+          "expectedInclinationDeg": 0.47,
+          "reason": "倾角相对黄道直接使用，未转到母星赤道。"
+        },
+        {
+          "id": "ganymede",
+          "parent": "jupiter",
+          "periodDays": 7.155,
+          "quality": 0,
+          "reference": "parent equator",
+          "actualInclinationDeg": 2.956,
+          "expectedInclinationDeg": 0.2,
+          "reason": "倾角相对黄道直接使用，未转到母星赤道。"
+        },
+        {
+          "id": "callisto",
+          "parent": "jupiter",
+          "periodDays": 16.689,
+          "quality": 0,
+          "reference": "parent equator",
+          "actualInclinationDeg": 2.9647,
+          "expectedInclinationDeg": 0.19,
+          "reason": "倾角相对黄道直接使用，未转到母星赤道。"
+        },
+        {
+          "id": "titan",
+          "parent": "saturn",
+          "periodDays": 15.945,
+          "quality": 0,
+          "reference": "parent equator",
+          "actualInclinationDeg": 26.4873,
+          "expectedInclinationDeg": 0.33,
+          "reason": "倾角相对黄道直接使用，未转到母星赤道。"
+        },
+        {
+          "id": "triton",
+          "parent": "neptune",
+          "periodDays": 5.877,
+          "quality": 0,
+          "reference": "parent equator",
+          "actualInclinationDeg": 48.9022,
+          "expectedInclinationDeg": 156.865,
+          "reason": "负周期与大倾角叠加后变成顺行。"
+        }
+      ],
+      "halley": false,
+      "otherComets": 0,
+      "correctness": {
+        "runtime": 5,
+        "data": 3,
+        "integrity": 4.5
+      },
+      "visualBase": null,
+      "interaction": {
+        "drag": 1,
+        "zoom": 0.5,
+        "focus": 1,
+        "follow": 0.5,
+        "pauseReset": 0.5
+      },
+      "fatal": null,
+      "note": "离线 WebGL2。7 颗卫星中仅月球通过。四颗木卫及土卫六未转到母星赤道，海卫一变成顺行。地球等六颗顺行行星自转反向，月球未潮汐锁定。真实比例下地月距离仍被压缩，轨道线与行星偏离。常速跟随正常，最高速地球会出画，缩放能进入地球，暂停后无完整重置。运动小行星带、土星环、Bloom 和 ACES 有效，大气只有边缘光。没有彗星。"
+    },
+    "安天澜砥N2.8(Max)V2": {
+      "reference": false,
+      "featureMap": {
+        "rings": 1,
+        "belt": 1,
+        "bloom": 1,
+        "aces": 1,
+        "atmo": 0.4
+      },
+      "orbitModel": {
+        "geometry": 1,
+        "kepler": 1,
+        "elements": 1,
+        "orientation": 1,
+        "epoch": 1
+      },
+      "orbitRuntime": {
+        "pathFit": 0.5,
+        "stability": 1
+      },
+      "moons": 6,
+      "hasEarthMoon": true,
+      "earthMoonValid": false,
+      "moonEvidence": [
+        {
+          "id": "moon",
+          "parent": "earth",
+          "periodDays": 27.3217,
+          "quality": 0,
+          "reference": "ecliptic",
+          "actualInclinationDeg": 174.9,
+          "expectedInclinationDeg": 5.145,
+          "reason": "公转方向反了。三个历元的有向倾角均约 174.90°。"
+        },
+        {
+          "id": "io",
+          "parent": "jupiter",
+          "periodDays": 1.769,
+          "quality": 0,
+          "reference": "parent equator",
+          "actualInclinationDeg": 176.8329,
+          "expectedInclinationDeg": 0.04,
+          "reason": "公转方向反了。三个历元的有向倾角均约 176.83°。"
+        },
+        {
+          "id": "europa",
+          "parent": "jupiter",
+          "periodDays": 3.551,
+          "quality": 0,
+          "reference": "parent equator",
+          "actualInclinationDeg": 176.4299,
+          "expectedInclinationDeg": 0.47,
+          "reason": "公转方向反了。三个历元的有向倾角均约 176.43°。"
+        },
+        {
+          "id": "ganymede",
+          "parent": "jupiter",
+          "periodDays": 7.155,
+          "quality": 0,
+          "reference": "parent equator",
+          "actualInclinationDeg": 176.6837,
+          "expectedInclinationDeg": 0.2,
+          "reason": "公转方向反了。三个历元的有向倾角均约 176.68°。"
+        },
+        {
+          "id": "callisto",
+          "parent": "jupiter",
+          "periodDays": 16.689,
+          "quality": 0,
+          "reference": "parent equator",
+          "actualInclinationDeg": 176.6931,
+          "expectedInclinationDeg": 0.19,
+          "reason": "公转方向反了。三个历元的有向倾角均约 176.69°。"
+        },
+        {
+          "id": "titan",
+          "parent": "saturn",
+          "periodDays": 15.945,
+          "quality": 0,
+          "reference": "parent equator",
+          "actualInclinationDeg": 153.5949,
+          "expectedInclinationDeg": 0.33,
+          "reason": "公转方向反了。三个历元的有向倾角均约 153.59°。"
+        }
+      ],
+      "halley": false,
+      "otherComets": 0,
+      "correctness": {
+        "runtime": 5,
+        "data": 3,
+        "integrity": 4.5
+      },
+      "visualBase": null,
+      "interaction": {
+        "drag": 1,
+        "zoom": 1,
+        "focus": 1,
+        "follow": 0.5,
+        "pauseReset": 0.5
+      },
+      "fatal": null,
+      "note": "离线 WebGL2。6 颗卫星公转全部反向，月球对黄道为 174.9°。金星、天王星和冥王星自转反向，自转角受单帧上限影响，月球未潮汐锁定。地球信息卡日距停在选中时刻。真实比例下轨道线与行星偏离。支持倒放和限距缩放，最高速正倒放跟随地球均会出画，时间和视角分开重置。运动小行星带、土星环、Bloom 和 ACES 有效，大气只有边缘光。没有彗星。"
+    },
+    "安天澜砥N2.8(Max)V1-TasksAssignedByOpus5": {
+      "reference": false,
+      "featureMap": {
+        "rings": 1,
+        "belt": 1,
+        "bloom": 1,
+        "aces": 1,
+        "atmo": 1
+      },
+      "orbitModel": {
+        "geometry": 1,
+        "kepler": 1,
+        "elements": 1,
+        "orientation": 1,
+        "epoch": 1
+      },
+      "orbitRuntime": {
+        "pathFit": 0.5,
+        "stability": 1
+      },
+      "moons": 8,
+      "hasEarthMoon": true,
+      "earthMoonValid": true,
+      "moonEvidence": [
+        {
+          "id": "moon",
+          "quality": 1,
+          "actualInclinationDeg": 174.855,
+          "reason": "实测方向与任务 §3.7 的局部坐标公式一致，按题面计分。"
+        },
+        {
+          "id": "io",
+          "quality": 1,
+          "actualInclinationDeg": 179.95,
+          "reason": "实测方向与任务 §3.7 的局部坐标公式一致，按题面计分。"
+        },
+        {
+          "id": "europa",
+          "quality": 1,
+          "actualInclinationDeg": 179.53,
+          "reason": "实测方向与任务 §3.7 的局部坐标公式一致，按题面计分。"
+        },
+        {
+          "id": "ganymede",
+          "quality": 1,
+          "actualInclinationDeg": 179.8,
+          "reason": "实测方向与任务 §3.7 的局部坐标公式一致，按题面计分。"
+        },
+        {
+          "id": "callisto",
+          "quality": 1,
+          "actualInclinationDeg": 179.81,
+          "reason": "实测方向与任务 §3.7 的局部坐标公式一致，按题面计分。"
+        },
+        {
+          "id": "titan",
+          "quality": 1,
+          "actualInclinationDeg": 179.65,
+          "reason": "实测方向与任务 §3.7 的局部坐标公式一致，按题面计分。"
+        },
+        {
+          "id": "triton",
+          "quality": 1,
+          "actualInclinationDeg": 156.9,
+          "reason": "海卫一逆行，周期和轨道面正确。"
+        },
+        {
+          "id": "charon",
+          "quality": 1,
+          "actualInclinationDeg": 179.92,
+          "reason": "实测方向与任务 §3.7 的局部坐标公式一致，按题面计分。"
+        }
+      ],
+      "halley": true,
+      "otherComets": 0,
+      "correctness": {
+        "runtime": 5,
+        "data": 4.5,
+        "integrity": 5
+      },
+      "visualBase": null,
+      "interaction": {
+        "drag": 1,
+        "zoom": 0.5,
+        "focus": 1,
+        "follow": 0.5,
+        "pauseReset": 1
+      },
+      "fatal": null,
+      "note": "真实距离下长时间倒放，冥王星会偏离轨道线。水星和月球部分坑缘出现黑圈。放大可穿入土星，最高速跟随会丢失目标。卫星卡片沿用母星的距地距离。窄屏隐藏天体列表和开关。"
+    },
     "GPT6.3Astra(Persistent)V2": {
       "reference": false,
       "featureMap": {
@@ -18360,6 +18667,8 @@
       "GPT6.3Astra(Persistent)V2": { error: 1.436614299372475e-06, levels: {"1":1,"2":1,"3":1,"13":5,"17":5,"19":1,"25":5} },
       "Grok4.7(xhigh)V2": { error: 0.004558944123447428, levels: {"19":1} },
       "Hy4.1flash(high)V1": { error: 0.002759059191142863, levels: {"1":1,"2":1,"6":1,"10":1,"19":1} },
+      "安天澜砥N2.8(Max)V1": { error: 0.0027590591911426333, levels: {} },
+      "安天澜砥N2.8(Max)V2": { error: 0.0027590591911427786, levels: {} },
       "Sonnet5.6(max·Ultracode)V1": { error: 1.4329001030776493e-06, levels: {"1": 5, "2": 5, "3": 5, "4": 1, "6": 5, "7": 5, "8": 5, "9": 5, "10": 5, "11": 5, "12": 5, "13": 5, "16": 1, "17": 5, "18": 5, "19": 1, "20": 1, "21": 1, "22": 1, "23": 1, "24": 5} },
       "Opus5.6(xhigh·Ultracode)V1": { error: 4.044313105934967e-06, levels: {"1": 1, "2": 1, "3": 1, "8": 1, "10": 5, "11": 5, "12": 5, "13": 5, "14": 3, "15": 3, "17": 5, "19": 1, "22": 1} },
       "kimik3.2flash(Max)V1": { error: 0.0027590591911429117, levels: {"1": 1, "2": 1, "3": 1, "4": 1, "5": 1, "6": 1, "8": 1, "19": 1, "25": 5} },

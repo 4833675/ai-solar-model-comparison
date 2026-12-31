@@ -539,6 +539,7 @@ export const BLACKHOLE_WORKS = [{
     noteEn: "All 68.5 automated points, six canvas consistency checks and 30 self-checks passed. S2 positions and 12.17 arcminutes of precession per orbit passed. All 36 standard S-star checks passed. A separate scan found S14 distance errors above 3% at 7 of 5,001 dates, including 4,070 AU at epoch 1998.56 versus about 1,121 AU. Other measurements satisfy the extension criteria."
   }
 }, {
+  archived: true,
   id: "安天澜砥N2.7(Max)V1(AVLCode)V1", model: "安天澜砥 N2.7 (Max)",
   file: "blackhole/安天澜砥N2.7(Max)V1(AVLCode)V1.html",
   shot: "assets/shots/blackhole/安天澜砥N2.7(Max)V1(AVLCode)V1.jpg",
@@ -652,6 +653,147 @@ export const BLACKHOLE_WORKS = [{
     ],
     note: "两轮自动项均为 67.5/68.5，六项画面一致性和 68 项自检通过。双黑洞、潮汐瓦解、微透镜、热斑各加 4 分，S 星团加 1 分。请避开「跳进视界」中的快进按钮，点击后页面会卡死，需要重新加载。",
     noteEn: "Both audits scored 67.5/68.5. All six pixel comparisons and 68 self-checks passed. Binary merger, tidal disruption, microlensing and hotspot variability earn four points each. The S-star overlay earns one. Avoid the free-fall fast-forward button, which freezes the page until reload."
+  }
+}, {
+  "id": "安天澜砥N2.8(Max)V1(AVLCode)V1",
+  "model": "安天澜砥 N2.8 (Max)",
+  "environment": "AVLCode",
+  "date": "261231",
+  "logo": "avlcode",
+  "file": "blackhole/安天澜砥N2.8(Max)V1(AVLCode)V1.html",
+  "shot": "assets/shots/blackhole/安天澜砥N2.8(Max)V1(AVLCode)V1.jpg",
+  "tech": "WebGL2",
+  "lines": 3310,
+  "bytes": 135901,
+  "tier": 2,
+  "recommendation": "△△△",
+  "reason": "这个模型有别的用处…",
+  "priceModel": null,
+  "reasonEn": "This model has other uses…",
+  "score": {
+    "task": "blackhole-v1",
+    "reviewedAt": "2026-12-31",
+    "base": {
+      "A3": 4,
+      "B1": 4.5,
+      "B2": 6,
+      "C1": 4,
+      "C2": 5,
+      "C3a": 1,
+      "C3b": 1,
+      "C4": 2,
+      "F2a": 0.75,
+      "G3": 3,
+      "G4a": 2,
+      "A1": 4,
+      "A2": 4,
+      "C3c": 1,
+      "F1": {
+        "hdr": 1,
+        "bloom": 1,
+        "aces": 1
+      },
+      "F2b": 1.5,
+      "F3": {
+        "fps": 34.1,
+        "renderScale": 0.5,
+        "adaptive": true,
+        "score": 4
+      },
+      "F4": 2,
+      "G1": 2,
+      "G2": {
+        "working": 8,
+        "score": 1.7777777777777777
+      },
+      "G4b": 1
+    },
+    "advanced": {
+      "H1": 0,
+      "H2": 3,
+      "H3a": 0,
+      "H3b": 1,
+      "I1": 2,
+      "I2": 4,
+      "I3": 2,
+      "J1": 3,
+      "J2": 3,
+      "J3": 2,
+      "J4": 2,
+      "R1a": 1,
+      "R2a": 2,
+      "R3": 1,
+      "H3c": 1,
+      "J5": 0.5,
+      "R1b": 1,
+      "R2b": 1,
+      "V1": 1,
+      "V2": 0.5
+    },
+    "free": [
+      {
+        "name": "圆轨道时间膨胀",
+        "usable": 1,
+        "number": 1,
+        "computed": 1,
+        "integrated": 1
+      },
+      {
+        "name": "热斑光变曲线",
+        "usable": 1,
+        "number": 1,
+        "computed": 1,
+        "integrated": 1
+      }
+    ],
+    "rootCauses": [
+      {
+        "autoBefore": 59.25,
+        "autoAfter": 68.5,
+        "cap": 6
+      }
+    ],
+    "fatal": null,
+    "deductions": [
+      {
+        "id": "B1+F2a+H1+H3a",
+        "points": 6,
+        "zh": "相机正好在 1000 M 包围球上时，部分光线未经积分就被判为逃逸。阴影和爱因斯坦环共失 9.25 分，单点对照复测后按同因上限返还 3.25 分。",
+        "en": "At 1000 M, some rays are marked as escaping without integration. A one-line control confirmed a shared cause for 9.25 points of shadow and Einstein ring loss. The shared-cause rule restores 3.25."
+      },
+      {
+        "id": "G2",
+        "points": 0.2222222222222222,
+        "zh": "倒放时主时钟从 1035.04 M 回退到 881.71 M，粒子坐标时停在 921.47 M。九项控件中八项有效。",
+        "en": "The main clock rewinds from 1035.04 M to 881.71 M while particle time stays at 921.47 M. Eight of nine controls work."
+      },
+      {
+        "id": "J5.potential",
+        "points": 0.5,
+        "zh": "克尔轨道仍使用史瓦西有效势。自转 0.998、半径 1.6 M 的稳定圆轨道能量平方为 0.53136，图表从 2.02 M 起绘，无法标出当前位置。",
+        "en": "The potential plot uses the Schwarzschild expression for Kerr orbits. At spin 0.998 and radius 1.6 M, E² is 0.53136. The plot starts at 2.02 M and omits the position marker."
+      },
+      {
+        "id": "J5.precession",
+        "points": 0.5,
+        "zh": "自转 0.998、半径 3 M 的圆轨道运行 8.33 圈后，数值噪声被当成转折点，面板累计进动 1308.1°。",
+        "en": "Numerical noise is counted as radial turning points. The circular orbit at spin 0.998 and radius 3 M reports 1308.1° of precession after 8.33 turns."
+      },
+      {
+        "id": "J5.newton",
+        "points": 0.5,
+        "zh": "三组标准偏心轨道都能画出相对论轨迹，牛顿对照却因舍入误差生成了空轨迹。",
+        "en": "Rounding at radial turning points leaves the Newtonian overlay empty for all three standard eccentric orbits."
+      },
+      {
+        "id": "V2",
+        "points": 0.5,
+        "zh": "自检用 JavaScript 另算边界，20 项全报通过，未检出 GPU 在 1000 M 的史瓦西和克尔阴影错误。",
+        "en": "The self-check recomputes boundaries in JavaScript. It reports 20 passes but misses the GPU failures for Schwarzschild and Kerr shadows at 1000 M."
+      }
+    ],
+    "note": "两轮自动项均为 59.25/68.5，六项画面一致性通过。1000 M 处的光线误判按同因上限扣 6 分。S2 每圈进动由自检积分得到 12.17′。时间膨胀、热斑光变各 4 分。",
+    "noteEn": "Both automated runs scored 59.25/68.5 and passed all six canvas checks. The shared loss at 1000 M is capped at six. The integrated S2 advance is 12.17 arcminutes per orbit. Time dilation and the hot spot light curve earn four each."
   }
 }];
 
