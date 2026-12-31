@@ -3,6 +3,130 @@
   'use strict';
 
   window.SCORES = {
+    "安天澜砥N2.8(Max_GOAL)": {
+      "reference": false,
+      "featureMap": {
+        "rings": 1,
+        "belt": 1,
+        "bloom": 1,
+        "aces": 1,
+        "atmo": 0.4
+      },
+      "orbitModel": {
+        "geometry": 1,
+        "kepler": 1,
+        "elements": 1,
+        "orientation": 1,
+        "epoch": 1
+      },
+      "orbitRuntime": {
+        "pathFit": 1,
+        "stability": 1
+      },
+      "moons": 9,
+      "hasEarthMoon": true,
+      "earthMoonValid": false,
+      "moonEvidence": [
+        {
+          "id": "moon",
+          "parent": "earth",
+          "periodDays": 27.3217,
+          "quality": 0,
+          "actualInclinationDeg": 174.855,
+          "reference": "ecliptic",
+          "reason": "应顺行，实测逆行。三个历元的有向倾角均约 174.855°。"
+        },
+        {
+          "id": "phobos",
+          "parent": "mars",
+          "periodDays": 0.31891,
+          "quality": 0,
+          "actualInclinationDeg": 154.7876,
+          "reference": "parent equator",
+          "reason": "应顺行，实测逆行。三个历元的有向倾角均约 154.788°。"
+        },
+        {
+          "id": "deimos",
+          "parent": "mars",
+          "periodDays": 1.26244,
+          "quality": 0,
+          "actualInclinationDeg": 154.75,
+          "reference": "parent equator",
+          "reason": "应顺行，实测逆行。三个历元的有向倾角均约 154.750°。"
+        },
+        {
+          "id": "io",
+          "parent": "jupiter",
+          "periodDays": 1.769138,
+          "quality": 0,
+          "actualInclinationDeg": 176.8697,
+          "reference": "parent equator",
+          "reason": "应顺行，实测逆行。三个历元的有向倾角均约 176.870°。"
+        },
+        {
+          "id": "europa",
+          "parent": "jupiter",
+          "periodDays": 3.551181,
+          "quality": 0,
+          "actualInclinationDeg": 176.8349,
+          "reference": "parent equator",
+          "reason": "应顺行，实测逆行。三个历元的有向倾角均约 176.835°。"
+        },
+        {
+          "id": "ganymede",
+          "parent": "jupiter",
+          "periodDays": 7.154553,
+          "quality": 0,
+          "actualInclinationDeg": 176.8636,
+          "reference": "parent equator",
+          "reason": "应顺行，实测逆行。三个历元的有向倾角均约 176.864°。"
+        },
+        {
+          "id": "callisto",
+          "parent": "jupiter",
+          "periodDays": 16.689018,
+          "quality": 0,
+          "actualInclinationDeg": 176.8642,
+          "reference": "parent equator",
+          "reason": "应顺行，实测逆行。三个历元的有向倾角均约 176.864°。"
+        },
+        {
+          "id": "titan",
+          "parent": "saturn",
+          "periodDays": 15.945,
+          "quality": 0,
+          "actualInclinationDeg": 153.2681,
+          "reference": "parent equator",
+          "reason": "应顺行，实测逆行。三个历元的有向倾角均约 153.268°。"
+        },
+        {
+          "id": "triton",
+          "parent": "neptune",
+          "periodDays": 5.876854,
+          "quality": 0,
+          "actualInclinationDeg": 35.8717,
+          "reference": "parent equator",
+          "reason": "海卫一应逆行，实测顺行。三个历元的有向倾角均约 35.872°。"
+        }
+      ],
+      "halley": true,
+      "otherComets": 0,
+      "correctness": {
+        "runtime": 5,
+        "data": 3.5,
+        "integrity": 4.5
+      },
+      "visualBase": null,
+      "interaction": {
+        "drag": 1,
+        "zoom": 0.5,
+        "focus": 1,
+        "follow": 0.5,
+        "pauseReset": 0.5
+      },
+      "fatal": null,
+      "note": "原生离线 WebGL2。八大行星轨道及两档轨道线贴合，另有谷神星。哈雷彗星以 162.26° 逆行，近日距 0.586 AU，彗尾背向太阳。9 颗卫星公转方向全部反了，月球对黄道为 174.855°，海卫一相对海王星赤道为 35.87°。土卫六会穿过土星环。金星、天王星和冥王星自转方向错误，卫星未保持潮汐锁定。小行星带、两级泛光、ACES 和土星环有效，大气为边缘光。常速跟随正常，最高速下 80 帧中有 79 帧地心在画外。缩放能进入土星，时间与视角分开复位。"
+    },
     "Opus5.6(low)V1-TasksAssignedByOpus5": {
       "reference": false,
       "featureMap": {
@@ -18686,6 +18810,7 @@
     en: ["Eclipses of the Sun", "Lunar eclipses", "Inner planet transits", "Equinoxes and solstices", "Apsides", "Lunar phases", "Apparent motion", "Surface observation", "Sunrise and sunset", "Spacecraft flybys", "Gravity sandbox", "Incoming masses", "Signal propagation", "Jupiter ignition", "Solar evolution", "Relativistic precession", "Reference frames", "Hill spheres", "Ring shadows", "Free flight", "Meteor showers", "Orbital music", "Live scientific diagnostics", "Hohmann transfers", "Equal areas"],
     groups: [[1, 2, 3, 4, 5, 6, 7], [8, 9, 21], [10], [11, 12], [13], [14, 15], [16], [17], [18], [19], [20], [22], [23], [24], [25]],
     samples: {
+      "安天澜砥N2.8(Max_GOAL)": { error: 0.0027590591911427664, levels: {} },
       // A null error means the work cannot supply physical positions on the test dates.
       "Gemini4Argon(high)V2": { error: 0.0027590591911433467, levels: {"24":1,"25":1} },
       "Gemini4Argon(high)V1": { error: 0.0027590591911429113, levels: {"13":5,"24":1} },
