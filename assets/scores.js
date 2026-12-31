@@ -3,6 +3,97 @@
   'use strict';
 
   window.SCORES = {
+    "Opus5.6(low)V1-TasksAssignedByOpus5": {
+      "reference": false,
+      "featureMap": {
+        "rings": 1,
+        "belt": 1,
+        "bloom": 1,
+        "aces": 1,
+        "atmo": 1
+      },
+      "orbitModel": {
+        "geometry": 1,
+        "kepler": 1,
+        "elements": 1,
+        "orientation": 1,
+        "epoch": 1
+      },
+      "orbitRuntime": {
+        "pathFit": 1,
+        "stability": 1
+      },
+      "moons": 8,
+      "hasEarthMoon": true,
+      "earthMoonValid": true,
+      "moonEvidence": [
+        {
+          "id": "moon",
+          "quality": 1,
+          "actualInclinationDeg": 5.145,
+          "reason": "绕地球顺行，月球交点退行，倾角相对黄道正确。"
+        },
+        {
+          "id": "io",
+          "quality": 1,
+          "actualInclinationDeg": 0.05,
+          "reason": "母星、周期、方向和相对母星赤道的倾角均通过。"
+        },
+        {
+          "id": "europa",
+          "quality": 1,
+          "actualInclinationDeg": 0.47,
+          "reason": "母星、周期、方向和相对母星赤道的倾角均通过。"
+        },
+        {
+          "id": "ganymede",
+          "quality": 1,
+          "actualInclinationDeg": 0.2,
+          "reason": "母星、周期、方向和相对母星赤道的倾角均通过。"
+        },
+        {
+          "id": "callisto",
+          "quality": 1,
+          "actualInclinationDeg": 0.19,
+          "reason": "母星、周期、方向和相对母星赤道的倾角均通过。"
+        },
+        {
+          "id": "titan",
+          "quality": 1,
+          "actualInclinationDeg": 0.35,
+          "reason": "母星、周期、方向和相对母星赤道的倾角均通过。"
+        },
+        {
+          "id": "triton",
+          "quality": 1,
+          "actualInclinationDeg": 156.9,
+          "reason": "逆行方向、周期和相对海王星赤道的倾角正确。"
+        },
+        {
+          "id": "charon",
+          "quality": 1,
+          "actualInclinationDeg": 0.08,
+          "reason": "母星、周期、方向和相对母星赤道的倾角均通过。"
+        }
+      ],
+      "halley": true,
+      "otherComets": 0,
+      "correctness": {
+        "runtime": 5,
+        "data": 4.5,
+        "integrity": 4.5
+      },
+      "visualBase": null,
+      "interaction": {
+        "drag": 1,
+        "zoom": 1,
+        "focus": 1,
+        "follow": 1,
+        "pauseReset": 1
+      },
+      "fatal": null,
+      "note": "冥王星与冥卫一保持同步，但高速播放时冥王星自转未限速。卫星卡片的日心距离取自母星，月球以外的卫星也沿用母星的距地距离和光行时。"
+    },
     "安天澜砥N2.8(Max)V1": {
       "reference": false,
       "featureMap": {

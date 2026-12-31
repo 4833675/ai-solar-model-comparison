@@ -70,6 +70,7 @@
   const hyFlashSpec = {"direction":"down","count":3,"zh":"这东西放出来毫无意义","en":"There is no point releasing this"};
   const PERSONAL_RECOMMENDATIONS = {
     'Claude Sonnet 5.6 (Ultracode·Max)': { direction: 'up', count: 5, zh: '', en: '' },
+    'Claude Opus 5.6 (Low)': { direction: 'up', count: 5, zh: '15m33s·$3.90', en: '15m33s·$3.90' },
     'Claude Opus 5.6 (Ultracode·xhigh)': { direction: 'up', count: 5, zh: '', en: '' },
     'Kimi K3.2 Flash (Max)': { direction: 'up', count: 4, zh: '', en: '' },
     'Gemini 4 Helium (xhigh)': { direction: 'up', count: 3, zh: 'Antigravity太他妈烂了', en: 'Antigravity is fucking awful' },
